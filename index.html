@@ -66,7 +66,8 @@
   #toTop.show { opacity: 1; transform: none; pointer-events: auto; }
   #toTop:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
   html.sub #toTop:hover { color: #000; }
-  html.shield #toTop { visibility: hidden; }
+  html.shield #toTop, html:has(#lightbox.open) #toTop { visibility: hidden; }
+  #lightbox .stage #prev, #lightbox .stage #next { color: var(--arrow, #fff); opacity: .9; text-shadow: 0 0 10px var(--arrow-glow, rgba(0,0,0,.45)); transition: color .25s, text-shadow .25s; }
   html.custom-cursor, html.custom-cursor * { cursor: none !important; }
 
   /* NAV */
@@ -922,6 +923,32 @@ function fitPanel() {                                           // phone: the in
   pn.style.height = ""; lb.style.setProperty("--panel", Math.ceil(h) + "px");
 }
 phoneLb.addEventListener("change", fitPanel); addEventListener("resize", () => { if (lb.classList.contains("open")) fitPanel(); });
+const thumbCache = {};
+function arrowColors() {                                        // each arrow turns black or white depending on what is right behind it (photo or background)
+  const im = lb.querySelector("img"); if (!im.naturalWidth) return;
+  let t = thumbCache[im.src];
+  if (!t) try {
+    const W = 64, H = Math.max(1, Math.round(64 * im.naturalHeight / im.naturalWidth)), c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, W, H);
+    t = thumbCache[im.src] = { W, H, d: x.getImageData(0, 0, W, H).data };
+  } catch (e) { t = null; }
+  const r = im.getBoundingClientRect(), bgLight = lb.classList.contains("lightbg");
+  ["prev", "next"].forEach(id => {
+    const b = document.getElementById(id), br = b.getBoundingClientRect(), cx = br.left + br.width / 2, cy = br.top + br.height / 2;
+    let light = bgLight;
+    if (t && cx > r.left && cx < r.right && cy > r.top && cy < r.bottom) {
+      const px = Math.floor((cx - r.left) / r.width * t.W), py = Math.floor((cy - r.top) / r.height * t.H), rx = 3, ry = Math.ceil(t.H * .08);
+      let sum = 0, n = 0;
+      for (let y = Math.max(0, py - ry); y <= Math.min(t.H - 1, py + ry); y++) for (let xx = Math.max(0, px - rx); xx <= Math.min(t.W - 1, px + rx); xx++) {
+        const i = (y * t.W + xx) * 4; sum += (0.2126 * t.d[i] + 0.7152 * t.d[i + 1] + 0.0722 * t.d[i + 2]) / 255; n++;
+      }
+      light = sum / n > 0.55;
+    }
+    b.style.setProperty("--arrow", light ? "#000" : "#fff");
+    b.style.setProperty("--arrow-glow", light ? "rgba(255,255,255,.5)" : "rgba(0,0,0,.45)");
+  });
+}
+addEventListener("resize", () => { if (lb.classList.contains("open")) arrowColors(); });
 const darkCache = {};
 function isDark(img) {                                          // average brightness of the photo (0 = black, 1 = white), measured on a 24px thumbnail
   if (img.src in darkCache) return darkCache[img.src];
@@ -942,7 +969,7 @@ function show(i) {
   if (CONFIG.lastViewedHeader && list[cur]) heroOverride = list[cur].path;     // whatever photo you open (or flip to) becomes the next header
   const p = list[cur], c = collections[p.cat];
   const im = lb.querySelector("img");
-  im.onload = () => { const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); };
+  im.onload = () => { const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); arrowColors(); setTimeout(arrowColors, 620); };
   im.src = src(p.path);
   if (im.complete && im.naturalWidth) im.onload();
   lb.querySelector(".count").textContent = String(cur + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
