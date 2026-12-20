@@ -5,11 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portfolio</title>
 <style>
+  /* ---- Asul (SIL Open Font License, free for web use). Files go in the /fonts folder ---- */
+  @font-face { font-family: "Asul"; src: url("fonts/Asul-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Asul"; src: url("fonts/Asul-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+
   :root {
     --bg: #0b0b0c; --text: #f4f1ec; --accent: #1b35ff; --muted: rgba(244,241,236,.6);
     --accent-t: color-mix(in srgb, var(--accent) 55%, #fff);
     --line: rgba(244,241,236,.55);
-    --font: "Helvetica Neue", Arial, sans-serif; --display: Georgia, serif; --banner: "Helvetica Neue", Arial, sans-serif;
+    --font: "Helvetica Neue", Arial, sans-serif; --display: "Asul", Georgia, serif; --banner: "Asul", Georgia, serif;
     --gap: 14px; --radius: 6px;
   }
   * { box-sizing: border-box; }
@@ -26,7 +30,7 @@
   /* NAV */
   nav { position: fixed; top: 0; left: 0; right: 0; z-index: 15; display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; pointer-events: none; }
   nav > * { pointer-events: auto; }
-  nav .logo { font-family: var(--display); font-size: 1.3rem; color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,.35); }
+  nav .logo { font-family: var(--display); font-size: 1.45rem; color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,.35); }
   nav .links { display: flex; gap: 6px; }
   nav .links a, #menuBtn { background: rgba(10,10,12,.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff;
                            padding: 5px 10px; font-size: .74rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; border-radius: 2px; transition: background .25s; }
@@ -54,8 +58,8 @@
   .mq-track { display: flex; width: max-content; will-change: transform; }
   .mq-unit { display: inline-flex; align-items: center; white-space: nowrap; gap: .35em; padding-right: .5em; }
   .mq-unit em { font-style: normal; font-size: .6em; }
-  .mq-big { font-size: clamp(3.4rem, 13vw, 13rem); font-weight: 300; line-height: 1.02; letter-spacing: -.045em; }
-  .mq-small { font-size: clamp(1rem, 3.4vw, 3.4rem); font-weight: 300; line-height: 1.1; letter-spacing: -.03em; }
+  .mq-big { font-size: clamp(3.4rem, 13vw, 13rem); font-weight: 400; line-height: 1.02; letter-spacing: -.025em; }
+  .mq-small { font-size: clamp(1rem, 3.4vw, 3.4rem); font-weight: 400; line-height: 1.1; letter-spacing: -.01em; }
 
   /* SECTIONS LIST (intro + collections) */
   .list { max-width: 1600px; margin: 0 auto; padding: 0 28px 60px; }
@@ -66,18 +70,18 @@
   .intro-row { border-top: 0; padding-top: 90px; }
   a.row { cursor: pointer; }
   .row .left { display: flex; align-items: flex-start; gap: 12px; }
-  .row sup { font-size: .82rem; letter-spacing: .1em; margin-top: .9em; color: var(--muted); }
-  .row h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5.2vw, 5.4rem); line-height: 1; letter-spacing: -.03em;
+  .row sup { font-family: var(--font); font-size: .82rem; letter-spacing: .1em; margin-top: .9em; color: var(--muted); }
+  .row h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5.2vw, 5.4rem); line-height: 1; letter-spacing: -.015em;
             transition: transform .55s cubic-bezier(.2,.7,.2,1), color .3s; }
   a.row:hover h3 { transform: translateX(16px); color: var(--accent-t); }
-  .row .right { padding-left: 4%; font-family: var(--display); font-size: clamp(1.15rem, 2.1vw, 2.1rem); line-height: 1.15; letter-spacing: -.02em; }
+  .row .right { padding-left: 4%; padding-right: 14%; font-family: var(--display); font-size: clamp(1.15rem, 2.1vw, 2.1rem); line-height: 1.2; letter-spacing: -.005em; }
   .row .right .d { display: block; }
   .row .right small { display: block; margin-top: 16px; font-family: var(--font); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent-t); }
   .row .right .more { display: inline-block; margin-top: 26px; font-family: var(--font); font-size: .78rem; letter-spacing: .2em; text-transform: uppercase;
                       color: var(--accent-t); border-bottom: 1px solid var(--accent-t); padding-bottom: 4px; }
 
-  /* hover preview that follows the cursor */
-  #peek { position: fixed; top: 0; left: 0; width: 240px; aspect-ratio: 4/5; z-index: 50; pointer-events: none; opacity: 0; overflow: hidden;
+  /* hover preview: pinned to the right edge, follows the cursor up and down only */
+  #peek { position: fixed; top: 0; left: 0; width: 200px; aspect-ratio: 4/5; z-index: 50; pointer-events: none; opacity: 0; overflow: hidden;
           border-radius: var(--radius); background: #1a1a1c; transition: opacity .3s; will-change: transform; }
   #peek.on { opacity: 1; }
   #peek img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -92,13 +96,13 @@
   .gallery img { width: 100%; display: block; opacity: 0; transition: opacity .8s, transform .6s; }
   .gallery img.loaded { opacity: 1; }
   .gallery figure:hover img { transform: scale(1.04); }
-  .gallery figcaption { position: absolute; inset: auto 0 0 0; padding: 30px 14px 12px; font-size: .85rem; background: linear-gradient(transparent, rgba(0,0,0,.75)); opacity: 0; transition: opacity .3s; }
+  .gallery figcaption { position: absolute; inset: auto 0 0 0; padding: 30px 14px 12px; font-size: .95rem; font-family: var(--display); background: linear-gradient(transparent, rgba(0,0,0,.75)); opacity: 0; transition: opacity .3s; }
   .gallery figure:hover figcaption { opacity: 1; }
-  .gallery figcaption b { font-weight: 600; display: block; }
-  .gallery figcaption span { display: block; color: var(--accent-t); font-size: .75rem; margin-top: 3px; letter-spacing: .05em; }
+  .gallery figcaption b { font-weight: 700; display: block; }
+  .gallery figcaption span { display: block; color: var(--accent-t); font-family: var(--font); font-size: .75rem; margin-top: 3px; letter-spacing: .05em; }
 
   @media (max-width: 900px) { .gallery { columns: 2; } nav .links { display: none; } #menuBtn { display: block; } }
-  @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: 14px; padding: 28px 0 32px; } .row .right { padding-left: 0; } .intro-row { padding-top: 60px; } .intro-row .left { display: none; } #peek { display: none; } }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: 14px; padding: 28px 0 32px; } .row .right { padding-left: 0; padding-right: 0; } .intro-row { padding-top: 60px; } .intro-row .left { display: none; } #peek { display: none; } }
   @media (max-width: 520px) { .list, .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
 
   /* LIGHTBOX */
@@ -106,7 +110,7 @@
   #lightbox.open { display: flex; }
   #lightbox img { max-width: 94vw; max-height: 86vh; animation: fade .3s; }
   @keyframes fade { from { opacity: 0; transform: scale(.98); } }
-  #lightbox .cap { position: absolute; bottom: 18px; width: 100%; text-align: center; color: var(--muted); font-size: .9rem; }
+  #lightbox .cap { position: absolute; bottom: 18px; width: 100%; text-align: center; color: var(--muted); font-family: var(--display); font-size: 1rem; }
   #lightbox button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.6rem; cursor: pointer; padding: 18px; opacity: .7; }
   #lightbox button:hover { opacity: 1; color: var(--accent-t); }
   #prev { left: 0; } #next { right: 0; } #close { top: 0; right: 0; }
@@ -169,7 +173,7 @@ const CONFIG = {
   bannerIcon: "✦",            // symbol between repeats (any emoji or character)
   bannerSpeed: 22,            // px/second of constant drift (0 = only moves with the cursor)
   bannerReact: 300,           // how strongly the cursor pushes it (negative = reversed)
-  bannerFont: '"Helvetica Neue", Arial, sans-serif',
+  bannerFont: '"Asul", Georgia, serif',
 
   // Collections: custom titles / descriptions / covers (folder name -> value)
   // If you don't write a description, one is generated from the photo locations.
@@ -177,13 +181,13 @@ const CONFIG = {
   descriptions: { /* concert: "Nights, noise and neon. Shot in the pit, front row to backstage." */ },
   covers:  { /* concert: "photos/concert/01-crowd.jpg" */ },
   order:   [ /* "concert", "portraits" */ ],   // collections listed first, in this order
-  hoverPreview: true,         // small cover photo following the cursor when hovering a row
+  hoverPreview: true,         // small cover photo at the right edge when hovering a row (false = off)
 
   // Look
   background: "#0b0b0c", textColor: "#f4f1ec",
   accent: "#1b35ff",          // deep electric blue
-  font: '"Helvetica Neue", Arial, sans-serif',
-  displayFont: 'Georgia, serif',
+  font: '"Helvetica Neue", Arial, sans-serif',   // small UI text
+  displayFont: '"Asul", Georgia, serif',          // logo, titles, descriptions, captions
   gap: 14, roundedCorners: 6,
   showCaptions: true,
   customCursor: true          // round inverting cursor (mouse devices only)
@@ -365,13 +369,14 @@ function revealRows() {
 
 const peek = document.getElementById("peek"), peekImg = peek.querySelector("img");
 const canHover = matchMedia("(hover:hover) and (pointer:fine)").matches;
-let px = 0, py = 0, ptx = 0, pty = 0;
+let py = 0, pty = 0;
 if (canHover && CONFIG.hoverPreview) {
-  window.addEventListener("pointermove", e => { ptx = e.clientX; pty = e.clientY; });
+  window.addEventListener("pointermove", e => { pty = e.clientY; });
   (function loop() {
-    px += (ptx - px) * .14; py += (pty - py) * .14;
-    const flip = px > innerWidth * 0.6;
-    peek.style.transform = `translate3d(${px}px,${py}px,0) translate(${flip ? "calc(-100% - 28px)" : "28px"},-50%)`;
+    py += (pty - py) * .14;
+    const h = peek.offsetHeight || 250;
+    const y = Math.max(76, Math.min(innerHeight - h - 24, py - h / 2));   // stay inside the window
+    peek.style.transform = `translate3d(${innerWidth - peek.offsetWidth - 28}px,${y}px,0)`;
     requestAnimationFrame(loop);
   })();
 }
