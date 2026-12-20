@@ -16,29 +16,4 @@
 # Lines starting with # are ignored. A photo with no line just uses its file name.
 # ---------------------------------------------------------------
 
-Concert/IMG_2911.jpg | | | date: | tags:
-Concert/IMG_2912.jpg | | | date: | tags:
-Concert/IMG_2913.jpg | | | date: | tags:
-Concert/IMG_2914.jpg | | | date: | tags:
-Concert/IMG_2915.jpg | | | date: | tags:
-# ---------------------------------------------------------------
-# Info for your photos. One line per photo, columns split by "|".
-#
-#   path (inside /photos) | title | location | extras...
-#
-# Extras are optional and can come in any order:
-#   date: 14 Nov 2025
-#   tags: live, crowd, night
-#   camera: Sony A7 V
-#   lens: 35mm f/1.4
-#   ...anything else is the description.
-#
-# Example:
-#   Concert/Rolling Loud/IMG_0001.jpg | Red Jacket | Zurich | date: 14 Nov 2025 | tags: live, crowd | The first night of the tour. | camera: Sony A7 V
-#
-# Lines starting with # are ignored. A photo with no line just uses its file name.
-# ---------------------------------------------------------------
-
-Concert/IMG_2911.jpg | Josh (Twenty One Pilots) | Rock Werchter | date: 4 July
-Concert/IMG_2912.jpg | Kany West - Bully World Tour | Arnhem, Nederlands | date: 6 June
-Concert/IMG_2913.jpg | J Balvin | Les Ardentes - Liege, Belgium
+Concert/IMG_2911.jpg | Josh (Twenty One Pilots) | Rock Werchter, Leuven, Belgium | date: 4 July
