@@ -30,9 +30,12 @@
   @media print { html.protect body { display: none !important; } }
 
   /* CUSTOM CURSOR */
-  #cursor { position: fixed; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #000;
+  /* two cheap blend layers (no backdrop-filter): the first greys what is under the dot, the second inverts it -> black & white inversion */
+  #cursor, #cursor2 { position: fixed; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%;
             pointer-events: none; z-index: 100; opacity: 0; transition: opacity .3s; will-change: transform; }
-  #cursor.on { opacity: 1; }
+  #cursor { background: #808080; mix-blend-mode: saturation; }
+  #cursor2 { background: #fff; mix-blend-mode: difference; z-index: 101; }
+  #cursor.on, #cursor2.on { opacity: 1; }
   html.custom-cursor, html.custom-cursor * { cursor: none !important; }
 
   /* NAV */
@@ -185,7 +188,7 @@
 </head>
 <body>
 
-<div id="cursor"></div>
+<div id="cursor"></div><div id="cursor2"></div>
 <div id="peek"><img alt=""></div>
 
 <nav>
@@ -623,20 +626,20 @@ if (!canHover && window.DeviceOrientationEvent) {
 }
 
 /* ---------- custom round cursor (inverts what's under it) ---------- */
-const dot = document.getElementById("cursor");
+const dot = document.getElementById("cursor"), dot2 = document.getElementById("cursor2");
 if (CONFIG.customCursor && canHover) {
   document.documentElement.classList.add("custom-cursor");
   let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, s = 1, ts = 1;
   window.addEventListener("pointermove", e => {
-    tx = e.clientX; ty = e.clientY; dot.classList.add("on");
+    tx = e.clientX; ty = e.clientY; dot.classList.add("on"); dot2.classList.add("on");
     const hov = !!(e.target.closest && e.target.closest("a, button, figure, .row"));
     ts = hov ? 3.2 : 1;
   });
   window.addEventListener("pointerdown", () => { ts = Math.max(.6, ts * .75); });
-  document.documentElement.addEventListener("mouseleave", () => dot.classList.remove("on"));
+  document.documentElement.addEventListener("mouseleave", () => { dot.classList.remove("on"); dot2.classList.remove("on"); });
   (function loop() {
     x += (tx - x) * .6; y += (ty - y) * .6; s += (ts - s) * .25;
-    dot.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${s})`;
+    dot.style.transform = dot2.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${s})`;
     requestAnimationFrame(loop);
   })();
 }
