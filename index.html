@@ -45,6 +45,7 @@
   /* PAGE TRANSITION: two panels of the folder's colour close from top and bottom to the middle (name appears), then open again from the middle */
   #wipe { position: fixed; inset: 0; z-index: 70; visibility: hidden; pointer-events: none; overflow: hidden; }
   #wipe.on { visibility: visible; pointer-events: auto; }
+  #wipe:not(.on) i, #wipe:not(.on) span { transition: none; }   /* resting state: reset instantly so nothing flashes on the next click */
   #wipe i { position: absolute; left: 0; right: 0; height: 50.2%; background: var(--wc, #9b9b9b); transition: transform .55s cubic-bezier(.76, 0, .24, 1); will-change: transform; }
   #wipe i.t { top: 0; height: calc(var(--cy, 50%) + 1px); transform-origin: 50% 100%; transform: scaleY(0); }
   #wipe i.b { bottom: 0; height: auto; top: calc(var(--cy, 50%) - 1px); transform-origin: 50% 0; transform: scaleY(0); }
