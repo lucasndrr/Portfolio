@@ -696,8 +696,10 @@ function setupTimeline(photos) {
           f = i + Math.max(0, Math.min(1, (ref - r.top) / r.height)) * (j - i); break;
         }
       }
-      const maxS = document.documentElement.scrollHeight - innerHeight, left = maxS - scrollY;
-      if (left < 400) f += (n - 1 - f) * (1 - Math.max(0, left) / 400);         // glide to the end of the line when reaching the bottom
+      const left = gal.getBoundingClientRect().bottom - innerHeight;
+      if (left < 400) f += (n - 1 - f) * (1 - Math.max(0, left) / 400);         // glide to the end of the line when reaching the last photos
+      const ft = document.querySelector("footer"), lift = ft ? Math.max(0, (innerHeight - 90) - (ft.getBoundingClientRect().top - 30)) : 0;
+      tl.style.transform = lift ? `translateY(${-lift}px)` : "";                // the line stops above the footer and scrolls away with the page
       setHandle(Math.max(0, Math.min(n - 1, f)));
     });
   };
