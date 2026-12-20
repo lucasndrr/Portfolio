@@ -214,6 +214,20 @@ function upChips() {
 }
 document.querySelector('#upMeta [data-k="tags"]').addEventListener("input", upChips);
 $("#upAlso").addEventListener("change", () => $("#upAlso").parentElement.classList.toggle("moving", !!$("#upAlso").value));
+async function shrinkLogo(fl) {                                // cut the empty transparent edges and make it at most 600px: loads fast on phones
+  if (/svg/i.test(fl.type)) return fl;
+  try {
+    const url = URL.createObjectURL(fl), im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext("2d"); x.drawImage(im, 0, 0); URL.revokeObjectURL(url);
+    const d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) if (d[(y * c.width + xx) * 4 + 3] > 8) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) { x0 = 0; y0 = 0; x1 = c.width - 1; y1 = c.height - 1; }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(1, 600 / Math.max(w, h)), o = document.createElement("canvas");
+    o.width = Math.round(w * k); o.height = Math.round(h * k); o.getContext("2d").drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    return await new Promise(ok => o.toBlob(b => ok(b || fl), "image/png"));
+  } catch (e) { return fl; }
+}
 function logoPicker(box, get, set) {                          // Logo: none / one already uploaded / upload a new one (goes to photos/logos/)
   const sel = box.querySelector("select"), file = box.querySelector("input[type=file]"), cur = get() || "";
   const list = logos.slice(); if (cur && !list.includes(cur)) list.push(cur);
@@ -224,11 +238,11 @@ function logoPicker(box, get, set) {                          // Logo: none / on
     const fl = file.files[0]; if (!fl) return;
     const tok = $("#token").value.trim();
     if (!tok) { status("Uploading a logo needs the key at the bottom of the page.", true); file.value = ""; return; }
-    let name = fl.name.replace(/[\/\\|#?%"<>:*]+/g, "-"), path = "logos/" + name, n = 2;
+    let name = fl.name.replace(/[\/\\|#?%"<>:*]+/g, "-").replace(/\.(webp|jpe?g)$/i, ".png"), path = "logos/" + name, n = 2;
     while (shaOf[FOLDER + "/" + path]) path = "logos/" + name.replace(/(\.[a-z0-9]+)?$/i, x => "-" + n + x), n++;
     status("Uploading logo…");
     try {
-      const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${FOLDER}/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "PUT", headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" }, body: JSON.stringify({ message: "Add logo " + name, content: await b64(fl), branch: BRANCH }) });
+      const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${FOLDER}/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "PUT", headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" }, body: JSON.stringify({ message: "Add logo " + name, content: await b64(await shrinkLogo(fl)), branch: BRANCH }) });
       if (!r.ok) throw new Error(r.status);
       const j = await r.json(); shaOf[FOLDER + "/" + path] = j.content && j.content.sha || "x"; logos.push(path); logos.sort();
       set(path); file.value = ""; const inCard = !!box.closest(".card"); render();
