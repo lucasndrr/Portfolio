@@ -147,8 +147,11 @@
 
   /* GALLERY */
   .gallery-head { max-width: none; margin: 0; padding: 130px var(--gap) 24px; }
-  .gallery-head a { color: var(--accent-t); font-size: .85rem; letter-spacing: .15em; text-transform: uppercase; }
-  .gallery-head h2 { margin: 10px 0 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 7vw, 5rem); }
+  .gallery-head a.back { display: inline-flex; align-items: center; gap: 10px; padding: 11px 18px 11px 14px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; color: var(--text); font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; transition: background .25s, color .25s, border-color .25s; }
+  .gallery-head a.back span { font-size: 1.05rem; line-height: 1; transition: transform .25s; }
+  .gallery-head a.back:hover { background: var(--accent); border-color: var(--accent); color: #000; }
+  .gallery-head a.back:hover span { transform: translateX(-4px); }
+  .gallery-head h2 { margin: 26px 0 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 7vw, 5rem); }
   .gallery-head p { color: var(--muted); margin: 6px 0 0; }
   /* EVENT FOLDERS inside a collection (logo tile -> that event's photos) */
   .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--gap); padding: 0 var(--gap) 36px; }
@@ -557,13 +560,13 @@ function galleryView(key, evKey) {
   const isAll = key === "all";
   const col = isAll ? null : collections[key];
   if (!isAll && !col) { location.hash = "#/"; return; }
-  let c, back = { href: "#/", text: "← Collections" }, tiles = "", sub = "";
+  let c, back = { href: "#/", text: "Back" }, tiles = "", sub = "";
   if (isAll) c = { label: CONFIG.allLabel, desc: "", photos: allPhotos };
   else if (evKey) {
     const ev = col.events[evKey];
     if (!ev) { location.hash = "#/" + enc(key); return; }
     c = { label: ev.label, desc: "", photos: ev.photos };
-    back = { href: "#/" + enc(key), text: "← " + col.label };
+    back = { href: "#/" + enc(key), text: "Back to " + col.label };
   } else if (Object.keys(col.events).length) {
     const yr = e => { const m = e.key.match(/(19|20)\d{2}/); return m ? +m[0] : null; };   // year found in the folder name
     const evs = Object.values(col.events).sort((a, b) => {
@@ -583,7 +586,7 @@ function galleryView(key, evKey) {
     c = { ...c, photos: [...c.photos].sort((a, b) => (a.ts && b.ts) ? b.ts - a.ts : (a.ts ? -1 : b.ts ? 1 : 0)) };
   }
   app.innerHTML = `
-    <div class="gallery-head"><a href="${back.href}">${esc(back.text)}</a><h2>${esc(c.label)}</h2>
+    <div class="gallery-head"><a class="back" href="${back.href}"><span>←</span>${esc(back.text)}</a><h2>${esc(c.label)}</h2>
       <p>${esc(c.desc || sub || (c.photos.length + " photos"))}</p></div>
     ${tiles}
     ${c.photos.length ? `<main class="gallery">${c.photos.map((p, i) => `
