@@ -62,7 +62,6 @@
               -webkit-mask: url(logo-ln.png) center / contain no-repeat; mask: url(logo-ln.png) center / contain no-repeat;
               -webkit-backdrop-filter: grayscale(1) contrast(60) invert(1); backdrop-filter: grayscale(1) contrast(60) invert(1); background: rgba(128,128,128,.01); }
   @media (max-width: 520px) { #logo { top: 14px; left: 14px; } }
-  nav .logo { font-family: var(--display); font-size: 1.45rem; color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,.35); }
   nav .links { display: flex; gap: 6px; }
   nav .links a, #menuBtn { background: rgba(10,10,12,.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff;
                            padding: 5px 10px; font-size: .74rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; border-radius: 2px; transition: background .25s; }
@@ -276,8 +275,9 @@ const CONFIG = {
   allDesc: "Every photo, in one place.",
   looseLabel: "Highlights",   // name for photos placed directly in /photos
 
-  // Hero: upload photos/hero.jpg (full photo) and photos/hero-cutout.png (subject only, transparent).
-  // The text moves BEHIND the subject. Both are picked up automatically.
+  // Header: every photo in photos/hero/ is a candidate, one is picked at random on each load (never the same twice in a row).
+  // For the depth effect add "<name>-cutout.png" (subject only, transparent) next to "<name>.jpg": the banner text then moves BEHIND the subject.
+  // (photos/hero.jpg + photos/hero-cutout.png still work too.) The two options below force one fixed header instead.
   heroImage: "",              // optional override, e.g. "photos/concert/01-crowd.jpg"
   heroCutout: "",             // optional override, transparent PNG of the subject
   intro: "Write one or two sentences about you and your work here.",
@@ -308,7 +308,6 @@ const CONFIG = {
   // Look
   background: "#0b0b0c", textColor: "#f4f1ec",
   accent: "#1b35ff",          // deep electric blue (also used for the footer background)
-  subAccent: "#c6ff00",       // default accent + footer colour inside a collection / Work page
   subColors: {                // a colour per collection (folder name in lowercase)
     "concert":    "#7bff00",    // neon green
     "landscape":  "#ff3cac",    // neon cool pink
@@ -322,7 +321,7 @@ const CONFIG = {
   gap: 14, roundedCorners: 0,                     // 0 = square photo corners
   showCaptions: true,
   protectPhotos: true,        // no right-click / drag / long-press save, hides photos on screenshot attempts and when you leave the tab
-  customCursor: true          // round inverting cursor (mouse devices only)
+  customCursor: true          // round black & white inversion cursor (mouse devices only)
 };
 /* ======================================================== */
 
