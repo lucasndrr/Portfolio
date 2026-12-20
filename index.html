@@ -150,7 +150,11 @@
   #lightbox .panel .count { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   #lightbox .panel h3 { font-family: var(--display); font-weight: 400; font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.05; margin: 0; }
   #lightbox .panel .loc { font-size: .85rem; color: var(--accent-t); }
-  #lightbox .panel .loc:empty, #lightbox .panel .desc:empty { display: none; }
+  #lightbox .panel .date { font-size: .85rem; color: var(--text); letter-spacing: .04em; }
+  #lightbox .panel .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  #lightbox .panel .tags span { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; padding: 4px 9px; border: 1px solid rgba(255,255,255,.28); color: var(--text); }
+  #lightbox .panel .gear { font-size: .78rem; color: var(--muted); letter-spacing: .04em; }
+  #lightbox .panel :is(.loc, .date, .tags, .gear, .desc):empty { display: none; }
   #lightbox .panel .desc { color: var(--muted); font-size: .98rem; line-height: 1.6; white-space: pre-line; }
   #lightbox .panel .coll { margin-top: auto; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   #lightbox button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.6rem; cursor: pointer; padding: 18px; opacity: .7; z-index: 2; }
@@ -210,7 +214,7 @@
   <button id="close">×</button>
   <div class="stage"><button id="prev">‹</button><img alt=""><button id="next">›</button></div>
   <aside class="panel">
-    <div class="count"></div><h3 class="t"></h3><div class="loc"></div><div class="desc"></div><div class="coll"></div>
+    <div class="count"></div><h3 class="t"></h3><div class="loc"></div><div class="date"></div><div class="tags"></div><div class="desc"></div><div class="gear"></div><div class="coll"></div>
   </aside>
 </div>
 
@@ -333,8 +337,18 @@ async function loadInfo() {
     (await r.text()).split(/\r?\n/).forEach(line => {
       if (!line.trim() || line.trim().startsWith("#")) return;
       const parts = line.split("|").map(s => s.trim());
-      const [file, t, l] = parts, d = parts.slice(3).join(" | ");
-      if (file) map[file.toLowerCase()] = { title: t || "", location: l || "", desc: d || "" };
+      const [file, t, l] = parts;
+      const m = { title: t || "", location: l || "", desc: "", date: "", tags: [], camera: "", lens: "" };
+      const desc = [];
+      parts.slice(3).forEach(x => {                       // optional columns:  date: ...  tags: a, b  camera: ...  lens: ...  (anything else = description)
+        const k = x.match(/^(date|tags|camera|lens)\s*:\s*(.*)$/i);
+        if (!k) { if (x) desc.push(x); return; }
+        const key = k[1].toLowerCase();
+        if (key === "tags") m.tags = k[2].split(/[,;]+/).map(v => v.trim().replace(/^#/, "")).filter(Boolean);
+        else m[key] = k[2].trim();
+      });
+      m.desc = desc.join(" | ");
+      if (file) map[file.toLowerCase()] = m;
     });
     return map;
   } catch (e) { return {}; }
@@ -369,7 +383,7 @@ async function init() {
       const ev = evName ? (col.events[evName] = col.events[evName] || { key: evName, label: evName.replace(/^\d{1,2}[-_ ]+/, "").replace(/[-_]+/g, " ").trim(), logo: "", photos: [] }) : null;
       if (isLogo) { ev.logo = f.path; return; }
       const meta = info[rel.join("/").toLowerCase()] || {};
-      const p = { path: f.path, name: meta.title || pretty(fname), location: meta.location || "", desc: meta.desc || "", cat: key, ev: evName };
+      const p = { path: f.path, name: meta.title || pretty(fname), location: meta.location || "", desc: meta.desc || "", date: meta.date || "", tags: meta.tags || [], camera: meta.camera || "", lens: meta.lens || "", cat: key, ev: evName };
       col.photos.push(p);
       if (ev) ev.photos.push(p);
       allPhotos.push(p);
@@ -462,7 +476,7 @@ function galleryView(key, evKey) {
     ${tiles}
     ${c.photos.length ? `<main class="gallery">${c.photos.map((p, i) => `
       <figure data-i="${i}"><img src="${src(p.path)}" alt="${esc(p.name)}">
-      ${CONFIG.showCaptions && (p.name || p.location) ? `<figcaption><b>${esc(p.name)}</b>${p.location ? `<span>📍 ${esc(p.location)}</span>` : ""}</figcaption>` : ""}</figure>${i % 2 ? '<i class="brk"></i>' : ""}`).join("")}</main>` : ""}`;
+      ${CONFIG.showCaptions && (p.name || p.location || p.date) ? `<figcaption><b>${esc(p.name)}</b>${p.location || p.date ? `<span>${esc([p.location ? "📍 " + p.location : "", p.date].filter(Boolean).join("  ·  "))}</span>` : ""}</figcaption>` : ""}</figure>${i % 2 ? '<i class="brk"></i>' : ""}`).join("")}</main>` : ""}`;
   app.querySelectorAll(".gallery img").forEach(img => {
     const done = () => {                                   // each photo tells its row its real shape
       if (img.naturalWidth) img.parentElement.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(4));
@@ -655,6 +669,9 @@ function show(i) {
   lb.querySelector(".count").textContent = String(cur + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
   lb.querySelector(".t").textContent = p.name;
   lb.querySelector(".loc").textContent = p.location ? "📍 " + p.location : "";
+  lb.querySelector(".date").textContent = p.date ? "🗓 " + p.date : "";
+  lb.querySelector(".tags").innerHTML = p.tags.map(t => `<span>${esc(t)}</span>`).join("");
+  lb.querySelector(".gear").textContent = [p.camera, p.lens].filter(Boolean).join("  ·  ");
   lb.querySelector(".desc").textContent = p.desc || "";
   const evl = c && p.ev && c.events[p.ev];
   lb.querySelector(".coll").textContent = c ? c.label + (evl ? " · " + evl.label : "") : "";
