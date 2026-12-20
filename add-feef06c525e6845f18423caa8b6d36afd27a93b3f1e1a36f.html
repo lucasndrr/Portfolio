@@ -64,6 +64,8 @@
   .up .meta { display: grid; gap: 6px; }
   .up .meta > b { font-size: .72rem; opacity: .7; margin-top: 4px; }
   .up details { color: var(--muted); }
+  .lgup { position: relative; overflow: hidden; font-size: .72rem !important; letter-spacing: .08em; text-transform: uppercase; opacity: 1 !important; padding: 7px 10px; border-radius: 6px; border: 1px dashed rgba(255,255,255,.35); cursor: pointer; }
+  .lgup input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }   /* tapping the label opens the picker (works on iPhone) */
   .mv label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 </style>
 </head>
@@ -88,7 +90,7 @@
     <div class="row2"><input data-k="date" placeholder="Date (14 Nov 2025)" autocomplete="off"><input data-k="tags" placeholder="Tags: live, crowd" autocomplete="off"></div>
     <div class="chips" id="upChips"></div>
     <div class="mv also"><label>Also show in</label><select id="upAlso"></select></div>
-    <div class="mv lg" id="upLogo"><label>Logo</label><select></select><input type="file" accept="image/png,image/svg+xml,image/webp" style="display:none"></div>
+    <div class="mv lg" id="upLogo"><label>Logo</label><select></select><label class="lgup">Upload logo<input type="file" accept="image/png,image/svg+xml,image/webp"></label></div>
     <details><summary>More (description, camera, lens)</summary><div class="inner">
       <textarea data-k="desc" placeholder="Description"></textarea>
       <div class="row2"><input data-k="camera" placeholder="Camera" autocomplete="off"><input data-k="lens" placeholder="Lens" autocomplete="off"></div></div></details>
@@ -215,9 +217,9 @@ $("#upAlso").addEventListener("change", () => $("#upAlso").parentElement.classLi
 function logoPicker(box, get, set) {                          // Logo: none / one already uploaded / upload a new one (goes to photos/logos/)
   const sel = box.querySelector("select"), file = box.querySelector("input[type=file]"), cur = get() || "";
   const list = logos.slice(); if (cur && !list.includes(cur)) list.push(cur);
-  sel.innerHTML = `<option value="">No logo</option>` + list.map(l => `<option value="${esc(l)}">${esc(l.replace(/^logos\//, "").replace(/\.[a-z]+$/i, ""))}</option>`).join("") + `<option value="__up">Upload a logo…</option>`;
+  sel.innerHTML = `<option value="">No logo</option>` + list.map(l => `<option value="${esc(l)}">${esc(l.replace(/^logos\//, "").replace(/\.[a-z]+$/i, ""))}</option>`).join("") ;
   sel.value = cur; box.classList.toggle("moving", !!cur);
-  sel.onchange = () => { if (sel.value === "__up") { sel.value = get() || ""; file.click(); return; } set(sel.value); box.classList.toggle("moving", !!sel.value); };
+  sel.onchange = () => { set(sel.value); box.classList.toggle("moving", !!sel.value); };
   file.onchange = async () => {
     const fl = file.files[0]; if (!fl) return;
     const tok = $("#token").value.trim();
@@ -229,8 +231,9 @@ function logoPicker(box, get, set) {                          // Logo: none / on
       const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${FOLDER}/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "PUT", headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" }, body: JSON.stringify({ message: "Add logo " + name, content: await b64(fl), branch: BRANCH }) });
       if (!r.ok) throw new Error(r.status);
       const j = await r.json(); shaOf[FOLDER + "/" + path] = j.content && j.content.sha || "x"; logos.push(path); logos.sort();
-      set(path); file.value = ""; render();
-      status("Logo uploaded ✓ Now tap Save to GitHub to attach it to the photo.");
+      set(path); file.value = ""; const inCard = !!box.closest(".card"); render();
+      if (inCard) $("#save").click();                          // attach it to the photo right away
+      else status("Logo uploaded ✓ It will be added to the photos you upload.");
     } catch (e) { file.value = ""; status("Couldn't upload the logo (" + e.message + "). Check your key.", true); }
   };
 }
@@ -335,7 +338,7 @@ function render() {
         <div class="chips"></div><button type="button" class="same">Same as previous photo</button>
         <div class="mv"><label>Move to</label><select></select><input placeholder="New folder name" style="display:none"></div>
         <div class="mv also"><label>Also show in</label><select></select></div>
-        <div class="mv lg"><label>Logo</label><select></select><input type="file" accept="image/png,image/svg+xml,image/webp" style="display:none"></div>
+        <div class="mv lg"><label>Logo</label><select></select><label class="lgup">Upload logo<input type="file" accept="image/png,image/svg+xml,image/webp"></label></div>
         <button type="button" class="del">Delete photo</button></div>
         <details><summary>More (description, camera, lens)</summary><div class="inner">
         <textarea data-k="desc" placeholder="Description"></textarea>
