@@ -88,6 +88,7 @@
     <div class="row2"><input data-k="date" placeholder="Date (14 Nov 2025)" autocomplete="off"><input data-k="tags" placeholder="Tags: live, crowd" autocomplete="off"></div>
     <div class="chips" id="upChips"></div>
     <div class="mv also"><label>Also show in</label><select id="upAlso"></select></div>
+    <div class="mv lg" id="upLogo"><label>Logo</label><select></select><input type="file" accept="image/png,image/svg+xml,image/webp" style="display:none"></div>
     <details><summary>More (description, camera, lens)</summary><div class="inner">
       <textarea data-k="desc" placeholder="Description"></textarea>
       <div class="row2"><input data-k="camera" placeholder="Camera" autocomplete="off"><input data-k="lens" placeholder="Lens" autocomplete="off"></div></div></details>
@@ -121,11 +122,11 @@
 const USER = "lucasndrr", REPO = "Portfolio", BRANCH = "main", FOLDER = "photos";
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
-let header = [], data = {}, order = [], extraLines = [], dirs = [], shaOf = {}, moves = {};   // data[path] = {title,location,date,tags,desc,camera,lens}
+let header = [], data = {}, order = [], extraLines = [], dirs = [], shaOf = {}, moves = {}, logos = [];   // data[path] = {title,location,date,tags,desc,camera,lens}
 const infoPath = FOLDER + "/info.txt";
 $("#edit").href = `https://github.com/${USER}/${REPO}/edit/${BRANCH}/${infoPath}`;
 
-const skip = p => /^photos\/hero(-cutout)?\.[a-z]+$/i.test(p) || /^photos\/hero\//i.test(p) || /\/logo\.[a-z]+$/i.test(p) || /placeholder\.[a-z]+$/i.test(p);
+const skip = p => /^photos\/hero(-cutout)?\.[a-z]+$/i.test(p) || /^photos\/(hero|logos)\//i.test(p) || /\/logo\.[a-z]+$/i.test(p) || /placeholder\.[a-z]+$/i.test(p);
 
 function parse(text) {
   header = []; extraLines = []; const keep = {};
@@ -137,7 +138,7 @@ function parse(text) {
     const parts = line.split("|").map(s => s.trim());
     const m = { title: parts[1] || "", location: parts[2] || "", date: "", tags: "", camera: "", lens: "", desc: "", also: "" };
     const d = [];
-    parts.slice(3).forEach(x => { const k = x.match(/^(date|tags|camera|lens|also)\s*:\s*(.*)$/i); if (k) m[k[1].toLowerCase()] = k[2].trim(); else if (x) d.push(x); });
+    parts.slice(3).forEach(x => { const k = x.match(/^(date|tags|camera|lens|also|logo)\s*:\s*(.*)$/i); if (k) m[k[1].toLowerCase()] = k[2].trim(); else if (x) d.push(x); });
     m.desc = d.join(" | ");
     keep[parts[0]] = m;
   });
@@ -151,7 +152,7 @@ function build() {
   order.forEach(p => {
     const rel = p.slice(FOLDER.length + 1), m = data[rel] || {};
     seen.add(rel);
-    const has = m.title || m.location || m.date || m.tags || m.desc || m.camera || m.lens || m.also;
+    const has = m.title || m.location || m.date || m.tags || m.desc || m.camera || m.lens || m.also || m.logo;
     if (!has) return;
     const cols = [rel, m.title || "", m.location || ""];
     if (m.date) cols.push("date: " + m.date);
@@ -159,6 +160,7 @@ function build() {
     if (m.camera) cols.push("camera: " + m.camera);
     if (m.lens) cols.push("lens: " + m.lens);
     if (m.also) cols.push("also: " + m.also);
+    if (m.logo) cols.push("logo: " + m.logo);
     if (m.desc) cols.push(m.desc.replace(/\|/g, "/").replace(/\s*\n\s*/g, " "));
     lines.push(cols.join(" | "));
   });
@@ -199,7 +201,8 @@ const splitTags = t => (t || "").split(",").map(x => x.trim()).filter(Boolean);
 const mergeTags = (a, b) => { const out = splitTags(a); splitTags(b).forEach(t => { if (!out.some(x => x.toLowerCase() === t.toLowerCase())) out.push(t); }); return out.join(", "); };
 const allTags = () => { const seen = {}, out = []; Object.values(data).forEach(m => splitTags(m.tags).forEach(t => { if (!seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; out.push(t); } })); return out.sort((a, b) => a.localeCompare(b)); };
 function fillLocs() { const set = new Set(); Object.values(data).forEach(m => m.location && set.add(m.location)); $("#locs").innerHTML = [...set].map(l => `<option value="${l.replace(/"/g, "&quot;")}">`).join(""); }
-const upMeta = () => { const m = { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "", also: $("#upAlso").value }; document.querySelectorAll("#upMeta [data-k]").forEach(i => m[i.dataset.k] = i.value.trim()); return m; };
+let upLogoVal = "";
+const upMeta = () => { const m = { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "", also: $("#upAlso").value, logo: upLogoVal }; document.querySelectorAll("#upMeta [data-k]").forEach(i => m[i.dataset.k] = i.value.trim()); return m; };
 function upChips() {
   const box = $("#upChips"), tagIn = document.querySelector('#upMeta [data-k="tags"]'), mine = splitTags(tagIn.value).map(t => t.toLowerCase());
   box.innerHTML = "";
@@ -209,6 +212,28 @@ function upChips() {
 }
 document.querySelector('#upMeta [data-k="tags"]').addEventListener("input", upChips);
 $("#upAlso").addEventListener("change", () => $("#upAlso").parentElement.classList.toggle("moving", !!$("#upAlso").value));
+function logoPicker(box, get, set) {                          // Logo: none / one already uploaded / upload a new one (goes to photos/logos/)
+  const sel = box.querySelector("select"), file = box.querySelector("input[type=file]"), cur = get() || "";
+  const list = logos.slice(); if (cur && !list.includes(cur)) list.push(cur);
+  sel.innerHTML = `<option value="">No logo</option>` + list.map(l => `<option value="${esc(l)}">${esc(l.replace(/^logos\//, "").replace(/\.[a-z]+$/i, ""))}</option>`).join("") + `<option value="__up">Upload a logo…</option>`;
+  sel.value = cur; box.classList.toggle("moving", !!cur);
+  sel.onchange = () => { if (sel.value === "__up") { sel.value = get() || ""; file.click(); return; } set(sel.value); box.classList.toggle("moving", !!sel.value); };
+  file.onchange = async () => {
+    const fl = file.files[0]; if (!fl) return;
+    const tok = $("#token").value.trim();
+    if (!tok) { status("Uploading a logo needs the key at the bottom of the page.", true); file.value = ""; return; }
+    let name = fl.name.replace(/[\/\\|#?%"<>:*]+/g, "-"), path = "logos/" + name, n = 2;
+    while (shaOf[FOLDER + "/" + path]) path = "logos/" + name.replace(/(\.[a-z0-9]+)?$/i, x => "-" + n + x), n++;
+    status("Uploading logo…");
+    try {
+      const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${FOLDER}/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "PUT", headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" }, body: JSON.stringify({ message: "Add logo " + name, content: await b64(fl), branch: BRANCH }) });
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json(); shaOf[FOLDER + "/" + path] = j.content && j.content.sha || "x"; logos.push(path); logos.sort();
+      set(path); file.value = ""; render();
+      status("Logo uploaded ✓ Now tap Save to GitHub to attach it to the photo.");
+    } catch (e) { file.value = ""; status("Couldn't upload the logo (" + e.message + "). Check your key.", true); }
+  };
+}
 async function delPhoto(rel) {
   const tok = $("#token").value.trim();
   if (!tok) { status("Deleting needs the key at the bottom of the page.", true); return; }
@@ -233,7 +258,7 @@ function upDirs() {
   const al = $("#upAlso"), keepA = al.value;
   al.innerHTML = `<option value="">Only its own folder</option>` + dirs.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
   if ([...al.options].some(o => o.value === keepA)) al.value = keepA;
-  upChips();
+  upChips(); logoPicker($("#upLogo"), () => upLogoVal, v => { upLogoVal = v; });
   const sel = $("#upDir"), keep = sel.value;
   sel.innerHTML = `<option value="">photos (loose)</option>` + dirs.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("") + `<option value="__new">New folder…</option>`;
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
@@ -275,7 +300,7 @@ $("#upGo").addEventListener("click", async () => {
     added.forEach(([p, sha]) => { shaOf[p] = sha; }); saveDraft();
     if (dir) dir.split("/").forEach((_, i, a) => { const d = a.slice(0, i + 1).join("/"); if (!dirs.includes(d)) dirs.push(d); });
     dirs.sort((a, b) => a.localeCompare(b)); order.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-    $("#upFiles").value = ""; $("#upNew").value = ""; document.querySelectorAll("#upMeta [data-k]").forEach(i => i.value = ""); $("#upAlso").value = ""; $("#upAlso").parentElement.classList.remove("moving"); upDirs(); $("#upDir").value = dir; $("#upNew").style.display = "none"; render();
+    $("#upFiles").value = ""; $("#upNew").value = ""; document.querySelectorAll("#upMeta [data-k]").forEach(i => i.value = ""); $("#upAlso").value = ""; $("#upAlso").parentElement.classList.remove("moving"); upLogoVal = ""; upDirs(); $("#upDir").value = dir; $("#upNew").style.display = "none"; render();
     const first = [...document.querySelectorAll(".card small")].find(x => FOLDER + "/" + x.textContent === added[0][0]); if (first) first.closest(".card").scrollIntoView({ block: "center" });
     status(`Uploaded ${files.length} photo${files.length > 1 ? "s" : ""} with their info ✓ Your site updates in about a minute.`);
   } catch (e) { if (bakData) { data = bakData; order = bakOrder; } status("Couldn't upload (" + e.message + "). Check your key (Contents: Read and write) and try again.", true); }
@@ -310,6 +335,7 @@ function render() {
         <div class="chips"></div><button type="button" class="same">Same as previous photo</button>
         <div class="mv"><label>Move to</label><select></select><input placeholder="New folder name" style="display:none"></div>
         <div class="mv also"><label>Also show in</label><select></select></div>
+        <div class="mv lg"><label>Logo</label><select></select><input type="file" accept="image/png,image/svg+xml,image/webp" style="display:none"></div>
         <button type="button" class="del">Delete photo</button></div>
         <details><summary>More (description, camera, lens)</summary><div class="inner">
         <textarea data-k="desc" placeholder="Description"></textarea>
@@ -343,6 +369,7 @@ function render() {
       als.value = alsoOpts.find(d => d.toLowerCase() === (m.also || "").toLowerCase()) || "";
       const alsoUpd = () => als.parentElement.classList.toggle("moving", !!m.also);
       als.onchange = () => { m.also = als.value; alsoUpd(); saveDraft(); status(); }; alsoUpd();
+      logoPicker(c.querySelector(".lg"), () => m.logo, v => { m.logo = v; saveDraft(); status(); });
       c.querySelector(".del").onclick = () => delPhoto(rel);
       if (m.desc || m.camera || m.lens) c.querySelector("details").open = true;
       grid.appendChild(c);
@@ -362,7 +389,8 @@ async function load() {
   try {
     const t = await (await fetch(`https://api.github.com/repos/${USER}/${REPO}/git/trees/${BRANCH}?recursive=1`, { cache: "no-store" })).json();
     shaOf = {}; t.tree.forEach(f => { if (f.type === "blob") shaOf[f.path] = f.sha; });
-    dirs = t.tree.filter(f => f.type === "tree" && f.path.startsWith(FOLDER + "/") && !/^photos\/hero(\/|$)/i.test(f.path)).map(f => f.path.slice(FOLDER.length + 1)).sort((a, b) => a.localeCompare(b));
+    logos = t.tree.filter(f => f.type === "blob" && /^photos\/logos\/[^/]+\.(png|svg|webp|jpe?g)$/i.test(f.path)).map(f => f.path.slice(FOLDER.length + 1)).sort();
+    dirs = t.tree.filter(f => f.type === "tree" && f.path.startsWith(FOLDER + "/") && !/^photos\/(hero|logos)(\/|$)/i.test(f.path)).map(f => f.path.slice(FOLDER.length + 1)).sort((a, b) => a.localeCompare(b));
     order = t.tree.filter(f => f.type === "blob" && f.path.startsWith(FOLDER + "/") && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.path) && !skip(f.path))
                   .map(f => f.path).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     let text = ""; try { const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${infoPath}?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}
@@ -372,7 +400,7 @@ async function load() {
     Object.keys(keep).forEach(k => { const real = lower[k.toLowerCase()]; if (real) data[real] = keep[k]; else extraLines.push(text.split(/\r?\n/).find(l => l.split("|")[0].trim() === k)); });
     let draft = {}; try { draft = JSON.parse(localStorage.getItem(DRAFT) || "{}"); } catch (e) {}
     Object.keys(draft).forEach(rel => { if (!lower[rel.toLowerCase()]) return; const real = lower[rel.toLowerCase()], d = draft[rel], m = data[real] = data[real] || { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "", also: "" };
-      ["title", "location", "date", "tags", "camera", "lens", "desc", "also"].forEach(k => { if (!m[k] && d[k]) m[k] = d[k]; }); });   // fill only what GitHub doesn't have yet
+      ["title", "location", "date", "tags", "camera", "lens", "desc", "also", "logo"].forEach(k => { if (!m[k] && d[k]) m[k] = d[k]; }); });   // fill only what GitHub doesn't have yet
     if (!header.length) header = ["# One line per photo: path | title | location | date: … | tags: … | description"];
     render();
   } catch (e) { $("#list").textContent = "Couldn't load your photos. Check your connection and reload."; status("Load failed", true); }

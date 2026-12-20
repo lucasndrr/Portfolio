@@ -155,8 +155,8 @@
 
   /* GALLERY */
   .gallery-head { max-width: none; margin: 0; padding: 130px var(--gap) 24px; }
-  .gallery-head a.back { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px 12px 16px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; color: var(--text); font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; transition: background .25s, color .25s, border-color .25s; }
-  .gallery-head a.back svg { flex: none; display: block; }
+  .gallery-head a.back { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font: 600 .72rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; transition: background .2s, color .2s; }   /* same look as Home / Full screen in photo view */
+  .gallery-head a.back svg { flex: none; display: block; width: 13px; height: 13px; }
   .gallery-head a.back:hover { background: var(--accent); border-color: var(--accent); color: #000; }
   .gallery-head h2 { margin: 26px 0 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 7vw, 5rem); }
   .gallery-head p { color: var(--muted); margin: 6px 0 0; }
@@ -237,6 +237,10 @@
   #lightbox .panel .gear { font-size: .92rem; color: var(--muted); letter-spacing: .04em; }
   #lightbox .panel :is(.loc, .date, .tags, .gear, .desc):empty { display: none; }
   #lightbox .panel .desc { color: var(--muted); font-size: 1.1rem; line-height: 1.6; white-space: pre-line; }
+  /* optional logo for a photo (logo: … in info.txt): shown in the text colour, with a safe zone so text never runs under it */
+  #lightbox .panel .plogo { display: none; width: 150px; max-height: 110px; object-fit: contain; object-position: left center; filter: brightness(0) invert(1); margin-top: 8px; }
+  #lightbox.has-logo .panel .plogo { display: block; }
+  #lightbox.lightbg .panel .plogo { filter: brightness(0); }
   #lightbox .panel .coll { margin-top: auto; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   #lightbox button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.6rem; cursor: pointer; padding: 18px; opacity: .7; z-index: 2; }
   #lightbox button:hover { opacity: 1; color: var(--accent-t); }
@@ -256,6 +260,8 @@
     #lightbox .stage { transition: bottom .55s cubic-bezier(.2,.7,.2,1); }
     #lightbox .panel { top: auto; width: auto; left: 0; height: var(--panel); padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); border-left: 0; border-top: 3px solid var(--accent-t); transform: translateY(100%); gap: 10px; }
     #lightbox .panel .coll { display: none; }
+    #lightbox.has-logo .panel { padding-right: calc(28vw + 32px); }                       /* safe zone on the right */
+    #lightbox .panel .plogo { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); width: 28vw; max-height: 72%; object-position: center; margin: 0; }
     #lightbox .panel { gap: 6px; }
     #lightbox .panel h3 { font-size: 1.85rem; line-height: 1.05; }      /* smaller title on phones = more room for the photo */
     #lightbox .panel .loc, #lightbox .panel .date { font-size: 1rem; }
@@ -318,7 +324,7 @@
   <div class="lb-tools"><button id="lbHome" type="button">Home</button><button id="lbFull" type="button">Full screen</button></div>
   <div class="stage"><button id="prev">‹</button><img alt=""><button id="next">›</button></div>
   <aside class="panel">
-    <div class="count"></div><h3 class="t"></h3><div class="loc"></div><div class="date"></div><div class="tags"></div><div class="desc"></div><div class="gear"></div><div class="coll"></div>
+    <div class="count"></div><h3 class="t"></h3><div class="loc"></div><div class="date"></div><div class="tags"></div><div class="desc"></div><div class="gear"></div><div class="coll"></div><img class="plogo" alt="">
   </aside>
 </div>
 
@@ -459,10 +465,10 @@ async function loadInfo() {
       if (!line.trim() || line.trim().startsWith("#")) return;
       const parts = line.split("|").map(s => s.trim());
       const [file, t, l] = parts;
-      const m = { title: t || "", location: l || "", desc: "", date: "", tags: [], camera: "", lens: "", also: [] };
+      const m = { title: t || "", location: l || "", desc: "", date: "", tags: [], camera: "", lens: "", also: [], logo: "" };
       const desc = [];
       parts.slice(3).forEach(x => {                       // optional columns:  date: ...  tags: a, b  camera: ...  lens: ...  also: Folder/Sub  (anything else = description)
-        const k = x.match(/^(date|tags|camera|lens|also)\s*:\s*(.*)$/i);
+        const k = x.match(/^(date|tags|camera|lens|also|logo)\s*:\s*(.*)$/i);
         if (!k) { if (x) desc.push(x); return; }
         const key = k[1].toLowerCase();
         if (key === "tags") m.tags = k[2].split(/[,;]+/).map(v => v.trim().replace(/^#/, "")).filter(Boolean);
@@ -496,7 +502,7 @@ async function init() {
     });
     if (autoHero) heroPool.push({ img: autoHero, cut: autoCut });
     const logoRe = /^logo\.(png|jpe?g|webp|svg)$/i;          // photos/Concert/<Event>/logo.png = the event's tile
-    const files = tree.filter(f => f.type === "blob" && f.path.startsWith(prefix) && /\.(jpe?g|png|webp|gif|avif|svg)$/i.test(f.path) && !heroRe.test(f.path) && !isHeroDir(f))
+    const files = tree.filter(f => f.type === "blob" && f.path.startsWith(prefix) && /\.(jpe?g|png|webp|gif|avif|svg)$/i.test(f.path) && !heroRe.test(f.path) && !isHeroDir(f) && !f.path.startsWith(prefix + "logos/"))   // photos/logos/ = logos shown next to photo info, not photos
                       .sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
     files.forEach(f => {
       const rel = f.path.slice(prefix.length).split("/");
@@ -515,7 +521,7 @@ async function init() {
       const ev = evName ? (col.events[evName] = col.events[evName] || { key: evName, label: evName.replace(/^\d{1,2}[-_ ]+/, "").replace(/[-_]+/g, " ").trim(), logo: "", photos: [] }) : null;
       if (isLogo) { ev.logo = f.path; return; }
       const meta = info[rel.join("/").toLowerCase()] || {};
-      const p = { ts: parseDate(meta.date), path: f.path, name: meta.title || pretty(fname), location: meta.location || "", desc: meta.desc || "", date: meta.date || "", tags: meta.tags || [], camera: meta.camera || "", lens: meta.lens || "", cat: key, ev: evName };
+      const p = { ts: parseDate(meta.date), path: f.path, name: meta.title || pretty(fname), location: meta.location || "", desc: meta.desc || "", date: meta.date || "", tags: meta.tags || [], camera: meta.camera || "", lens: meta.lens || "", logo: meta.logo ? CONFIG.folder + "/" + meta.logo.replace(/^\/+/, "") : "", cat: key, ev: evName };
       col.photos.push(p);
       if (ev) ev.photos.push(p);
       allPhotos.push(p);
@@ -1006,6 +1012,7 @@ function show(i) {
   lb.querySelector(".tags").innerHTML = p.tags.map(t => `<span>${esc(t)}</span>`).join("");
   { const g = [p.camera, p.lens].filter(Boolean).join("  ·  "); lb.querySelector(".gear").innerHTML = g ? ICO.cam + "<span>" + esc(g) + "</span>" : ""; }
   lb.querySelector(".desc").textContent = p.desc || "";
+  { const lg = lb.querySelector(".plogo"); if (p.logo) lg.src = src(p.logo); else lg.removeAttribute("src"); lb.classList.toggle("has-logo", !!p.logo); }
   const evl = c && p.ev && c.events[p.ev];
   lb.querySelector(".coll").textContent = c ? c.label + (evl ? " · " + evl.label : "") : "";
   const wasOpen = lb.classList.contains("open");
