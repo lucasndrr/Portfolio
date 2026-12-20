@@ -30,11 +30,10 @@
   @media print { html.protect body { display: none !important; } }
 
   /* CUSTOM CURSOR */
-  #cursor { position: fixed; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 1.5px solid #000; box-sizing: border-box;
+  #cursor { position: fixed; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.01);
+            -webkit-backdrop-filter: grayscale(1) invert(1) contrast(6); backdrop-filter: grayscale(1) invert(1) contrast(6);   /* inverts what is under it, in pure black & white */
             pointer-events: none; z-index: 100; opacity: 0; transition: opacity .3s; will-change: transform; }
   #cursor.on { opacity: 1; }
-  #cursor { transition: opacity .3s, background .2s, border-color .2s, box-shadow .2s; }
-  #cursor.big { background: transparent; border-width: 1px; border-color: #fff; box-shadow: 0 0 0 .8px #000; }   /* over links: a black-and-white ring, so the text stays readable */
   html.custom-cursor, html.custom-cursor * { cursor: none !important; }
 
   /* NAV */
@@ -568,7 +567,7 @@ if (CONFIG.customCursor && canHover) {
   window.addEventListener("pointermove", e => {
     tx = e.clientX; ty = e.clientY; dot.classList.add("on");
     const hov = !!(e.target.closest && e.target.closest("a, button, figure, .row"));
-    ts = hov ? 2.8 : 1; dot.classList.toggle("big", hov);
+    ts = hov ? 3.2 : 1;
   });
   window.addEventListener("pointerdown", () => { ts = Math.max(.6, ts * .75); });
   document.documentElement.addEventListener("mouseleave", () => dot.classList.remove("on"));
