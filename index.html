@@ -53,6 +53,16 @@ document.addEventListener("pointermove", e => {
   #cursor { background: #808080; mix-blend-mode: saturation; }
   #cursor2 { background: #fff; mix-blend-mode: difference; z-index: 101; }
   #cursor.on, #cursor2.on { opacity: 1; }
+
+  /* BACK TO TOP */
+  #toTop { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
+           background: rgba(10,10,12,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer;
+           display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateY(12px); pointer-events: none;
+           transition: opacity .25s, transform .25s, background .15s, color .15s; }
+  #toTop.show { opacity: 1; transform: none; pointer-events: auto; }
+  #toTop:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  html.sub #toTop:hover { color: #000; }
+  html.shield #toTop { visibility: hidden; }
   html.custom-cursor, html.custom-cursor * { cursor: none !important; }
 
   /* NAV */
@@ -212,6 +222,7 @@ document.addEventListener("pointermove", e => {
 <body>
 
 <div id="cursor"></div><div id="cursor2"></div>
+<button id="toTop" type="button" aria-label="Back to top">↑</button>
 <div id="peek"><img alt=""></div>
 
 <nav>
@@ -663,6 +674,16 @@ if (!canHover && window.DeviceOrientationEvent) {
       DeviceOrientationEvent.requestPermission().then(r => { if (r === "granted") startGyro(); }).catch(() => {});
     }, { once: true });
   } else startGyro();                              // Android: no permission needed
+}
+
+/* ---------- back-to-top button (every page) ---------- */
+{
+  const tt = document.getElementById("toTop");
+  const upd = () => tt.classList.toggle("show", scrollY > innerHeight * .6);
+  window.addEventListener("scroll", upd, { passive: true });
+  window.addEventListener("hashchange", upd);
+  tt.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+  upd();
 }
 
 /* ---------- custom round cursor (inverts what's under it) ---------- */
