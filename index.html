@@ -22,6 +22,13 @@
   body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; overflow-x: hidden; }
   a { color: inherit; text-decoration: none; }
 
+  /* PHOTO PROTECTION (deterrents: see CONFIG.protectPhotos) */
+  html.protect img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; pointer-events: none; }
+  html.protect body { -webkit-touch-callout: none; }
+  html.shield img { visibility: hidden !important; }
+  html.shield body { background: #000; }
+  @media print { html.protect body { display: none !important; } }
+
   /* CUSTOM CURSOR */
   #cursor { position: fixed; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%; background: #fff; mix-blend-mode: difference;
             pointer-events: none; z-index: 100; opacity: 0; transition: opacity .3s; will-change: transform; }
@@ -244,6 +251,7 @@ const CONFIG = {
   displayFont: '"Asul", Georgia, serif',          // logo, titles, descriptions, captions
   gap: 14, roundedCorners: 0,                     // 0 = square photo corners
   showCaptions: true,
+  protectPhotos: true,        // no right-click / drag / long-press save, hides photos on screenshot attempts and when you leave the tab
   customCursor: true          // round inverting cursor (mouse devices only)
 };
 /* ======================================================== */
@@ -557,6 +565,27 @@ if (CONFIG.customCursor && canHover) {
   })();
 }
 
+/* ---------- photo protection (deterrents only: a browser can't truly block saving or screenshots) ---------- */
+if (CONFIG.protectPhotos) {
+  document.documentElement.classList.add("protect");
+  const root = document.documentElement;
+  let shT;
+  const shield = ms => { root.classList.add("shield"); clearTimeout(shT); if (ms) shT = setTimeout(() => root.classList.remove("shield"), ms); };
+  const unshield = () => { clearTimeout(shT); root.classList.remove("shield"); };
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("dragstart", e => e.preventDefault());
+  document.addEventListener("keydown", e => {
+    const k = (e.key || "").toLowerCase(), cmd = e.ctrlKey || e.metaKey;
+    if (cmd && (k === "s" || k === "p")) { e.preventDefault(); shield(1500); }               // save page / print
+    if (e.metaKey && e.shiftKey && ["3", "4", "5"].includes(k)) shield(2500);                 // Mac screenshot shortcuts (when the browser sees them)
+    if (k === "printscreen") { shield(2500); try { navigator.clipboard.writeText("").catch(() => {}); } catch (x) {} }
+  });
+  document.addEventListener("keyup", e => { if ((e.key || "").toLowerCase() === "printscreen") { shield(2500); try { navigator.clipboard.writeText("").catch(() => {}); } catch (x) {} } });
+  window.addEventListener("blur", () => shield());          // photos go black while you're in another window / screenshot tool
+  window.addEventListener("focus", unshield);
+  document.addEventListener("visibilitychange", () => document.hidden ? shield() : unshield());
+}
+
 /* ---------- lightbox ---------- */
 const lb = document.getElementById("lightbox");
 let list = [], cur = 0;
@@ -581,7 +610,12 @@ const hide = () => lb.classList.remove("open", "in");
 document.getElementById("close").onclick = hide;
 document.getElementById("prev").onclick = () => show(cur - 1);
 document.getElementById("next").onclick = () => show(cur + 1);
-lb.onclick = e => { if (e.target === lb || e.target.classList.contains("stage")) hide(); };
+lb.onclick = e => {
+  if (e.target !== lb && !e.target.classList.contains("stage")) return;
+  const r = lb.querySelector(".stage img").getBoundingClientRect();
+  const onPhoto = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  if (!onPhoto) hide();
+};
 document.addEventListener("keydown", e => {
   if (!lb.classList.contains("open")) return;
   if (e.key === "Escape") hide();
