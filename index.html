@@ -57,7 +57,7 @@
   #wipe span img { height: clamp(60px, 15vh, 150px); max-width: 50vw; width: auto; object-fit: contain; filter: brightness(0); display: inline-block; vertical-align: middle; }   /* logo in black on the colour */
   @media (max-width: 900px), (hover: none) { #wipe span:has(img) { text-align: center; padding: 0 6vw; } }   /* on phones the logo sits in the middle */
   #wipe.name span { opacity: 1; transform: translateY(-50%); }
-  #wipe .ic { position: absolute; left: 6vw; top: 50%; width: clamp(30px, 10vw, 64px); aspect-ratio: 1; opacity: 0; transform: translateY(-50%) translateY(10px) scale(.92); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  #wipe .ic { position: absolute; left: 6vw; top: 50%; width: clamp(44px, 14vw, 96px); aspect-ratio: 1; opacity: 0; transform: translateY(-50%) translateY(10px) scale(.92); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
   #wipe .ic svg { width: 100%; height: 100%; display: block; fill: #0a0a0b; stroke: #0a0a0b; stroke-width: 0; }
   #wipe.name .ic { opacity: 1; transform: translateY(-50%); }
   #wipe:not(.on) .ic { transition: none; }
@@ -248,7 +248,7 @@
   #lightbox .stage #prev { left: 0; } #lightbox .stage #next { right: 0; } #lightbox #close { top: 14px; right: 6px; height: 32px; padding: 0 12px; display: flex; align-items: center; justify-content: center; line-height: 1; font-size: 2rem; }   /* level with Home / Full screen */
   @media (max-width: 760px) {
     #lightbox { --panel: 36vh; }
-    #lightbox .stage { padding: 50px 0 4px; }
+    #lightbox .stage { padding: 50px 10px 4px; }
     #lightbox.open.in .stage { right: 0; bottom: var(--panel); }
     #lightbox .stage { transition: bottom .55s cubic-bezier(.2,.7,.2,1); }
     #lightbox .panel { top: auto; width: auto; left: 0; height: var(--panel); padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); border-left: 0; border-top: 3px solid var(--accent-t); transform: translateY(100%); gap: 10px; }
@@ -375,11 +375,11 @@ const CONFIG = {
   background: "#0b0b0c", textColor: "#f4f1ec",
   accent: "#1b35ff",          // deep electric blue (also used for the footer background)
   sectionIcons: {             // icon shown at the left during the colour transition (folder name in lowercase; SVG shapes on a 100x100 grid, drawn in black). "_default" = any other folder
-    "concert": '<g transform="rotate(40 50 50)"><path d="M35.9 27A15 15 0 1 1 64.1 27Z"/><path d="M38 31H62A15 15 0 0 1 38 31Z"/><path d="M40.5 38H59.5L55 79Q50 83 45 79Z"/></g><path d="M29.5 74.5C24 84 33 93 43 85S60 66 72 86" fill="none" stroke-width="4.5" stroke-linecap="round"/>',
-    "landscape": '<path d="M4 80 34 46 44 55 60 30 96 80ZM60 38 54 49 58 48 55 58 62 50 66 52Z" fill-rule="evenodd"/>',
-    "daily life": '<path d="M50 30C41 39 41 53 50 62 59 53 59 39 50 30Z"/><path d="M24 48C24 63 34 74 48 74 48 61 39 49 24 48Z"/><path d="M76 48C76 63 66 74 52 74 52 61 61 49 76 48Z"/>',
-    "events": '<g fill="none" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M18 32H82V43A7 7 0 0 0 82 57V68H18V57A7 7 0 0 0 18 43Z"/><path d="M60 40V42M60 49V51M60 58V60"/></g>',
-    "_default": '<g fill="none" stroke-width="7" stroke-linejoin="round"><path d="M22 36H36L40 28H60L64 36H78Q82 36 82 40V70Q82 74 78 74H22Q18 74 18 70V40Q18 36 22 36Z"/><circle cx="50" cy="54" r="10"/></g>'
+    "concert": '<path d="M56.3 9V29.6" fill="none" stroke-width="6.2" stroke-linecap="round"/><circle cx="49.7" cy="29.6" r="10"/><g fill="none" stroke-width="6.6" stroke-linecap="round"><circle cx="28.2" cy="55.2" r="7.5"/><circle cx="71.3" cy="55.2" r="7.5"/><path d="M13.4 88.7A14.8 14.8 0 0 1 43 88.7M56.5 88.7A14.8 14.8 0 0 1 86.1 88.7"/></g>',
+    "landscape": '<g fill="none" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><rect x="13" y="22" width="74" height="56" rx="9"/><path d="M17 62 35 44 46 55 60 41 83 61"/></g>',
+    "daily life": '<path fill-rule="evenodd" d="M40 10H78Q90 10 90 22V52C90 74 72 90 50 90 42 90 36 88 31 84L24 89Q18 92 13.5 88 11 84 14 80L19 75C14 68 12 60 12 50 12 28 24 14 40 10ZM29.3 31C22 38 19 56 24.5 65L29.3 63ZM42.5 22H47Q48 22 48 23V43L41.3 49.5V23Q41.3 22 42.5 22ZM59.6 21.3H78.7V41H59.6ZM56 51.2H78.7V59.6H50.6ZM34.5 69.1H69.1C65 76 58 79.3 51 79.3 44 79.3 38 76 34.5 69.1Z"/>',
+    "events": '<path fill-rule="evenodd" stroke-width="3" stroke-linejoin="round" d="M27.4 18.5H72.6L92 39.2 50 82.6 8 39.2ZM31.5 27.5H41.9L35.6 36.1H26.1ZM55.9 27.5H68.6L74 36.1H49.6ZM26.1 45.5H52.2L38.7 59.5ZM66.7 45.5H74L51.3 69.9 45.9 66.3Z"/>',
+    "_default": '<path fill-rule="evenodd" stroke-width="2" stroke-linejoin="round" d="M50.2 12.4 90 33.7 78.2 42.2 90 49.8 78.2 57.9 90 65.9 50.2 87.7 10 65.9 21.8 57.9 10 49.8 21.8 42.2 10 33.7ZM31.8 33.7 50.2 23.8 69.2 33.7 50.2 43.6ZM31.8 48 50.2 57.5 69.2 48 69.2 53.5 50.2 63 31.8 53.5ZM31.8 64.5 50.2 74 69.2 64.5 69.2 70 50.2 79.5 31.8 70Z"/>'
   },
   subColors: {                // a colour per collection (folder name in lowercase)
     "concert":    "#7bff00",    // neon green
@@ -412,6 +412,7 @@ document.getElementById("fWord").textContent = CONFIG.name;
 document.getElementById("fCopy").textContent = CONFIG.footer;
 document.getElementById("fRight").textContent = CONFIG.footerRight;
 document.getElementById("fCredit").textContent = CONFIG.footerCredit;
+{ const ic = document.createElement("a"); ic.href = "https://www.figma.com/community/file/1243522123043794962/bold-and-saucy-icon-pack-demo"; ic.target = "_blank"; ic.rel = "noopener"; ic.textContent = "Icons: Bold and Saucy by Kostas Ladauskas (CC BY 4.0)"; ic.style.cssText = "display:block;margin-top:6px;opacity:.6;font-size:.75em"; document.getElementById("fCredit").appendChild(ic); }   // credit required by the icon licence
 document.getElementById("fContact").href = "mailto:" + CONFIG.contactEmail;
 document.getElementById("fInsta").href = CONFIG.instagram;
 document.getElementById("contactLink").href = "mailto:" + CONFIG.contactEmail;
@@ -927,7 +928,7 @@ if (CONFIG.protectPhotos) {
 /* ---------- lightbox ---------- */
 const lb = document.getElementById("lightbox");
 const ICO = {
-  pin: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path fill-rule="evenodd" stroke="currentColor" stroke-width=".8" stroke-linejoin="round" d="M12 21.6 6.3 15.7A8 8 0 1 1 17.7 15.7ZM12 5.6A4.4 4.4 0 1 0 12 14.4 4.4 4.4 0 0 0 12 5.6Z"/></svg>',   // Bold and Saucy style
   cal: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   cam: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg>'
 };
