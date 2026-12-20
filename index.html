@@ -98,18 +98,18 @@
   #peek img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   /* GALLERY */
-  .gallery-head { max-width: 1400px; margin: auto; padding: 130px 28px 24px; }
+  .gallery-head { max-width: none; margin: 0; padding: 130px var(--gap) 24px; }
   .gallery-head a { color: var(--accent-t); font-size: .85rem; letter-spacing: .15em; text-transform: uppercase; }
   .gallery-head h2 { margin: 10px 0 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 7vw, 5rem); }
   .gallery-head p { color: var(--muted); margin: 6px 0 0; }
-  .gallery { --rowh: 360px; max-width: 1400px; margin: auto; padding: 0 28px 70px; display: flex; flex-wrap: wrap; gap: var(--gap); }
+  .gallery { --rowh: 360px; max-width: none; margin: 0; padding: 0 var(--gap) 70px; display: flex; flex-wrap: wrap; gap: var(--gap); }
   .gallery::after { content: ""; flex-grow: 100; }   /* lets the last row fill most of the width without over-stretching */
   .gallery .brk { display: none; }
   @media (min-width: 901px) {   /* computer: exactly 2 photos per row */
     .gallery { justify-content: center; }
     .gallery::after { display: none; }
     .gallery .brk { display: block; flex-basis: 100%; height: 0; }
-    .gallery figure { max-width: calc(var(--ar, 1.5) * 640px); }   /* a row of two tall photos never gets taller than 640px */
+    .gallery figure:last-of-type:nth-of-type(odd) { max-width: calc(var(--ar, 1.5) * 640px); margin: 0 auto; }   /* a lone last photo is centred instead of stretched */
   }
   .gallery figure { margin: 0; flex: calc(var(--ar, 1.5) * 100) 1 calc(var(--ar, 1.5) * var(--rowh)); aspect-ratio: var(--ar, 1.5); position: relative; overflow: hidden; border-radius: var(--radius); cursor: zoom-in; background: #1a1a1c; }
   .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .8s, transform .6s; }
