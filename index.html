@@ -59,6 +59,7 @@
   #wipe.name span { opacity: 1; transform: translateY(-50%); }
   #wipe .ic { position: absolute; left: 6vw; top: 50%; width: clamp(44px, 14vw, 96px); aspect-ratio: 1; opacity: 0; transform: translateY(-50%) translateY(10px) scale(.92); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
   #wipe .ic svg { width: 100%; height: 100%; display: block; fill: #0a0a0b; stroke: #0a0a0b; stroke-width: 0; }
+  #wipe .ic svg path[fill-rule] { stroke: var(--wc, #9b9b9b); stroke-width: 5; stroke-linejoin: round; }   /* filled icons: an outline in the background colour makes their lines thinner */
   #wipe.name .ic { opacity: 1; transform: translateY(-50%); }
   #wipe:not(.on) .ic { transition: none; }
 
@@ -375,8 +376,8 @@ const CONFIG = {
   background: "#0b0b0c", textColor: "#f4f1ec",
   accent: "#1b35ff",          // deep electric blue (also used for the footer background)
   sectionIcons: {             // icon shown at the left during the colour transition (folder name in lowercase; SVG shapes on a 100x100 grid, drawn in black). "_default" = any other folder
-    "concert": '<path d="M56.3 9V29.6" fill="none" stroke-width="6.2" stroke-linecap="round"/><circle cx="49.7" cy="29.6" r="10"/><g fill="none" stroke-width="6.6" stroke-linecap="round"><circle cx="28.2" cy="55.2" r="7.5"/><circle cx="71.3" cy="55.2" r="7.5"/><path d="M13.4 88.7A14.8 14.8 0 0 1 43 88.7M56.5 88.7A14.8 14.8 0 0 1 86.1 88.7"/></g>',
-    "landscape": '<g fill="none" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><rect x="13" y="22" width="74" height="56" rx="9"/><path d="M17 62 35 44 46 55 60 41 83 61"/></g>',
+    "concert": '<path d="M56.3 9V29.6" fill="none" stroke-width="4.8" stroke-linecap="round"/><circle cx="49.7" cy="29.6" r="9"/><g fill="none" stroke-width="5" stroke-linecap="round"><circle cx="28.2" cy="55.2" r="7.5"/><circle cx="71.3" cy="55.2" r="7.5"/><path d="M13.4 88.7A14.8 14.8 0 0 1 43 88.7M56.5 88.7A14.8 14.8 0 0 1 86.1 88.7"/></g>',
+    "landscape": '<g fill="none" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="13" y="22" width="74" height="56" rx="9"/><path d="M17 62 35 44 46 55 60 41 83 61"/></g>',
     "daily life": '<path fill-rule="evenodd" d="M40 10H78Q90 10 90 22V52C90 74 72 90 50 90 42 90 36 88 31 84L24 89Q18 92 13.5 88 11 84 14 80L19 75C14 68 12 60 12 50 12 28 24 14 40 10ZM29.3 31C22 38 19 56 24.5 65L29.3 63ZM42.5 22H47Q48 22 48 23V43L41.3 49.5V23Q41.3 22 42.5 22ZM59.6 21.3H78.7V41H59.6ZM56 51.2H78.7V59.6H50.6ZM34.5 69.1H69.1C65 76 58 79.3 51 79.3 44 79.3 38 76 34.5 69.1Z"/>',
     "events": '<path fill-rule="evenodd" stroke-width="3" stroke-linejoin="round" d="M27.4 18.5H72.6L92 39.2 50 82.6 8 39.2ZM31.5 27.5H41.9L35.6 36.1H26.1ZM55.9 27.5H68.6L74 36.1H49.6ZM26.1 45.5H52.2L38.7 59.5ZM66.7 45.5H74L51.3 69.9 45.9 66.3Z"/>',
     "_default": '<path fill-rule="evenodd" stroke-width="2" stroke-linejoin="round" d="M50.2 12.4 90 33.7 78.2 42.2 90 49.8 78.2 57.9 90 65.9 50.2 87.7 10 65.9 21.8 57.9 10 49.8 21.8 42.2 10 33.7ZM31.8 33.7 50.2 23.8 69.2 33.7 50.2 43.6ZM31.8 48 50.2 57.5 69.2 48 69.2 53.5 50.2 63 31.8 53.5ZM31.8 64.5 50.2 74 69.2 64.5 69.2 70 50.2 79.5 31.8 70Z"/>'
