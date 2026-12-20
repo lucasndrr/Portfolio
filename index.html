@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio</title>
+<style>
+  :root {
+    --bg: #0f0f10;
+    --text: #f2f2f2;
+    --accent: #e8b86b;
+    --gap: 12px;
+    --cols: 3;
+    --font: "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
+  header { text-align: center; padding: 64px 20px 32px; }
+  header h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: .04em; }
+  header p { margin: 12px 0 0; opacity: .7; }
+  header a { color: var(--accent); text-decoration: none; }
+  .gallery { columns: var(--cols); column-gap: var(--gap); padding: 0 var(--gap) 60px; max-width: 1400px; margin: auto; }
+  .gallery figure { margin: 0 0 var(--gap); break-inside: avoid; position: relative; cursor: zoom-in; overflow: hidden; border-radius: var(--radius, 4px); }
+  .gallery img { width: 100%; display: block; transition: transform .4s, opacity .4s; }
+  .gallery figure:hover img { transform: scale(1.03); }
+  .gallery figcaption { position: absolute; inset: auto 0 0 0; padding: 24px 12px 10px; font-size: .85rem;
+    background: linear-gradient(transparent, rgba(0,0,0,.7)); opacity: 0; transition: opacity .3s; }
+  .gallery figure:hover figcaption { opacity: 1; }
+  @media (max-width: 900px) { .gallery { columns: 2; } }
+  @media (max-width: 500px) { .gallery { columns: 1; } }
+  #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.95); display: none; align-items: center; justify-content: center; z-index: 10; }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 94vw; max-height: 88vh; }
+  #lightbox .cap { position: absolute; bottom: 16px; width: 100%; text-align: center; opacity: .8; }
+  #lightbox button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.5rem; cursor: pointer; padding: 16px; }
+  #prev { left: 0; } #next { right: 0; } #close { top: 0; right: 0; }
+  footer { text-align: center; padding: 30px; opacity: .5; font-size: .85rem; }
+  #msg { text-align: center; padding: 40px; opacity: .7; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="title"></h1>
+  <p id="tagline"></p>
+  <p id="contact"></p>
+</header>
+
+<div id="msg">Loading photos…</div>
+<main class="gallery" id="gallery"></main>
+<footer id="footer"></footer>
+
+<div id="lightbox">
+  <button id="close">×</button><button id="prev">‹</button><button id="next">›</button>
+  <img alt=""><div class="cap"></div>
+</div>
+
+<script>
+/* ============ EDIT ONLY THIS BLOCK ============ */
+const CONFIG = {
+  // Where your photos live on GitHub
+  githubUser: "Lucasndrr",
+  repo: "portfolio",
+  folder: "photos",
+
+  // Text
+  title: "Luacs",
+  tagline: "Photographer · City, Country",
+  contactText: "hello@yourname.com",
+  contactLink: "mailto:hello@yourname.com",
+  footer: "© 2026, Lucas",
+
+  // Look & feel
+  background: "#0f0f10",
+  textColor: "#f2f2f2",
+  accent: "#e8b86b",
+  font: "Georgia, serif",
+  columns: 3,          // on desktop
+  gap: 12,             // px between photos
+  roundedCorners: 4,   // px
+  showCaptions: true,  // caption = file name (my-sunset.jpg -> "my sunset")
+  newestFirst: false   // false = A→Z by file name (tip: name files 01-..., 02-... to control order)
+};
+/* ============================================== */
+
+const root = document.documentElement.style;
+root.setProperty("--bg", CONFIG.background);
+root.setProperty("--text", CONFIG.textColor);
+root.setProperty("--accent", CONFIG.accent);
+root.setProperty("--font", CONFIG.font);
+root.setProperty("--cols", CONFIG.columns);
+root.setProperty("--gap", CONFIG.gap + "px");
+root.setProperty("--radius", CONFIG.roundedCorners + "px");
+
+document.title = CONFIG.title;
+document.getElementById("title").textContent = CONFIG.title;
+document.getElementById("tagline").textContent = CONFIG.tagline;
+document.getElementById("footer").textContent = CONFIG.footer;
+if (CONFIG.contactText) {
+  document.getElementById("contact").innerHTML =
+    `<a href="${CONFIG.contactLink}">${CONFIG.contactText}</a>`;
+}
+
+const prettify = name => name.replace(/\.[^.]+$/, "").replace(/^\d+[-_ ]*/, "").replace(/[-_]+/g, " ");
+let photos = [], current = 0;
+
+async function load() {
+  const url = `https://api.github.com/repos/${CONFIG.githubUser}/${CONFIG.repo}/contents/${CONFIG.folder}`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.status);
+    const files = await res.json();
+    photos = files.filter(f => /\.(jpe?g|png|webp|gif|avif)$/i.test(f.name))
+                  .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    if (CONFIG.newestFirst) photos.reverse();
+    render();
+  } catch (e) {
+    document.getElementById("msg").textContent =
+      "Couldn't load photos. Check githubUser / repo / folder in CONFIG.";
+  }
+}
+
+function render() {
+  document.getElementById("msg").remove();
+  const g = document.getElementById("gallery");
+  photos.forEach((p, i) => {
+    const fig = document.createElement("figure");
+    const cap = prettify(p.name);
+    fig.innerHTML = `<img loading="lazy" src="${p.download_url}" alt="${cap}">` +
+      (CONFIG.showCaptions ? `<figcaption>${cap}</figcaption>` : "");
+    fig.onclick = () => open(i);
+    g.appendChild(fig);
+  });
+}
+
+const lb = document.getElementById("lightbox");
+function open(i) {
+  current = (i + photos.length) % photos.length;
+  lb.querySelector("img").src = photos[current].download_url;
+  lb.querySelector(".cap").textContent = CONFIG.showCaptions ? prettify(photos[current].name) : "";
+  lb.classList.add("open");
+}
+const closeLb = () => lb.classList.remove("open");
+document.getElementById("close").onclick = closeLb;
+document.getElementById("prev").onclick = () => open(current - 1);
+document.getElementById("next").onclick = () => open(current + 1);
+lb.onclick = e => { if (e.target === lb) closeLb(); };
+document.addEventListener("keydown", e => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") closeLb();
+  if (e.key === "ArrowLeft") open(current - 1);
+  if (e.key === "ArrowRight") open(current + 1);
+});
+
+load();
+</script>
+</body>
+</html>
