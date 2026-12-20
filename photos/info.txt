@@ -16,7 +16,7 @@
 # Lines starting with # are ignored. A photo with no line just uses its file name.
 # ---------------------------------------------------------------
 
-Concert/IMG_2911.jpg | Josh (Twenty One Pilots) | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
+Concert/IMG_2911.jpg | Josh (Twenty One Pilots) | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | camera: iPhone 15 Pro Max  | also: Concert/Rock Werchter
 Concert/IMG_2912.jpg | Kanye West - Bully World Tour | Arnhem, Nederlands | date: 8 June 2026
 Concert/IMG_2913.jpg | JBalvin | Les Ardentes - Liege, Belgium | date: 8 July 2023 | also: Concert/Les Ardentes 2023
 Concert/IMG_2914.jpg | Tyler Joseph - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
