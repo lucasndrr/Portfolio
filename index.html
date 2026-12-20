@@ -55,7 +55,11 @@
   /* NAV */
   nav { position: fixed; top: 0; left: 0; right: 0; z-index: 15; display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; pointer-events: none; }
   nav > * { pointer-events: auto; }
-  nav .logo img { display: block; width: 60px; height: 60px; }
+  nav .links { margin-left: auto; }
+  /* LN logo: white glyph blended with "difference", so it turns dark on light areas and white on dark ones */
+  #logo { position: fixed; top: 18px; left: 20px; z-index: 16; mix-blend-mode: difference; line-height: 0; }
+  #logo img { display: block; height: 34px; width: auto; }
+  @media (max-width: 520px) { #logo { top: 14px; left: 14px; } }
   nav .logo { font-family: var(--display); font-size: 1.45rem; color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,.35); }
   nav .links { display: flex; gap: 6px; }
   nav .links a, #menuBtn { background: rgba(10,10,12,.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff;
@@ -216,8 +220,8 @@
 <button id="toTop" type="button" aria-label="Back to top">↑</button>
 <div id="peek"><img alt=""></div>
 
+<a class="logo" id="logo" href="#/"></a>
 <nav>
-  <a class="logo" id="logo" href="#/"></a>
   <div class="links">
     <a href="#/" data-route="">Collections</a>
     <a href="#/all" data-route="all" class="js-work">Work</a>
@@ -328,7 +332,7 @@ rs.setProperty("--banner", CONFIG.bannerFont);
 rs.setProperty("--gap", CONFIG.gap + "px"); rs.setProperty("--radius", CONFIG.roundedCorners + "px");
 
 document.title = CONFIG.name + " — Photography";
-{ const lg = document.getElementById("logo"); lg.setAttribute("aria-label", CONFIG.name); lg.innerHTML = '<img src="icon-192.png" alt="' + CONFIG.name + '">'; }   // LN icon as the logo (swap icon-192.png for a final logo later)
+{ const lg = document.getElementById("logo"); lg.setAttribute("aria-label", CONFIG.name); lg.innerHTML = '<img src="logo-ln.png" alt="' + CONFIG.name + '">'; }   // LN icon as the logo (swap logo-ln.png for a final logo later)
 document.getElementById("fWord").textContent = CONFIG.name;
 document.getElementById("fCopy").textContent = CONFIG.footer;
 document.getElementById("fRight").textContent = CONFIG.footerRight;
