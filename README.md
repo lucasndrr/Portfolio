@@ -15,7 +15,7 @@ Drop files into `photos/` on GitHub. No code changes needed.
 Delete `placeholder.jpg` in a folder once it has real photos.
 
 ## Titles and locations
-Easiest: open `/Portfolio/add.html`, fill in the fields, then Save (or Copy and paste into `photos/info.txt`).
+Easiest: open the helper page (its file name starts with `add-`, find it in the repo), fill in the fields, then Save (or Copy and paste into `photos/info.txt`).
 Manually, one line per photo in `photos/info.txt`:
 
 `Concert/IMG_2911.jpg | Title | Location | date: 14 Nov 2025 | tags: live, crowd | Description`
@@ -24,4 +24,4 @@ Manually, one line per photo in `photos/info.txt`:
 In `CONFIG`: `subColors` (accent per collection), `descriptions`, `order`, `eventOrder`, `bannerSpeed`, `hoverGrey`, `protectPhotos`, and so on.
 
 ## Files
-`add.html` (helper page for photo info), `fonts/` (Asul, OFL), `logo-ln.png` (header logo), `icon-192.png` / `favicon*` / `apple-touch-icon.png` (site icons), `emblem.png` (shape shown at the bottom of the mobile menu).
+`add-….html` (helper page for photo info, with a private-looking name), `fonts/` (Asul, OFL), `logo-ln.png` (header logo), `icon-192.png` / `favicon*` / `apple-touch-icon.png` (site icons), `emblem.png` (shape shown at the bottom of the mobile menu).
