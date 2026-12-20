@@ -54,6 +54,7 @@
   #wipe.out i.b { transform: translateY(101%); }
   #wipe span { position: absolute; left: 0; right: 0; top: 50%; text-align: right; padding: 0 28px 0 6vw; color: #0a0a0b; font-family: var(--display); font-size: clamp(2.6rem, 11vw, 7.5rem); line-height: 1; letter-spacing: -.02em;
                opacity: 0; transform: translateY(-50%) translateY(10px); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  #wipe span img { height: clamp(90px, 24vh, 220px); max-width: 70vw; width: auto; object-fit: contain; filter: brightness(0); display: inline-block; vertical-align: middle; }   /* logo in black on the colour */
   #wipe.name span { opacity: 1; transform: translateY(-50%); }
 
   /* BACK TO TOP */
@@ -962,7 +963,8 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     const row = a.classList.contains("row");
     const name = (a.querySelector(row ? "h3" : ".ev-meta b") || a).textContent.trim();
     const color = row ? (getComputedStyle(a).getPropertyValue("--c").trim() || CONFIG.hoverGrey) : getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-    label.textContent = name;
+    const lg = !row && a.querySelector("img.logo");           // folders with a logo (festivals...) show it instead of the name
+    if (lg) { label.textContent = ""; const im = new Image(); im.src = lg.currentSrc || lg.src; im.alt = name; label.appendChild(im); } else label.textContent = name;
     wipe.style.setProperty("--wc", color);
     const rc = a.getBoundingClientRect();                       // the colour starts from where the clicked section sits on screen
     wipe.style.setProperty("--cy", Math.round(Math.min(innerHeight, Math.max(0, rc.top + rc.height / 2))) + "px");
