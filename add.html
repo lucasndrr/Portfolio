@@ -37,13 +37,23 @@
   #msg.err { color: #ff7a7a; }
   .adv { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: .9rem; max-width: 640px; }
   .adv input { margin: 8px 0; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { font: inherit; font-size: .72rem; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: inherit; cursor: pointer; }
+  .chips button.on { background: #1b35ff; border-color: #1b35ff; color: #fff; }
+  .same { font: inherit; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding: 7px 10px; border-radius: 6px; border: 1px dashed rgba(255,255,255,.3); background: transparent; color: inherit; cursor: pointer; text-align: left; }
+  .same:hover { border-color: #fff; }
+  .all { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: center; margin: 0 0 14px; padding: 12px; border: 1px dashed rgba(255,255,255,.25); border-radius: 10px; }
+  .all b { grid-column: 1 / -1; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+  .all input { font: inherit; padding: 9px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: inherit; min-width: 0; }
+  .all button { font: inherit; padding: 9px 12px; border-radius: 6px; border: 0; background: #1b35ff; color: #fff; cursor: pointer; }
 </style>
 </head>
 <body>
 <h1>Add photo info</h1>
 <p class="lead">Drop photos into the <b>photos</b> folder on GitHub as usual, then open this page to give them a title, a location and more. Everything is saved in <code>photos/info.txt</code> for you.</p>
 <ol class="steps">
-  <li>Fill in the fields under each photo.</li>
+  <li>Fill in the fields under each photo. Tap the tag chips to add tags, <b>Same as previous</b> to copy the location, date and tags of the photo before, or use the <b>Fill all</b> box above a folder to set them for every photo in it at once.</li>
   <li>Tap <b>Save to GitHub</b> (needs the one-time key below), or <b>Copy</b> then <b>Open editor</b>, paste over everything and press Commit.</li>
   <li>Your site updates in about a minute.</li>
 </ol>
@@ -51,6 +61,7 @@
 <div class="bar">
   <label class="chk"><input type="checkbox" id="onlyNew"> Only photos without a title</label>
 </div>
+<datalist id="locs"></datalist>
 <div id="list">Loading photos…</div>
 
 <div class="adv">
@@ -114,7 +125,12 @@ function build() {
   return header.join("\n") + "\n\n" + lines.join("\n") + "\n";
 }
 
+const splitTags = t => (t || "").split(",").map(x => x.trim()).filter(Boolean);
+const mergeTags = (a, b) => { const out = splitTags(a); splitTags(b).forEach(t => { if (!out.some(x => x.toLowerCase() === t.toLowerCase())) out.push(t); }); return out.join(", "); };
+const allTags = () => { const seen = {}, out = []; Object.values(data).forEach(m => splitTags(m.tags).forEach(t => { if (!seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; out.push(t); } })); return out.sort((a, b) => a.localeCompare(b)); };
+function fillLocs() { const set = new Set(); Object.values(data).forEach(m => m.location && set.add(m.location)); $("#locs").innerHTML = [...set].map(l => `<option value="${l.replace(/"/g, "&quot;")}">`).join(""); }
 function render() {
+  fillLocs();
   const only = $("#onlyNew").checked, groups = {};
   order.forEach(p => { const rel = p.slice(FOLDER.length + 1), g = rel.includes("/") ? rel.split("/").slice(0, -1).join(" / ") : "Loose photos"; (groups[g] = groups[g] || []).push(rel); });
   const el = $("#list"); el.innerHTML = "";
@@ -122,6 +138,14 @@ function render() {
     const rels = groups[g].filter(r => !only || !(data[r] && data[r].title));
     if (!rels.length) return;
     const h = document.createElement("h2"); h.textContent = g; el.appendChild(h);
+    const bar = document.createElement("div"); bar.className = "all";
+    bar.innerHTML = `<b>Fill all in this folder (only empty fields)</b><input placeholder="Location" list="locs"><input placeholder="Date"><input placeholder="Tags: live, crowd"><button type="button">Apply</button>`;
+    bar.querySelector("button").onclick = () => {
+      const [lo, da, ta] = bar.querySelectorAll("input");
+      groups[g].forEach(r => { const m = data[r] || (data[r] = { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "" }); if (lo.value && !m.location) m.location = lo.value; if (da.value && !m.date) m.date = da.value; if (ta.value) m.tags = mergeTags(m.tags, ta.value); });
+      render();
+    };
+    el.appendChild(bar);
     const grid = document.createElement("div"); grid.className = "grid"; el.appendChild(grid);
     rels.forEach(rel => {
       const m = data[rel] = data[rel] || { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "" };
@@ -129,8 +153,9 @@ function render() {
       const enc = rel.split("/").map(encodeURIComponent).join("/");
       c.innerHTML = `<img loading="lazy" src="${FOLDER}/${enc}" alt=""><div class="f"><small></small>
         <input data-k="title" placeholder="Title" autocomplete="off">
-        <input data-k="location" placeholder="Location (city, venue…)" autocomplete="off">
-        <div class="row2"><input data-k="date" placeholder="Date (14 Nov 2025)" autocomplete="off"><input data-k="tags" placeholder="Tags: live, crowd" autocomplete="off"></div></div>
+        <input data-k="location" list="locs" placeholder="Location (city, venue…)" autocomplete="off">
+        <div class="row2"><input data-k="date" placeholder="Date (14 Nov 2025)" autocomplete="off"><input data-k="tags" placeholder="Tags: live, crowd" autocomplete="off"></div>
+        <div class="chips"></div><button type="button" class="same">Same as previous photo</button></div>
         <details><summary>More (description, camera, lens)</summary><div class="inner">
         <textarea data-k="desc" placeholder="Description"></textarea>
         <div class="row2"><input data-k="camera" placeholder="Camera" autocomplete="off"><input data-k="lens" placeholder="Lens" autocomplete="off"></div></div></details>`;
@@ -139,6 +164,17 @@ function render() {
         i.value = m[i.dataset.k] || "";
         i.addEventListener("input", () => { m[i.dataset.k] = i.value; c.classList.toggle("done", !!m.title); status(); });
       });
+      const chips = c.querySelector(".chips"), tagIn = c.querySelector('[data-k="tags"]');
+      const drawChips = () => {
+        const mine = splitTags(m.tags).map(t => t.toLowerCase()); chips.innerHTML = "";
+        allTags().forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.className = mine.includes(t.toLowerCase()) ? "on" : "";
+          b.onclick = () => { const cur = splitTags(m.tags), i = cur.findIndex(x => x.toLowerCase() === t.toLowerCase()); if (i >= 0) cur.splice(i, 1); else cur.push(t); m.tags = cur.join(", "); tagIn.value = m.tags; drawChips(); };
+          chips.appendChild(b); });
+      };
+      tagIn.addEventListener("input", drawChips); drawChips();
+      const idx = rels.indexOf(rel), prev = idx > 0 ? data[rels[idx - 1]] : null, sameBtn = c.querySelector(".same");
+      if (!prev) sameBtn.style.display = "none";
+      sameBtn.onclick = () => { ["location", "date", "tags"].forEach(k => { m[k] = prev[k] || ""; c.querySelector(`[data-k="${k}"]`).value = m[k]; }); drawChips(); status(); };
       if (m.desc || m.camera || m.lens) c.querySelector("details").open = true;
       grid.appendChild(c);
     });
