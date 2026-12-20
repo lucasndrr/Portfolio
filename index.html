@@ -333,7 +333,7 @@ const src = path => path.split("/").map(encodeURIComponent).join("/");
 
 let collections = {};
 let allPhotos = [];
-let autoHero = "", autoCut = "";
+let autoHero = "", autoCut = "", heroPool = [], heroPick = null;
 
 /* ---------- load folder structure (1 API call, cached 60s) ---------- */
 async function getTree() {
@@ -385,8 +385,18 @@ async function init() {
     tree.forEach(f => {
       if (f.type === "blob" && heroRe.test(f.path)) { if (/cutout/i.test(f.path)) autoCut = f.path; else autoHero = f.path; }
     });
+    // photos/hero/ = pool of header photos, one is picked at random on every load.
+    // Optional depth layer: put "<name>-cutout.png" (subject only, transparent) next to "<name>.jpg".
+    const heroDir = prefix + "hero/", isHeroDir = f => f.type === "blob" && f.path.startsWith(heroDir);
+    const heroFiles = tree.filter(f => isHeroDir(f) && /\.(jpe?g|png|webp|avif)$/i.test(f.path));
+    heroFiles.filter(f => !/-cutout\.[a-z]+$/i.test(f.path)).forEach(f => {
+      const base = f.path.replace(/\.[a-z]+$/i, "").toLowerCase();
+      const cut = heroFiles.find(c => c.path.toLowerCase().startsWith(base + "-cutout."));
+      heroPool.push({ img: f.path, cut: cut ? cut.path : "" });
+    });
+    if (autoHero) heroPool.push({ img: autoHero, cut: autoCut });
     const logoRe = /^logo\.(png|jpe?g|webp|svg)$/i;          // photos/Concert/<Event>/logo.png = the event's tile
-    const files = tree.filter(f => f.type === "blob" && f.path.startsWith(prefix) && /\.(jpe?g|png|webp|gif|avif|svg)$/i.test(f.path) && !heroRe.test(f.path))
+    const files = tree.filter(f => f.type === "blob" && f.path.startsWith(prefix) && /\.(jpe?g|png|webp|gif|avif|svg)$/i.test(f.path) && !heroRe.test(f.path) && !isHeroDir(f))
                       .sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
     files.forEach(f => {
       const rel = f.path.slice(prefix.length).split("/");
@@ -445,8 +455,15 @@ function homeView() {
       <div class="left"><sup>(${cols.length + 1})</sup><h3>${esc(CONFIG.allLabel)}</h3></div>
       <div class="right"><span class="d">${esc(CONFIG.allDesc)}</span><small>${allPhotos.length} photos ↗</small></div>
     </a>` : "";
-  const heroSrc = CONFIG.heroImage || autoHero || (allPhotos[0] && allPhotos[0].path) || "";
-  const cutSrc = CONFIG.heroCutout || autoCut;
+  let pick = heroPick;
+  if (!pick && !CONFIG.heroImage && heroPool.length) {                       // random header, never the same one twice in a row
+    let last = -1; try { last = +localStorage.getItem("heroLast"); } catch (e) {}
+    const opts = heroPool.length > 1 ? heroPool.map((_, i) => i).filter(i => i !== last) : [0];
+    const i = opts[Math.floor(Math.random() * opts.length)];
+    pick = heroPick = heroPool[i]; try { localStorage.setItem("heroLast", i); } catch (e) {}
+  }
+  const heroSrc = CONFIG.heroImage || (pick && pick.img) || (allPhotos[0] && allPhotos[0].path) || "";
+  const cutSrc = CONFIG.heroCutout || (pick && pick.cut) || "";
   app.innerHTML = `
     <section class="hero">
       <img class="hero-img" src="${src(heroSrc)}" alt="">
