@@ -243,10 +243,10 @@
   #lightbox .stage #prev { left: 0; } #lightbox .stage #next { right: 0; } #close { top: 0; right: 0; }
   @media (max-width: 760px) {
     #lightbox { --panel: 36vh; }
-    #lightbox .stage { padding: 52px 12px 12px; }
+    #lightbox .stage { padding: 52px 0 8px; }
     #lightbox.open.in .stage { right: 0; bottom: var(--panel); }
     #lightbox .stage { transition: bottom .55s cubic-bezier(.2,.7,.2,1); }
-    #lightbox .panel { top: auto; width: auto; left: 0; height: var(--panel); padding: 22px 20px 24px; border-left: 0; border-top: 3px solid var(--accent-t); transform: translateY(100%); gap: 10px; }
+    #lightbox .panel { top: auto; width: auto; left: 0; height: var(--panel); padding: 22px 20px calc(40px + env(safe-area-inset-bottom)); border-left: 0; border-top: 3px solid var(--accent-t); transform: translateY(100%); gap: 10px; }
     #lightbox .panel .coll { display: none; }
     #lightbox.open.in.full .panel { transform: translateY(100%); visibility: hidden; opacity: 0; }
   }
@@ -914,6 +914,14 @@ const ICO = {
   cam: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg>'
 };
 let list = [], cur = 0;
+const phoneLb = matchMedia("(max-width: 760px)");
+function fitPanel() {                                           // phone: the info panel is only as tall as its text, so the photo gets the rest of the screen
+  if (!phoneLb.matches) { lb.style.removeProperty("--panel"); return; }
+  const pn = lb.querySelector(".panel"); pn.style.height = "auto";
+  const h = Math.min(Math.max(pn.offsetHeight, 120), innerHeight * .42);
+  pn.style.height = ""; lb.style.setProperty("--panel", Math.ceil(h) + "px");
+}
+phoneLb.addEventListener("change", fitPanel); addEventListener("resize", () => { if (lb.classList.contains("open")) fitPanel(); });
 const darkCache = {};
 function isDark(img) {                                          // average brightness of the photo (0 = black, 1 = white), measured on a 24px thumbnail
   if (img.src in darkCache) return darkCache[img.src];
@@ -948,6 +956,7 @@ function show(i) {
   lb.querySelector(".coll").textContent = c ? c.label + (evl ? " · " + evl.label : "") : "";
   const wasOpen = lb.classList.contains("open");
   lb.classList.add("open");
+  fitPanel();
   if (!wasOpen) { void lb.offsetWidth; requestAnimationFrame(() => lb.classList.add("in")); }
 }
 const fsEl = document.documentElement;
