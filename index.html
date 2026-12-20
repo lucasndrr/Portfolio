@@ -16,17 +16,34 @@
   a { color: inherit; text-decoration: none; }
 
   /* NAV */
-  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center;
-        padding: 18px 28px; background: linear-gradient(rgba(11,11,12,.85), transparent); backdrop-filter: blur(6px); }
-  nav .logo { font-family: var(--display); font-size: 1.15rem; letter-spacing: .08em; }
-  nav .links { display: flex; gap: 22px; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-  nav .links a:hover { color: var(--accent); }
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 15; display: flex; justify-content: space-between; align-items: center;
+        padding: 22px 28px; color: #fff; mix-blend-mode: difference; }
+  nav .logo { font-family: var(--display); font-size: 1.4rem; letter-spacing: .02em; }
+  nav .links { display: flex; gap: 30px; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; }
+  nav .links a { position: relative; }
+  nav .links a::after { content: ""; position: absolute; left: 0; bottom: -5px; width: 100%; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .4s; }
+  nav .links a:hover::after { transform: scaleX(1); }
+  #menuBtn { display: none; background: none; border: 0; color: inherit; font: inherit; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+  #menu { position: fixed; inset: 0; z-index: 14; background: var(--bg); display: flex; flex-direction: column; justify-content: center; padding: 0 28px;
+          transform: translateY(-100%); transition: transform .7s cubic-bezier(.7,0,.2,1); }
+  #menu.open { transform: none; }
+  #menu a { font-family: var(--display); font-size: clamp(2.6rem, 13vw, 6rem); line-height: 1.1; }
+  #menu a:hover { color: var(--accent); }
 
   /* HERO */
-  .hero { min-height: 62vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 140px 28px 40px; max-width: 1400px; margin: auto; }
-  .hero h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.8rem, 10vw, 8rem); line-height: .95; letter-spacing: -.02em; }
-  .hero h1 span { color: var(--accent); }
-  .hero p { margin: 22px 0 0; max-width: 520px; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
+  .hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
+  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.65);
+              transform: scale(1.1); animation: settle 2.4s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes settle { to { transform: scale(1); } }
+  .hero-tag, .hero-scroll { position: absolute; bottom: calc(var(--wordh, 20vw) + 18px); font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; opacity: 0; animation: fadeUp 1s .6s forwards; }
+  .hero-tag { left: 28px; }
+  .hero-scroll { right: 28px; animation-delay: .9s; }
+  .hero-word { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; display: flex; justify-content: center; font-family: var(--display); font-weight: 400;
+               line-height: .82; letter-spacing: -.04em; white-space: nowrap; opacity: 0; animation: fadeUp 1.2s .3s forwards; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+  .intro { max-width: 900px; margin: 0 auto; padding: 90px 28px 50px; text-align: center; }
+  .intro p { font-family: var(--display); font-size: clamp(1.3rem, 3vw, 2rem); line-height: 1.45; margin: 0 0 28px; }
+  .intro a { font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--accent); padding-bottom: 4px; }
 
   /* CATEGORY CARDS */
   .section-title { max-width: 1400px; margin: 30px auto 16px; padding: 0 28px; font-size: .8rem; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
@@ -54,8 +71,11 @@
   .gallery figure:hover img { transform: scale(1.04); }
   .gallery figcaption { position: absolute; inset: auto 0 0 0; padding: 30px 14px 12px; font-size: .85rem; background: linear-gradient(transparent, rgba(0,0,0,.75)); opacity: 0; transition: opacity .3s; }
   .gallery figure:hover figcaption { opacity: 1; }
-  @media (max-width: 900px) { .gallery { columns: 2; } nav .links { display: none; } }
-  @media (max-width: 520px) { .gallery { columns: 1; } .hero, .cards, .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } }
+  .gallery figcaption b { font-weight: 600; display: block; }
+  .gallery figcaption span { display: block; color: var(--accent); font-size: .75rem; margin-top: 3px; letter-spacing: .05em; }
+
+  @media (max-width: 900px) { .gallery { columns: 2; } nav .links { display: none; } #menuBtn { display: block; } }
+  @media (max-width: 520px) { .cards, .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 18px 16px; } .hero-tag { left: 16px; } .hero-scroll { right: 16px; } }
 
   /* LIGHTBOX */
   #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.96); display: none; align-items: center; justify-content: center; z-index: 20; }
@@ -76,7 +96,9 @@
 <nav>
   <a class="logo" id="logo" href="#/"></a>
   <div class="links"><a href="#/">Collections</a><a href="#/all">All photos</a><a id="contactLink" href="#">Contact</a></div>
+  <button id="menuBtn">Menu</button>
 </nav>
+<div id="menu"><a href="#/">Collections</a><a href="#/all">All photos</a><a id="contactLink2" href="#">Contact</a></div>
 
 <div id="app"><div id="msg">Loading…</div></div>
 <footer id="footer"></footer>
@@ -97,12 +119,17 @@ const CONFIG = {
 
   // Text
   name: "Lucas",
-  heroLine: "Moments, <span>caught</span> in light.",
   tagline: "Photography · Concerts, people & places",
   contactEmail: "hello@yourname.com",
   footer: "© 2026 Lucas",
   allLabel: "All photos",
   looseLabel: "Highlights",   // name for photos placed directly in /photos
+
+  // Hero + intro
+  heroImage: "",              // e.g. "photos/concert/01-crowd.jpg" (empty = first photo)
+  intro: "Write one or two sentences about you and your work here.",
+  introLink: "More about me",
+  introLinkHref: "mailto:hello@yourname.com",
 
   // Optional: custom collection titles / descriptions / covers (folder name -> value)
   titles:  { /* concert: "Live & Loud" */ },
@@ -129,6 +156,7 @@ document.title = CONFIG.name + " — Photography";
 document.getElementById("logo").textContent = CONFIG.name;
 document.getElementById("footer").textContent = CONFIG.footer;
 document.getElementById("contactLink").href = "mailto:" + CONFIG.contactEmail;
+document.getElementById("contactLink2").href = "mailto:" + CONFIG.contactEmail;
 
 const app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
@@ -136,7 +164,7 @@ const pretty = s => s.replace(/\.[^.]+$/, "").replace(/^\d+[-_ ]*/, "").replace(
 const title = s => pretty(s).replace(/\b\w/g, c => c.toUpperCase());
 const src = path => path.split("/").map(encodeURIComponent).join("/");
 
-let collections = {};   // key -> {key, label, desc, photos:[{path,name}]}
+let collections = {};   // key -> {key, label, desc, photos:[{path,name,location}]}
 let allPhotos = [];
 
 /* ---------- load folder structure (1 API call, cached 60s) ---------- */
@@ -154,9 +182,25 @@ async function getTree() {
   return d;
 }
 
+/* ---------- load titles & locations from photos/info.txt ---------- */
+async function loadInfo() {
+  try {
+    const r = await fetch(`https://raw.githubusercontent.com/${CONFIG.githubUser}/${CONFIG.repo}/${CONFIG.branch}/${CONFIG.folder}/info.txt`);
+    if (!r.ok) return {};
+    const map = {};
+    (await r.text()).split(/\r?\n/).forEach(line => {
+      if (!line.trim() || line.trim().startsWith("#")) return;
+      const [file, t, l] = line.split("|").map(s => s.trim());
+      if (file) map[file.toLowerCase()] = { title: t || "", location: l || "" };
+    });
+    return map;
+  } catch (e) { return {}; }
+}
+
 async function init() {
   try {
     const tree = await getTree();
+    const info = await loadInfo();
     const prefix = CONFIG.folder + "/";
     const files = tree.filter(f => f.type === "blob" && f.path.startsWith(prefix) && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.path))
                       .sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
@@ -169,7 +213,8 @@ async function init() {
         desc: CONFIG.descriptions[key] || "",
         photos: []
       };
-      const p = { path: f.path, name: pretty(rel[rel.length - 1]), cat: key };
+      const meta = info[rel.join("/").toLowerCase()] || {};
+      const p = { path: f.path, name: meta.title || pretty(rel[rel.length - 1]), location: meta.location || "", cat: key };
       collections[key].photos.push(p);
       allPhotos.push(p);
     });
@@ -201,10 +246,18 @@ function homeView() {
       <img loading="lazy" src="${src(allPhotos[0].path)}" alt="">
       <span class="arrow">↗</span>
       <div class="label"><small>${allPhotos.length} photos</small><h3>${esc(CONFIG.allLabel)}</h3></div></a>` : "";
+  const heroSrc = CONFIG.heroImage || (allPhotos[0] && allPhotos[0].path) || "";
   app.innerHTML = `
-    <section class="hero"><h1>${CONFIG.heroLine}</h1><p>${esc(CONFIG.tagline)}</p></section>
+    <section class="hero">
+      <img class="hero-img" src="${src(heroSrc)}" alt="">
+      <div class="hero-tag">${esc(CONFIG.tagline)}</div>
+      <div class="hero-scroll">Scroll ↓</div>
+      <h1 class="hero-word"><span>${esc(CONFIG.name)}</span></h1>
+    </section>
+    <section class="intro"><p>${esc(CONFIG.intro)}</p><a href="${CONFIG.introLinkHref}">${esc(CONFIG.introLink)}</a></section>
     <div class="section-title">Collections</div>
     <section class="cards">${cards}${allCard}</section>`;
+  fitWord();
   setupLightbox([]);
 }
 
@@ -217,7 +270,7 @@ function galleryView(key) {
       <p>${esc(c.desc || (c.photos.length + " photos"))}</p></div>
     <main class="gallery">${c.photos.map((p, i) => `
       <figure data-i="${i}"><img src="${src(p.path)}" alt="${esc(p.name)}">
-      ${CONFIG.showCaptions && p.name ? `<figcaption>${esc(p.name)}</figcaption>` : ""}</figure>`).join("")}</main>`;
+      ${CONFIG.showCaptions && (p.name || p.location) ? `<figcaption><b>${esc(p.name)}</b>${p.location ? `<span>📍 ${esc(p.location)}</span>` : ""}</figcaption>` : ""}</figure>`).join("")}</main>`;
   app.querySelectorAll(".gallery img").forEach(img => {
     if (img.complete) img.classList.add("loaded"); else img.onload = () => img.classList.add("loaded");
   });
@@ -241,7 +294,7 @@ function setupLightbox(photos) {
 function show(i) {
   cur = (i + list.length) % list.length;
   lb.querySelector("img").src = src(list[cur].path);
-  lb.querySelector(".cap").textContent = CONFIG.showCaptions ? list[cur].name : "";
+  lb.querySelector(".cap").textContent = CONFIG.showCaptions ? [list[cur].name, list[cur].location].filter(Boolean).join("  ·  ") : "";
   lb.classList.add("open");
 }
 const hide = () => lb.classList.remove("open");
@@ -258,6 +311,22 @@ document.addEventListener("keydown", e => {
 let tx = 0;
 lb.addEventListener("touchstart", e => tx = e.touches[0].clientX);
 lb.addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1)); });
+
+/* ---------- hero wordmark: scale the name to the full width ---------- */
+function fitWord() {
+  const h = document.querySelector(".hero-word"); if (!h) return;
+  const s = h.querySelector("span");
+  h.style.fontSize = "100px";
+  const size = Math.min(100 * (innerWidth - 40) / s.getBoundingClientRect().width, innerHeight * 0.5);
+  h.style.fontSize = size + "px";
+  h.parentElement.style.setProperty("--wordh", h.getBoundingClientRect().height + "px");
+}
+window.addEventListener("resize", fitWord);
+
+/* ---------- mobile menu ---------- */
+const menu = document.getElementById("menu"), menuBtn = document.getElementById("menuBtn");
+menuBtn.onclick = () => { const o = menu.classList.toggle("open"); menuBtn.textContent = o ? "Close" : "Menu"; };
+menu.addEventListener("click", () => { menu.classList.remove("open"); menuBtn.textContent = "Menu"; });
 
 init();
 </script>
