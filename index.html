@@ -232,7 +232,7 @@
   </div>
   <button id="menuBtn">Menu</button>
 </nav>
-<div id="menu"><a href="#/" id="menuFolders">Folders</a><a href="#/all">All photos</a><a id="bookLink" href="#">Book me</a><a id="instaLink" href="#" target="_blank" rel="noopener">Instagram</a><a id="contactLink2" href="#">Contact</a>
+<div id="menu"><a href="#/" id="menuFolders">Folders</a><a href="#/all">All photos</a><a id="instaLink" href="#" target="_blank" rel="noopener">Instagram</a><a id="contactLink2" href="#">Contact</a>
   <div class="crest" aria-hidden="true"></div></div>
 
 <div id="app"><div id="msg">Loading…</div></div>
@@ -344,7 +344,6 @@ document.getElementById("fContact").href = "mailto:" + CONFIG.contactEmail;
 document.getElementById("fInsta").href = CONFIG.instagram;
 document.getElementById("contactLink").href = "mailto:" + CONFIG.contactEmail;
 document.getElementById("contactLink2").href = "mailto:" + CONFIG.contactEmail;
-document.getElementById("bookLink").href = "mailto:" + CONFIG.contactEmail + "?subject=" + encodeURIComponent("Photo shoot / booking");
 document.getElementById("instaLink").href = CONFIG.instagram;
 document.querySelectorAll(".js-work").forEach(a => a.textContent = CONFIG.workLabel);
 
