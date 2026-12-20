@@ -205,6 +205,13 @@
   html:has(#lightbox.open), body:has(#lightbox.open) { overflow: hidden; }   /* lock the page behind the photo view */
   #lightbox { touch-action: none; overscroll-behavior: none; }   /* no scrolling inside the photo view on touch screens (swipe left/right still works) */
   #lightbox.open { display: block; }
+  /* dark photo -> white viewer with black text (set in show() from the photo's brightness) */
+  #lightbox { transition: background .35s, color .35s; }
+  #lightbox.lightbg { background: #fff; color: #0b0b0c; --text: #0b0b0c; --muted: rgba(11,11,12,.6); --accent-t: color-mix(in srgb, var(--accent) 62%, #000); }
+  #lightbox.lightbg button { color: #0b0b0c; }
+  #lightbox.lightbg .lb-tools button { background: rgba(0,0,0,.08); }
+  #lightbox.lightbg .lb-tools button:hover { color: #fff; background: #0b0b0c; }
+  #lightbox.lightbg .panel .tags span { border-color: rgba(0,0,0,.3); }
   #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 48px 14px 16px; transition: right .55s cubic-bezier(.2,.7,.2,1); }
   #lightbox.open.in .stage { right: var(--panel); }
   #lightbox .stage img { max-width: 100%; max-height: 100%; object-fit: contain; animation: fade .3s; }
@@ -363,6 +370,7 @@ const CONFIG = {
     "landscape":  "#ff3cac",    // neon cool pink
     "daily life": "#ff7a00", "events": "#9400e6"     // orange, electric purple
   },
+  darkPhotoLimit: 0.4,        // photo view: photos darker than this (0 = black, 1 = white) get a white background and black text
   hoverGrey: "#9b9b9b",       // grey for anything without its own colour: hover on the home page + accent/footer on the All photos page
   eventOrder: "oldest",        // event tiles by the year in the folder name: "oldest" first or "newest" first
   subFooterText: "#000000",   // footer text colour on those pages
@@ -906,6 +914,17 @@ const ICO = {
   cam: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg>'
 };
 let list = [], cur = 0;
+const darkCache = {};
+function isDark(img) {                                          // average brightness of the photo (0 = black, 1 = white), measured on a 24px thumbnail
+  if (img.src in darkCache) return darkCache[img.src];
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 24;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, 24, 24);
+    const d = x.getImageData(0, 0, 24, 24).data; let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+    return darkCache[img.src] = sum / (d.length / 4) < CONFIG.darkPhotoLimit;
+  } catch (e) { return null; }
+}
 function setupLightbox(photos) {
   list = photos;
   app.querySelectorAll(".gallery figure").forEach(f => f.onclick = () => show(+f.dataset.i));
@@ -914,7 +933,10 @@ function show(i) {
   cur = (i + list.length) % list.length;
   if (CONFIG.lastViewedHeader && list[cur]) heroOverride = list[cur].path;     // whatever photo you open (or flip to) becomes the next header
   const p = list[cur], c = collections[p.cat];
-  lb.querySelector("img").src = src(p.path);
+  const im = lb.querySelector("img");
+  im.onload = () => { const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); };
+  im.src = src(p.path);
+  if (im.complete && im.naturalWidth) im.onload();
   lb.querySelector(".count").textContent = String(cur + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
   lb.querySelector(".t").textContent = p.name;
   lb.querySelector(".loc").innerHTML = p.location ? ICO.pin + "<span>" + esc(p.location) + "</span>" : "";
