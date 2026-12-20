@@ -871,6 +871,7 @@ function setupLightbox(photos) {
 }
 function show(i) {
   cur = (i + list.length) % list.length;
+  if (CONFIG.lastViewedHeader && list[cur]) heroOverride = list[cur].path;     // whatever photo you open (or flip to) becomes the next header
   const p = list[cur], c = collections[p.cat];
   lb.querySelector("img").src = src(p.path);
   lb.querySelector(".count").textContent = String(cur + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
