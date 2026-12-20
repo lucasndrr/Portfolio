@@ -16,6 +16,7 @@
 # Lines starting with # are ignored. A photo with no line just uses its file name.
 # ---------------------------------------------------------------
 
+Concert/halo final 13-2.png | Wrestling Night Squeezie VS Amine - Final Slam | Studio 5, Cité du Cinéma - Paris, France
 Concert/IMG_1449.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026 | camera: iPhone 15 Pro Max
 Concert/IMG_1663.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
 Concert/IMG_2873.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
