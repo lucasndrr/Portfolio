@@ -57,8 +57,10 @@
   nav > * { pointer-events: auto; }
   nav .links { margin-left: auto; }
   /* LN logo: white glyph blended with "difference", so it turns dark on light areas and white on dark ones */
-  #logo { position: fixed; top: 18px; left: 20px; z-index: 16; mix-blend-mode: difference; line-height: 0; }
-  #logo img { display: block; height: 34px; width: auto; }
+  #logo { position: fixed; top: 18px; left: 20px; z-index: 16; line-height: 0; display: block; width: 56px; height: 34px; }
+  #logo .lg { width: 100%; height: 100%;   /* the letters cut out a small window that turns whatever is behind into strict black or white */
+              -webkit-mask: url(logo-ln.png) center / contain no-repeat; mask: url(logo-ln.png) center / contain no-repeat;
+              -webkit-backdrop-filter: grayscale(1) contrast(60) invert(1); backdrop-filter: grayscale(1) contrast(60) invert(1); background: rgba(128,128,128,.01); }
   @media (max-width: 520px) { #logo { top: 14px; left: 14px; } }
   nav .logo { font-family: var(--display); font-size: 1.45rem; color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,.35); }
   nav .links { display: flex; gap: 6px; }
@@ -332,7 +334,7 @@ rs.setProperty("--banner", CONFIG.bannerFont);
 rs.setProperty("--gap", CONFIG.gap + "px"); rs.setProperty("--radius", CONFIG.roundedCorners + "px");
 
 document.title = CONFIG.name + " — Photography";
-{ const lg = document.getElementById("logo"); lg.setAttribute("aria-label", CONFIG.name); lg.innerHTML = '<img src="logo-ln.png" alt="' + CONFIG.name + '">'; }   // LN icon as the logo (swap logo-ln.png for a final logo later)
+{ const lg = document.getElementById("logo"); lg.setAttribute("aria-label", CONFIG.name); lg.innerHTML = '<div class="lg"></div>'; }   // LN icon as the logo (swap logo-ln.png for a final logo later)
 document.getElementById("fWord").textContent = CONFIG.name;
 document.getElementById("fCopy").textContent = CONFIG.footer;
 document.getElementById("fRight").textContent = CONFIG.footerRight;
