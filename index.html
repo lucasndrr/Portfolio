@@ -244,11 +244,15 @@
   #lightbox .stage #prev { left: 0; } #lightbox .stage #next { right: 0; } #lightbox #close { top: 14px; right: 6px; height: 32px; padding: 0 12px; display: flex; align-items: center; justify-content: center; line-height: 1; font-size: 2rem; }   /* level with Home / Full screen */
   @media (max-width: 760px) {
     #lightbox { --panel: 36vh; }
-    #lightbox .stage { padding: 52px 0 8px; }
+    #lightbox .stage { padding: 50px 0 4px; }
     #lightbox.open.in .stage { right: 0; bottom: var(--panel); }
     #lightbox .stage { transition: bottom .55s cubic-bezier(.2,.7,.2,1); }
-    #lightbox .panel { top: auto; width: auto; left: 0; height: var(--panel); padding: 22px 20px calc(40px + env(safe-area-inset-bottom)); border-left: 0; border-top: 3px solid var(--accent-t); transform: translateY(100%); gap: 10px; }
+    #lightbox .panel { top: auto; width: auto; left: 0; height: var(--panel); padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); border-left: 0; border-top: 3px solid var(--accent-t); transform: translateY(100%); gap: 10px; }
     #lightbox .panel .coll { display: none; }
+    #lightbox .panel { gap: 6px; }
+    #lightbox .panel h3 { font-size: 1.85rem; line-height: 1.05; }      /* smaller title on phones = more room for the photo */
+    #lightbox .panel .loc, #lightbox .panel .date { font-size: 1rem; }
+    #lightbox .panel .gear { font-size: .85rem; }
     #lightbox.open.in.full .panel { transform: translateY(100%); visibility: hidden; opacity: 0; }
   }
 
@@ -919,7 +923,7 @@ const phoneLb = matchMedia("(max-width: 760px)");
 function fitPanel() {                                           // phone: the info panel is only as tall as its text, so the photo gets the rest of the screen
   if (!phoneLb.matches) { lb.style.removeProperty("--panel"); return; }
   const pn = lb.querySelector(".panel"); pn.style.height = "auto";
-  const h = Math.min(Math.max(pn.offsetHeight, 120), innerHeight * .42);
+  const h = Math.min(pn.offsetHeight, innerHeight * .42);
   pn.style.height = ""; lb.style.setProperty("--panel", Math.ceil(h) + "px");
 }
 phoneLb.addEventListener("change", fitPanel); addEventListener("resize", () => { if (lb.classList.contains("open")) fitPanel(); });
