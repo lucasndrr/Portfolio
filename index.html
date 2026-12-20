@@ -82,7 +82,9 @@
   .intro-row { border-top: 0; padding-top: 90px; }
   a.row { cursor: pointer; isolation: isolate; }
   /* hover glow: a soft bar of the collection's colour that follows the cursor inside the row */
-  a.row::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s;
+  a.row::before { content: ""; position: absolute; inset: -18px -48px; z-index: -1;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent); mask-composite: intersect; pointer-events: none; opacity: 0; transition: opacity .35s;
     background: radial-gradient(520px 240px at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--c, var(--accent)) 24%, transparent), transparent 70%); }
   a.row:hover::before { opacity: 1; }
   .row .left { display: flex; align-items: flex-start; gap: 12px; }
@@ -532,7 +534,7 @@ document.addEventListener("pointerout", e => {
 document.addEventListener("pointermove", e => {            // hover glow follows the cursor inside a row
   const r = e.target.closest && e.target.closest("a.row"); if (!r) return;
   const b = r.getBoundingClientRect();
-  r.style.setProperty("--mx", (e.clientX - b.left) + "px"); r.style.setProperty("--my", (e.clientY - b.top) + "px");
+  r.style.setProperty("--mx", (e.clientX - b.left + 48) + "px"); r.style.setProperty("--my", (e.clientY - b.top + 18) + "px");
 });
 function revealRows() {
   const rows = app.querySelectorAll(".row");
