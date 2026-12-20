@@ -46,8 +46,8 @@
   #wipe { position: fixed; inset: 0; z-index: 70; visibility: hidden; pointer-events: none; overflow: hidden; }
   #wipe.on { visibility: visible; pointer-events: auto; }
   #wipe i { position: absolute; left: 0; right: 0; height: 50.2%; background: var(--wc, #9b9b9b); transition: transform .8s cubic-bezier(.76, 0, .24, 1); will-change: transform; }
-  #wipe i.t { top: 0; transform-origin: 50% 100%; transform: scaleY(0); }
-  #wipe i.b { bottom: 0; transform-origin: 50% 0; transform: scaleY(0); }
+  #wipe i.t { top: 0; height: calc(var(--cy, 50%) + 1px); transform-origin: 50% 100%; transform: scaleY(0); }
+  #wipe i.b { bottom: 0; height: auto; top: calc(var(--cy, 50%) - 1px); transform-origin: 50% 0; transform: scaleY(0); }
   #wipe.in i { transform: scaleY(1); }
   #wipe.out i.t { transform: translateY(-101%); }
   #wipe.out i.b { transform: translateY(101%); }
@@ -958,6 +958,8 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     const color = row ? (getComputedStyle(a).getPropertyValue("--c").trim() || CONFIG.hoverGrey) : getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
     label.textContent = name;
     wipe.style.setProperty("--wc", color);
+    const rc = a.getBoundingClientRect();                       // the colour starts from where the clicked section sits on screen
+    wipe.style.setProperty("--cy", Math.round(Math.min(innerHeight, Math.max(0, rc.top + rc.height / 2))) + "px");
     wipe.className = "on"; void wipe.offsetWidth;
     wipe.classList.add("in");                                  // colour grows from the middle out to the top and bottom edges
     await wait(650); wipe.classList.add("name");               // the name fades in
