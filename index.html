@@ -42,6 +42,16 @@
   #cursor2 { background: #fff; mix-blend-mode: difference; z-index: 101; }
   #cursor.on, #cursor2.on { opacity: 1; }
 
+  /* PAGE TRANSITION: colour expands from the click and shows the folder name, then lifts to reveal the page */
+  #wipe { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 5vw;
+          background: var(--wc, #9b9b9b); color: #0a0a0b; clip-path: circle(0 at var(--wx, 50%) var(--wy, 50%)); visibility: hidden; pointer-events: none; }
+  #wipe span { font-family: var(--display); font-size: clamp(3rem, 15vw, 10rem); line-height: 1; letter-spacing: -.02em; opacity: 0; transform: translateY(24px); transition: opacity .35s .15s, transform .5s .15s cubic-bezier(.2,.7,.2,1); }
+  #wipe.on { visibility: visible; pointer-events: auto; }
+  #wipe.in { clip-path: circle(150vmax at var(--wx, 50%) var(--wy, 50%)); transition: clip-path .6s cubic-bezier(.65, 0, .2, 1); }
+  #wipe.in span { opacity: 1; transform: none; }
+  #wipe.out { clip-path: circle(0 at 50% 50%); transition: clip-path .6s cubic-bezier(.65, 0, .2, 1); }
+  #wipe.out span { opacity: 0; transition: opacity .2s; }
+
   /* BACK TO TOP */
   #toTop { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
            background: rgba(10,10,12,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer;
@@ -227,6 +237,7 @@
 </head>
 <body>
 
+<div id="wipe" aria-hidden="true"><span></span></div>
 <div id="cursor"></div><div id="cursor2"></div>
 <button id="toTop" type="button" aria-label="Back to top">↑</button>
 <div id="peek"><img alt=""></div>
@@ -898,6 +909,31 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
   if (location.hash && location.hash !== "#/") location.hash = "#/";
   setTimeout(() => { const l = document.querySelector(".list"); if (l) l.scrollIntoView({ behavior: "smooth" }); }, 200);
 }));
+
+/* ---------- folder transition: colour grows from the click, shows the folder name, then reveals the page ---------- */
+{
+  const wipe = document.getElementById("wipe"), label = wipe.querySelector("span");
+  let busy = false;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  document.addEventListener("click", async e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || busy || reduceMotion) return;
+    const a = e.target.closest && e.target.closest("a.row[href^='#/'], a.ev[href^='#/']"); if (!a) return;
+    e.preventDefault(); busy = true;
+    const row = a.classList.contains("row");
+    const name = (a.querySelector(row ? "h3" : ".ev-meta b") || a).textContent.trim();
+    const color = row ? (getComputedStyle(a).getPropertyValue("--c").trim() || CONFIG.hoverGrey) : getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    label.textContent = name;
+    wipe.style.setProperty("--wc", color); wipe.style.setProperty("--wx", e.clientX + "px"); wipe.style.setProperty("--wy", e.clientY + "px");
+    wipe.className = "on"; void wipe.offsetWidth;
+    wipe.classList.add("in");
+    await wait(850);                                           // colour has covered the screen and the name is showing
+    location.hash = a.getAttribute("href");                    // the page changes behind the colour
+    await wait(350);
+    wipe.className = "on out";
+    await wait(650);
+    wipe.className = ""; busy = false;
+  });
+}
 
 init();
 </script>
