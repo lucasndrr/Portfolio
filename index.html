@@ -245,6 +245,10 @@
   .f-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 56px; font-size: .92rem; letter-spacing: .03em; text-transform: uppercase; }
   @media (max-width: 640px) { .f-cols, .f-bottom { grid-template-columns: 1fr 1fr; } .f-cols .m, .f-bottom .m { text-align: left; } .f-cols .r, .f-bottom .r { grid-column: 1 / -1; text-align: left; } }
   #msg { text-align: center; padding: 120px 20px; color: var(--muted); }
+
+  /* gentle film grain on every coloured area (grain.png is a small transparent noise tile; lower/raise the look by editing it) */
+  :root { --grain: url(grain.png); }
+  #wipe i, footer, html.at-end, a.row::before, .ev:hover .ev-art, #menu .crest, #timeline .tb, nav .links a:hover, nav .links a.active, #lightbox .lb-tools button:hover, #toTop:hover { background-image: var(--grain); background-size: 200px 200px; }
 </style>
 </head>
 <body>
