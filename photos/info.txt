@@ -16,7 +16,7 @@
 # Lines starting with # are ignored. A photo with no line just uses its file name.
 # ---------------------------------------------------------------
 
-Events/halo final 13-2.png | Wrestling Night Squeezie VS Amine - Final Slam | Studio 5, Cité du Cinéma - Paris, France
+Concert/766DB869-AC70-4EA9-9DB3-4BFE4451733B.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026
 Concert/IMG_1449.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026 | camera: iPhone 15 Pro Max
 Concert/IMG_1663.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
 Concert/IMG_2873.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
@@ -30,6 +30,7 @@ Events/Amine Close Up.jpg | Amine - Final Slam | Plenitude Arena - Paris, France
 Events/Amine saut.jpg | Amine Tope con hilo - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
 Events/Amine: Squeezie.jpg | Amine & Squeezie | Plenitude Arena - Paris, France | date: 14 November 2026
 Events/C859EEB9-A376-4505-9505-597C8960423D.jpg | Délicieux - David Castello-Lopez | Forum - Liege, Belgium | date: 17 December 2026
+Events/halo final 13-2.png | Wrestling Night Squeezie VS Amine - Final Slam | Studio 5, Cité du Cinéma - Paris, France
 Events/Squeezie b&w.PNG | Squeezie Close Up - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
 Events/Squeezie Close u.jpg | Entry Squeezie - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
 Events/Squeezie debout.JPG | 3rd Rope Squeezie - Final Slam | Planitude Arena - Paris, France
