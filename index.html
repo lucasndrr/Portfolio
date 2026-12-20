@@ -6,8 +6,8 @@
 <title>Portfolio</title>
 <style>
   :root {
-    --bg: #0b0b0c; --text: #f4f1ec; --accent: #e8b86b; --muted: rgba(244,241,236,.6);
-    --font: "Helvetica Neue", Arial, sans-serif; --display: Georgia, serif;
+    --bg: #0b0b0c; --text: #f4f1ec; --accent: #e8b86b; --hl: #b6ff3b; --muted: rgba(244,241,236,.6);
+    --font: "Helvetica Neue", Arial, sans-serif; --display: Georgia, serif; --banner: "Helvetica Neue", Arial, sans-serif;
     --gap: 14px; --radius: 6px;
   }
   * { box-sizing: border-box; }
@@ -16,31 +16,38 @@
   a { color: inherit; text-decoration: none; }
 
   /* NAV */
-  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 15; display: flex; justify-content: space-between; align-items: center;
-        padding: 22px 28px; color: #fff; mix-blend-mode: difference; }
-  nav .logo { font-family: var(--display); font-size: 1.4rem; letter-spacing: .02em; }
-  nav .links { display: flex; gap: 30px; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; }
-  nav .links a { position: relative; }
-  nav .links a::after { content: ""; position: absolute; left: 0; bottom: -5px; width: 100%; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .4s; }
-  nav .links a:hover::after { transform: scaleX(1); }
-  #menuBtn { display: none; background: none; border: 0; color: inherit; font: inherit; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 15; display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; pointer-events: none; }
+  nav > * { pointer-events: auto; }
+  nav .logo { font-family: var(--display); font-size: 1.3rem; color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,.35); }
+  nav .links { display: flex; gap: 6px; }
+  nav .links a, #menuBtn { background: #fff; color: #111; padding: 4px 9px; font-size: .74rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; border-radius: 2px; transition: background .2s; }
+  nav .links a:hover, nav .links a.active { background: var(--hl); }
+  #menuBtn { display: none; border: 0; font-family: inherit; cursor: pointer; }
   #menu { position: fixed; inset: 0; z-index: 14; background: var(--bg); display: flex; flex-direction: column; justify-content: center; padding: 0 28px;
           transform: translateY(-100%); transition: transform .7s cubic-bezier(.7,0,.2,1); }
   #menu.open { transform: none; }
   #menu a { font-family: var(--display); font-size: clamp(2.6rem, 13vw, 6rem); line-height: 1.1; }
-  #menu a:hover { color: var(--accent); }
+  #menu a:hover { color: var(--hl); }
 
   /* HERO */
-  .hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
-  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.65);
-              transform: scale(1.1); animation: settle 2.4s cubic-bezier(.2,.7,.2,1) forwards; }
+  .hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; display: flex; align-items: center; }
+  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.8);
+              transform: scale(1.08); animation: settle 2.4s cubic-bezier(.2,.7,.2,1) forwards; }
+  .hero-cut { z-index: 3; pointer-events: none; }
   @keyframes settle { to { transform: scale(1); } }
-  .hero-tag, .hero-scroll { position: absolute; bottom: calc(var(--wordh, 20vw) + 18px); font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; opacity: 0; animation: fadeUp 1s .6s forwards; }
-  .hero-tag { left: 28px; }
-  .hero-scroll { right: 28px; animation-delay: .9s; }
-  .hero-word { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; display: flex; justify-content: center; font-family: var(--display); font-weight: 400;
-               line-height: .82; letter-spacing: -.04em; white-space: nowrap; opacity: 0; animation: fadeUp 1.2s .3s forwards; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+  .hero-scroll { position: absolute; right: 24px; bottom: 24px; z-index: 4; font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: #fff; opacity: 0; animation: fadeUp 1s 1s forwards; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+  /* MARQUEE BANNER */
+  .marquee { position: relative; z-index: 2; width: 100%; color: #fff; font-family: var(--banner); user-select: none; will-change: transform;
+             text-shadow: 0 2px 40px rgba(0,0,0,.18); }
+  .mq-row { overflow: visible; will-change: transform; }
+  .mq-track { display: flex; width: max-content; will-change: transform; }
+  .mq-unit { display: inline-flex; align-items: center; white-space: nowrap; gap: .35em; padding-right: .5em; }
+  .mq-unit em { font-style: normal; font-size: .6em; }
+  .mq-big { font-size: clamp(3.4rem, 13vw, 13rem); font-weight: 300; line-height: 1.02; letter-spacing: -.045em; }
+  .mq-small { font-size: clamp(1rem, 3.4vw, 3.4rem); font-weight: 300; line-height: 1.1; letter-spacing: -.03em; }
+
   .intro { max-width: 900px; margin: 0 auto; padding: 90px 28px 50px; text-align: center; }
   .intro p { font-family: var(--display); font-size: clamp(1.3rem, 3vw, 2rem); line-height: 1.45; margin: 0 0 28px; }
   .intro a { font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--accent); padding-bottom: 4px; }
@@ -75,7 +82,7 @@
   .gallery figcaption span { display: block; color: var(--accent); font-size: .75rem; margin-top: 3px; letter-spacing: .05em; }
 
   @media (max-width: 900px) { .gallery { columns: 2; } nav .links { display: none; } #menuBtn { display: block; } }
-  @media (max-width: 520px) { .cards, .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 18px 16px; } .hero-tag { left: 16px; } .hero-scroll { right: 16px; } }
+  @media (max-width: 520px) { .cards, .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
 
   /* LIGHTBOX */
   #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.96); display: none; align-items: center; justify-content: center; z-index: 20; }
@@ -95,7 +102,11 @@
 
 <nav>
   <a class="logo" id="logo" href="#/"></a>
-  <div class="links"><a href="#/">Collections</a><a href="#/all">All photos</a><a id="contactLink" href="#">Contact</a></div>
+  <div class="links">
+    <a href="#/" data-route="">Collections</a>
+    <a href="#/all" data-route="all">All photos</a>
+    <a id="contactLink" href="#">Contact</a>
+  </div>
   <button id="menuBtn">Menu</button>
 </nav>
 <div id="menu"><a href="#/">Collections</a><a href="#/all">All photos</a><a id="contactLink2" href="#">Contact</a></div>
@@ -118,18 +129,26 @@ const CONFIG = {
   folder: "photos",        // subfolders inside this = collections
 
   // Text
-  name: "Lucas",
+  name: "Lucas Nandrin",
   tagline: "Photography · Concerts, people & places",
   contactEmail: "hello@yourname.com",
-  footer: "© 2026 Lucas",
+  footer: "© 2026 Lucas Nandrin",
   allLabel: "All photos",
   looseLabel: "Highlights",   // name for photos placed directly in /photos
 
-  // Hero + intro
+  // Hero
   heroImage: "",              // e.g. "photos/concert/01-crowd.jpg" (empty = first photo)
+  heroCutout: "",             // optional transparent PNG of your subject, placed IN FRONT of the banner (see notes)
   intro: "Write one or two sentences about you and your work here.",
   introLink: "More about me",
   introLinkHref: "mailto:hello@yourname.com",
+
+  // Moving banner
+  bannerText: "Portfolio Lucas Nandrin",
+  bannerIcon: "✦",            // symbol between repeats (any emoji or character)
+  bannerSpeed: 70,            // px/second of constant drift (leftwards)
+  bannerReact: 900,           // how strongly the cursor pushes it (negative = reversed)
+  bannerFont: '"Helvetica Neue", Arial, sans-serif',
 
   // Optional: custom collection titles / descriptions / covers (folder name -> value)
   titles:  { /* concert: "Live & Loud" */ },
@@ -138,7 +157,7 @@ const CONFIG = {
   order:   [ /* "concert", "portraits" */ ],   // collections listed first, in this order
 
   // Look
-  background: "#0b0b0c", textColor: "#f4f1ec", accent: "#e8b86b",
+  background: "#0b0b0c", textColor: "#f4f1ec", accent: "#e8b86b", navHighlight: "#b6ff3b",
   font: '"Helvetica Neue", Arial, sans-serif',
   displayFont: 'Georgia, serif',
   gap: 14, roundedCorners: 6,
@@ -148,9 +167,10 @@ const CONFIG = {
 
 const rs = document.documentElement.style;
 rs.setProperty("--bg", CONFIG.background); rs.setProperty("--text", CONFIG.textColor);
-rs.setProperty("--accent", CONFIG.accent); rs.setProperty("--font", CONFIG.font);
-rs.setProperty("--display", CONFIG.displayFont); rs.setProperty("--gap", CONFIG.gap + "px");
-rs.setProperty("--radius", CONFIG.roundedCorners + "px");
+rs.setProperty("--accent", CONFIG.accent); rs.setProperty("--hl", CONFIG.navHighlight);
+rs.setProperty("--font", CONFIG.font); rs.setProperty("--display", CONFIG.displayFont);
+rs.setProperty("--banner", CONFIG.bannerFont);
+rs.setProperty("--gap", CONFIG.gap + "px"); rs.setProperty("--radius", CONFIG.roundedCorners + "px");
 
 document.title = CONFIG.name + " — Photography";
 document.getElementById("logo").textContent = CONFIG.name;
@@ -164,7 +184,7 @@ const pretty = s => s.replace(/\.[^.]+$/, "").replace(/^\d+[-_ ]*/, "").replace(
 const title = s => pretty(s).replace(/\b\w/g, c => c.toUpperCase());
 const src = path => path.split("/").map(encodeURIComponent).join("/");
 
-let collections = {};   // key -> {key, label, desc, photos:[{path,name,location}]}
+let collections = {};
 let allPhotos = [];
 
 /* ---------- load folder structure (1 API call, cached 60s) ---------- */
@@ -250,14 +270,18 @@ function homeView() {
   app.innerHTML = `
     <section class="hero">
       <img class="hero-img" src="${src(heroSrc)}" alt="">
-      <div class="hero-tag">${esc(CONFIG.tagline)}</div>
+      <div class="marquee" id="marquee">
+        <div class="mq-row mq-big"><div class="mq-track"></div></div>
+        <div class="mq-row mq-small"><div class="mq-track"></div></div>
+      </div>
+      ${CONFIG.heroCutout ? `<img class="hero-img hero-cut" src="${src(CONFIG.heroCutout)}" alt="">` : ""}
       <div class="hero-scroll">Scroll ↓</div>
-      <h1 class="hero-word"><span>${esc(CONFIG.name)}</span></h1>
     </section>
     <section class="intro"><p>${esc(CONFIG.intro)}</p><a href="${CONFIG.introLinkHref}">${esc(CONFIG.introLink)}</a></section>
     <div class="section-title">Collections</div>
     <section class="cards">${cards}${allCard}</section>`;
-  fitWord();
+  setupMarquee();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(setupMarquee);
   setupLightbox([]);
 }
 
@@ -280,9 +304,63 @@ function galleryView(key) {
 function route() {
   const key = decodeURIComponent((location.hash.replace(/^#\/?/, "") || ""));
   window.scrollTo(0, 0);
+  document.querySelectorAll("nav .links a[data-route]").forEach(a =>
+    a.classList.toggle("active", a.dataset.route === (key === "all" ? "all" : "")));
   key ? galleryView(key) : homeView();
 }
 window.addEventListener("hashchange", route);
+
+/* ---------- moving banner that reacts to the cursor ---------- */
+const mq = { el: null, rows: [], v: 0, mx: 0, my: 0, ty: 0, boost: 0, last: 0, lastY: 0, running: false };
+const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function setupMarquee() {
+  const el = document.getElementById("marquee"); if (!el) return;
+  const same = mq.el === el; mq.el = el;
+  const icon = esc(CONFIG.bannerIcon);
+  const units = [
+    `<span class="mq-unit"><span>${esc(CONFIG.bannerText)}</span><em>${icon}</em></span>`,
+    `<span class="mq-unit"><span>${esc(CONFIG.tagline)}</span><em>${icon}</em></span>`
+  ];
+  const prev = mq.rows;
+  mq.rows = [...el.querySelectorAll(".mq-row")].map((row, i) => {
+    const track = row.querySelector(".mq-track");
+    track.innerHTML = units[i];
+    const w = track.firstElementChild.getBoundingClientRect().width || 600;
+    track.innerHTML = units[i].repeat(Math.ceil(innerWidth / w) + 2);
+    return { row, track, w, s: same && prev[i] ? prev[i].s : 0, dir: i ? -1 : 1, mult: i ? 0.6 : 1 };
+  });
+  if (!mq.running) { mq.running = true; mq.last = 0; requestAnimationFrame(tick); }
+}
+
+function tick(t) {
+  if (!mq.el || !mq.el.isConnected) { mq.running = false; return; }
+  const dt = Math.min((t - (mq.last || t)) / 1000, 0.05); mq.last = t;
+  const target = reduceMotion ? 0 : -CONFIG.bannerSpeed + mq.mx * CONFIG.bannerReact - mq.boost;
+  mq.v += (target - mq.v) * Math.min(1, dt * 4);
+  mq.boost *= Math.max(0, 1 - dt * 3);
+  mq.ty += (mq.my * 22 - mq.ty) * Math.min(1, dt * 4);
+  const skew = Math.max(-10, Math.min(10, -mq.v / 70));
+  mq.rows.forEach((r, i) => {
+    r.s += mq.v * r.mult * r.dir * dt;
+    const off = (((r.s % r.w) + r.w) % r.w) - r.w;
+    r.track.style.transform = `translate3d(${off}px,0,0)`;
+    r.row.style.transform = `skewX(${skew * (i ? 0.5 : 1)}deg)`;
+  });
+  mq.el.style.transform = `translateY(${mq.ty}px)`;
+  requestAnimationFrame(tick);
+}
+
+window.addEventListener("pointermove", e => {
+  mq.mx = (e.clientX / innerWidth - 0.5) * 2;
+  mq.my = (e.clientY / innerHeight - 0.5) * 2;
+});
+window.addEventListener("scroll", () => {
+  const y = window.scrollY;
+  mq.boost = Math.max(-1500, Math.min(1500, mq.boost + (y - mq.lastY) * 8));
+  mq.lastY = y;
+}, { passive: true });
+let rzT; window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(setupMarquee, 150); });
 
 /* ---------- lightbox ---------- */
 const lb = document.getElementById("lightbox");
@@ -311,17 +389,6 @@ document.addEventListener("keydown", e => {
 let tx = 0;
 lb.addEventListener("touchstart", e => tx = e.touches[0].clientX);
 lb.addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1)); });
-
-/* ---------- hero wordmark: scale the name to the full width ---------- */
-function fitWord() {
-  const h = document.querySelector(".hero-word"); if (!h) return;
-  const s = h.querySelector("span");
-  h.style.fontSize = "100px";
-  const size = Math.min(100 * (innerWidth - 40) / s.getBoundingClientRect().width, innerHeight * 0.5);
-  h.style.fontSize = size + "px";
-  h.parentElement.style.setProperty("--wordh", h.getBoundingClientRect().height + "px");
-}
-window.addEventListener("resize", fitWord);
 
 /* ---------- mobile menu ---------- */
 const menu = document.getElementById("menu"), menuBtn = document.getElementById("menuBtn");
