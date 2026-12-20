@@ -202,6 +202,8 @@
 
   /* LIGHTBOX (photo slides left, info panel slides in on the right) */
   #lightbox { position: fixed; inset: 0; background: #070708; display: none; z-index: 20; --panel: 460px; }
+  html:has(#lightbox.open), body:has(#lightbox.open) { overflow: hidden; }   /* lock the page behind the photo view */
+  #lightbox { touch-action: none; overscroll-behavior: none; }   /* no scrolling inside the photo view on touch screens (swipe left/right still works) */
   #lightbox.open { display: block; }
   #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 48px 14px 16px; transition: right .55s cubic-bezier(.2,.7,.2,1); }
   #lightbox.open.in .stage { right: var(--panel); }
