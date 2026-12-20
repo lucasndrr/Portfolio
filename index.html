@@ -129,6 +129,14 @@
   .row.in { opacity: 1; transform: none; }
   .row:last-child { border-bottom: 1px solid var(--line); }
   .intro-row { border-top: 0; padding-top: 90px; }
+  .pcar { grid-column: 1 / -1; overflow: hidden; margin: 0 -28px 26px; }
+  .pcar-track { display: flex; gap: 10px; width: max-content; }
+  .pcar-track.run { animation: pcar linear infinite; }
+  .pcar a { flex: none; display: block; }
+  .pcar img { display: block; height: clamp(170px, 26vw, 340px); width: auto; border-radius: var(--radius); user-select: none; -webkit-user-drag: none; }
+  @keyframes pcar { to { transform: translateX(calc(-1 * var(--pcar-w))); } }
+  @media (max-width: 760px) { .pcar { margin: 0 -16px 18px; } .pcar img { height: 52vw; } }
+  @media (prefers-reduced-motion: reduce) { .pcar-track.run { animation-duration: 0s !important; } }
   a.row { cursor: pointer; isolation: isolate; }
   /* hover: the row fills with its collection colour, wiping in from the side the cursor came from; text turns black */
   a.row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--c, var(--accent)); pointer-events: none;
@@ -362,6 +370,8 @@ const CONFIG = {
   // Moving banner
   bannerText: "Portfolio Lucasndrn",
   bannerIcon: "✦",            // symbol between repeats (any emoji or character)
+  carouselCount: 12,          // photos in the moving strip on the home page (picked at random on every load)
+  carouselSpeed: 28,          // its speed in px/second
   bannerSpeed: 12,            // px/second of constant drift (0 = only moves with the cursor)
   bannerReact: 220,           // how strongly the cursor pushes it (negative = reversed)
   bannerFont: '"Asul", Georgia, serif',
@@ -595,16 +605,32 @@ function homeView() {
       <div class="hero-scroll">Scroll ↓</div>
     </section>
     <section class="list">
-      <div class="row intro-row"><div class="left"></div>
+      <div class="row intro-row"><div class="pcar" aria-hidden="true"><div class="pcar-track"></div></div><div class="left"></div>
         <div class="right"><span class="d">${esc(CONFIG.intro)}</span>
         <a class="more" href="${CONFIG.introLinkHref}">${esc(CONFIG.introLink)}</a></div></div>
       ${rows}${allRow}
     </section>`;
   setupMarquee();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setupMarquee);
+  setupCarousel();
   revealRows();
   bindRows();
   setupLightbox([]);
+}
+
+/* ---------- photo carousel in the intro: a random set of photos on every load, drifting slowly ---------- */
+function setupCarousel() {
+  const box = app.querySelector(".pcar"), tr = box && box.querySelector(".pcar-track"); if (!tr) return;
+  const pool = allPhotos.filter(p => !/\/placeholder\.[a-z]+$/i.test(p.path)).slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const pick = pool.slice(0, CONFIG.carouselCount);
+  if (pick.length < 3) { box.remove(); return; }
+  const one = pick.map(p => `<a href="#/${enc(p.cat)}${p.ev ? "/" + enc(p.ev) : ""}"><img src="${src(p.path)}" alt="" loading="eager" draggable="false"></a>`).join("");
+  tr.innerHTML = one + one;                                     // two copies side by side, so the loop never shows a gap
+  const go = () => { const w = (tr.scrollWidth + 10) / 2; /* one copy + one gap */ tr.style.setProperty("--pcar-w", w + "px"); tr.style.animationDuration = (w / CONFIG.carouselSpeed) + "s"; tr.classList.add("run"); };
+  let left = tr.querySelectorAll("img").length;
+  tr.querySelectorAll("img").forEach(im => { if (im.complete) { if (!--left) go(); } else im.onload = im.onerror = () => { if (!--left) go(); }; });
+  setTimeout(() => { if (!tr.classList.contains("run")) go(); }, 4000);
 }
 
 const enc = encodeURIComponent;
