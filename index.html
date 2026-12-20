@@ -80,7 +80,11 @@
   .row.in { opacity: 1; transform: none; }
   .row:last-child { border-bottom: 1px solid var(--line); }
   .intro-row { border-top: 0; padding-top: 90px; }
-  a.row { cursor: pointer; }
+  a.row { cursor: pointer; isolation: isolate; }
+  /* hover glow: a soft bar of the collection's colour that follows the cursor inside the row */
+  a.row::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s;
+    background: radial-gradient(520px 240px at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--c, var(--accent)) 24%, transparent), transparent 70%); }
+  a.row:hover::before { opacity: 1; }
   .row .left { display: flex; align-items: flex-start; gap: 12px; }
   .row sup { font-family: var(--font); font-size: .82rem; letter-spacing: .1em; margin-top: .9em; color: var(--muted); }
   .row h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5.2vw, 5.4rem); line-height: 1; letter-spacing: -.015em;
@@ -513,6 +517,11 @@ function route() {
 window.addEventListener("hashchange", route);
 
 /* ---------- rows: scroll reveal + hover preview ---------- */
+document.addEventListener("pointermove", e => {            // hover glow follows the cursor inside a row
+  const r = e.target.closest && e.target.closest("a.row"); if (!r) return;
+  const b = r.getBoundingClientRect();
+  r.style.setProperty("--mx", (e.clientX - b.left) + "px"); r.style.setProperty("--my", (e.clientY - b.top) + "px");
+});
 function revealRows() {
   const rows = app.querySelectorAll(".row");
   if (!("IntersectionObserver" in window)) { rows.forEach(r => r.classList.add("in")); return; }
