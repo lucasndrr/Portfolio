@@ -179,7 +179,7 @@
 
   @media (max-width: 900px) { .gallery { --rowh: 170px; } nav .links { display: none; } #menuBtn { display: block; margin-left: auto; } }
   @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: 14px; padding: 28px 16px 32px; } .row .right { padding-left: 0; padding-right: 0; } .intro-row { padding-top: 60px; } .intro-row .left { display: none; } #peek { display: none; } }
-  @media (max-width: 520px) { .gallery { --rowh: 112px; } .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
+  @media (max-width: 520px) { .gallery { --rowh: 112px; justify-content: center; } .gallery::after { display: none; } .gallery .brk { display: block; flex-basis: 100%; height: 0; } .gallery figure:last-of-type:nth-of-type(odd) { max-width: calc(var(--ar, 1.5) * 300px); margin: 0 auto; } .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
 
   /* LIGHTBOX (photo slides left, info panel slides in on the right) */
   #lightbox { position: fixed; inset: 0; background: #070708; display: none; z-index: 20; --panel: 400px; }
