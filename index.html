@@ -57,6 +57,10 @@
   #wipe span img { height: clamp(60px, 15vh, 150px); max-width: 50vw; width: auto; object-fit: contain; filter: brightness(0); display: inline-block; vertical-align: middle; }   /* logo in black on the colour */
   @media (max-width: 900px), (hover: none) { #wipe span:has(img) { text-align: center; padding: 0 6vw; } }   /* on phones the logo sits in the middle */
   #wipe.name span { opacity: 1; transform: translateY(-50%); }
+  #wipe .ic { position: absolute; left: 6vw; top: 50%; width: clamp(72px, 26vw, 180px); aspect-ratio: 1; opacity: 0; transform: translateY(-50%) translateY(10px) scale(.92); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  #wipe .ic svg { width: 100%; height: 100%; display: block; fill: #0a0a0b; }
+  #wipe.name .ic { opacity: 1; transform: translateY(-50%); }
+  #wipe:not(.on) .ic { transition: none; }
 
   /* BACK TO TOP */
   #toTop { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
@@ -275,7 +279,7 @@
 </head>
 <body>
 
-<div id="wipe" aria-hidden="true"><i class="t"></i><i class="b"></i><span></span></div>
+<div id="wipe" aria-hidden="true"><i class="t"></i><i class="b"></i><b class="ic"></b><span></span></div>
 <div id="cursor"></div><div id="cursor2"></div>
 <button id="toTop" type="button" aria-label="Back to top">↑</button>
 <div id="peek"><img alt=""></div>
@@ -370,6 +374,13 @@ const CONFIG = {
   // Look
   background: "#0b0b0c", textColor: "#f4f1ec",
   accent: "#1b35ff",          // deep electric blue (also used for the footer background)
+  sectionIcons: {             // icon shown at the left during the colour transition (folder name in lowercase; SVG shapes on a 100x100 grid, drawn in black). "_default" = any other folder
+    "concert": '<path d="M50 4c11 0 18 8 18 18v16c0 10-7 18-18 18s-18-8-18-18V22C32 12 39 4 50 4zm-9 14h18v2.6H41zm0 8h18v2.6H41zm0 8h18v2.6H41z" fill-rule="evenodd"/><path d="M24 36c1 17 11 27 26 27s25-10 26-27h3c-1 19-11 31-27 32.6V86h12v4H36v-4h12V68.6C32 67 22 55 21 36z"/>',
+    "landscape": '<circle cx="74" cy="22" r="10"/><path d="M2 88 35 30c2-3.4 4.6-3.4 6.6 0L56 55l8-12c2-3 4.4-3 6.4 0L98 88zm33.6-50L24 58l9-6 4 7 5-9z" fill-rule="evenodd"/>',
+    "daily life": '<path d="M18 44h56v8c0 22-12 38-28 38S18 74 18 52zm56 6c10 0 16 5 16 12s-6 13-17 13l1-4c7 0 11-4 11-9s-4-8-11-8z" fill-rule="evenodd"/><path d="M36 38c-6-6 4-10-1-18l2-1c7 8-3 12 1 19zm12 0c-6-7 5-12-1-22l2-1c8 10-3 15 1 23zm12 0c-6-6 4-10-1-18l2-1c7 8-3 12 1 19z"/>',
+    "events": '<path d="M44 6c3 26 9 34 34 38-25 4-31 12-34 40-3-28-9-36-34-40 25-4 31-12 34-38z"/><path d="M78 58c1.6 11 4 14 14 16-10 2-12.4 5-14 16-1.6-11-4-14-14-16 10-2 12.4-5 14-16z"/>',
+    "_default": '<path d="M50 6a44 44 0 1 1 0 88 44 44 0 0 1 0-88zm0 10a34 34 0 1 0 0 68 34 34 0 0 0 0-68zm0 14a20 20 0 1 1 0 40 20 20 0 0 1 0-40z" fill-rule="evenodd"/>'
+  },
   subColors: {                // a colour per collection (folder name in lowercase)
     "concert":    "#7bff00",    // neon green
     "landscape":  "#ff3cac",    // neon cool pink
@@ -1084,6 +1095,9 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     const lg = !row && a.querySelector("img.logo");           // folders with a logo (festivals...) show it instead of the name
     if (lg) { label.textContent = ""; const im = new Image(); im.src = lg.currentSrc || lg.src; im.alt = name; label.appendChild(im); } else label.textContent = name;
     wipe.style.setProperty("--wc", color);
+    const ic = wipe.querySelector(".ic"), secKey = row ? decodeURIComponent(a.getAttribute("href").slice(2)).toLowerCase() : "";
+    const svg = row ? (CONFIG.sectionIcons[secKey] || CONFIG.sectionIcons._default || "") : "";      // sections get their icon on the left; event logos don't
+    ic.innerHTML = svg ? `<svg viewBox="0 0 100 100">${svg}</svg>` : "";
     const rc = a.getBoundingClientRect();                       // the colour starts from where the clicked section sits on screen
     wipe.style.setProperty("--cy", Math.round(Math.min(innerHeight, Math.max(0, rc.top + rc.height / 2))) + "px");
     wipe.className = "on"; void wipe.offsetWidth;
