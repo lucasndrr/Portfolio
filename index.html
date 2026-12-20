@@ -49,6 +49,8 @@
   #wipe i.t { top: 0; transform-origin: 50% 100%; transform: scaleY(0); }
   #wipe i.b { bottom: 0; transform-origin: 50% 0; transform: scaleY(0); }
   #wipe.in i { transform: scaleY(1); }
+  #wipe.out i.t { transform: translateY(-101%); }
+  #wipe.out i.b { transform: translateY(101%); }
   #wipe span { position: absolute; left: 0; right: 0; top: 50%; text-align: center; padding: 0 6vw; color: #0a0a0b; font-family: var(--display); font-size: clamp(2.6rem, 11vw, 7.5rem); line-height: 1; letter-spacing: -.02em;
                opacity: 0; transform: translateY(-50%) translateY(10px); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
   #wipe.name span { opacity: 1; transform: translateY(-50%); }
@@ -962,9 +964,9 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     await wait(650);
     location.hash = a.getAttribute("href");                    // the page changes behind the colour
     await wait(250);
-    wipe.classList.remove("name");                             // name fades out, then the colour collapses back to the middle
+    wipe.classList.remove("name");                             // name fades out, then the two halves slide off to the top and bottom edges
     await wait(300);
-    wipe.classList.remove("in");
+    wipe.classList.remove("in"); wipe.classList.add("out");
     await wait(900);
     wipe.className = ""; busy = false;
   });
