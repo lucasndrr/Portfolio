@@ -46,9 +46,9 @@
   #wipe { position: fixed; inset: 0; z-index: 70; visibility: hidden; pointer-events: none; overflow: hidden; }
   #wipe.on { visibility: visible; pointer-events: auto; }
   #wipe i { position: absolute; left: 0; right: 0; height: 50.2%; background: var(--wc, #9b9b9b); transition: transform .8s cubic-bezier(.76, 0, .24, 1); will-change: transform; }
-  #wipe i.t { top: 0; transform: translateY(-101%); }
-  #wipe i.b { bottom: 0; transform: translateY(101%); }
-  #wipe.in i { transform: none; }
+  #wipe i.t { top: 0; transform-origin: 50% 100%; transform: scaleY(0); }
+  #wipe i.b { bottom: 0; transform-origin: 50% 0; transform: scaleY(0); }
+  #wipe.in i { transform: scaleY(1); }
   #wipe span { position: absolute; left: 0; right: 0; top: 50%; text-align: center; padding: 0 6vw; color: #0a0a0b; font-family: var(--display); font-size: clamp(2.6rem, 11vw, 7.5rem); line-height: 1; letter-spacing: -.02em;
                opacity: 0; transform: translateY(-50%) translateY(10px); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
   #wipe.name span { opacity: 1; transform: translateY(-50%); }
@@ -213,6 +213,14 @@
   #lightbox .panel .coll { margin-top: auto; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   #lightbox button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.6rem; cursor: pointer; padding: 18px; opacity: .7; z-index: 2; }
   #lightbox button:hover { opacity: 1; color: var(--accent-t); }
+  #lightbox .lb-tools { position: absolute; top: 0; left: 0; z-index: 3; display: flex; gap: 6px; padding: 14px; }
+  #lightbox .lb-tools button { position: static; font: 600 .72rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; padding: 10px 14px; opacity: 1; background: rgba(255,255,255,.1); border-radius: 2px; transition: background .2s, color .2s; }
+  #lightbox .lb-tools button:hover { background: var(--accent); color: #000; }
+  #lightbox.full .panel { transform: translateX(100%); }
+  #lightbox.open.in.full .stage { right: 0; bottom: 0; padding: 0; }
+  #lightbox.full #prev, #lightbox.full #next { opacity: .35; }
+  .hero-img.swap { animation: settle 2.4s cubic-bezier(.2,.7,.2,1) forwards, heroIn 1.1s cubic-bezier(.2,.7,.2,1); }
+  @keyframes heroIn { from { opacity: 0; clip-path: inset(10% 10% 10% 10%); } }
   #lightbox .stage #prev { left: 0; } #lightbox .stage #next { right: 0; } #close { top: 0; right: 0; }
   @media (max-width: 760px) {
     #lightbox { --panel: 36vh; }
@@ -221,6 +229,7 @@
     #lightbox .stage { transition: bottom .55s cubic-bezier(.2,.7,.2,1); }
     #lightbox .panel { top: auto; width: auto; left: 0; height: var(--panel); padding: 22px 20px 24px; border-left: 0; border-top: 1px solid rgba(255,255,255,.12); transform: translateY(100%); gap: 10px; }
     #lightbox .panel .coll { display: none; }
+    #lightbox.full .panel { transform: translateY(100%); }
   }
 
   /* FOOTER (big wordmark + link columns) */
@@ -271,6 +280,7 @@
 
 <div id="lightbox">
   <button id="close">×</button>
+  <div class="lb-tools"><button id="lbHome" type="button">Home</button><button id="lbFull" type="button">Full screen</button></div>
   <div class="stage"><button id="prev">‹</button><img alt=""><button id="next">›</button></div>
   <aside class="panel">
     <div class="count"></div><h3 class="t"></h3><div class="loc"></div><div class="date"></div><div class="tags"></div><div class="desc"></div><div class="gear"></div><div class="coll"></div>
@@ -301,6 +311,7 @@ const CONFIG = {
   // Header: every photo in photos/hero/ is a candidate, one is picked at random on each load (never the same twice in a row).
   // For the depth effect add "<name>-cutout.png" (subject only, transparent) next to "<name>.jpg": the banner text then moves BEHIND the subject.
   // (photos/hero.jpg + photos/hero-cutout.png still work too.) The two options below force one fixed header instead.
+  lastViewedHeader: true,     // the Home button in the photo viewer puts the photo you were looking at in the header (false = off)
   heroImage: "",              // optional override, e.g. "photos/concert/01-crowd.jpg"
   heroCutout: "",             // optional override, transparent PNG of the subject
   intro: "Write one or two sentences about you and your work here.",
@@ -376,7 +387,7 @@ const src = path => path.split("/").map(encodeURIComponent).join("/");
 
 let collections = {};
 let allPhotos = [];
-let autoHero = "", autoCut = "", heroPool = [], heroPick = null;
+let autoHero = "", autoCut = "", heroPool = [], heroPick = null, heroOverride = "";
 
 /* ---------- load folder structure (1 API call, cached 60s) ---------- */
 const descOf = k => { const m = Object.keys(CONFIG.descriptions).find(d => d.toLowerCase() === k.toLowerCase()); return m ? CONFIG.descriptions[m] : ""; };
@@ -506,11 +517,12 @@ function homeView() {
     const i = opts[Math.floor(Math.random() * opts.length)];
     pick = heroPick = heroPool[i]; try { localStorage.setItem("heroLast", i); } catch (e) {}
   }
-  const heroSrc = CONFIG.heroImage || (pick && pick.img) || (allPhotos[0] && allPhotos[0].path) || "";
-  const cutSrc = CONFIG.heroCutout || (pick && pick.cut) || "";
+  const swapped = CONFIG.lastViewedHeader && heroOverride;
+  const heroSrc = swapped || CONFIG.heroImage || (pick && pick.img) || (allPhotos[0] && allPhotos[0].path) || "";
+  const cutSrc = swapped ? "" : (CONFIG.heroCutout || (pick && pick.cut) || "");
   app.innerHTML = `
     <section class="hero">
-      <img class="hero-img" src="${src(heroSrc)}" alt="">
+      <img class="hero-img${swapped ? " swap" : ""}" src="${src(heroSrc)}" alt="">
       <div class="marquee" id="marquee">
         <div class="mq-row mq-big"><div class="mq-track"></div></div>
         <div class="mq-row mq-small"><div class="mq-track"></div></div>
@@ -638,11 +650,12 @@ function setupTimeline(photos) {
   setHandle(0);
 }
 
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 function route() {
   removeTimeline();
   const key = decodeURIComponent((location.hash.replace(/^#\/?/, "") || ""));
   const parts = key.split("/"), top = parts[0];
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "instant" });          // always start at the top (the page has smooth scrolling, which would otherwise glide up from the bottom)
   peek.classList.remove("on");
   const sub = !!key;                                   // inside a collection or Work = neon green
   document.documentElement.classList.toggle("sub", sub);
@@ -867,7 +880,25 @@ function show(i) {
   lb.classList.add("open");
   if (!wasOpen) { void lb.offsetWidth; requestAnimationFrame(() => lb.classList.add("in")); }
 }
-const hide = () => lb.classList.remove("open", "in");
+const fsEl = document.documentElement;
+const inFs = () => document.fullscreenElement || document.webkitFullscreenElement;
+const hide = () => { lb.classList.remove("open", "in", "full"); if (inFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); };
+document.getElementById("lbFull").onclick = () => {              // full screen: hides the info panel (and uses real full screen where the browser allows it, e.g. not on iPhone)
+  const on = lb.classList.toggle("full");
+  try {
+    if (on && (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen)) (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl);
+    if (!on && inFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  } catch (e) {}
+  document.getElementById("lbFull").textContent = on ? "Exit full screen" : "Full screen";
+};
+const fsChange = () => { if (!inFs() && lb.classList.contains("full")) { lb.classList.remove("full"); document.getElementById("lbFull").textContent = "Full screen"; } };
+document.addEventListener("fullscreenchange", fsChange); document.addEventListener("webkitfullscreenchange", fsChange);
+document.getElementById("lbHome").onclick = () => {              // Home: close the viewer, go to the landing; the photo you were viewing becomes the header
+  if (CONFIG.lastViewedHeader && list[cur]) heroOverride = list[cur].path;
+  hide();
+  document.getElementById("lbFull").textContent = "Full screen";
+  if (location.hash && location.hash !== "#/") location.hash = "#/"; else route();
+};
 document.getElementById("close").onclick = hide;
 document.getElementById("prev").onclick = () => show(cur - 1);
 document.getElementById("next").onclick = () => show(cur + 1);
@@ -926,12 +957,12 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     label.textContent = name;
     wipe.style.setProperty("--wc", color);
     wipe.className = "on"; void wipe.offsetWidth;
-    wipe.classList.add("in");                                  // panels close towards the middle
+    wipe.classList.add("in");                                  // colour grows from the middle out to the top and bottom edges
     await wait(650); wipe.classList.add("name");               // the name fades in
     await wait(650);
     location.hash = a.getAttribute("href");                    // the page changes behind the colour
     await wait(250);
-    wipe.classList.remove("name");                             // name fades out, then the panels open from the middle
+    wipe.classList.remove("name");                             // name fades out, then the colour collapses back to the middle
     await wait(300);
     wipe.classList.remove("in");
     await wait(900);
