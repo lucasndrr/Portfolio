@@ -204,9 +204,15 @@ async function load() {
 
 $("#onlyNew").addEventListener("change", render);
 $("#copy").addEventListener("click", async () => {
-  const txt = build();
-  try { await navigator.clipboard.writeText(txt); status("Copied. Tap Open editor, select all, paste, Commit."); }
-  catch (e) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); status("Copied. Tap Open editor, select all, paste, Commit."); }
+  const txt = build(), n = txt.split("\n").filter(l => l.trim() && !l.startsWith("#")).length;
+  let box = $("#out");
+  if (!box) { box = document.createElement("textarea"); box.id = "out"; box.readOnly = true; box.style.cssText = "width:100%;height:220px;margin:18px 0 120px;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#111;color:#eee;font:12px/1.5 ui-monospace,monospace"; $("#list").after(box); }
+  box.value = txt; box.focus(); box.select(); box.setSelectionRange(0, txt.length);
+  if (!n) { status("Nothing to copy yet: type at least a title on one photo first.", true); return; }
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { try { ok = document.execCommand("copy"); } catch (e2) {} }
+  status(ok ? `Copied ${n} photo line${n > 1 ? "s" : ""}. Tap Open editor, select all, paste, Commit.` : `Couldn't copy by itself: the text is selected in the box at the bottom, press Copy in the iPhone/Mac menu, then Open editor.`, !ok);
+  box.scrollIntoView({ block: "center" });
 });
 $("#token").value = (() => { try { return localStorage.getItem("ghToken") || ""; } catch (e) { return ""; } })();
 $("#saveTok").addEventListener("click", () => { try { localStorage.setItem("ghToken", $("#token").value.trim()); status("Key remembered on this device."); } catch (e) { status("Couldn't store the key.", true); } });
