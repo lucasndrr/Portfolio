@@ -106,19 +106,17 @@
   .row:last-child { border-bottom: 1px solid var(--line); }
   .intro-row { border-top: 0; padding-top: 90px; }
   a.row { cursor: pointer; isolation: isolate; }
-  /* hover glow: a soft bar of the collection's colour that follows the cursor inside the row */
-  a.row::before { content: ""; position: absolute; inset: -18px -48px; z-index: -1;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
-    -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent); mask-composite: intersect; pointer-events: none; opacity: 0; transition: opacity .5s ease-out;
-    background: radial-gradient(520px 240px at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--c, var(--accent)) 24%, transparent), transparent 70%); }
-  a.row:hover::before { opacity: 1; transition-duration: .08s; }   /* appears instantly, fades out smoothly */
+  /* hover: the row fills with its collection colour, wiping in from the side the cursor came from; text turns black */
+  a.row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--c, var(--accent)); pointer-events: none;
+    transform: scaleY(0); transform-origin: var(--o, top); transition: transform .5s cubic-bezier(.19, 1, .22, 1); }
+  a.row:hover::before { transform: scaleY(1); }
   .row .left { display: flex; align-items: flex-start; gap: 12px; }
   .row sup { font-family: var(--font); font-size: .82rem; letter-spacing: .1em; margin-top: .9em; color: var(--muted); }
   .row h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5.2vw, 5.4rem); line-height: 1; letter-spacing: -.015em;
             transition: transform .55s cubic-bezier(.2,.7,.2,1), color .3s; }
-  a.row:hover h3 { transform: translateX(16px); color: var(--c, var(--accent-t)); }   /* each collection lights up in its own colour */
-  a.row .right small { transition: color .12s; }
-  a.row:hover .right small { color: var(--c, var(--accent-t)); }
+  a.row:hover h3 { transform: translateX(16px); color: #0a0a0b; }
+  a.row sup, a.row .right, a.row .right small { transition: color .3s; }
+  a.row:hover sup, a.row:hover .right, a.row:hover .right small { color: #0a0a0b; }
   .row .right { padding-left: 4%; padding-right: 14%; font-family: var(--display); font-size: clamp(1.15rem, 2.1vw, 2.1rem); line-height: 1.2; letter-spacing: -.005em; }
   .row .right .d { display: block; }
   .row .right small { display: block; margin-top: 16px; font-family: var(--font); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent-t); }
@@ -656,22 +654,10 @@ document.addEventListener("pointerout", e => {
 });
 
 /* ---------- rows: scroll reveal + hover preview ---------- */
-let glow = null;                                            // hover glow eases after the cursor inside a row (smooth, but starts instantly)
-document.addEventListener("pointermove", e => {
-  const r = e.target.closest && e.target.closest("a.row"); if (!r) return;
-  const b = r.getBoundingClientRect(), x = e.clientX - b.left + 48, y = e.clientY - b.top + 18;
-  if (!glow || glow.r !== r) {
-    glow = { r, x, y, tx: x, ty: y };                        // jump straight to the cursor when entering
-    r.style.setProperty("--mx", x + "px"); r.style.setProperty("--my", y + "px");
-    requestAnimationFrame(function step() {
-      if (!glow || glow.r !== r) return;
-      glow.x += (glow.tx - glow.x) * .22; glow.y += (glow.ty - glow.y) * .22;
-      r.style.setProperty("--mx", glow.x.toFixed(1) + "px"); r.style.setProperty("--my", glow.y.toFixed(1) + "px");
-      if (r.matches(":hover")) requestAnimationFrame(step); else glow = null;
-    });
-  }
-  glow.tx = x; glow.ty = y;
-});
+/* rows: the colour wipe starts from the edge (top or bottom) the cursor entered from, and leaves through the edge it exits by */
+const rowEdge = (e, r) => { const b = r.getBoundingClientRect(); r.style.setProperty("--o", e.clientY < b.top + b.height / 2 ? "top" : "bottom"); };
+document.addEventListener("pointerover", e => { const r = e.target.closest && e.target.closest("a.row"); if (r && !r.contains(e.relatedTarget)) rowEdge(e, r); });
+document.addEventListener("pointerout", e => { const r = e.target.closest && e.target.closest("a.row"); if (r && !r.contains(e.relatedTarget)) rowEdge(e, r); });
 function revealRows() {
   const rows = app.querySelectorAll(".row");
   if (!("IntersectionObserver" in window)) { rows.forEach(r => r.classList.add("in")); return; }
