@@ -238,7 +238,7 @@
   #lightbox .panel :is(.loc, .date, .tags, .gear, .desc):empty { display: none; }
   #lightbox .panel .desc { color: var(--muted); font-size: 1.1rem; line-height: 1.6; white-space: pre-line; }
   /* optional logo for a photo (logo: … in info.txt): shown in the text colour, with a safe zone so text never runs under it */
-  #lightbox .panel .plogo { display: none; width: 150px; max-height: 110px; object-fit: contain; object-position: left center; filter: brightness(0) invert(1); margin-top: 8px; }
+  #lightbox .panel .plogo { display: none; width: 115px; max-height: 85px; object-fit: contain; object-position: left center; filter: brightness(0) invert(1); margin-top: 8px; }
   #lightbox.has-logo .panel .plogo { display: block; }
   #lightbox.lightbg .panel .plogo { filter: brightness(0); }
   #lightbox .panel .coll { margin-top: auto; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -260,8 +260,8 @@
     #lightbox .stage { transition: bottom .55s cubic-bezier(.2,.7,.2,1); }
     #lightbox .panel { top: auto; width: auto; left: 0; height: var(--panel); padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); border-left: 0; border-top: 3px solid var(--accent-t); transform: translateY(100%); gap: 10px; }
     #lightbox .panel .coll { display: none; }
-    #lightbox.has-logo .panel { padding-right: calc(28vw + 32px); }                       /* safe zone on the right */
-    #lightbox .panel .plogo { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); width: 28vw; max-height: 72%; object-position: center; margin: 0; }
+    #lightbox.has-logo .panel { padding-right: calc(21vw + 32px); }                       /* safe zone on the right */
+    #lightbox .panel .plogo { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); width: 21vw; max-height: 56%; object-position: center; margin: 0; }
     #lightbox .panel { gap: 6px; }
     #lightbox .panel h3 { font-size: 1.85rem; line-height: 1.05; }      /* smaller title on phones = more room for the photo */
     #lightbox .panel .loc, #lightbox .panel .date { font-size: 1rem; }
