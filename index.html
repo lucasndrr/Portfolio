@@ -234,14 +234,15 @@
 <a class="logo" id="logo" href="#/"></a>
 <nav>
   <div class="links">
-    <a href="#/" data-route="" class="js-folders">Folders</a>
+    <a href="#/" data-route="home" class="js-home">Home</a>
+    <a href="#/" data-route="folders" class="js-folders">Folders</a>
     <a href="#/all" data-route="all">All photos</a>
     <a id="instaLink2" href="#" target="_blank" rel="noopener">Instagram</a>
     <a id="contactLink" href="#">Contact</a>
   </div>
   <button id="menuBtn">Menu</button>
 </nav>
-<div id="menu"><a href="#/" class="js-folders">Folders</a><a href="#/all">All photos</a><a id="instaLink" href="#" target="_blank" rel="noopener">Instagram</a><a id="contactLink2" href="#">Contact</a>
+<div id="menu"><a href="#/" class="js-home">Home</a><a href="#/" class="js-folders">Folders</a><a href="#/all">All photos</a><a id="instaLink" href="#" target="_blank" rel="noopener">Instagram</a><a id="contactLink2" href="#">Contact</a>
   <div class="crest" aria-hidden="true"></div></div>
 
 <div id="app"><div id="msg">Loading…</div></div>
@@ -249,7 +250,7 @@
 <footer>
   <div class="f-word"><span id="fWord"></span></div>
   <div class="f-cols">
-    <div><a href="#/" class="js-folders">Folders</a><br><a href="#/all">All photos</a></div>
+    <div><a href="#/" class="js-home">Home</a><br><a href="#/" class="js-folders">Folders</a><br><a href="#/all">All photos</a></div>
     <div class="m" id="fRight"></div>
     <div class="r"><a id="fContact" href="#">Contact</a><br><a id="fInsta" href="#" target="_blank" rel="noopener">Instagram</a></div>
   </div>
@@ -635,10 +636,16 @@ function route() {
   document.documentElement.classList.toggle("sub", sub);
   rs.setProperty("--accent", sub ? (CONFIG.subColors[top.toLowerCase()] || CONFIG.hoverGrey) : CONFIG.accent);
   rs.setProperty("--footer-text", sub ? CONFIG.subFooterText : CONFIG.textColor);
-  document.querySelectorAll("nav .links a[data-route]").forEach(a =>
-    a.classList.toggle("active", a.dataset.route === (key === "all" ? "all" : "")));
   key ? galleryView(top, parts[1]) : homeView();
+  navActive();
 }
+function navActive() {                                  // Home = the landing, Folders = the list below it (and collection pages), All photos
+  const key = location.hash.replace(/^#\/?/, "");
+  let cur = key === "all" ? "all" : "folders";
+  if (!key) { const l = document.querySelector(".list"); cur = (l && scrollY < l.offsetTop - innerHeight * .45) ? "home" : "folders"; }
+  document.querySelectorAll("nav .links a[data-route]").forEach(a => a.classList.toggle("active", a.dataset.route === cur));
+}
+window.addEventListener("scroll", navActive, { passive: true });
 window.addEventListener("hashchange", route);
 
 /* ---------- event tiles tilt towards the cursor (applies to every tile, including future folders) ---------- */
@@ -882,6 +889,10 @@ window.addEventListener("resize", fitFooter);
 const menu = document.getElementById("menu"), menuBtn = document.getElementById("menuBtn");
 menuBtn.onclick = () => { const o = menu.classList.toggle("open"); menuBtn.textContent = o ? "Close" : "Menu"; };
 menu.addEventListener("click", () => { menu.classList.remove("open"); menuBtn.textContent = "Menu"; });
+document.querySelectorAll(".js-home").forEach(a => a.addEventListener("click", e => {          // "Home" = the landing at the top of the home page
+  e.preventDefault();
+  if (location.hash && location.hash !== "#/") location.hash = "#/"; else window.scrollTo({ top: 0, behavior: "smooth" });
+}));
 document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click", e => {      // "Folders" = the list of collections on the home page
   e.preventDefault();
   if (location.hash && location.hash !== "#/") location.hash = "#/";
