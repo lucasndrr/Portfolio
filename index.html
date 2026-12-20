@@ -236,13 +236,14 @@
 <a class="logo" id="logo" href="#/"></a>
 <nav>
   <div class="links">
-    <a href="#/" data-route="">Collections</a>
-    <a href="#/all" data-route="all" class="js-work">Work</a>
+    <a href="#/" data-route="" class="js-folders">Folders</a>
+    <a href="#/all" data-route="all">All photos</a>
+    <a id="instaLink2" href="#" target="_blank" rel="noopener">Instagram</a>
     <a id="contactLink" href="#">Contact</a>
   </div>
   <button id="menuBtn">Menu</button>
 </nav>
-<div id="menu"><a href="#/" id="menuFolders">Folders</a><a href="#/all">All photos</a><a id="instaLink" href="#" target="_blank" rel="noopener">Instagram</a><a id="contactLink2" href="#">Contact</a>
+<div id="menu"><a href="#/" class="js-folders">Folders</a><a href="#/all">All photos</a><a id="instaLink" href="#" target="_blank" rel="noopener">Instagram</a><a id="contactLink2" href="#">Contact</a>
   <div class="crest" aria-hidden="true"></div></div>
 
 <div id="app"><div id="msg">Loading…</div></div>
@@ -250,7 +251,7 @@
 <footer>
   <div class="f-word"><span id="fWord"></span></div>
   <div class="f-cols">
-    <div><a href="#/">Collections</a><br><a href="#/all" class="js-work">Work</a></div>
+    <div><a href="#/" class="js-folders">Folders</a><br><a href="#/all">All photos</a></div>
     <div class="m" id="fRight"></div>
     <div class="r"><a id="fContact" href="#">Contact</a><br><a id="fInsta" href="#" target="_blank" rel="noopener">Instagram</a></div>
   </div>
@@ -282,7 +283,6 @@ const CONFIG = {
   instagram: "https://instagram.com/lucasndrn",   // your Instagram link
   footerRight: "",                                  // optional small text, top right of the footer
   footerCredit: "",                                 // optional, bottom right (e.g. "Website designed by ...")
-  workLabel: "Work",          // the top button that opens all photos
   allLabel: "All photos",
   allDesc: "Every photo, in one place.",
   looseLabel: "Highlights",   // name for photos placed directly in /photos
@@ -355,7 +355,7 @@ document.getElementById("fInsta").href = CONFIG.instagram;
 document.getElementById("contactLink").href = "mailto:" + CONFIG.contactEmail;
 document.getElementById("contactLink2").href = "mailto:" + CONFIG.contactEmail;
 document.getElementById("instaLink").href = CONFIG.instagram;
-document.querySelectorAll(".js-work").forEach(a => a.textContent = CONFIG.workLabel);
+document.getElementById("instaLink2").href = CONFIG.instagram;
 
 const app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
@@ -896,11 +896,11 @@ window.addEventListener("resize", fitFooter);
 const menu = document.getElementById("menu"), menuBtn = document.getElementById("menuBtn");
 menuBtn.onclick = () => { const o = menu.classList.toggle("open"); menuBtn.textContent = o ? "Close" : "Menu"; };
 menu.addEventListener("click", () => { menu.classList.remove("open"); menuBtn.textContent = "Menu"; });
-document.getElementById("menuFolders").addEventListener("click", e => {      // "Folders" = the list of collections on the home page
+document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click", e => {      // "Folders" = the list of collections on the home page
   e.preventDefault();
   if (location.hash && location.hash !== "#/") location.hash = "#/";
   setTimeout(() => { const l = document.querySelector(".list"); if (l) l.scrollIntoView({ behavior: "smooth" }); }, 200);
-});
+}));
 
 init();
 </script>
