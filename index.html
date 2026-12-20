@@ -927,6 +927,12 @@ function fitPanel() {                                           // phone: the in
   pn.style.height = ""; lb.style.setProperty("--panel", Math.ceil(h) + "px");
 }
 phoneLb.addEventListener("change", fitPanel); addEventListener("resize", () => { if (lb.classList.contains("open")) fitPanel(); });
+function barColor() {                                          // the phone's top bar (clock) and Safari's bottom area follow the photo view's background
+  const open = lb.classList.contains("open"), c = open ? (lb.classList.contains("lightbg") ? "#ffffff" : "#070708") : "";
+  let m = document.querySelector('meta[name="theme-color"]');            // only while the photo view is open, so the rest of the site keeps its own look
+  if (c) { if (!m) { m = document.createElement("meta"); m.name = "theme-color"; document.head.appendChild(m); } m.content = c; } else if (m) m.remove();
+  document.documentElement.style.backgroundColor = c; document.body.style.backgroundColor = c;
+}
 const thumbCache = {};
 function arrowColors() {                                        // each arrow turns black or white depending on what is right behind it (photo or background)
   const im = lb.querySelector("img"); if (!im.naturalWidth) return;
@@ -973,7 +979,7 @@ function show(i) {
   if (CONFIG.lastViewedHeader && list[cur]) heroOverride = list[cur].path;     // whatever photo you open (or flip to) becomes the next header
   const p = list[cur], c = collections[p.cat];
   const im = lb.querySelector("img");
-  im.onload = () => { const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); arrowColors(); setTimeout(arrowColors, 620); };
+  im.onload = () => { const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
   im.src = src(p.path);
   if (im.complete && im.naturalWidth) im.onload();
   lb.querySelector(".count").textContent = String(cur + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
@@ -987,12 +993,12 @@ function show(i) {
   lb.querySelector(".coll").textContent = c ? c.label + (evl ? " · " + evl.label : "") : "";
   const wasOpen = lb.classList.contains("open");
   lb.classList.add("open");
-  fitPanel();
+  barColor(); fitPanel();
   if (!wasOpen) { void lb.offsetWidth; requestAnimationFrame(() => lb.classList.add("in")); }
 }
 const fsEl = document.documentElement;
 const inFs = () => document.fullscreenElement || document.webkitFullscreenElement;
-const hide = () => { lb.classList.remove("open", "in", "full"); if (inFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); };
+const hide = () => { lb.classList.remove("open", "in", "full", "lightbg"); barColor(); if (inFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); };
 document.getElementById("lbFull").onclick = () => {              // full screen: hides the info panel (and uses real full screen where the browser allows it, e.g. not on iPhone)
   const on = lb.classList.toggle("full");
   try {
