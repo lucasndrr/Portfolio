@@ -30,8 +30,7 @@
   @media print { html.protect body { display: none !important; } }
 
   /* CUSTOM CURSOR */
-  #cursor { position: fixed; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.01);
-            -webkit-backdrop-filter: grayscale(1) invert(1) contrast(6); backdrop-filter: grayscale(1) invert(1) contrast(6);   /* inverts what is under it, in pure black & white */
+  #cursor { position: fixed; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #000;
             pointer-events: none; z-index: 100; opacity: 0; transition: opacity .3s; will-change: transform; }
   #cursor.on { opacity: 1; }
   html.custom-cursor, html.custom-cursor * { cursor: none !important; }
