@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Add photo info</title>
+<style>
+  @font-face { font-family: Asul; src: url(fonts/Asul-Regular.ttf); }
+  :root { --bg:#0b0b0c; --card:#141416; --line:#2a2a2e; --text:#f4f1ec; --muted:#9a9aa0; --accent:#1b35ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; padding: 0 16px 160px; }
+  h1 { font-family: Asul, serif; font-weight: 400; font-size: 2.2rem; margin: 28px 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 18px; max-width: 640px; }
+  .steps { color: var(--muted); font-size: .92rem; margin: 0 0 18px; padding-left: 18px; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+  label.chk { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .95rem; }
+  h2 { font-family: Asul, serif; font-weight: 400; font-size: 1.5rem; margin: 30px 0 12px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 12px; }
+  .card.done { border-color: #1f3d28; }
+  .card img { width: 110px; height: 110px; object-fit: cover; background: #222; }
+  .card .f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .card small { color: var(--muted); font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  input, textarea { width: 100%; background: #0b0b0c; border: 1px solid var(--line); color: var(--text); padding: 9px 10px; font: inherit; font-size: 16px; border-radius: 0; }
+  input:focus, textarea:focus { outline: 1px solid var(--accent); }
+  textarea { resize: vertical; min-height: 44px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  details { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
+  details summary { cursor: pointer; padding: 2px 0; }
+  details .inner { display: grid; gap: 6px; margin-top: 6px; }
+  button, a.btn { background: var(--accent); color: #fff; border: 0; padding: 13px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+  button.ghost, a.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  #dock { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(11,11,12,.96); border-top: 1px solid var(--line); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; z-index: 5; }
+  #dock .grow { flex: 1; color: var(--muted); font-size: .88rem; min-width: 140px; }
+  #msg { color: #7bff9a; }
+  #msg.err { color: #ff7a7a; }
+  .adv { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: .9rem; max-width: 640px; }
+  .adv input { margin: 8px 0; }
+</style>
+</head>
+<body>
+<h1>Add photo info</h1>
+<p class="lead">Drop photos into the <b>photos</b> folder on GitHub as usual, then open this page to give them a title, a location and more. Everything is saved in <code>photos/info.txt</code> for you.</p>
+<ol class="steps">
+  <li>Fill in the fields under each photo.</li>
+  <li>Tap <b>Save to GitHub</b> (needs the one-time key below), or <b>Copy</b> then <b>Open editor</b>, paste over everything and press Commit.</li>
+  <li>Your site updates in about a minute.</li>
+</ol>
+
+<div class="bar">
+  <label class="chk"><input type="checkbox" id="onlyNew"> Only photos without a title</label>
+</div>
+<div id="list">Loading photos…</div>
+
+<div class="adv">
+  <b>One-tap saving (optional)</b><br>
+  Create a key once: GitHub → Settings → Developer settings → Fine-grained tokens → Generate. Repository: <i>Portfolio</i> only, permission <i>Contents: Read and write</i>. Paste it here. It stays only in this browser.
+  <input id="token" type="password" placeholder="github_pat_…" autocomplete="off">
+  <button class="ghost" id="saveTok">Remember key</button>
+</div>
+
+<div id="dock">
+  <div class="grow" id="msg">Loading…</div>
+  <button id="save">Save to GitHub</button>
+  <button class="ghost" id="copy">Copy info.txt</button>
+  <a class="btn ghost" id="edit" target="_blank" rel="noopener">Open editor</a>
+</div>
+
+<script>
+const USER = "lucasndrr", REPO = "Portfolio", BRANCH = "main", FOLDER = "photos";
+const $ = s => document.querySelector(s);
+let header = [], data = {}, order = [], extraLines = [];   // data[path] = {title,location,date,tags,desc,camera,lens}
+const infoPath = FOLDER + "/info.txt";
+$("#edit").href = `https://github.com/${USER}/${REPO}/edit/${BRANCH}/${infoPath}`;
+
+const skip = p => /^photos\/hero(-cutout)?\.[a-z]+$/i.test(p) || /^photos\/hero\//i.test(p) || /\/logo\.[a-z]+$/i.test(p) || /placeholder\.[a-z]+$/i.test(p);
+
+function parse(text) {
+  header = []; extraLines = []; const keep = {};
+  let started = false;
+  text.split(/\r?\n/).forEach(line => {
+    const t = line.trim();
+    if (!started) { if (!t || t.startsWith("#")) { header.push(line); return; } started = true; }
+    if (!t || t.startsWith("#")) return;
+    const parts = line.split("|").map(s => s.trim());
+    const m = { title: parts[1] || "", location: parts[2] || "", date: "", tags: "", camera: "", lens: "", desc: "" };
+    const d = [];
+    parts.slice(3).forEach(x => { const k = x.match(/^(date|tags|camera|lens)\s*:\s*(.*)$/i); if (k) m[k[1].toLowerCase()] = k[2].trim(); else if (x) d.push(x); });
+    m.desc = d.join(" | ");
+    keep[parts[0]] = m;
+  });
+  while (header.length && !header[header.length - 1].trim()) header.pop();
+  return keep;
+}
+
+function build() {
+  const lines = [];
+  const seen = new Set();
+  order.forEach(p => {
+    const rel = p.slice(FOLDER.length + 1), m = data[rel] || {};
+    seen.add(rel);
+    const has = m.title || m.location || m.date || m.tags || m.desc || m.camera || m.lens;
+    if (!has) return;
+    const cols = [rel, m.title || "", m.location || ""];
+    if (m.date) cols.push("date: " + m.date);
+    if (m.tags) cols.push("tags: " + m.tags);
+    if (m.camera) cols.push("camera: " + m.camera);
+    if (m.lens) cols.push("lens: " + m.lens);
+    if (m.desc) cols.push(m.desc.replace(/\|/g, "/").replace(/\s*\n\s*/g, " "));
+    lines.push(cols.join(" | "));
+  });
+  extraLines.forEach(l => lines.push(l));                  // lines for photos that no longer exist are kept as they were
+  return header.join("\n") + "\n\n" + lines.join("\n") + "\n";
+}
+
+function render() {
+  const only = $("#onlyNew").checked, groups = {};
+  order.forEach(p => { const rel = p.slice(FOLDER.length + 1), g = rel.includes("/") ? rel.split("/").slice(0, -1).join(" / ") : "Loose photos"; (groups[g] = groups[g] || []).push(rel); });
+  const el = $("#list"); el.innerHTML = "";
+  Object.keys(groups).forEach(g => {
+    const rels = groups[g].filter(r => !only || !(data[r] && data[r].title));
+    if (!rels.length) return;
+    const h = document.createElement("h2"); h.textContent = g; el.appendChild(h);
+    const grid = document.createElement("div"); grid.className = "grid"; el.appendChild(grid);
+    rels.forEach(rel => {
+      const m = data[rel] = data[rel] || { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "" };
+      const c = document.createElement("div"); c.className = "card" + (m.title ? " done" : "");
+      const enc = rel.split("/").map(encodeURIComponent).join("/");
+      c.innerHTML = `<img loading="lazy" src="${FOLDER}/${enc}" alt=""><div class="f"><small></small>
+        <input data-k="title" placeholder="Title" autocomplete="off">
+        <input data-k="location" placeholder="Location (city, venue…)" autocomplete="off">
+        <div class="row2"><input data-k="date" placeholder="Date (14 Nov 2025)" autocomplete="off"><input data-k="tags" placeholder="Tags: live, crowd" autocomplete="off"></div></div>
+        <details><summary>More (description, camera, lens)</summary><div class="inner">
+        <textarea data-k="desc" placeholder="Description"></textarea>
+        <div class="row2"><input data-k="camera" placeholder="Camera" autocomplete="off"><input data-k="lens" placeholder="Lens" autocomplete="off"></div></div></details>`;
+      c.querySelector("small").textContent = rel;
+      c.querySelectorAll("[data-k]").forEach(i => {
+        i.value = m[i.dataset.k] || "";
+        i.addEventListener("input", () => { m[i.dataset.k] = i.value; c.classList.toggle("done", !!m.title); status(); });
+      });
+      if (m.desc || m.camera || m.lens) c.querySelector("details").open = true;
+      grid.appendChild(c);
+    });
+  });
+  if (!el.children.length) el.textContent = only ? "Every photo already has a title. 🎉" : "No photos found.";
+  status();
+}
+function status(txt, err) {
+  const m = $("#msg"); m.className = "grow" + (err ? " err" : ""); if (txt) { m.textContent = txt; return; }
+  const total = order.length, done = order.filter(p => (data[p.slice(FOLDER.length + 1)] || {}).title).length;
+  m.id = "msg"; m.textContent = `${done} of ${total} photos have a title`;
+}
+
+async function load() {
+  try {
+    const t = await (await fetch(`https://api.github.com/repos/${USER}/${REPO}/git/trees/${BRANCH}?recursive=1`, { cache: "no-store" })).json();
+    order = t.tree.filter(f => f.type === "blob" && f.path.startsWith(FOLDER + "/") && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.path) && !skip(f.path))
+                  .map(f => f.path).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    let text = ""; try { const r = await fetch(`https://raw.githubusercontent.com/${USER}/${REPO}/${BRANCH}/${infoPath}?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}
+    const keep = parse(text), lower = {};
+    order.forEach(p => lower[p.slice(FOLDER.length + 1).toLowerCase()] = p.slice(FOLDER.length + 1));
+    Object.keys(keep).forEach(k => { const real = lower[k.toLowerCase()]; if (real) data[real] = keep[k]; else extraLines.push(text.split(/\r?\n/).find(l => l.split("|")[0].trim() === k)); });
+    if (!header.length) header = ["# One line per photo: path | title | location | date: … | tags: … | description"];
+    render();
+  } catch (e) { $("#list").textContent = "Couldn't load your photos. Check your connection and reload."; status("Load failed", true); }
+}
+
+$("#onlyNew").addEventListener("change", render);
+$("#copy").addEventListener("click", async () => {
+  const txt = build();
+  try { await navigator.clipboard.writeText(txt); status("Copied. Tap Open editor, select all, paste, Commit."); }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); status("Copied. Tap Open editor, select all, paste, Commit."); }
+});
+$("#token").value = (() => { try { return localStorage.getItem("ghToken") || ""; } catch (e) { return ""; } })();
+$("#saveTok").addEventListener("click", () => { try { localStorage.setItem("ghToken", $("#token").value.trim()); status("Key remembered on this device."); } catch (e) { status("Couldn't store the key.", true); } });
+$("#save").addEventListener("click", async () => {
+  const tok = $("#token").value.trim();
+  if (!tok) { status("No key yet: use Copy + Open editor, or add a key at the bottom.", true); return; }
+  status("Saving…");
+  try {
+    const api = `https://api.github.com/repos/${USER}/${REPO}/contents/${infoPath}`, H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" };
+    const cur = await fetch(api + "?ref=" + BRANCH, { headers: H, cache: "no-store" }); const sha = cur.ok ? (await cur.json()).sha : undefined;
+    const bytes = new TextEncoder().encode(build()); let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+    const r = await fetch(api, { method: "PUT", headers: H, body: JSON.stringify({ message: "Update photo info", content: btoa(bin), sha, branch: BRANCH }) });
+    if (!r.ok) throw new Error(r.status);
+    status("Saved ✓ Your site updates in about a minute.");
+  } catch (e) { status("Couldn't save (" + e.message + "). Check the key, or use Copy + Open editor.", true); }
+});
+load();
+</script>
+</body>
+</html>

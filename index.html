@@ -287,10 +287,11 @@ const CONFIG = {
   descriptions: {   // keys are folder names (any capitals)
     "concert": "Nights, noise and neon. Festivals and live shows, shot from the pit.",
     "landscape": "Quiet places and big skies, far from the crowd.",
-    "daily life": "Everyday moments, people and streets, as they happen."
+    "daily life": "Everyday moments, people and streets, as they happen.",
+    "events": "One-off nights, parties and happenings."
   },
   covers:  { /* concert: "photos/concert/01-crowd.jpg" */ },
-  order:   [ "concert", "landscape", "daily life" ],   // collections listed first, in this order
+  order:   [ "concert", "landscape", "daily life", "events" ],   // collections listed first, in this order
   hoverPreview: false,        // small cover photo at the right edge when hovering a row (true = on)
 
   // Look
@@ -300,7 +301,7 @@ const CONFIG = {
   subColors: {                // a colour per collection (folder name in lowercase)
     "concert":    "#7bff00",    // neon green
     "landscape":  "#ff3cac",    // neon cool pink
-    "daily life": "#ff7a00"     // orange
+    "daily life": "#ff7a00", "events": "#9400e6"     // orange, electric purple
   },
   hoverGrey: "#9b9b9b",       // grey for anything without its own colour: hover on the home page + accent/footer on the All photos page
   eventOrder: "oldest",        // event tiles by the year in the folder name: "oldest" first or "newest" first
