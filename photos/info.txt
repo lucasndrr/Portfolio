@@ -16,7 +16,7 @@
 # Lines starting with # are ignored. A photo with no line just uses its file name.
 # ---------------------------------------------------------------
 
-Concert/766DB869-AC70-4EA9-9DB3-4BFE4451733B.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026
+Concert/766DB869-AC70-4EA9-9DB3-4BFE4451733B.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135.png
 Concert/IMG_1449.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026 | camera: iPhone 15 Pro Max
 Concert/IMG_1663.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
 Concert/IMG_2873.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
