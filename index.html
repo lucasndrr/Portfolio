@@ -230,7 +230,7 @@
   #lightbox.lightbg .panel .tags span { border-color: rgba(0,0,0,.3); }
   #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 48px 14px 16px; transition: right .55s cubic-bezier(.2,.7,.2,1); }
   #lightbox.open.in .stage { right: var(--panel); }
-  #lightbox .stage img { max-width: 100%; max-height: 100%; object-fit: contain; animation: fade .3s; }
+  #lightbox .stage img { max-width: 100%; max-height: 100%; flex: none; object-fit: contain; animation: fade .3s; }
   @keyframes fade { from { opacity: 0; transform: scale(.98); } }
   #lightbox .panel { position: absolute; top: 0; right: 0; bottom: 0; width: var(--panel); padding: 90px 44px 40px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; border-left: 3px solid var(--accent-t); transform: translateX(100%); transition: transform .55s cubic-bezier(.2,.7,.2,1); }
   #lightbox.open.in .panel { transform: none; }
@@ -969,11 +969,19 @@ const ICO = {
 };
 let list = [], cur = 0;
 const phoneLb = matchMedia("(max-width: 760px)");
+function fitImg() {                                             // the photo always fills the space it has (minus the small padding), whatever its pixel size
+  const im = lb.querySelector(".stage img"), st = lb.querySelector(".stage"); if (!im || !im.naturalWidth) return;
+  const cs = getComputedStyle(st), W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (W <= 0 || H <= 0) return;
+  const k = Math.min(W / im.naturalWidth, H / im.naturalHeight);
+  im.style.width = Math.floor(im.naturalWidth * k) + "px"; im.style.height = Math.floor(im.naturalHeight * k) + "px";
+}
+lb.querySelector(".stage").addEventListener("transitionend", e => { if (e.target === e.currentTarget) { fitImg(); arrowColors(); } });
 function fitPanel() {                                           // phone: the info panel is only as tall as its text, so the photo gets the rest of the screen
-  if (!phoneLb.matches) { lb.style.removeProperty("--panel"); return; }
+  if (!phoneLb.matches) { lb.style.removeProperty("--panel"); fitImg(); return; }
   const pn = lb.querySelector(".panel"); pn.style.height = "auto";
   const h = Math.min(pn.offsetHeight, innerHeight * .42);
-  pn.style.height = ""; lb.style.setProperty("--panel", Math.ceil(h) + "px");
+  pn.style.height = ""; lb.style.setProperty("--panel", Math.ceil(h) + "px"); fitImg();
 }
 phoneLb.addEventListener("change", fitPanel); addEventListener("resize", () => { if (lb.classList.contains("open")) fitPanel(); });
 function barColor() {                                          // the phone's top bar (clock) and Safari's bottom area follow the photo view's background
@@ -1028,7 +1036,8 @@ function show(i) {
   if (CONFIG.lastViewedHeader && list[cur]) heroOverride = list[cur].path;     // whatever photo you open (or flip to) becomes the next header
   const p = list[cur], c = collections[p.cat];
   const im = lb.querySelector("img");
-  im.onload = () => { const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
+  im.onload = () => { fitImg(); const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
+  if (im.getAttribute("src") !== src(p.path)) { im.style.width = ""; im.style.height = ""; }
   im.src = src(p.path);
   if (im.complete && im.naturalWidth) im.onload();
   lb.querySelector(".count").textContent = String(cur + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
@@ -1052,10 +1061,11 @@ const hide = () => { lb.classList.remove("open", "in", "full", "lightbg"); barCo
 document.getElementById("lbFull").onclick = () => {              // full screen: hides the info panel (and uses real full screen where the browser allows it, e.g. not on iPhone)
   const on = lb.classList.toggle("full");
   try {
-    if (on && (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen)) (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl);
+    if (on && !phoneLb.matches && (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen)) (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl).catch(() => {});   /* phones: just hide the info, no browser full screen */
     if (!on && inFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   } catch (e) {}
   document.getElementById("lbFull").textContent = on ? "Exit full screen" : "Full screen";
+  fitImg(); setTimeout(fitImg, 620);
 };
 const fsChange = () => { if (!inFs() && lb.classList.contains("full")) { lb.classList.remove("full"); document.getElementById("lbFull").textContent = "Full screen"; } };
 document.addEventListener("fullscreenchange", fsChange); document.addEventListener("webkitfullscreenchange", fsChange);
