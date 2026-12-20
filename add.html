@@ -234,7 +234,8 @@ $("#save").addEventListener("click", async () => {
     const r = await fetch(api, { method: "PUT", headers: H, body: JSON.stringify({ message: "Update photo info", content: btoa(bin), sha, branch: BRANCH }) });
     if (!r.ok) throw new Error(r.status);
     status("Saved ✓ Your site updates in about a minute.");
-  } catch (e) { status("Couldn't save (" + e.message + "). Check the key, or use Copy + Open editor.", true); }
+  } catch (e) { const why = { 401: "the key is wrong or expired", 403: "the key doesn't have permission: it needs Repository access to Portfolio and Contents set to Read and write", 404: "the key can't see the Portfolio repository: when creating it, pick Only select repositories, then Portfolio", 409: "the file changed meanwhile: reload the page and try again", 422: "the file changed meanwhile: reload the page and try again" }[e.message];
+    status("Couldn't save (" + e.message + "): " + (why || "check the key") + ". Or use Copy + Open editor.", true); }
 });
 load();
 </script>
