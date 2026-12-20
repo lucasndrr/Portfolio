@@ -644,9 +644,9 @@ function setupTimeline(photos) {
   tl.innerHTML = html + '<div class="th"></div><div class="tb"></div>';
   document.body.appendChild(tl);
   const th = tl.querySelector(".th"), tb = tl.querySelector(".tb"), figs = [...gal.querySelectorAll("figure")];
-  const setHandle = i => {
-    const top = pos(i); th.style.top = top; tb.style.top = top;
-    const p = photos[i]; tb.textContent = p.ts ? label(p.ts) : "No date";
+  const setHandle = f => {                                   // f can be fractional: the handle glides between photos
+    const top = (f / (n - 1) * 100) + "%"; th.style.top = top; tb.style.top = top;
+    const p = photos[Math.max(0, Math.min(n - 1, Math.round(f)))]; tb.textContent = p.ts ? label(p.ts) : "No date";
   };
   const goto = i => { const f = figs[i]; if (f) window.scrollTo({ top: f.getBoundingClientRect().top + scrollY - 100, behavior: "instant" }); };
   const fromY = y => { const r = tl.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.round((y - r.top) / r.height * (n - 1)))); };
@@ -658,10 +658,18 @@ function setupTimeline(photos) {
   let raf = 0;
   tlScroll = () => {
     if (dragging || raf) return;
-    raf = requestAnimationFrame(() => {                       // handle follows the page while scrolling normally
-      raf = 0; let idx = 0;
-      for (let i = 0; i < figs.length; i++) { if (figs[i].getBoundingClientRect().bottom > 140) { idx = i; break; } idx = i; }
-      setHandle(idx);
+    raf = requestAnimationFrame(() => {                       // handle moves smoothly with the page (no jumping from section to section)
+      raf = 0; const ref = 140; let idx = figs.length - 1, f = figs.length - 1;
+      for (let i = 0; i < figs.length; i++) {
+        const r = figs[i].getBoundingClientRect();
+        if (r.bottom > ref) {
+          idx = i; let j = i + 1; while (j < figs.length && Math.abs(figs[j].getBoundingClientRect().top - r.top) < 2) j++;   // photos on the same row share the movement
+          f = i + Math.max(0, Math.min(1, (ref - r.top) / r.height)) * (j - i); break;
+        }
+      }
+      const maxS = document.documentElement.scrollHeight - innerHeight, left = maxS - scrollY;
+      if (left < 400) f += (n - 1 - f) * (1 - Math.max(0, left) / 400);         // glide to the end of the line when reaching the bottom
+      setHandle(Math.max(0, Math.min(n - 1, f)));
     });
   };
   window.addEventListener("scroll", tlScroll, { passive: true });
