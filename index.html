@@ -111,8 +111,8 @@
   .gallery-head p { color: var(--muted); margin: 6px 0 0; }
   /* EVENT FOLDERS inside a collection (logo tile -> that event's photos) */
   .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--gap); padding: 0 var(--gap) 36px; }
-  .ev { display: block; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
-  .ev:hover { transform: translateY(-8px); }
+  .ev { display: block; transform: perspective(900px) translateY(var(--ty, 0)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; will-change: transform; }
+  .ev:hover { --ty: -8px; }   /* lift; the tilt towards the cursor is set from JS for every .ev tile automatically */
   .ev-art { aspect-ratio: 1; background: #000; border: 1px solid rgba(255,255,255,.1); display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--radius); transition: border-color .3s, background .3s; }
   .ev-art img.logo { width: 100%; height: 100%; object-fit: contain; padding: 14%; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
   .ev-art img.cover { width: 100%; height: 100%; object-fit: cover; opacity: .85; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
@@ -515,6 +515,18 @@ function route() {
   key ? galleryView(top, parts[1]) : homeView();
 }
 window.addEventListener("hashchange", route);
+
+/* ---------- event tiles tilt towards the cursor (applies to every tile, including future folders) ---------- */
+document.addEventListener("pointermove", e => {
+  if (e.pointerType === "touch") return;
+  const t = e.target.closest && e.target.closest(".ev"); if (!t) return;
+  const b = t.getBoundingClientRect(), px = (e.clientX - b.left) / b.width - .5, py = (e.clientY - b.top) / b.height - .5;
+  t.style.setProperty("--ry", (px * 14).toFixed(2) + "deg"); t.style.setProperty("--rx", (-py * 14).toFixed(2) + "deg");
+});
+document.addEventListener("pointerout", e => {
+  const t = e.target.closest && e.target.closest(".ev");
+  if (t && !t.contains(e.relatedTarget)) { t.style.setProperty("--rx", "0deg"); t.style.setProperty("--ry", "0deg"); }
+});
 
 /* ---------- rows: scroll reveal + hover preview ---------- */
 document.addEventListener("pointermove", e => {            // hover glow follows the cursor inside a row
