@@ -1,3 +1,20 @@
+let glow = null;                                            // hover glow eases after the cursor inside a row (smooth, but starts instantly)
+document.addEventListener("pointermove", e => {
+  const r = e.target.closest && e.target.closest("a.row"); if (!r) return;
+  const b = r.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  if (!glow || glow.r !== r) {
+    glow = { r, x, y, tx: x, ty: y };                        // jump straight to the cursor when entering
+    r.style.setProperty("--mx", x + "px"); r.style.setProperty("--my", y + "px");
+    requestAnimationFrame(function step() {
+      if (!glow || glow.r !== r) return;
+      glow.x += (glow.tx - glow.x) * .22; glow.y += (glow.ty - glow.y) * .22;
+      r.style.setProperty("--mx", glow.x.toFixed(1) + "px"); r.style.setProperty("--my", glow.y.toFixed(1) + "px");
+      if (r.matches(":hover")) requestAnimationFrame(step); else glow = null;
+    });
+  }
+  glow.tx = x; glow.ty = y;
+});
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -84,15 +101,15 @@
   /* hover glow: a soft bar of the collection's colour that follows the cursor inside the row */
   a.row::before { content: ""; position: absolute; inset: -18px -48px; z-index: -1;
     -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
-    -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent); mask-composite: intersect; pointer-events: none; opacity: 0; transition: opacity .35s;
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent); mask-composite: intersect; pointer-events: none; opacity: 0; transition: opacity .5s ease-out;
     background: radial-gradient(520px 240px at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--c, var(--accent)) 24%, transparent), transparent 70%); }
-  a.row:hover::before { opacity: 1; }
+  a.row:hover::before { opacity: 1; transition-duration: .08s; }   /* appears instantly, fades out smoothly */
   .row .left { display: flex; align-items: flex-start; gap: 12px; }
   .row sup { font-family: var(--font); font-size: .82rem; letter-spacing: .1em; margin-top: .9em; color: var(--muted); }
   .row h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5.2vw, 5.4rem); line-height: 1; letter-spacing: -.015em;
             transition: transform .55s cubic-bezier(.2,.7,.2,1), color .3s; }
   a.row:hover h3 { transform: translateX(16px); color: var(--c, var(--accent-t)); }   /* each collection lights up in its own colour */
-  a.row .right small { transition: color .3s; }
+  a.row .right small { transition: color .12s; }
   a.row:hover .right small { color: var(--c, var(--accent-t)); }
   .row .right { padding-left: 4%; padding-right: 14%; font-family: var(--display); font-size: clamp(1.15rem, 2.1vw, 2.1rem); line-height: 1.2; letter-spacing: -.005em; }
   .row .right .d { display: block; }
