@@ -248,6 +248,7 @@ const CONFIG = {
     "landscape":  "#ff3cac",    // neon cool pink
     "daily life": "#ff7a00"     // orange
   },
+  hoverGrey: "#9b9b9b",       // hover colour for rows without their own colour (e.g. All photos)
   subFooterText: "#000000",   // footer text colour on those pages
   font: '"Helvetica Neue", Arial, sans-serif',   // small UI text
   displayFont: '"Asul", Georgia, serif',          // logo, titles, descriptions, captions
@@ -368,13 +369,13 @@ function homeView() {
     const cover = CONFIG.covers[c.key] || c.photos[0].path;
     const n = c.photos.length + " photo" + (c.photos.length > 1 ? "s" : "");
     const d = c.desc || autoDesc(c);
-    const col = CONFIG.subColors[c.key.toLowerCase()] || CONFIG.subAccent;
+    const col = CONFIG.subColors[c.key.toLowerCase()] || CONFIG.hoverGrey;
     return `<a class="row" href="#/${encodeURIComponent(c.key)}" data-cover="${src(cover)}" style="--c:${col}">
       <div class="left"><sup>(${i + 1})</sup><h3>${esc(c.label)}</h3></div>
       <div class="right">${d ? `<span class="d">${esc(d)}</span>` : ""}<small>${n} ↗</small></div>
     </a>`;
   }).join("");
-  const allRow = allPhotos.length ? `<a class="row" href="#/all" data-cover="${src(allPhotos[0].path)}" style="--c:${CONFIG.subAccent}">
+  const allRow = allPhotos.length ? `<a class="row" href="#/all" data-cover="${src(allPhotos[0].path)}" style="--c:${CONFIG.hoverGrey}">
       <div class="left"><sup>(${cols.length + 1})</sup><h3>${esc(CONFIG.allLabel)}</h3></div>
       <div class="right"><span class="d">${esc(CONFIG.allDesc)}</span><small>${allPhotos.length} photos ↗</small></div>
     </a>` : "";
