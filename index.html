@@ -147,10 +147,9 @@
 
   /* GALLERY */
   .gallery-head { max-width: none; margin: 0; padding: 130px var(--gap) 24px; }
-  .gallery-head a.back { display: inline-flex; align-items: center; gap: 10px; padding: 11px 18px 11px 14px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; color: var(--text); font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; transition: background .25s, color .25s, border-color .25s; }
-  .gallery-head a.back span { font-size: 1.05rem; line-height: 1; transition: transform .25s; }
+  .gallery-head a.back { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px 12px 16px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; color: var(--text); font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; transition: background .25s, color .25s, border-color .25s; }
+  .gallery-head a.back svg { flex: none; display: block; }
   .gallery-head a.back:hover { background: var(--accent); border-color: var(--accent); color: #000; }
-  .gallery-head a.back:hover span { transform: translateX(-4px); }
   .gallery-head h2 { margin: 26px 0 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 7vw, 5rem); }
   .gallery-head p { color: var(--muted); margin: 6px 0 0; }
   /* EVENT FOLDERS inside a collection (logo tile -> that event's photos) */
@@ -589,7 +588,7 @@ function galleryView(key, evKey) {
     c = { ...c, photos: [...c.photos].sort((a, b) => (a.ts && b.ts) ? b.ts - a.ts : (a.ts ? -1 : b.ts ? 1 : 0)) };
   }
   app.innerHTML = `
-    <div class="gallery-head"><a class="back" href="${back.href}"><span>←</span>${esc(back.text)}</a><h2>${esc(c.label)}</h2>
+    <div class="gallery-head"><a class="back" href="${back.href}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"/></svg>${esc(back.text)}</a><h2>${esc(c.label)}</h2>
       <p>${esc(c.desc || sub || (c.photos.length + " photos"))}</p></div>
     ${tiles}
     ${c.photos.length ? `<main class="gallery">${c.photos.map((p, i) => `
