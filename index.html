@@ -284,7 +284,11 @@ const CONFIG = {
   // Collections: custom titles / descriptions / covers (folder name -> value)
   // If you don't write a description, one is generated from the photo locations.
   titles:  { /* concert: "Live & Loud" */ },
-  descriptions: { /* concert: "Nights, noise and neon. Shot in the pit, front row to backstage." */ },
+  descriptions: {   // keys are folder names (any capitals)
+    "concert": "Nights, noise and neon. Festivals and live shows, shot from the pit.",
+    "landscape": "Quiet places and big skies, far from the crowd.",
+    "daily life": "Everyday moments, people and streets, as they happen."
+  },
   covers:  { /* concert: "photos/concert/01-crowd.jpg" */ },
   order:   [ "concert", "landscape", "daily life" ],   // collections listed first, in this order
   hoverPreview: false,        // small cover photo at the right edge when hovering a row (true = on)
@@ -340,6 +344,7 @@ let allPhotos = [];
 let autoHero = "", autoCut = "", heroPool = [], heroPick = null;
 
 /* ---------- load folder structure (1 API call, cached 60s) ---------- */
+const descOf = k => { const m = Object.keys(CONFIG.descriptions).find(d => d.toLowerCase() === k.toLowerCase()); return m ? CONFIG.descriptions[m] : ""; };
 async function getTree() {
   const key = "tree-cache";
   try {
@@ -411,7 +416,7 @@ async function init() {
       if (!collections[key]) collections[key] = {
         key,
         label: key === "_loose" ? CONFIG.looseLabel : (CONFIG.titles[key] || title(key)),
-        desc: CONFIG.descriptions[key] || "",
+        desc: descOf(key),
         photos: [], events: {}
       };
       const col = collections[key];
