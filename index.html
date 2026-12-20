@@ -226,13 +226,18 @@ const CONFIG = {
   titles:  { /* concert: "Live & Loud" */ },
   descriptions: { /* concert: "Nights, noise and neon. Shot in the pit, front row to backstage." */ },
   covers:  { /* concert: "photos/concert/01-crowd.jpg" */ },
-  order:   [ /* "concert", "portraits" */ ],   // collections listed first, in this order
+  order:   [ "concert", "landscape", "daily life" ],   // collections listed first, in this order
   hoverPreview: false,        // small cover photo at the right edge when hovering a row (true = on)
 
   // Look
   background: "#0b0b0c", textColor: "#f4f1ec",
   accent: "#1b35ff",          // deep electric blue (also used for the footer background)
-  subAccent: "#c6ff00",       // neon green: accent + footer colour inside a collection / Work page
+  subAccent: "#c6ff00",       // default accent + footer colour inside a collection / Work page
+  subColors: {                // a colour per collection (folder name in lowercase)
+    "concert":    "#c6ff00",    // yellowish neon
+    "landscape":  "#ff3cac",    // neon cool pink
+    "daily life": "#ff7a00"     // orange
+  },
   subFooterText: "#000000",   // footer text colour on those pages
   font: '"Helvetica Neue", Arial, sans-serif',   // small UI text
   displayFont: '"Asul", Georgia, serif',          // logo, titles, descriptions, captions
@@ -336,9 +341,9 @@ async function init() {
 /* ---------- views ---------- */
 function sortedCollections() {
   const keys = Object.keys(collections);
-  const first = CONFIG.order.filter(k => keys.includes(k));
+  const first = CONFIG.order.map(o => keys.find(k => k.toLowerCase() === o.toLowerCase())).filter(Boolean);
   const rest = keys.filter(k => !first.includes(k) && k !== "_loose").sort();
-  return [...first, ...rest, ...(collections._loose ? ["_loose"] : [])].map(k => collections[k]);
+  return [...first, ...rest].map(k => collections[k]);      // loose photos (no folder) only show in Work / All photos
 }
 
 function autoDesc(c) {
@@ -408,7 +413,7 @@ function route() {
   peek.classList.remove("on");
   const sub = !!key;                                   // inside a collection or Work = neon green
   document.documentElement.classList.toggle("sub", sub);
-  rs.setProperty("--accent", sub ? CONFIG.subAccent : CONFIG.accent);
+  rs.setProperty("--accent", sub ? (CONFIG.subColors[key.toLowerCase()] || CONFIG.subAccent) : CONFIG.accent);
   rs.setProperty("--footer-text", sub ? CONFIG.subFooterText : CONFIG.textColor);
   document.querySelectorAll("nav .links a[data-route]").forEach(a =>
     a.classList.toggle("active", a.dataset.route === (key === "all" ? "all" : "")));
