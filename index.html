@@ -74,8 +74,8 @@
   .mq-small { font-size: clamp(1rem, 3.4vw, 3.4rem); font-weight: 400; line-height: 1.1; letter-spacing: -.01em; }
 
   /* SECTIONS LIST (intro + collections) */
-  .list { max-width: 1600px; margin: 0 auto; padding: 0 28px 60px; }
-  .row { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; padding: 40px 0 46px; border-top: 1px solid var(--line);
+  .list { max-width: none; margin: 0; padding: 0 0 60px; }   /* rows run edge to edge; their own padding keeps the text aligned */
+  .row { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; padding: 40px 28px 46px; border-top: 1px solid var(--line);
          position: relative; opacity: 0; transform: translateY(28px); transition: opacity .9s, transform .9s cubic-bezier(.2,.7,.2,1); }
   .row.in { opacity: 1; transform: none; }
   .row:last-child { border-bottom: 1px solid var(--line); }
@@ -145,8 +145,8 @@
   .gallery figcaption span { display: block; color: var(--accent-t); font-family: var(--font); font-size: .75rem; margin-top: 3px; letter-spacing: .05em; }
 
   @media (max-width: 900px) { .gallery { --rowh: 170px; } nav .links { display: none; } #menuBtn { display: block; } }
-  @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: 14px; padding: 28px 0 32px; } .row .right { padding-left: 0; padding-right: 0; } .intro-row { padding-top: 60px; } .intro-row .left { display: none; } #peek { display: none; } }
-  @media (max-width: 520px) { .gallery { --rowh: 112px; } .list, .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: 14px; padding: 28px 16px 32px; } .row .right { padding-left: 0; padding-right: 0; } .intro-row { padding-top: 60px; } .intro-row .left { display: none; } #peek { display: none; } }
+  @media (max-width: 520px) { .gallery { --rowh: 112px; } .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
 
   /* LIGHTBOX (photo slides left, info panel slides in on the right) */
   #lightbox { position: fixed; inset: 0; background: #070708; display: none; z-index: 20; --panel: 400px; }
