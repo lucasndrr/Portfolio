@@ -45,7 +45,7 @@
   /* PAGE TRANSITION: two panels of the folder's colour close from top and bottom to the middle (name appears), then open again from the middle */
   #wipe { position: fixed; inset: 0; z-index: 70; visibility: hidden; pointer-events: none; overflow: hidden; }
   #wipe.on { visibility: visible; pointer-events: auto; }
-  #wipe i { position: absolute; left: 0; right: 0; height: 50.2%; background: var(--wc, #9b9b9b); transition: transform .8s cubic-bezier(.76, 0, .24, 1); will-change: transform; }
+  #wipe i { position: absolute; left: 0; right: 0; height: 50.2%; background: var(--wc, #9b9b9b); transition: transform .55s cubic-bezier(.76, 0, .24, 1); will-change: transform; }
   #wipe i.t { top: 0; height: calc(var(--cy, 50%) + 1px); transform-origin: 50% 100%; transform: scaleY(0); }
   #wipe i.b { bottom: 0; height: auto; top: calc(var(--cy, 50%) - 1px); transform-origin: 50% 0; transform: scaleY(0); }
   #wipe.in i { transform: scaleY(1); }
@@ -962,14 +962,14 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     wipe.style.setProperty("--cy", Math.round(Math.min(innerHeight, Math.max(0, rc.top + rc.height / 2))) + "px");
     wipe.className = "on"; void wipe.offsetWidth;
     wipe.classList.add("in");                                  // colour grows from the middle out to the top and bottom edges
-    await wait(650); wipe.classList.add("name");               // the name fades in
-    await wait(650);
+    await wait(430); wipe.classList.add("name");               // the name fades in
+    await wait(430);
     location.hash = a.getAttribute("href");                    // the page changes behind the colour
-    await wait(250);
+    await wait(150);
     wipe.classList.remove("name");                             // name fades out, then the two halves slide off to the top and bottom edges
-    await wait(300);
+    await wait(200);
     wipe.classList.remove("in"); wipe.classList.add("out");
-    await wait(900);
+    await wait(620);
     wipe.className = ""; busy = false;
   });
 }
