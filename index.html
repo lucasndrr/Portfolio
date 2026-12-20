@@ -431,13 +431,14 @@ async function loadInfo() {
       if (!line.trim() || line.trim().startsWith("#")) return;
       const parts = line.split("|").map(s => s.trim());
       const [file, t, l] = parts;
-      const m = { title: t || "", location: l || "", desc: "", date: "", tags: [], camera: "", lens: "" };
+      const m = { title: t || "", location: l || "", desc: "", date: "", tags: [], camera: "", lens: "", also: [] };
       const desc = [];
-      parts.slice(3).forEach(x => {                       // optional columns:  date: ...  tags: a, b  camera: ...  lens: ...  (anything else = description)
-        const k = x.match(/^(date|tags|camera|lens)\s*:\s*(.*)$/i);
+      parts.slice(3).forEach(x => {                       // optional columns:  date: ...  tags: a, b  camera: ...  lens: ...  also: Folder/Sub  (anything else = description)
+        const k = x.match(/^(date|tags|camera|lens|also)\s*:\s*(.*)$/i);
         if (!k) { if (x) desc.push(x); return; }
         const key = k[1].toLowerCase();
         if (key === "tags") m.tags = k[2].split(/[,;]+/).map(v => v.trim().replace(/^#/, "")).filter(Boolean);
+        else if (key === "also") m.also = k[2].split(/[,;]+/).map(v => v.trim().replace(/^\/+|\/+$/g, "")).filter(Boolean);
         else m[key] = k[2].trim();
       });
       m.desc = desc.join(" | ");
@@ -451,7 +452,7 @@ async function init() {
   try {
     const tree = await getTree();
     const info = await loadInfo();
-    const prefix = CONFIG.folder + "/";
+    const prefix = CONFIG.folder + "/", alsoIn = [];
     const heroRe = new RegExp("^" + prefix + "hero(-cutout)?\\.(jpe?g|png|webp)$", "i");
     tree.forEach(f => {
       if (f.type === "blob" && heroRe.test(f.path)) { if (/cutout/i.test(f.path)) autoCut = f.path; else autoHero = f.path; }
@@ -490,7 +491,20 @@ async function init() {
       col.photos.push(p);
       if (ev) ev.photos.push(p);
       allPhotos.push(p);
+      if (meta.also && meta.also.length) alsoIn.push([p, meta.also]);
     });
+    // "also: Concert" or "also: Concert/Les Ardentes 2023" in info.txt = the photo also shows on that page (it stays in its own folder too)
+    const findKey = (obj, k) => Object.keys(obj).find(x => x.toLowerCase() === k.toLowerCase());
+    alsoIn.forEach(([p, targets]) => targets.forEach(t => {
+      const [ck, ek] = t.split("/"), cKey = findKey(collections, ck || "");
+      if (!cKey) return;
+      const col = collections[cKey], eKey = ek ? findKey(col.events, ek) : "";
+      if (ek && !eKey) return;
+      if (cKey === p.cat && (eKey || "") === p.ev) return;                       // already there
+      const copy = { ...p, cat: cKey, ev: eKey || "" };
+      col.photos.push(copy);
+      if (eKey) col.events[eKey].photos.push(copy);
+    }));
     route();
   } catch (e) {
     app.innerHTML = `<div id="msg">Couldn't load photos.<br>Check githubUser / repo / branch in CONFIG, and that the "${CONFIG.folder}" folder exists.</div>`;

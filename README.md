@@ -20,6 +20,8 @@ Manually, one line per photo in `photos/info.txt`:
 
 `Concert/IMG_2911.jpg | Title | Location | date: 14 Nov 2025 | tags: live, crowd | Description`
 
+To show a photo in a second place too (it stays in its own folder), add `also: Concert/Les Ardentes 2023` (or `also: Concert` for the main collection page). In the helper page this is the **Also show in** menu under each photo.
+
 ## Colours, text, order
 In `CONFIG`: `subColors` (accent per collection), `descriptions`, `order`, `eventOrder`, `bannerSpeed`, `hoverGrey`, `protectPhotos`, and so on.
 

@@ -102,9 +102,9 @@ function parse(text) {
     if (!started) { if (!t || t.startsWith("#")) { header.push(line); return; } started = true; }
     if (!t || t.startsWith("#")) return;
     const parts = line.split("|").map(s => s.trim());
-    const m = { title: parts[1] || "", location: parts[2] || "", date: "", tags: "", camera: "", lens: "", desc: "" };
+    const m = { title: parts[1] || "", location: parts[2] || "", date: "", tags: "", camera: "", lens: "", desc: "", also: "" };
     const d = [];
-    parts.slice(3).forEach(x => { const k = x.match(/^(date|tags|camera|lens)\s*:\s*(.*)$/i); if (k) m[k[1].toLowerCase()] = k[2].trim(); else if (x) d.push(x); });
+    parts.slice(3).forEach(x => { const k = x.match(/^(date|tags|camera|lens|also)\s*:\s*(.*)$/i); if (k) m[k[1].toLowerCase()] = k[2].trim(); else if (x) d.push(x); });
     m.desc = d.join(" | ");
     keep[parts[0]] = m;
   });
@@ -118,13 +118,14 @@ function build() {
   order.forEach(p => {
     const rel = p.slice(FOLDER.length + 1), m = data[rel] || {};
     seen.add(rel);
-    const has = m.title || m.location || m.date || m.tags || m.desc || m.camera || m.lens;
+    const has = m.title || m.location || m.date || m.tags || m.desc || m.camera || m.lens || m.also;
     if (!has) return;
     const cols = [rel, m.title || "", m.location || ""];
     if (m.date) cols.push("date: " + m.date);
     if (m.tags) cols.push("tags: " + m.tags);
     if (m.camera) cols.push("camera: " + m.camera);
     if (m.lens) cols.push("lens: " + m.lens);
+    if (m.also) cols.push("also: " + m.also);
     if (m.desc) cols.push(m.desc.replace(/\|/g, "/").replace(/\s*\n\s*/g, " "));
     lines.push(cols.join(" | "));
   });
@@ -178,13 +179,13 @@ function render() {
     bar.innerHTML = `<b>Fill all in this folder (only empty fields)</b><input placeholder="Location" list="locs"><input placeholder="Date"><input placeholder="Tags: live, crowd"><button type="button">Apply</button>`;
     bar.querySelector("button").onclick = () => {
       const [lo, da, ta] = bar.querySelectorAll("input");
-      groups[g].forEach(r => { const m = data[r] || (data[r] = { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "" }); if (lo.value && !m.location) m.location = lo.value; if (da.value && !m.date) m.date = da.value; if (ta.value) m.tags = mergeTags(m.tags, ta.value); });
+      groups[g].forEach(r => { const m = data[r] || (data[r] = { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "", also: "" }); if (lo.value && !m.location) m.location = lo.value; if (da.value && !m.date) m.date = da.value; if (ta.value) m.tags = mergeTags(m.tags, ta.value); });
       render();
     };
     el.appendChild(bar);
     const grid = document.createElement("div"); grid.className = "grid"; el.appendChild(grid);
     rels.forEach(rel => {
-      const m = data[rel] = data[rel] || { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "" };
+      const m = data[rel] = data[rel] || { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "", also: "" };
       const c = document.createElement("div"); c.className = "card" + (m.title ? " done" : "");
       const enc = rel.split("/").map(encodeURIComponent).join("/");
       c.innerHTML = `<img loading="lazy" src="${FOLDER}/${enc}" alt=""><div class="f"><small></small>
@@ -192,7 +193,8 @@ function render() {
         <input data-k="location" list="locs" placeholder="Location (city, venue…)" autocomplete="off">
         <div class="row2"><input data-k="date" placeholder="Date (14 Nov 2025)" autocomplete="off"><input data-k="tags" placeholder="Tags: live, crowd" autocomplete="off"></div>
         <div class="chips"></div><button type="button" class="same">Same as previous photo</button>
-        <div class="mv"><label>Move to</label><select></select><input placeholder="New folder name" style="display:none"></div></div>
+        <div class="mv"><label>Move to</label><select></select><input placeholder="New folder name" style="display:none"></div>
+        <div class="mv also"><label>Also show in</label><select></select></div></div>
         <details><summary>More (description, camera, lens)</summary><div class="inner">
         <textarea data-k="desc" placeholder="Description"></textarea>
         <div class="row2"><input data-k="camera" placeholder="Camera" autocomplete="off"><input data-k="lens" placeholder="Lens" autocomplete="off"></div></div></details>`;
@@ -219,6 +221,12 @@ function render() {
       if (sel.value === "__new") { nf.style.display = ""; nf.value = moves[rel]; }
       const upd = () => { const v = sel.value === "__new" ? nf.value.trim().replace(/^\/+|\/+$/g, "") : sel.value; nf.style.display = sel.value === "__new" ? "" : "none"; if (v) moves[rel] = v; else delete moves[rel]; mv.classList.toggle("moving", !!moves[rel]); movesUI(); };
       sel.onchange = upd; nf.oninput = upd; mv.classList.toggle("moving", !!moves[rel]);
+      const als = c.querySelector(".also select"), alsoOpts = dirs.filter(d => d !== here);
+      if (m.also && !alsoOpts.some(d => d.toLowerCase() === m.also.toLowerCase())) alsoOpts.push(m.also);   // keep a value typed by hand
+      als.innerHTML = `<option value="">Only its own folder</option>` + alsoOpts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+      als.value = alsoOpts.find(d => d.toLowerCase() === (m.also || "").toLowerCase()) || "";
+      const alsoUpd = () => als.parentElement.classList.toggle("moving", !!m.also);
+      als.onchange = () => { m.also = als.value; alsoUpd(); saveDraft(); status(); }; alsoUpd();
       if (m.desc || m.camera || m.lens) c.querySelector("details").open = true;
       grid.appendChild(c);
     });
@@ -246,8 +254,8 @@ async function load() {
     order.forEach(p => lower[p.slice(FOLDER.length + 1).toLowerCase()] = p.slice(FOLDER.length + 1));
     Object.keys(keep).forEach(k => { const real = lower[k.toLowerCase()]; if (real) data[real] = keep[k]; else extraLines.push(text.split(/\r?\n/).find(l => l.split("|")[0].trim() === k)); });
     let draft = {}; try { draft = JSON.parse(localStorage.getItem(DRAFT) || "{}"); } catch (e) {}
-    Object.keys(draft).forEach(rel => { if (!lower[rel.toLowerCase()]) return; const real = lower[rel.toLowerCase()], d = draft[rel], m = data[real] = data[real] || { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "" };
-      ["title", "location", "date", "tags", "camera", "lens", "desc"].forEach(k => { if (!m[k] && d[k]) m[k] = d[k]; }); });   // fill only what GitHub doesn't have yet
+    Object.keys(draft).forEach(rel => { if (!lower[rel.toLowerCase()]) return; const real = lower[rel.toLowerCase()], d = draft[rel], m = data[real] = data[real] || { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "", also: "" };
+      ["title", "location", "date", "tags", "camera", "lens", "desc", "also"].forEach(k => { if (!m[k] && d[k]) m[k] = d[k]; }); });   // fill only what GitHub doesn't have yet
     if (!header.length) header = ["# One line per photo: path | title | location | date: … | tags: … | description"];
     render();
   } catch (e) { $("#list").textContent = "Couldn't load your photos. Check your connection and reload."; status("Load failed", true); }
