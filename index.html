@@ -103,6 +103,19 @@
   .gallery-head a { color: var(--accent-t); font-size: .85rem; letter-spacing: .15em; text-transform: uppercase; }
   .gallery-head h2 { margin: 10px 0 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 7vw, 5rem); }
   .gallery-head p { color: var(--muted); margin: 6px 0 0; }
+  /* EVENT FOLDERS inside a collection (logo tile -> that event's photos) */
+  .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--gap); padding: 0 var(--gap) 36px; }
+  .ev { display: block; }
+  .ev-art { aspect-ratio: 1; background: #111113; border: 1px solid rgba(255,255,255,.1); display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--radius); transition: border-color .3s, background .3s; }
+  .ev-art img.logo { width: 100%; height: 100%; object-fit: contain; padding: 14%; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .ev-art img.cover { width: 100%; height: 100%; object-fit: cover; opacity: .85; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .ev:hover .ev-art { border-color: var(--accent); background: #18181b; }
+  .ev:hover .ev-art img { transform: scale(1.05); }
+  .ev-meta { padding: 12px 2px 0; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .ev-meta b { font-family: var(--display); font-weight: 400; font-size: 1.25rem; transition: color .3s; }
+  .ev:hover .ev-meta b { color: var(--accent-t); }
+  .ev-meta span { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  @media (max-width: 520px) { .events { grid-template-columns: 1fr 1fr; } .ev-meta { flex-direction: column; gap: 2px; } .ev-meta b { font-size: 1.05rem; } }
   .gallery { --rowh: 360px; max-width: none; margin: 0; padding: 0 var(--gap) 70px; display: flex; flex-wrap: wrap; gap: var(--gap); }
   .gallery::after { content: ""; flex-grow: 100; }   /* lets the last row fill most of the width without over-stretching */
   .gallery .brk { display: none; }
@@ -336,20 +349,29 @@ async function init() {
     tree.forEach(f => {
       if (f.type === "blob" && heroRe.test(f.path)) { if (/cutout/i.test(f.path)) autoCut = f.path; else autoHero = f.path; }
     });
-    const files = tree.filter(f => f.type === "blob" && f.path.startsWith(prefix) && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.path) && !heroRe.test(f.path))
+    const logoRe = /^logo\.(png|jpe?g|webp|svg)$/i;          // photos/Concert/<Event>/logo.png = the event's tile
+    const files = tree.filter(f => f.type === "blob" && f.path.startsWith(prefix) && /\.(jpe?g|png|webp|gif|avif|svg)$/i.test(f.path) && !heroRe.test(f.path))
                       .sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
     files.forEach(f => {
       const rel = f.path.slice(prefix.length).split("/");
+      const fname = rel[rel.length - 1];
+      const isLogo = rel.length > 2 && logoRe.test(fname);
+      if (!isLogo && /\.svg$/i.test(fname)) return;                 // svg is only used for event logos
       const key = rel.length > 1 ? rel[0] : "_loose";
       if (!collections[key]) collections[key] = {
         key,
         label: key === "_loose" ? CONFIG.looseLabel : (CONFIG.titles[key] || title(key)),
         desc: CONFIG.descriptions[key] || "",
-        photos: []
+        photos: [], events: {}
       };
+      const col = collections[key];
+      const evName = rel.length > 2 ? rel[1] : "";
+      const ev = evName ? (col.events[evName] = col.events[evName] || { key: evName, label: evName.replace(/^\d{1,2}[-_ ]+/, "").replace(/[-_]+/g, " ").trim(), logo: "", photos: [] }) : null;
+      if (isLogo) { ev.logo = f.path; return; }
       const meta = info[rel.join("/").toLowerCase()] || {};
-      const p = { path: f.path, name: meta.title || pretty(rel[rel.length - 1]), location: meta.location || "", desc: meta.desc || "", cat: key };
-      collections[key].photos.push(p);
+      const p = { path: f.path, name: meta.title || pretty(fname), location: meta.location || "", desc: meta.desc || "", cat: key, ev: evName };
+      col.photos.push(p);
+      if (ev) ev.photos.push(p);
       allPhotos.push(p);
     });
     route();
@@ -374,7 +396,7 @@ function autoDesc(c) {
 function homeView() {
   const cols = sortedCollections();
   const rows = cols.map((c, i) => {
-    const cover = CONFIG.covers[c.key] || c.photos[0].path;
+    const cover = CONFIG.covers[c.key] || (c.photos[0] ? c.photos[0].path : "");
     const n = c.photos.length + " photo" + (c.photos.length > 1 ? "s" : "");
     const d = c.desc || autoDesc(c);
     const col = CONFIG.subColors[c.key.toLowerCase()] || CONFIG.hoverGrey;
@@ -412,16 +434,35 @@ function homeView() {
   setupLightbox([]);
 }
 
-function galleryView(key) {
+const enc = encodeURIComponent;
+function galleryView(key, evKey) {
   const isAll = key === "all";
-  const c = isAll ? { label: CONFIG.allLabel, desc: "", photos: allPhotos } : collections[key];
-  if (!c) { location.hash = "#/"; return; }
+  const col = isAll ? null : collections[key];
+  if (!isAll && !col) { location.hash = "#/"; return; }
+  let c, back = { href: "#/", text: "← Collections" }, tiles = "", sub = "";
+  if (isAll) c = { label: CONFIG.allLabel, desc: "", photos: allPhotos };
+  else if (evKey) {
+    const ev = col.events[evKey];
+    if (!ev) { location.hash = "#/" + enc(key); return; }
+    c = { label: ev.label, desc: "", photos: ev.photos };
+    back = { href: "#/" + enc(key), text: "← " + col.label };
+  } else if (Object.keys(col.events).length) {
+    const evs = Object.values(col.events).sort((a, b) => a.key.localeCompare(b.key, undefined, { numeric: true }));
+    c = { label: col.label, desc: col.desc, photos: col.photos.filter(p => !p.ev) };
+    sub = evs.length + " event" + (evs.length > 1 ? "s" : "") + " · " + col.photos.length + " photos";
+    tiles = `<section class="events">${evs.map(e => {
+      const art = e.logo ? `<img class="logo" src="${src(e.logo)}" alt="">` : (e.photos[0] ? `<img class="cover" src="${src(e.photos[0].path)}" alt="">` : "");
+      return `<a class="ev" href="#/${enc(key)}/${enc(e.key)}"><div class="ev-art">${art}</div>
+        <div class="ev-meta"><b>${esc(e.label)}</b><span>${e.photos.length} photo${e.photos.length === 1 ? "" : "s"}</span></div></a>`;
+    }).join("")}</section>`;
+  } else c = col;
   app.innerHTML = `
-    <div class="gallery-head"><a href="#/">← Collections</a><h2>${esc(c.label)}</h2>
-      <p>${esc(c.desc || (c.photos.length + " photos"))}</p></div>
-    <main class="gallery">${c.photos.map((p, i) => `
+    <div class="gallery-head"><a href="${back.href}">${esc(back.text)}</a><h2>${esc(c.label)}</h2>
+      <p>${esc(c.desc || sub || (c.photos.length + " photos"))}</p></div>
+    ${tiles}
+    ${c.photos.length ? `<main class="gallery">${c.photos.map((p, i) => `
       <figure data-i="${i}"><img src="${src(p.path)}" alt="${esc(p.name)}">
-      ${CONFIG.showCaptions && (p.name || p.location) ? `<figcaption><b>${esc(p.name)}</b>${p.location ? `<span>📍 ${esc(p.location)}</span>` : ""}</figcaption>` : ""}</figure>${i % 2 ? '<i class="brk"></i>' : ""}`).join("")}</main>`;
+      ${CONFIG.showCaptions && (p.name || p.location) ? `<figcaption><b>${esc(p.name)}</b>${p.location ? `<span>📍 ${esc(p.location)}</span>` : ""}</figcaption>` : ""}</figure>${i % 2 ? '<i class="brk"></i>' : ""}`).join("")}</main>` : ""}`;
   app.querySelectorAll(".gallery img").forEach(img => {
     const done = () => {                                   // each photo tells its row its real shape
       if (img.naturalWidth) img.parentElement.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(4));
@@ -434,15 +475,16 @@ function galleryView(key) {
 
 function route() {
   const key = decodeURIComponent((location.hash.replace(/^#\/?/, "") || ""));
+  const parts = key.split("/"), top = parts[0];
   window.scrollTo(0, 0);
   peek.classList.remove("on");
   const sub = !!key;                                   // inside a collection or Work = neon green
   document.documentElement.classList.toggle("sub", sub);
-  rs.setProperty("--accent", sub ? (CONFIG.subColors[key.toLowerCase()] || CONFIG.hoverGrey) : CONFIG.accent);
+  rs.setProperty("--accent", sub ? (CONFIG.subColors[top.toLowerCase()] || CONFIG.hoverGrey) : CONFIG.accent);
   rs.setProperty("--footer-text", sub ? CONFIG.subFooterText : CONFIG.textColor);
   document.querySelectorAll("nav .links a[data-route]").forEach(a =>
     a.classList.toggle("active", a.dataset.route === (key === "all" ? "all" : "")));
-  key ? galleryView(key) : homeView();
+  key ? galleryView(top, parts[1]) : homeView();
 }
 window.addEventListener("hashchange", route);
 
@@ -614,7 +656,8 @@ function show(i) {
   lb.querySelector(".t").textContent = p.name;
   lb.querySelector(".loc").textContent = p.location ? "📍 " + p.location : "";
   lb.querySelector(".desc").textContent = p.desc || "";
-  lb.querySelector(".coll").textContent = c ? c.label : "";
+  const evl = c && p.ev && c.events[p.ev];
+  lb.querySelector(".coll").textContent = c ? c.label + (evl ? " · " + evl.label : "") : "";
   const wasOpen = lb.classList.contains("open");
   lb.classList.add("open");
   if (!wasOpen) { void lb.offsetWidth; requestAnimationFrame(() => lb.classList.add("in")); }
