@@ -3,7 +3,7 @@
 Live: https://lucasndrr.github.io/Portfolio  (everything is one file, `index.html`; options are in the `CONFIG` block at the top of its script)
 
 ## Adding photos
-Drop files into `photos/` on GitHub. No code changes needed.
+Use the **Add photos** box at the top of the helper page (pick a folder, choose photos, Upload), or drop files into `photos/` on GitHub. No code changes needed.
 
 | Folder | What it does |
 |---|---|
