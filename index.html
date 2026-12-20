@@ -194,6 +194,7 @@
   .gallery figcaption { position: absolute; inset: auto 0 0 0; padding: 30px 14px 12px; font-size: .95rem; font-family: var(--display); background: linear-gradient(transparent, rgba(0,0,0,.75)); opacity: 0; transition: opacity .3s; }
   .gallery figure:hover figcaption { opacity: 1; }
   .gallery figcaption b { font-weight: 700; display: block; }
+  .gallery figcaption svg { vertical-align: -.12em; }
   .gallery figcaption span { display: block; color: var(--accent-t); font-family: var(--font); font-size: .75rem; margin-top: 3px; letter-spacing: .05em; }
 
   @media (max-width: 900px) { .gallery { --rowh: 170px; } nav .links { display: none; } #menuBtn { display: block; margin-left: auto; } }
@@ -201,23 +202,25 @@
   @media (max-width: 520px) { .gallery { --rowh: 112px; justify-content: center; } .gallery::after { display: none; } .gallery .brk { display: block; flex-basis: 100%; height: 0; } .gallery figure:last-of-type:nth-of-type(odd) { max-width: calc(var(--ar, 1.5) * 300px); margin: 0 auto; } .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
 
   /* LIGHTBOX (photo slides left, info panel slides in on the right) */
-  #lightbox { position: fixed; inset: 0; background: #070708; display: none; z-index: 20; --panel: 400px; }
+  #lightbox { position: fixed; inset: 0; background: #070708; display: none; z-index: 20; --panel: 460px; }
   #lightbox.open { display: block; }
-  #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 56px 28px; transition: right .55s cubic-bezier(.2,.7,.2,1); }
+  #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 48px 14px 16px; transition: right .55s cubic-bezier(.2,.7,.2,1); }
   #lightbox.open.in .stage { right: var(--panel); }
   #lightbox .stage img { max-width: 100%; max-height: 100%; object-fit: contain; animation: fade .3s; }
   @keyframes fade { from { opacity: 0; transform: scale(.98); } }
-  #lightbox .panel { position: absolute; top: 0; right: 0; bottom: 0; width: var(--panel); padding: 84px 40px 40px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; border-left: 1px solid rgba(255,255,255,.12); transform: translateX(100%); transition: transform .55s cubic-bezier(.2,.7,.2,1); }
+  #lightbox .panel { position: absolute; top: 0; right: 0; bottom: 0; width: var(--panel); padding: 90px 44px 40px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; border-left: 1px solid rgba(255,255,255,.12); transform: translateX(100%); transition: transform .55s cubic-bezier(.2,.7,.2,1); }
   #lightbox.open.in .panel { transform: none; }
-  #lightbox .panel .count { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  #lightbox .panel h3 { font-family: var(--display); font-weight: 400; font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.05; margin: 0; }
-  #lightbox .panel .loc { font-size: .85rem; color: var(--accent-t); }
-  #lightbox .panel .date { font-size: .85rem; color: var(--text); letter-spacing: .04em; }
+  #lightbox .panel .count { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  #lightbox .panel h3 { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 3.7vw, 3.5rem); line-height: 1.05; margin: 0; }
+  #lightbox .panel .loc, #lightbox .panel .date, #lightbox .panel .gear { display: flex; align-items: center; gap: 10px; }
+  #lightbox .panel svg { flex: none; font-size: 1.15em; }
+  #lightbox .panel .loc { font-size: 1.1rem; color: var(--accent-t); }
+  #lightbox .panel .date { font-size: 1.05rem; color: var(--text); letter-spacing: .04em; }
   #lightbox .panel .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  #lightbox .panel .tags span { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; padding: 4px 9px; border: 1px solid rgba(255,255,255,.28); color: var(--text); }
-  #lightbox .panel .gear { font-size: .78rem; color: var(--muted); letter-spacing: .04em; }
+  #lightbox .panel .tags span { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; padding: 4px 9px; border: 1px solid rgba(255,255,255,.28); color: var(--text); }
+  #lightbox .panel .gear { font-size: .92rem; color: var(--muted); letter-spacing: .04em; }
   #lightbox .panel :is(.loc, .date, .tags, .gear, .desc):empty { display: none; }
-  #lightbox .panel .desc { color: var(--muted); font-size: .98rem; line-height: 1.6; white-space: pre-line; }
+  #lightbox .panel .desc { color: var(--muted); font-size: 1.1rem; line-height: 1.6; white-space: pre-line; }
   #lightbox .panel .coll { margin-top: auto; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   #lightbox button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.6rem; cursor: pointer; padding: 18px; opacity: .7; z-index: 2; }
   #lightbox button:hover { opacity: 1; color: var(--accent-t); }
@@ -591,7 +594,7 @@ function galleryView(key, evKey) {
     ${tiles}
     ${c.photos.length ? `<main class="gallery">${c.photos.map((p, i) => `
       <figure data-i="${i}"><img src="${src(p.path)}" alt="${esc(p.name)}">
-      ${CONFIG.showCaptions && (p.name || p.location || p.date) ? `<figcaption><b>${esc(p.name)}</b>${p.location || p.date ? `<span>${esc([p.location ? "📍 " + p.location : "", p.date].filter(Boolean).join("  ·  "))}</span>` : ""}</figcaption>` : ""}</figure>${i % 2 ? '<i class="brk"></i>' : ""}`).join("")}</main>` : ""}`;
+      ${CONFIG.showCaptions && (p.name || p.location || p.date) ? `<figcaption><b>${esc(p.name)}</b>${p.location || p.date ? `<span>${[p.location ? ICO.pin + " " + esc(p.location) : "", p.date ? esc(p.date) : ""].filter(Boolean).join("  ·  ")}</span>` : ""}</figcaption>` : ""}</figure>${i % 2 ? '<i class="brk"></i>' : ""}`).join("")}</main>` : ""}`;
   app.querySelectorAll(".gallery img").forEach(img => {
     const done = () => {                                   // each photo tells its row its real shape
       if (img.naturalWidth) img.parentElement.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(4));
@@ -870,6 +873,11 @@ if (CONFIG.protectPhotos) {
 
 /* ---------- lightbox ---------- */
 const lb = document.getElementById("lightbox");
+const ICO = {
+  pin: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg>'
+};
 let list = [], cur = 0;
 function setupLightbox(photos) {
   list = photos;
@@ -882,10 +890,10 @@ function show(i) {
   lb.querySelector("img").src = src(p.path);
   lb.querySelector(".count").textContent = String(cur + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
   lb.querySelector(".t").textContent = p.name;
-  lb.querySelector(".loc").textContent = p.location ? "📍 " + p.location : "";
-  lb.querySelector(".date").textContent = p.date ? "🗓 " + p.date : "";
+  lb.querySelector(".loc").innerHTML = p.location ? ICO.pin + "<span>" + esc(p.location) + "</span>" : "";
+  lb.querySelector(".date").innerHTML = p.date ? ICO.cal + "<span>" + esc(p.date) + "</span>" : "";
   lb.querySelector(".tags").innerHTML = p.tags.map(t => `<span>${esc(t)}</span>`).join("");
-  lb.querySelector(".gear").textContent = [p.camera, p.lens].filter(Boolean).join("  ·  ");
+  { const g = [p.camera, p.lens].filter(Boolean).join("  ·  "); lb.querySelector(".gear").innerHTML = g ? ICO.cam + "<span>" + esc(g) + "</span>" : ""; }
   lb.querySelector(".desc").textContent = p.desc || "";
   const evl = c && p.ev && c.events[p.ev];
   lb.querySelector(".coll").textContent = c ? c.label + (evl ? " · " + evl.label : "") : "";
