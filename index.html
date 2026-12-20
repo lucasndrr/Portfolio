@@ -226,7 +226,7 @@
   #lightbox .lb-tools { position: absolute; top: 0; left: 0; z-index: 3; display: flex; gap: 6px; padding: 14px; }
   #lightbox .lb-tools button { position: static; font: 600 .72rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; padding: 10px 14px; opacity: 1; background: rgba(255,255,255,.1); border-radius: 2px; transition: background .2s, color .2s; }
   #lightbox .lb-tools button:hover { background: var(--accent); color: #000; }
-  #lightbox.full .panel { transform: translateX(100%); }
+  #lightbox.open.in.full .panel { transform: translateX(100%); visibility: hidden; opacity: 0; }
   #lightbox.open.in.full .stage { right: 0; bottom: 0; padding: 0; }
   #lightbox.full #prev, #lightbox.full #next { opacity: .35; }
   .hero-img.swap { animation: settle 2.4s cubic-bezier(.2,.7,.2,1) forwards, heroIn 1.1s cubic-bezier(.2,.7,.2,1); }
@@ -239,7 +239,7 @@
     #lightbox .stage { transition: bottom .55s cubic-bezier(.2,.7,.2,1); }
     #lightbox .panel { top: auto; width: auto; left: 0; height: var(--panel); padding: 22px 20px 24px; border-left: 0; border-top: 1px solid rgba(255,255,255,.12); transform: translateY(100%); gap: 10px; }
     #lightbox .panel .coll { display: none; }
-    #lightbox.full .panel { transform: translateY(100%); }
+    #lightbox.open.in.full .panel { transform: translateY(100%); visibility: hidden; opacity: 0; }
   }
 
   /* FOOTER (big wordmark + link columns) */
