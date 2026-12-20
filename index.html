@@ -107,15 +107,32 @@
   @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: 14px; padding: 28px 0 32px; } .row .right { padding-left: 0; padding-right: 0; } .intro-row { padding-top: 60px; } .intro-row .left { display: none; } #peek { display: none; } }
   @media (max-width: 520px) { .list, .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
 
-  /* LIGHTBOX */
-  #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.96); display: none; align-items: center; justify-content: center; z-index: 20; }
-  #lightbox.open { display: flex; }
-  #lightbox img { max-width: 94vw; max-height: 86vh; animation: fade .3s; }
+  /* LIGHTBOX (photo slides left, info panel slides in on the right) */
+  #lightbox { position: fixed; inset: 0; background: #070708; display: none; z-index: 20; --panel: 400px; }
+  #lightbox.open { display: block; }
+  #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 56px 28px; transition: right .55s cubic-bezier(.2,.7,.2,1); }
+  #lightbox.open.in .stage { right: var(--panel); }
+  #lightbox .stage img { max-width: 100%; max-height: 100%; object-fit: contain; animation: fade .3s; }
   @keyframes fade { from { opacity: 0; transform: scale(.98); } }
-  #lightbox .cap { position: absolute; bottom: 18px; width: 100%; text-align: center; color: var(--muted); font-family: var(--display); font-size: 1rem; }
-  #lightbox button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.6rem; cursor: pointer; padding: 18px; opacity: .7; }
+  #lightbox .panel { position: absolute; top: 0; right: 0; bottom: 0; width: var(--panel); padding: 84px 40px 40px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; border-left: 1px solid rgba(255,255,255,.12); transform: translateX(100%); transition: transform .55s cubic-bezier(.2,.7,.2,1); }
+  #lightbox.open.in .panel { transform: none; }
+  #lightbox .panel .count { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  #lightbox .panel h3 { font-family: var(--display); font-weight: 400; font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.05; margin: 0; }
+  #lightbox .panel .loc { font-size: .85rem; color: var(--accent-t); }
+  #lightbox .panel .loc:empty, #lightbox .panel .desc:empty { display: none; }
+  #lightbox .panel .desc { color: var(--muted); font-size: .98rem; line-height: 1.6; white-space: pre-line; }
+  #lightbox .panel .coll { margin-top: auto; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  #lightbox button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.6rem; cursor: pointer; padding: 18px; opacity: .7; z-index: 2; }
   #lightbox button:hover { opacity: 1; color: var(--accent-t); }
-  #prev { left: 0; } #next { right: 0; } #close { top: 0; right: 0; }
+  #lightbox .stage #prev { left: 0; } #lightbox .stage #next { right: 0; } #close { top: 0; right: 0; }
+  @media (max-width: 760px) {
+    #lightbox { --panel: 36vh; }
+    #lightbox .stage { padding: 52px 12px 12px; }
+    #lightbox.open.in .stage { right: 0; bottom: var(--panel); }
+    #lightbox .stage { transition: bottom .55s cubic-bezier(.2,.7,.2,1); }
+    #lightbox .panel { top: auto; width: auto; left: 0; height: var(--panel); padding: 22px 20px 24px; border-left: 0; border-top: 1px solid rgba(255,255,255,.12); transform: translateY(100%); gap: 10px; }
+    #lightbox .panel .coll { display: none; }
+  }
 
   /* FOOTER (big wordmark + link columns) */
   footer { background: var(--footer-bg); color: var(--footer-text); padding: 14px 6px 18px; margin-top: 60px; font-family: var(--font); }
@@ -158,8 +175,11 @@
 </footer>
 
 <div id="lightbox">
-  <button id="close">×</button><button id="prev">‹</button><button id="next">›</button>
-  <img alt=""><div class="cap"></div>
+  <button id="close">×</button>
+  <div class="stage"><button id="prev">‹</button><img alt=""><button id="next">›</button></div>
+  <aside class="panel">
+    <div class="count"></div><h3 class="t"></h3><div class="loc"></div><div class="desc"></div><div class="coll"></div>
+  </aside>
 </div>
 
 <script>
@@ -271,8 +291,9 @@ async function loadInfo() {
     const map = {};
     (await r.text()).split(/\r?\n/).forEach(line => {
       if (!line.trim() || line.trim().startsWith("#")) return;
-      const [file, t, l] = line.split("|").map(s => s.trim());
-      if (file) map[file.toLowerCase()] = { title: t || "", location: l || "" };
+      const parts = line.split("|").map(s => s.trim());
+      const [file, t, l] = parts, d = parts.slice(3).join(" | ");
+      if (file) map[file.toLowerCase()] = { title: t || "", location: l || "", desc: d || "" };
     });
     return map;
   } catch (e) { return {}; }
@@ -299,7 +320,7 @@ async function init() {
         photos: []
       };
       const meta = info[rel.join("/").toLowerCase()] || {};
-      const p = { path: f.path, name: meta.title || pretty(rel[rel.length - 1]), location: meta.location || "", cat: key };
+      const p = { path: f.path, name: meta.title || pretty(rel[rel.length - 1]), location: meta.location || "", desc: meta.desc || "", cat: key };
       collections[key].photos.push(p);
       allPhotos.push(p);
     });
@@ -504,15 +525,22 @@ function setupLightbox(photos) {
 }
 function show(i) {
   cur = (i + list.length) % list.length;
-  lb.querySelector("img").src = src(list[cur].path);
-  lb.querySelector(".cap").textContent = CONFIG.showCaptions ? [list[cur].name, list[cur].location].filter(Boolean).join("  ·  ") : "";
+  const p = list[cur], c = collections[p.cat];
+  lb.querySelector("img").src = src(p.path);
+  lb.querySelector(".count").textContent = String(cur + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
+  lb.querySelector(".t").textContent = p.name;
+  lb.querySelector(".loc").textContent = p.location ? "📍 " + p.location : "";
+  lb.querySelector(".desc").textContent = p.desc || "";
+  lb.querySelector(".coll").textContent = c ? c.label : "";
+  const wasOpen = lb.classList.contains("open");
   lb.classList.add("open");
+  if (!wasOpen) { void lb.offsetWidth; requestAnimationFrame(() => lb.classList.add("in")); }
 }
-const hide = () => lb.classList.remove("open");
+const hide = () => lb.classList.remove("open", "in");
 document.getElementById("close").onclick = hide;
 document.getElementById("prev").onclick = () => show(cur - 1);
 document.getElementById("next").onclick = () => show(cur + 1);
-lb.onclick = e => { if (e.target === lb) hide(); };
+lb.onclick = e => { if (e.target === lb || e.target.classList.contains("stage")) hide(); };
 document.addEventListener("keydown", e => {
   if (!lb.classList.contains("open")) return;
   if (e.key === "Escape") hide();
