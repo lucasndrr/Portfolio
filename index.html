@@ -8,6 +8,7 @@
   :root {
     --bg: #0b0b0c; --text: #f4f1ec; --accent: #1b35ff; --muted: rgba(244,241,236,.6);
     --accent-t: color-mix(in srgb, var(--accent) 55%, #fff);
+    --line: rgba(244,241,236,.55);
     --font: "Helvetica Neue", Arial, sans-serif; --display: Georgia, serif; --banner: "Helvetica Neue", Arial, sans-serif;
     --gap: 14px; --radius: 6px;
   }
@@ -56,23 +57,30 @@
   .mq-big { font-size: clamp(3.4rem, 13vw, 13rem); font-weight: 300; line-height: 1.02; letter-spacing: -.045em; }
   .mq-small { font-size: clamp(1rem, 3.4vw, 3.4rem); font-weight: 300; line-height: 1.1; letter-spacing: -.03em; }
 
-  .intro { max-width: 900px; margin: 0 auto; padding: 90px 28px 50px; text-align: center; }
-  .intro p { font-family: var(--display); font-size: clamp(1.3rem, 3vw, 2rem); line-height: 1.45; margin: 0 0 28px; }
-  .intro a { font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-t); border-bottom: 1px solid var(--accent-t); padding-bottom: 4px; }
+  /* SECTIONS LIST (intro + collections) */
+  .list { max-width: 1600px; margin: 0 auto; padding: 0 28px 60px; }
+  .row { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; padding: 40px 0 46px; border-top: 1px solid var(--line);
+         position: relative; opacity: 0; transform: translateY(28px); transition: opacity .9s, transform .9s cubic-bezier(.2,.7,.2,1); }
+  .row.in { opacity: 1; transform: none; }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  .intro-row { border-top: 0; padding-top: 90px; }
+  a.row { cursor: pointer; }
+  .row .left { display: flex; align-items: flex-start; gap: 12px; }
+  .row sup { font-size: .82rem; letter-spacing: .1em; margin-top: .9em; color: var(--muted); }
+  .row h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5.2vw, 5.4rem); line-height: 1; letter-spacing: -.03em;
+            transition: transform .55s cubic-bezier(.2,.7,.2,1), color .3s; }
+  a.row:hover h3 { transform: translateX(16px); color: var(--accent-t); }
+  .row .right { padding-left: 4%; font-family: var(--display); font-size: clamp(1.15rem, 2.1vw, 2.1rem); line-height: 1.15; letter-spacing: -.02em; }
+  .row .right .d { display: block; }
+  .row .right small { display: block; margin-top: 16px; font-family: var(--font); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent-t); }
+  .row .right .more { display: inline-block; margin-top: 26px; font-family: var(--font); font-size: .78rem; letter-spacing: .2em; text-transform: uppercase;
+                      color: var(--accent-t); border-bottom: 1px solid var(--accent-t); padding-bottom: 4px; }
 
-  /* CATEGORY CARDS */
-  .section-title { max-width: 1400px; margin: 30px auto 16px; padding: 0 28px; font-size: .8rem; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
-  .cards { max-width: 1400px; margin: auto; padding: 0 28px 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--gap); }
-  .card { position: relative; aspect-ratio: 4/5; overflow: hidden; border-radius: var(--radius); background: #1a1a1c; cursor: pointer;
-          opacity: 0; transform: translateY(24px); animation: rise .7s forwards; animation-delay: calc(var(--i) * 90ms); }
-  .card img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.7,.2,1), filter .5s; filter: brightness(.8); }
-  .card:hover img { transform: scale(1.08); filter: brightness(1); }
-  .card .label { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 22px 22px; background: linear-gradient(transparent, rgba(0,0,0,.8)); }
-  .card h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.7rem; }
-  .card small { color: var(--accent-t); letter-spacing: .15em; text-transform: uppercase; font-size: .72rem; }
-  .card .arrow { position: absolute; top: 18px; right: 20px; font-size: 1.4rem; opacity: 0; transform: translate(-8px, 8px); transition: .4s; }
-  .card:hover .arrow { opacity: 1; transform: none; color: var(--accent-t); }
-  @keyframes rise { to { opacity: 1; transform: none; } }
+  /* hover preview that follows the cursor */
+  #peek { position: fixed; top: 0; left: 0; width: 240px; aspect-ratio: 4/5; z-index: 50; pointer-events: none; opacity: 0; overflow: hidden;
+          border-radius: var(--radius); background: #1a1a1c; transition: opacity .3s; will-change: transform; }
+  #peek.on { opacity: 1; }
+  #peek img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   /* GALLERY */
   .gallery-head { max-width: 1400px; margin: auto; padding: 130px 28px 24px; }
@@ -90,7 +98,8 @@
   .gallery figcaption span { display: block; color: var(--accent-t); font-size: .75rem; margin-top: 3px; letter-spacing: .05em; }
 
   @media (max-width: 900px) { .gallery { columns: 2; } nav .links { display: none; } #menuBtn { display: block; } }
-  @media (max-width: 520px) { .cards, .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: 14px; padding: 28px 0 32px; } .row .right { padding-left: 0; } .intro-row { padding-top: 60px; } .intro-row .left { display: none; } #peek { display: none; } }
+  @media (max-width: 520px) { .list, .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
 
   /* LIGHTBOX */
   #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.96); display: none; align-items: center; justify-content: center; z-index: 20; }
@@ -109,6 +118,7 @@
 <body>
 
 <div id="cursor"></div>
+<div id="peek"><img alt=""></div>
 
 <nav>
   <a class="logo" id="logo" href="#/"></a>
@@ -144,6 +154,7 @@ const CONFIG = {
   contactEmail: "hello@yourname.com",
   footer: "© 2026 Lucas Nandrin",
   allLabel: "All photos",
+  allDesc: "Every photo, in one place.",
   looseLabel: "Highlights",   // name for photos placed directly in /photos
 
   // Hero  (tip: just upload photos/hero.jpg and photos/hero-cutout.png, they are picked up automatically)
@@ -160,11 +171,13 @@ const CONFIG = {
   bannerReact: 300,           // how strongly the cursor pushes it (negative = reversed)
   bannerFont: '"Helvetica Neue", Arial, sans-serif',
 
-  // Optional: custom collection titles / descriptions / covers (folder name -> value)
+  // Collections: custom titles / descriptions / covers (folder name -> value)
+  // If you don't write a description, one is generated from the photo locations.
   titles:  { /* concert: "Live & Loud" */ },
-  descriptions: { /* concert: "Nights, noise and neon." */ },
+  descriptions: { /* concert: "Nights, noise and neon. Shot in the pit, front row to backstage." */ },
   covers:  { /* concert: "photos/concert/01-crowd.jpg" */ },
   order:   [ /* "concert", "portraits" */ ],   // collections listed first, in this order
+  hoverPreview: true,         // small cover photo following the cursor when hovering a row
 
   // Look
   background: "#0b0b0c", textColor: "#f4f1ec",
@@ -269,20 +282,26 @@ function sortedCollections() {
   return [...first, ...rest, ...(collections._loose ? ["_loose"] : [])].map(k => collections[k]);
 }
 
+function autoDesc(c) {
+  const locs = [...new Set(c.photos.map(p => p.location).filter(Boolean))];
+  return locs.length ? locs.slice(0, 3).join(", ") + (locs.length > 3 ? "…" : "") : "";
+}
+
 function homeView() {
   const cols = sortedCollections();
-  const cards = cols.map((c, i) => {
+  const rows = cols.map((c, i) => {
     const cover = CONFIG.covers[c.key] || c.photos[0].path;
-    return `<a class="card" style="--i:${i}" href="#/${encodeURIComponent(c.key)}">
-      <img loading="lazy" src="${src(cover)}" alt="${esc(c.label)}">
-      <span class="arrow">↗</span>
-      <div class="label"><small>${c.photos.length} photo${c.photos.length > 1 ? "s" : ""}</small><h3>${esc(c.label)}</h3></div>
+    const n = c.photos.length + " photo" + (c.photos.length > 1 ? "s" : "");
+    const d = c.desc || autoDesc(c);
+    return `<a class="row" href="#/${encodeURIComponent(c.key)}" data-cover="${src(cover)}">
+      <div class="left"><sup>(${i + 1})</sup><h3>${esc(c.label)}</h3></div>
+      <div class="right">${d ? `<span class="d">${esc(d)}</span>` : ""}<small>${n} ↗</small></div>
     </a>`;
   }).join("");
-  const allCard = allPhotos.length ? `<a class="card" style="--i:${cols.length}" href="#/all">
-      <img loading="lazy" src="${src(allPhotos[0].path)}" alt="">
-      <span class="arrow">↗</span>
-      <div class="label"><small>${allPhotos.length} photos</small><h3>${esc(CONFIG.allLabel)}</h3></div></a>` : "";
+  const allRow = allPhotos.length ? `<a class="row" href="#/all" data-cover="${src(allPhotos[0].path)}">
+      <div class="left"><sup>(${cols.length + 1})</sup><h3>${esc(CONFIG.allLabel)}</h3></div>
+      <div class="right"><span class="d">${esc(CONFIG.allDesc)}</span><small>${allPhotos.length} photos ↗</small></div>
+    </a>` : "";
   const heroSrc = CONFIG.heroImage || autoHero || (allPhotos[0] && allPhotos[0].path) || "";
   const cutSrc = CONFIG.heroCutout || autoCut;
   app.innerHTML = `
@@ -295,11 +314,16 @@ function homeView() {
       ${cutSrc ? `<img class="hero-img hero-cut" src="${src(cutSrc)}" alt="">` : ""}
       <div class="hero-scroll">Scroll ↓</div>
     </section>
-    <section class="intro"><p>${esc(CONFIG.intro)}</p><a href="${CONFIG.introLinkHref}">${esc(CONFIG.introLink)}</a></section>
-    <div class="section-title">Collections</div>
-    <section class="cards">${cards}${allCard}</section>`;
+    <section class="list">
+      <div class="row intro-row"><div class="left"></div>
+        <div class="right"><span class="d">${esc(CONFIG.intro)}</span>
+        <a class="more" href="${CONFIG.introLinkHref}">${esc(CONFIG.introLink)}</a></div></div>
+      ${rows}${allRow}
+    </section>`;
   setupMarquee();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setupMarquee);
+  revealRows();
+  bindRows();
   setupLightbox([]);
 }
 
@@ -322,11 +346,42 @@ function galleryView(key) {
 function route() {
   const key = decodeURIComponent((location.hash.replace(/^#\/?/, "") || ""));
   window.scrollTo(0, 0);
+  peek.classList.remove("on");
   document.querySelectorAll("nav .links a[data-route]").forEach(a =>
     a.classList.toggle("active", a.dataset.route === (key === "all" ? "all" : "")));
   key ? galleryView(key) : homeView();
 }
 window.addEventListener("hashchange", route);
+
+/* ---------- rows: scroll reveal + hover preview ---------- */
+function revealRows() {
+  const rows = app.querySelectorAll(".row");
+  if (!("IntersectionObserver" in window)) { rows.forEach(r => r.classList.add("in")); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: .12 });
+  rows.forEach(r => io.observe(r));
+}
+
+const peek = document.getElementById("peek"), peekImg = peek.querySelector("img");
+const canHover = matchMedia("(hover:hover) and (pointer:fine)").matches;
+let px = 0, py = 0, ptx = 0, pty = 0;
+if (canHover && CONFIG.hoverPreview) {
+  window.addEventListener("pointermove", e => { ptx = e.clientX; pty = e.clientY; });
+  (function loop() {
+    px += (ptx - px) * .14; py += (pty - py) * .14;
+    const flip = px > innerWidth * 0.6;
+    peek.style.transform = `translate3d(${px}px,${py}px,0) translate(${flip ? "calc(-100% - 28px)" : "28px"},-50%)`;
+    requestAnimationFrame(loop);
+  })();
+}
+function bindRows() {
+  if (!(canHover && CONFIG.hoverPreview)) return;
+  app.querySelectorAll(".row[data-cover]").forEach(r => {
+    r.addEventListener("mouseenter", () => { peekImg.src = r.dataset.cover; peek.classList.add("on"); });
+    r.addEventListener("mouseleave", () => peek.classList.remove("on"));
+  });
+}
 
 /* ---------- moving banner that reacts to the cursor ---------- */
 const mq = { el: null, rows: [], v: 0, mx: 0, my: 0, ty: 0, boost: 0, last: 0, lastY: 0, running: false };
@@ -382,12 +437,12 @@ let rzT; window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setT
 
 /* ---------- custom round cursor (inverts what's under it) ---------- */
 const dot = document.getElementById("cursor");
-if (CONFIG.customCursor && matchMedia("(hover:hover) and (pointer:fine)").matches) {
+if (CONFIG.customCursor && canHover) {
   document.documentElement.classList.add("custom-cursor");
   let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, s = 1, ts = 1;
   window.addEventListener("pointermove", e => {
     tx = e.clientX; ty = e.clientY; dot.classList.add("on");
-    ts = e.target.closest && e.target.closest("a, button, figure, .card") ? 3.6 : 1;
+    ts = e.target.closest && e.target.closest("a, button, figure, .row") ? 3.6 : 1;
   });
   window.addEventListener("pointerdown", () => { ts = Math.max(.6, ts * .75); });
   document.documentElement.addEventListener("mouseleave", () => dot.classList.remove("on"));
