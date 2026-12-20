@@ -26,4 +26,4 @@ To show a photo in a second place too (it stays in its own folder), add `also: C
 In `CONFIG`: `subColors` (accent per collection), `descriptions`, `order`, `eventOrder`, `bannerSpeed`, `hoverGrey`, `protectPhotos`, and so on.
 
 ## Files
-`add-….html` (helper page for photo info, with a private-looking name), `fonts/` (Asul, OFL), `logo-ln.png` (header logo), `icon-192.png` / `favicon*` / `apple-touch-icon.png` (site icons), `emblem.png` (shape shown at the bottom of the mobile menu).
+`add-….html` (helper page for photo info, with a private-looking name), `fonts/` (Asul and DM Sans, both OFL), `logo-ln.png` (header logo), `icon-192.png` / `favicon*` / `apple-touch-icon.png` (site icons), `emblem.png` (shape shown at the bottom of the mobile menu).

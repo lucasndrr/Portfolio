@@ -10,6 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   /* ---- Asul (SIL Open Font License, free for web use). Files go in the /fonts folder ---- */
+  @font-face { font-family: "DM Sans"; src: url("fonts/DMSans-Variable.ttf") format("truetype"); font-weight: 100 1000; font-style: normal; font-display: swap; }
+  @font-face { font-family: "DM Sans"; src: url("fonts/DMSans-Italic-Variable.ttf") format("truetype"); font-weight: 100 1000; font-style: italic; font-display: swap; }
   @font-face { font-family: "Asul"; src: url("fonts/Asul-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
   @font-face { font-family: "Asul"; src: url("fonts/Asul-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
 
@@ -17,7 +19,7 @@
     --bg: #0b0b0c; --text: #f4f1ec; --accent: #1b35ff; --muted: rgba(244,241,236,.6);
     --accent-t: color-mix(in srgb, var(--accent) 55%, #fff);
     --line: rgba(244,241,236,.55);
-    --font: "Helvetica Neue", Arial, sans-serif; --display: "Asul", Georgia, serif; --banner: "Asul", Georgia, serif;
+    --font: "DM Sans", "Helvetica Neue", Arial, sans-serif; --display: "Asul", Georgia, serif; --banner: "Asul", Georgia, serif;
     --gap: 14px; --radius: 0px;
     --footer-bg: var(--accent); --footer-text: #f4f1ec;
   }
@@ -391,7 +393,7 @@ const CONFIG = {
   hoverGrey: "#9b9b9b",       // grey for anything without its own colour: hover on the home page + accent/footer on the All photos page
   eventOrder: "oldest",        // event tiles by the year in the folder name: "oldest" first or "newest" first
   subFooterText: "#000000",   // footer text colour on those pages
-  font: '"Helvetica Neue", Arial, sans-serif',   // small UI text
+  font: '"DM Sans", "Helvetica Neue", Arial, sans-serif',   // small UI text
   displayFont: '"Asul", Georgia, serif',          // logo, titles, descriptions, captions
   gap: 14, roundedCorners: 0,                     // 0 = square photo corners
   showCaptions: true,
