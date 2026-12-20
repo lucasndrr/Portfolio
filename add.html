@@ -125,6 +125,8 @@ function build() {
   return header.join("\n") + "\n\n" + lines.join("\n") + "\n";
 }
 
+const DRAFT = "photoInfoDraft";
+function saveDraft() { try { localStorage.setItem(DRAFT, JSON.stringify(data)); } catch (e) {} }   // what you typed is kept on this device, so nothing has to be typed twice
 const splitTags = t => (t || "").split(",").map(x => x.trim()).filter(Boolean);
 const mergeTags = (a, b) => { const out = splitTags(a); splitTags(b).forEach(t => { if (!out.some(x => x.toLowerCase() === t.toLowerCase())) out.push(t); }); return out.join(", "); };
 const allTags = () => { const seen = {}, out = []; Object.values(data).forEach(m => splitTags(m.tags).forEach(t => { if (!seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; out.push(t); } })); return out.sort((a, b) => a.localeCompare(b)); };
@@ -168,7 +170,7 @@ function render() {
       const drawChips = () => {
         const mine = splitTags(m.tags).map(t => t.toLowerCase()); chips.innerHTML = "";
         allTags().forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.className = mine.includes(t.toLowerCase()) ? "on" : "";
-          b.onclick = () => { const cur = splitTags(m.tags), i = cur.findIndex(x => x.toLowerCase() === t.toLowerCase()); if (i >= 0) cur.splice(i, 1); else cur.push(t); m.tags = cur.join(", "); tagIn.value = m.tags; drawChips(); };
+          b.onclick = () => { const cur = splitTags(m.tags), i = cur.findIndex(x => x.toLowerCase() === t.toLowerCase()); if (i >= 0) cur.splice(i, 1); else cur.push(t); m.tags = cur.join(", "); tagIn.value = m.tags; drawChips(); saveDraft(); };
           chips.appendChild(b); });
       };
       tagIn.addEventListener("input", drawChips); drawChips();
@@ -184,6 +186,7 @@ function render() {
 }
 function status(txt, err) {
   const m = $("#msg"); m.className = "grow" + (err ? " err" : ""); if (txt) { m.textContent = txt; return; }
+  saveDraft();
   const total = order.length, done = order.filter(p => (data[p.slice(FOLDER.length + 1)] || {}).title).length;
   m.id = "msg"; m.textContent = `${done} of ${total} photos have a title`;
 }
@@ -193,10 +196,14 @@ async function load() {
     const t = await (await fetch(`https://api.github.com/repos/${USER}/${REPO}/git/trees/${BRANCH}?recursive=1`, { cache: "no-store" })).json();
     order = t.tree.filter(f => f.type === "blob" && f.path.startsWith(FOLDER + "/") && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.path) && !skip(f.path))
                   .map(f => f.path).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-    let text = ""; try { const r = await fetch(`https://raw.githubusercontent.com/${USER}/${REPO}/${BRANCH}/${infoPath}?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}
+    let text = ""; try { const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${infoPath}?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}
+    if (!text) try { const r = await fetch(`https://raw.githubusercontent.com/${USER}/${REPO}/${BRANCH}/${infoPath}?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}
     const keep = parse(text), lower = {};
     order.forEach(p => lower[p.slice(FOLDER.length + 1).toLowerCase()] = p.slice(FOLDER.length + 1));
     Object.keys(keep).forEach(k => { const real = lower[k.toLowerCase()]; if (real) data[real] = keep[k]; else extraLines.push(text.split(/\r?\n/).find(l => l.split("|")[0].trim() === k)); });
+    let draft = {}; try { draft = JSON.parse(localStorage.getItem(DRAFT) || "{}"); } catch (e) {}
+    Object.keys(draft).forEach(rel => { if (!lower[rel.toLowerCase()]) return; const real = lower[rel.toLowerCase()], d = draft[rel], m = data[real] = data[real] || { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "" };
+      ["title", "location", "date", "tags", "camera", "lens", "desc"].forEach(k => { if (!m[k] && d[k]) m[k] = d[k]; }); });   // fill only what GitHub doesn't have yet
     if (!header.length) header = ["# One line per photo: path | title | location | date: … | tags: … | description"];
     render();
   } catch (e) { $("#list").textContent = "Couldn't load your photos. Check your connection and reload."; status("Load failed", true); }
