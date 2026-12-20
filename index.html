@@ -321,7 +321,7 @@ async function getTree() {
     if (c && Date.now() - c.t < 60000) return c.d;
   } catch (e) {}
   const url = `https://api.github.com/repos/${CONFIG.githubUser}/${CONFIG.repo}/git/trees/${CONFIG.branch}?recursive=1`;
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error(res.status);
   const d = (await res.json()).tree;
   try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
