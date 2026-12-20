@@ -6,7 +6,8 @@
 <title>Portfolio</title>
 <style>
   :root {
-    --bg: #0b0b0c; --text: #f4f1ec; --accent: #e8b86b; --hl: #b6ff3b; --muted: rgba(244,241,236,.6);
+    --bg: #0b0b0c; --text: #f4f1ec; --accent: #1b35ff; --muted: rgba(244,241,236,.6);
+    --accent-t: color-mix(in srgb, var(--accent) 55%, #fff);
     --font: "Helvetica Neue", Arial, sans-serif; --display: Georgia, serif; --banner: "Helvetica Neue", Arial, sans-serif;
     --gap: 14px; --radius: 6px;
   }
@@ -15,19 +16,26 @@
   body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; overflow-x: hidden; }
   a { color: inherit; text-decoration: none; }
 
+  /* CUSTOM CURSOR */
+  #cursor { position: fixed; top: 0; left: 0; width: 20px; height: 20px; border-radius: 50%; background: #fff; mix-blend-mode: difference;
+            pointer-events: none; z-index: 100; opacity: 0; transition: opacity .3s; will-change: transform; }
+  #cursor.on { opacity: 1; }
+  html.custom-cursor, html.custom-cursor * { cursor: none !important; }
+
   /* NAV */
   nav { position: fixed; top: 0; left: 0; right: 0; z-index: 15; display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; pointer-events: none; }
   nav > * { pointer-events: auto; }
   nav .logo { font-family: var(--display); font-size: 1.3rem; color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,.35); }
   nav .links { display: flex; gap: 6px; }
-  nav .links a, #menuBtn { background: #fff; color: #111; padding: 4px 9px; font-size: .74rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; border-radius: 2px; transition: background .2s; }
-  nav .links a:hover, nav .links a.active { background: var(--hl); }
+  nav .links a, #menuBtn { background: rgba(10,10,12,.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff;
+                           padding: 5px 10px; font-size: .74rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; border-radius: 2px; transition: background .25s; }
+  nav .links a:hover, nav .links a.active { background: var(--accent); }
   #menuBtn { display: none; border: 0; font-family: inherit; cursor: pointer; }
   #menu { position: fixed; inset: 0; z-index: 14; background: var(--bg); display: flex; flex-direction: column; justify-content: center; padding: 0 28px;
           transform: translateY(-100%); transition: transform .7s cubic-bezier(.7,0,.2,1); }
   #menu.open { transform: none; }
   #menu a { font-family: var(--display); font-size: clamp(2.6rem, 13vw, 6rem); line-height: 1.1; }
-  #menu a:hover { color: var(--hl); }
+  #menu a:hover { color: var(--accent-t); }
 
   /* HERO */
   .hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; display: flex; align-items: center; }
@@ -50,7 +58,7 @@
 
   .intro { max-width: 900px; margin: 0 auto; padding: 90px 28px 50px; text-align: center; }
   .intro p { font-family: var(--display); font-size: clamp(1.3rem, 3vw, 2rem); line-height: 1.45; margin: 0 0 28px; }
-  .intro a { font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--accent); padding-bottom: 4px; }
+  .intro a { font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-t); border-bottom: 1px solid var(--accent-t); padding-bottom: 4px; }
 
   /* CATEGORY CARDS */
   .section-title { max-width: 1400px; margin: 30px auto 16px; padding: 0 28px; font-size: .8rem; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
@@ -61,14 +69,14 @@
   .card:hover img { transform: scale(1.08); filter: brightness(1); }
   .card .label { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 22px 22px; background: linear-gradient(transparent, rgba(0,0,0,.8)); }
   .card h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.7rem; }
-  .card small { color: var(--accent); letter-spacing: .15em; text-transform: uppercase; font-size: .72rem; }
+  .card small { color: var(--accent-t); letter-spacing: .15em; text-transform: uppercase; font-size: .72rem; }
   .card .arrow { position: absolute; top: 18px; right: 20px; font-size: 1.4rem; opacity: 0; transform: translate(-8px, 8px); transition: .4s; }
-  .card:hover .arrow { opacity: 1; transform: none; color: var(--accent); }
+  .card:hover .arrow { opacity: 1; transform: none; color: var(--accent-t); }
   @keyframes rise { to { opacity: 1; transform: none; } }
 
   /* GALLERY */
   .gallery-head { max-width: 1400px; margin: auto; padding: 130px 28px 24px; }
-  .gallery-head a { color: var(--accent); font-size: .85rem; letter-spacing: .15em; text-transform: uppercase; }
+  .gallery-head a { color: var(--accent-t); font-size: .85rem; letter-spacing: .15em; text-transform: uppercase; }
   .gallery-head h2 { margin: 10px 0 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 7vw, 5rem); }
   .gallery-head p { color: var(--muted); margin: 6px 0 0; }
   .gallery { max-width: 1400px; margin: auto; padding: 0 28px 70px; columns: 3; column-gap: var(--gap); }
@@ -79,7 +87,7 @@
   .gallery figcaption { position: absolute; inset: auto 0 0 0; padding: 30px 14px 12px; font-size: .85rem; background: linear-gradient(transparent, rgba(0,0,0,.75)); opacity: 0; transition: opacity .3s; }
   .gallery figure:hover figcaption { opacity: 1; }
   .gallery figcaption b { font-weight: 600; display: block; }
-  .gallery figcaption span { display: block; color: var(--accent); font-size: .75rem; margin-top: 3px; letter-spacing: .05em; }
+  .gallery figcaption span { display: block; color: var(--accent-t); font-size: .75rem; margin-top: 3px; letter-spacing: .05em; }
 
   @media (max-width: 900px) { .gallery { columns: 2; } nav .links { display: none; } #menuBtn { display: block; } }
   @media (max-width: 520px) { .cards, .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
@@ -91,7 +99,7 @@
   @keyframes fade { from { opacity: 0; transform: scale(.98); } }
   #lightbox .cap { position: absolute; bottom: 18px; width: 100%; text-align: center; color: var(--muted); font-size: .9rem; }
   #lightbox button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.6rem; cursor: pointer; padding: 18px; opacity: .7; }
-  #lightbox button:hover { opacity: 1; color: var(--accent); }
+  #lightbox button:hover { opacity: 1; color: var(--accent-t); }
   #prev { left: 0; } #next { right: 0; } #close { top: 0; right: 0; }
 
   footer { text-align: center; padding: 40px; color: var(--muted); font-size: .85rem; }
@@ -99,6 +107,8 @@
 </style>
 </head>
 <body>
+
+<div id="cursor"></div>
 
 <nav>
   <a class="logo" id="logo" href="#/"></a>
@@ -136,9 +146,9 @@ const CONFIG = {
   allLabel: "All photos",
   looseLabel: "Highlights",   // name for photos placed directly in /photos
 
-  // Hero
-  heroImage: "",              // e.g. "photos/concert/01-crowd.jpg" (empty = first photo)
-  heroCutout: "",             // optional transparent PNG of your subject, placed IN FRONT of the banner (see notes)
+  // Hero  (tip: just upload photos/hero.jpg and photos/hero-cutout.png, they are picked up automatically)
+  heroImage: "",              // optional override, e.g. "photos/concert/01-crowd.jpg"
+  heroCutout: "",             // optional override, transparent PNG of the subject (shown IN FRONT of the banner)
   intro: "Write one or two sentences about you and your work here.",
   introLink: "More about me",
   introLinkHref: "mailto:hello@yourname.com",
@@ -146,8 +156,8 @@ const CONFIG = {
   // Moving banner
   bannerText: "Portfolio Lucas Nandrin",
   bannerIcon: "✦",            // symbol between repeats (any emoji or character)
-  bannerSpeed: 70,            // px/second of constant drift (leftwards)
-  bannerReact: 900,           // how strongly the cursor pushes it (negative = reversed)
+  bannerSpeed: 22,            // px/second of constant drift (0 = only moves with the cursor)
+  bannerReact: 300,           // how strongly the cursor pushes it (negative = reversed)
   bannerFont: '"Helvetica Neue", Arial, sans-serif',
 
   // Optional: custom collection titles / descriptions / covers (folder name -> value)
@@ -157,17 +167,19 @@ const CONFIG = {
   order:   [ /* "concert", "portraits" */ ],   // collections listed first, in this order
 
   // Look
-  background: "#0b0b0c", textColor: "#f4f1ec", accent: "#e8b86b", navHighlight: "#b6ff3b",
+  background: "#0b0b0c", textColor: "#f4f1ec",
+  accent: "#1b35ff",          // deep electric blue
   font: '"Helvetica Neue", Arial, sans-serif',
   displayFont: 'Georgia, serif',
   gap: 14, roundedCorners: 6,
-  showCaptions: true
+  showCaptions: true,
+  customCursor: true          // round inverting cursor (mouse devices only)
 };
 /* ======================================================== */
 
 const rs = document.documentElement.style;
 rs.setProperty("--bg", CONFIG.background); rs.setProperty("--text", CONFIG.textColor);
-rs.setProperty("--accent", CONFIG.accent); rs.setProperty("--hl", CONFIG.navHighlight);
+rs.setProperty("--accent", CONFIG.accent);
 rs.setProperty("--font", CONFIG.font); rs.setProperty("--display", CONFIG.displayFont);
 rs.setProperty("--banner", CONFIG.bannerFont);
 rs.setProperty("--gap", CONFIG.gap + "px"); rs.setProperty("--radius", CONFIG.roundedCorners + "px");
@@ -186,6 +198,7 @@ const src = path => path.split("/").map(encodeURIComponent).join("/");
 
 let collections = {};
 let allPhotos = [];
+let autoHero = "", autoCut = "";
 
 /* ---------- load folder structure (1 API call, cached 60s) ---------- */
 async function getTree() {
@@ -222,7 +235,11 @@ async function init() {
     const tree = await getTree();
     const info = await loadInfo();
     const prefix = CONFIG.folder + "/";
-    const files = tree.filter(f => f.type === "blob" && f.path.startsWith(prefix) && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.path))
+    const heroRe = new RegExp("^" + prefix + "hero(-cutout)?\\.(jpe?g|png|webp)$", "i");
+    tree.forEach(f => {
+      if (f.type === "blob" && heroRe.test(f.path)) { if (/cutout/i.test(f.path)) autoCut = f.path; else autoHero = f.path; }
+    });
+    const files = tree.filter(f => f.type === "blob" && f.path.startsWith(prefix) && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.path) && !heroRe.test(f.path))
                       .sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
     files.forEach(f => {
       const rel = f.path.slice(prefix.length).split("/");
@@ -266,7 +283,8 @@ function homeView() {
       <img loading="lazy" src="${src(allPhotos[0].path)}" alt="">
       <span class="arrow">↗</span>
       <div class="label"><small>${allPhotos.length} photos</small><h3>${esc(CONFIG.allLabel)}</h3></div></a>` : "";
-  const heroSrc = CONFIG.heroImage || (allPhotos[0] && allPhotos[0].path) || "";
+  const heroSrc = CONFIG.heroImage || autoHero || (allPhotos[0] && allPhotos[0].path) || "";
+  const cutSrc = CONFIG.heroCutout || autoCut;
   app.innerHTML = `
     <section class="hero">
       <img class="hero-img" src="${src(heroSrc)}" alt="">
@@ -274,7 +292,7 @@ function homeView() {
         <div class="mq-row mq-big"><div class="mq-track"></div></div>
         <div class="mq-row mq-small"><div class="mq-track"></div></div>
       </div>
-      ${CONFIG.heroCutout ? `<img class="hero-img hero-cut" src="${src(CONFIG.heroCutout)}" alt="">` : ""}
+      ${cutSrc ? `<img class="hero-img hero-cut" src="${src(cutSrc)}" alt="">` : ""}
       <div class="hero-scroll">Scroll ↓</div>
     </section>
     <section class="intro"><p>${esc(CONFIG.intro)}</p><a href="${CONFIG.introLinkHref}">${esc(CONFIG.introLink)}</a></section>
@@ -337,10 +355,10 @@ function tick(t) {
   if (!mq.el || !mq.el.isConnected) { mq.running = false; return; }
   const dt = Math.min((t - (mq.last || t)) / 1000, 0.05); mq.last = t;
   const target = reduceMotion ? 0 : -CONFIG.bannerSpeed + mq.mx * CONFIG.bannerReact - mq.boost;
-  mq.v += (target - mq.v) * Math.min(1, dt * 4);
+  mq.v += (target - mq.v) * Math.min(1, dt * 2.5);
   mq.boost *= Math.max(0, 1 - dt * 3);
-  mq.ty += (mq.my * 22 - mq.ty) * Math.min(1, dt * 4);
-  const skew = Math.max(-10, Math.min(10, -mq.v / 70));
+  mq.ty += (mq.my * 14 - mq.ty) * Math.min(1, dt * 3);
+  const skew = Math.max(-5, Math.min(5, -mq.v / 140));
   mq.rows.forEach((r, i) => {
     r.s += mq.v * r.mult * r.dir * dt;
     const off = (((r.s % r.w) + r.w) % r.w) - r.w;
@@ -357,10 +375,28 @@ window.addEventListener("pointermove", e => {
 });
 window.addEventListener("scroll", () => {
   const y = window.scrollY;
-  mq.boost = Math.max(-1500, Math.min(1500, mq.boost + (y - mq.lastY) * 8));
+  mq.boost = Math.max(-500, Math.min(500, mq.boost + (y - mq.lastY) * 2.5));
   mq.lastY = y;
 }, { passive: true });
 let rzT; window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(setupMarquee, 150); });
+
+/* ---------- custom round cursor (inverts what's under it) ---------- */
+const dot = document.getElementById("cursor");
+if (CONFIG.customCursor && matchMedia("(hover:hover) and (pointer:fine)").matches) {
+  document.documentElement.classList.add("custom-cursor");
+  let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, s = 1, ts = 1;
+  window.addEventListener("pointermove", e => {
+    tx = e.clientX; ty = e.clientY; dot.classList.add("on");
+    ts = e.target.closest && e.target.closest("a, button, figure, .card") ? 3.6 : 1;
+  });
+  window.addEventListener("pointerdown", () => { ts = Math.max(.6, ts * .75); });
+  document.documentElement.addEventListener("mouseleave", () => dot.classList.remove("on"));
+  (function loop() {
+    x += (tx - x) * .22; y += (ty - y) * .22; s += (ts - s) * .16;
+    dot.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${s})`;
+    requestAnimationFrame(loop);
+  })();
+}
 
 /* ---------- lightbox ---------- */
 const lb = document.getElementById("lightbox");
@@ -386,9 +422,9 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") show(cur - 1);
   if (e.key === "ArrowRight") show(cur + 1);
 });
-let tx = 0;
-lb.addEventListener("touchstart", e => tx = e.touches[0].clientX);
-lb.addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1)); });
+let tx0 = 0;
+lb.addEventListener("touchstart", e => tx0 = e.touches[0].clientX);
+lb.addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - tx0; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1)); });
 
 /* ---------- mobile menu ---------- */
 const menu = document.getElementById("menu"), menuBtn = document.getElementById("menuBtn");
