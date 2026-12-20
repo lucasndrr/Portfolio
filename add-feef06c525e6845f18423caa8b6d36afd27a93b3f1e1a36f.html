@@ -52,6 +52,8 @@
   .mv select, .mv input { font: inherit; font-size: .8rem; padding: 7px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: inherit; min-width: 0; max-width: 100%; }
   .mv select option { color: #000; }
   .mv.moving select { border-color: #1b35ff; background: rgba(27,53,255,.25); }
+  .del { font: inherit; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding: 7px 10px; border-radius: 6px; border: 1px solid rgba(255,90,90,.45); background: transparent; color: #ff7a7a; cursor: pointer; align-self: flex-start; }
+  .del:hover { background: rgba(255,90,90,.15); }
   .up { display: grid; gap: 8px; margin: 0 0 18px; padding: 14px; border: 1px dashed rgba(255,255,255,.3); border-radius: 10px; max-width: 640px; }
   .up b { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
   .up select, .up input[type=text] { font: inherit; font-size: 16px; padding: 9px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: inherit; width: 100%; }
@@ -206,6 +208,26 @@ function upChips() {
 }
 document.querySelector('#upMeta [data-k="tags"]').addEventListener("input", upChips);
 $("#upAlso").addEventListener("change", () => $("#upAlso").parentElement.classList.toggle("moving", !!$("#upAlso").value));
+async function delPhoto(rel) {
+  const tok = $("#token").value.trim();
+  if (!tok) { status("Deleting needs the key at the bottom of the page.", true); return; }
+  const name = (data[rel] && data[rel].title) || rel.split("/").pop();
+  if (!confirm(`Delete "${name}" (${rel})?\n\nIt will be removed from your site and from GitHub.`)) return;
+  status("Deleting…"); const bakData = JSON.parse(JSON.stringify(data)), bakOrder = order.slice();
+  try {
+    const H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "Content-Type": "application/json" }, api = `https://api.github.com/repos/${USER}/${REPO}/git`;
+    const j = async (u, o) => { const r = await fetch(u, Object.assign({ headers: H, cache: "no-store" }, o)); if (!r.ok) throw new Error(r.status); return r.json(); };
+    const path = FOLDER + "/" + rel;
+    delete data[rel]; order = order.filter(p => p !== path);
+    const tree = [{ path, mode: "100644", type: "blob", sha: null }, { path: infoPath, mode: "100644", type: "blob", content: build() }];   // the photo and its info line go together
+    const ref = await j(`${api}/ref/heads/${BRANCH}`), head = ref.object.sha, commit = await j(`${api}/commits/${head}`);
+    const nt = await j(`${api}/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
+    const nc = await j(`${api}/commits`, { method: "POST", body: JSON.stringify({ message: "Delete " + rel, tree: nt.sha, parents: [head] }) });
+    await j(`${api}/refs/heads/${BRANCH}`, { method: "PATCH", body: JSON.stringify({ sha: nc.sha }) });
+    delete shaOf[path]; delete moves[rel]; movesUI(); saveDraft(); render();
+    status(`Deleted ${rel.split("/").pop()} ✓ Your site updates in about a minute.`);
+  } catch (e) { data = bakData; order = bakOrder; status("Couldn't delete (" + e.message + "). Check your key (Contents: Read and write) and try again.", true); }
+}
 function upDirs() {
   const al = $("#upAlso"), keepA = al.value;
   al.innerHTML = `<option value="">Only its own folder</option>` + dirs.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
@@ -286,7 +308,8 @@ function render() {
         <div class="row2"><input data-k="date" placeholder="Date (14 Nov 2025)" autocomplete="off"><input data-k="tags" placeholder="Tags: live, crowd" autocomplete="off"></div>
         <div class="chips"></div><button type="button" class="same">Same as previous photo</button>
         <div class="mv"><label>Move to</label><select></select><input placeholder="New folder name" style="display:none"></div>
-        <div class="mv also"><label>Also show in</label><select></select></div></div>
+        <div class="mv also"><label>Also show in</label><select></select></div>
+        <button type="button" class="del">Delete photo</button></div>
         <details><summary>More (description, camera, lens)</summary><div class="inner">
         <textarea data-k="desc" placeholder="Description"></textarea>
         <div class="row2"><input data-k="camera" placeholder="Camera" autocomplete="off"><input data-k="lens" placeholder="Lens" autocomplete="off"></div></div></details>`;
@@ -319,6 +342,7 @@ function render() {
       als.value = alsoOpts.find(d => d.toLowerCase() === (m.also || "").toLowerCase()) || "";
       const alsoUpd = () => als.parentElement.classList.toggle("moving", !!m.also);
       als.onchange = () => { m.also = als.value; alsoUpd(); saveDraft(); status(); }; alsoUpd();
+      c.querySelector(".del").onclick = () => delPhoto(rel);
       if (m.desc || m.camera || m.lens) c.querySelector("details").open = true;
       grid.appendChild(c);
     });
