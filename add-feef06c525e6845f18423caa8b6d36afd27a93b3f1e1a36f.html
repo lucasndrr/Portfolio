@@ -47,13 +47,18 @@
   .all b { grid-column: 1 / -1; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
   .all input { font: inherit; padding: 9px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: inherit; min-width: 0; }
   .all button { font: inherit; padding: 9px 12px; border-radius: 6px; border: 0; background: #1b35ff; color: #fff; cursor: pointer; }
+  .mv { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .mv select, .mv input { font: inherit; font-size: .8rem; padding: 7px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: inherit; min-width: 0; max-width: 100%; }
+  .mv select option { color: #000; }
+  .mv.moving select { border-color: #1b35ff; background: rgba(27,53,255,.25); }
+  .mv label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 </style>
 </head>
 <body>
 <h1>Add photo info</h1>
 <p class="lead">Drop photos into the <b>photos</b> folder on GitHub as usual, then open this page to give them a title, a location and more. Everything is saved in <code>photos/info.txt</code> for you.</p>
 <ol class="steps">
-  <li>Fill in the fields under each photo. Tap the tag chips to add tags, <b>Same as previous</b> to copy the location, date and tags of the photo before, or use the <b>Fill all</b> box above a folder to set them for every photo in it at once.</li>
+  <li>Fill in the fields under each photo. Tap the tag chips to add tags, <b>Same as previous</b> to copy the location, date and tags of the photo before, or use the <b>Fill all</b> box above a folder to set them for every photo in it at once. To put a photo in another folder, pick it under <b>Move to</b>, then press <b>Apply moves</b> (needs the key below).</li>
   <li>Tap <b>Save to GitHub</b> (needs the one-time key below), or <b>Copy</b> then <b>Open editor</b>, paste over everything and press Commit.</li>
   <li>Your site updates in about a minute.</li>
 </ol>
@@ -73,6 +78,7 @@
 
 <div id="dock">
   <div class="grow" id="msg">Loading…</div>
+  <button id="applyMoves" style="display:none">Apply moves</button>
   <button id="save">Save to GitHub</button>
   <button class="ghost" id="copy">Copy info.txt</button>
   <a class="btn ghost" id="edit" target="_blank" rel="noopener">Open editor</a>
@@ -81,7 +87,8 @@
 <script>
 const USER = "lucasndrr", REPO = "Portfolio", BRANCH = "main", FOLDER = "photos";
 const $ = s => document.querySelector(s);
-let header = [], data = {}, order = [], extraLines = [];   // data[path] = {title,location,date,tags,desc,camera,lens}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+let header = [], data = {}, order = [], extraLines = [], dirs = [], shaOf = {}, moves = {};   // data[path] = {title,location,date,tags,desc,camera,lens}
 const infoPath = FOLDER + "/info.txt";
 $("#edit").href = `https://github.com/${USER}/${REPO}/edit/${BRANCH}/${infoPath}`;
 
@@ -127,6 +134,33 @@ function build() {
 
 const DRAFT = "photoInfoDraft";
 function saveDraft() { try { localStorage.setItem(DRAFT, JSON.stringify(data)); } catch (e) {} }   // what you typed is kept on this device, so nothing has to be typed twice
+function movesUI() { const n = Object.keys(moves).length, b = $("#applyMoves"); b.style.display = n ? "" : "none"; b.textContent = `Apply ${n} move${n > 1 ? "s" : ""}`; }
+$("#applyMoves").addEventListener("click", async () => {
+  const tok = $("#token").value.trim();
+  if (!tok) { status("Moving photos needs the key at the bottom of the page (it changes files on GitHub).", true); return; }
+  const entries = Object.keys(moves), base = r => r.split("/").pop();
+  const clash = entries.find(rel => order.includes(FOLDER + "/" + moves[rel] + "/" + base(rel)) || entries.some(o => o !== rel && moves[o] === moves[rel] && base(o) === base(rel)));
+  if (clash) { status("A photo with the same file name already exists in the destination: " + base(clash), true); return; }
+  status("Moving…"); let bakData, bakOrder;
+  try {
+    const H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "Content-Type": "application/json" }, api = `https://api.github.com/repos/${USER}/${REPO}/git`;
+    const j = async (u, o) => { const r = await fetch(u, Object.assign({ headers: H, cache: "no-store" }, o)); if (!r.ok) throw new Error(r.status); return r.json(); };
+    const ref = await j(`${api}/ref/heads/${BRANCH}`), head = ref.object.sha, commit = await j(`${api}/commits/${head}`);
+    const tree = []; bakData = JSON.parse(JSON.stringify(data)); bakOrder = order.slice();
+    entries.forEach(rel => { const sha = shaOf[FOLDER + "/" + rel]; if (!sha) throw new Error("missing " + rel);
+      tree.push({ path: FOLDER + "/" + moves[rel] + "/" + base(rel), mode: "100644", type: "blob", sha });
+      tree.push({ path: FOLDER + "/" + rel, mode: "100644", type: "blob", sha: null }); });
+    entries.forEach(rel => { const np = moves[rel] + "/" + base(rel); data[np] = data[rel]; delete data[rel]; });   // keep titles, tags… with the photo
+    order = order.map(p => { const rel = p.slice(FOLDER.length + 1); return moves[rel] ? FOLDER + "/" + moves[rel] + "/" + base(rel) : p; });
+    tree.push({ path: infoPath, mode: "100644", type: "blob", content: build() });
+    const nt = await j(`${api}/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
+    const nc = await j(`${api}/commits`, { method: "POST", body: JSON.stringify({ message: "Move photos", tree: nt.sha, parents: [head] }) });
+    await j(`${api}/refs/heads/${BRANCH}`, { method: "PATCH", body: JSON.stringify({ sha: nc.sha }) });
+    entries.forEach(rel => { shaOf[FOLDER + "/" + moves[rel] + "/" + base(rel)] = shaOf[FOLDER + "/" + rel]; delete shaOf[FOLDER + "/" + rel]; if (!dirs.includes(moves[rel])) dirs.push(moves[rel]); });
+    dirs.sort((a, b) => a.localeCompare(b)); order.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); moves = {}; movesUI(); render();
+    status(`Moved ${entries.length} photo${entries.length > 1 ? "s" : ""} ✓ Your site updates in about a minute.`);
+  } catch (e) { if (bakData) { data = bakData; order = bakOrder; render(); } status("Couldn't move (" + e.message + "). Reload the page and check your key (Contents: Read and write).", true); }
+});
 const splitTags = t => (t || "").split(",").map(x => x.trim()).filter(Boolean);
 const mergeTags = (a, b) => { const out = splitTags(a); splitTags(b).forEach(t => { if (!out.some(x => x.toLowerCase() === t.toLowerCase())) out.push(t); }); return out.join(", "); };
 const allTags = () => { const seen = {}, out = []; Object.values(data).forEach(m => splitTags(m.tags).forEach(t => { if (!seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; out.push(t); } })); return out.sort((a, b) => a.localeCompare(b)); };
@@ -157,7 +191,8 @@ function render() {
         <input data-k="title" placeholder="Title" autocomplete="off">
         <input data-k="location" list="locs" placeholder="Location (city, venue…)" autocomplete="off">
         <div class="row2"><input data-k="date" placeholder="Date (14 Nov 2025)" autocomplete="off"><input data-k="tags" placeholder="Tags: live, crowd" autocomplete="off"></div>
-        <div class="chips"></div><button type="button" class="same">Same as previous photo</button></div>
+        <div class="chips"></div><button type="button" class="same">Same as previous photo</button>
+        <div class="mv"><label>Move to</label><select></select><input placeholder="New folder name" style="display:none"></div></div>
         <details><summary>More (description, camera, lens)</summary><div class="inner">
         <textarea data-k="desc" placeholder="Description"></textarea>
         <div class="row2"><input data-k="camera" placeholder="Camera" autocomplete="off"><input data-k="lens" placeholder="Lens" autocomplete="off"></div></div></details>`;
@@ -177,6 +212,13 @@ function render() {
       const idx = rels.indexOf(rel), prev = idx > 0 ? data[rels[idx - 1]] : null, sameBtn = c.querySelector(".same");
       if (!prev) sameBtn.style.display = "none";
       sameBtn.onclick = () => { ["location", "date", "tags"].forEach(k => { m[k] = prev[k] || ""; c.querySelector(`[data-k="${k}"]`).value = m[k]; }); drawChips(); status(); };
+      const mv = c.querySelector(".mv"), sel = mv.querySelector("select"), nf = mv.querySelector("input"), here = rel.includes("/") ? rel.split("/").slice(0, -1).join("/") : "";
+      const opts = [here].concat(dirs.filter(d => d !== here));
+      sel.innerHTML = `<option value="">Stay in ${esc(here || "photos")}</option>` + dirs.filter(d => d !== here).map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("") + `<option value="__new">New folder…</option>`;
+      sel.value = moves[rel] && dirs.includes(moves[rel]) ? moves[rel] : (moves[rel] ? "__new" : "");
+      if (sel.value === "__new") { nf.style.display = ""; nf.value = moves[rel]; }
+      const upd = () => { const v = sel.value === "__new" ? nf.value.trim().replace(/^\/+|\/+$/g, "") : sel.value; nf.style.display = sel.value === "__new" ? "" : "none"; if (v) moves[rel] = v; else delete moves[rel]; mv.classList.toggle("moving", !!moves[rel]); movesUI(); };
+      sel.onchange = upd; nf.oninput = upd; mv.classList.toggle("moving", !!moves[rel]);
       if (m.desc || m.camera || m.lens) c.querySelector("details").open = true;
       grid.appendChild(c);
     });
@@ -194,6 +236,8 @@ function status(txt, err) {
 async function load() {
   try {
     const t = await (await fetch(`https://api.github.com/repos/${USER}/${REPO}/git/trees/${BRANCH}?recursive=1`, { cache: "no-store" })).json();
+    shaOf = {}; t.tree.forEach(f => { if (f.type === "blob") shaOf[f.path] = f.sha; });
+    dirs = t.tree.filter(f => f.type === "tree" && f.path.startsWith(FOLDER + "/") && !/^photos\/hero(\/|$)/i.test(f.path)).map(f => f.path.slice(FOLDER.length + 1)).sort((a, b) => a.localeCompare(b));
     order = t.tree.filter(f => f.type === "blob" && f.path.startsWith(FOLDER + "/") && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.path) && !skip(f.path))
                   .map(f => f.path).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     let text = ""; try { const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${infoPath}?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}
