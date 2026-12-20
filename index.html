@@ -68,13 +68,13 @@
                            padding: 5px 10px; font-size: .74rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; border-radius: 2px; transition: background .25s; }
   nav .links a:hover, nav .links a.active { background: var(--accent); }
   #menuBtn { display: none; border: 0; font-family: inherit; cursor: pointer; }
-  #menu { position: fixed; inset: 0; z-index: 14; background: var(--bg); display: flex; flex-direction: column; justify-content: center; padding: 0 28px;
+  #menu { position: fixed; inset: 0; z-index: 14; background: var(--bg); display: flex; flex-direction: column; justify-content: center; padding: 0 28px 18vh;
           transform: translateY(-100%); visibility: hidden; transition: transform .7s cubic-bezier(.7,0,.2,1), visibility 0s .7s; }
   #menu.open { transform: none; visibility: visible; transition: transform .7s cubic-bezier(.7,0,.2,1), visibility 0s; }
   #menu { overflow: hidden; }
   #menu .crest { position: absolute; left: 50%; bottom: 0; width: min(120vw, 720px); aspect-ratio: 878 / 763; transform: translate(-50%, 34%); pointer-events: none;
                  background: var(--accent); -webkit-mask: url(emblem.png) center / contain no-repeat; mask: url(emblem.png) center / contain no-repeat; }   /* your emblem in the accent colour, cut off by the bottom edge */
-  #menu a { font-family: var(--display); font-size: clamp(2.6rem, 13vw, 6rem); line-height: 1.1; }
+  #menu a { font-family: var(--display); font-size: clamp(2.3rem, 11.5vw, 5.4rem); line-height: 1.1; }
   #menu a:hover { color: var(--accent-t); }
 
   /* HERO (3 layers: background photo -> moving text -> subject cutout in front) */
@@ -232,7 +232,7 @@
   </div>
   <button id="menuBtn">Menu</button>
 </nav>
-<div id="menu"><a href="#/">Collections</a><a href="#/all" class="js-work">Work</a><a id="contactLink2" href="#">Contact</a>
+<div id="menu"><a href="#/" id="menuFolders">Folders</a><a href="#/all">All photos</a><a id="bookLink" href="#">Book me</a><a id="instaLink" href="#" target="_blank" rel="noopener">Instagram</a><a id="contactLink2" href="#">Contact</a>
   <div class="crest" aria-hidden="true"></div></div>
 
 <div id="app"><div id="msg">Loading…</div></div>
@@ -344,6 +344,8 @@ document.getElementById("fContact").href = "mailto:" + CONFIG.contactEmail;
 document.getElementById("fInsta").href = CONFIG.instagram;
 document.getElementById("contactLink").href = "mailto:" + CONFIG.contactEmail;
 document.getElementById("contactLink2").href = "mailto:" + CONFIG.contactEmail;
+document.getElementById("bookLink").href = "mailto:" + CONFIG.contactEmail + "?subject=" + encodeURIComponent("Photo shoot / booking");
+document.getElementById("instaLink").href = CONFIG.instagram;
 document.querySelectorAll(".js-work").forEach(a => a.textContent = CONFIG.workLabel);
 
 const app = document.getElementById("app");
@@ -821,6 +823,11 @@ window.addEventListener("resize", fitFooter);
 const menu = document.getElementById("menu"), menuBtn = document.getElementById("menuBtn");
 menuBtn.onclick = () => { const o = menu.classList.toggle("open"); menuBtn.textContent = o ? "Close" : "Menu"; };
 menu.addEventListener("click", () => { menu.classList.remove("open"); menuBtn.textContent = "Menu"; });
+document.getElementById("menuFolders").addEventListener("click", e => {      // "Folders" = the list of collections on the home page
+  e.preventDefault();
+  if (location.hash && location.hash !== "#/") location.hash = "#/";
+  setTimeout(() => { const l = document.querySelector(".list"); if (l) l.scrollIntoView({ behavior: "smooth" }); }, 200);
+});
 
 init();
 </script>
