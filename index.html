@@ -23,7 +23,7 @@
   a { color: inherit; text-decoration: none; }
 
   /* CUSTOM CURSOR */
-  #cursor { position: fixed; top: 0; left: 0; width: 20px; height: 20px; border-radius: 50%; background: #fff; mix-blend-mode: difference;
+  #cursor { position: fixed; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%; background: #fff; mix-blend-mode: difference;
             pointer-events: none; z-index: 100; opacity: 0; transition: opacity .3s; will-change: transform; }
   #cursor.on { opacity: 1; }
   html.custom-cursor, html.custom-cursor * { cursor: none !important; }
@@ -487,7 +487,9 @@ function tick(t) {
   requestAnimationFrame(tick);
 }
 
+let gyro = false;
 window.addEventListener("pointermove", e => {
+  if (gyro && e.pointerType === "touch") return;
   mq.mx = (e.clientX / innerWidth - 0.5) * 2;
   mq.my = (e.clientY / innerHeight - 0.5) * 2;
 });
@@ -498,6 +500,28 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 let rzT; window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(setupMarquee, 150); });
 
+/* ---------- phone tilt: the banner and the hero depth follow the gyroscope ---------- */
+function startGyro() {
+  if (gyro || reduceMotion) return;
+  let b0 = null;
+  window.addEventListener("deviceorientation", e => {
+    if (e.gamma == null || e.beta == null) return;
+    if (b0 === null) b0 = e.beta;                 // the way you hold the phone = neutral
+    b0 += (e.beta - b0) * 0.003;                  // slowly re-centres if you change posture
+    mq.mx = Math.max(-1, Math.min(1, e.gamma / 22));
+    mq.my = Math.max(-1, Math.min(1, (e.beta - b0) / 22));
+  });
+  gyro = true;
+}
+if (!canHover && window.DeviceOrientationEvent) {
+  if (typeof DeviceOrientationEvent.requestPermission === "function") {
+    // iPhone: Safari asks once, and only after a tap
+    window.addEventListener("click", () => {
+      DeviceOrientationEvent.requestPermission().then(r => { if (r === "granted") startGyro(); }).catch(() => {});
+    }, { once: true });
+  } else startGyro();                              // Android: no permission needed
+}
+
 /* ---------- custom round cursor (inverts what's under it) ---------- */
 const dot = document.getElementById("cursor");
 if (CONFIG.customCursor && canHover) {
@@ -505,12 +529,12 @@ if (CONFIG.customCursor && canHover) {
   let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, s = 1, ts = 1;
   window.addEventListener("pointermove", e => {
     tx = e.clientX; ty = e.clientY; dot.classList.add("on");
-    ts = e.target.closest && e.target.closest("a, button, figure, .row") ? 3.6 : 1;
+    ts = e.target.closest && e.target.closest("a, button, figure, .row") ? 3.2 : 1;
   });
   window.addEventListener("pointerdown", () => { ts = Math.max(.6, ts * .75); });
   document.documentElement.addEventListener("mouseleave", () => dot.classList.remove("on"));
   (function loop() {
-    x += (tx - x) * .22; y += (ty - y) * .22; s += (ts - s) * .16;
+    x += (tx - x) * .6; y += (ty - y) * .6; s += (ts - s) * .25;
     dot.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${s})`;
     requestAnimationFrame(loop);
   })();
