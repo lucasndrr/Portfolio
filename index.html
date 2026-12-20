@@ -82,7 +82,9 @@
   .row sup { font-family: var(--font); font-size: .82rem; letter-spacing: .1em; margin-top: .9em; color: var(--muted); }
   .row h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5.2vw, 5.4rem); line-height: 1; letter-spacing: -.015em;
             transition: transform .55s cubic-bezier(.2,.7,.2,1), color .3s; }
-  a.row:hover h3 { transform: translateX(16px); color: var(--accent-t); }
+  a.row:hover h3 { transform: translateX(16px); color: var(--c, var(--accent-t)); }   /* each collection lights up in its own colour */
+  a.row .right small { transition: color .3s; }
+  a.row:hover .right small { color: var(--c, var(--accent-t)); }
   .row .right { padding-left: 4%; padding-right: 14%; font-family: var(--display); font-size: clamp(1.15rem, 2.1vw, 2.1rem); line-height: 1.2; letter-spacing: -.005em; }
   .row .right .d { display: block; }
   .row .right small { display: block; margin-top: 16px; font-family: var(--font); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent-t); }
@@ -366,12 +368,13 @@ function homeView() {
     const cover = CONFIG.covers[c.key] || c.photos[0].path;
     const n = c.photos.length + " photo" + (c.photos.length > 1 ? "s" : "");
     const d = c.desc || autoDesc(c);
-    return `<a class="row" href="#/${encodeURIComponent(c.key)}" data-cover="${src(cover)}">
+    const col = CONFIG.subColors[c.key.toLowerCase()] || CONFIG.subAccent;
+    return `<a class="row" href="#/${encodeURIComponent(c.key)}" data-cover="${src(cover)}" style="--c:${col}">
       <div class="left"><sup>(${i + 1})</sup><h3>${esc(c.label)}</h3></div>
       <div class="right">${d ? `<span class="d">${esc(d)}</span>` : ""}<small>${n} ↗</small></div>
     </a>`;
   }).join("");
-  const allRow = allPhotos.length ? `<a class="row" href="#/all" data-cover="${src(allPhotos[0].path)}">
+  const allRow = allPhotos.length ? `<a class="row" href="#/all" data-cover="${src(allPhotos[0].path)}" style="--c:${CONFIG.subAccent}">
       <div class="left"><sup>(${cols.length + 1})</sup><h3>${esc(CONFIG.allLabel)}</h3></div>
       <div class="right"><span class="d">${esc(CONFIG.allDesc)}</span><small>${allPhotos.length} photos ↗</small></div>
     </a>` : "";
