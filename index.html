@@ -258,6 +258,7 @@
   /* optional logo for a photo (logo: … in info.txt): shown in the text colour, with a safe zone so text never runs under it */
   #lightbox .panel .plogo { display: none; width: 115px; height: 85px;   /* fixed box: every logo gets the same space, whatever the photo */ object-fit: contain; object-position: left center; filter: brightness(0) invert(1); margin-top: 8px; }
   #lightbox.has-logo .panel .plogo { display: block; }
+  @media (min-width: 901px) and (hover: hover) { #lightbox.has-logo .panel .plogo { position: absolute; right: 44px; bottom: 34px; margin: 0; object-position: right bottom; } }   /* desktop: logo bottom right, collection name bottom left */
   #lightbox.lightbg .panel .plogo { filter: brightness(0); }
   #lightbox .panel .coll { margin-top: auto; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   #lightbox button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.6rem; cursor: pointer; padding: 18px; opacity: .7; z-index: 2; }
