@@ -1420,7 +1420,7 @@ function show(i) {
 }
 function openFrom(fig, i) {                                    // the photo you tap grows from its place in the grid to its place in the viewer; the rest fades in
   const th = fig.querySelector("img");
-  if (reduceMotion || !th || !th.naturalWidth || lb.classList.contains("open")) { show(i); return; }
+  if (reduceMotion || phoneLb.matches || !th || !th.naturalWidth || lb.classList.contains("open")) { show(i); return; }   // phones: open directly (no grow animation)
   const r = th.getBoundingClientRect();
   lb.classList.add("zooming", "fadein");
   show(i);
