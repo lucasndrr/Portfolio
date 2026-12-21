@@ -323,6 +323,11 @@
   .soon-b, .soon h2, .soon p, .soon-hint { position: relative; z-index: 2; }
   .soon-blink { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: radial-gradient(circle, transparent 30%, rgba(0,0,0,.55)); animation: blink .45s ease-out forwards; }
   @keyframes blink { from { opacity: 1; } to { opacity: 0; } }
+  .fl-layer { position: absolute; inset: 0; pointer-events: none; }
+  .fl { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; will-change: transform; }
+  .fl svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .fl.boing svg { animation: boing .6s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes boing { 30% { transform: scale(1.45, .7); } 60% { transform: scale(.85, 1.2); } }
   .snap { position: absolute; z-index: 3; width: 104px; padding: 7px 7px 0; background: #f4f1ec; color: #0b0b0c; box-shadow: 0 10px 30px rgba(0,0,0,.45); transform: translate(-50%, -50%) rotate(var(--r)); animation: snapIn .5s cubic-bezier(.2,1.4,.4,1) both; cursor: grab; touch-action: none; }
   .snap.up { cursor: grabbing; box-shadow: 0 18px 44px rgba(0,0,0,.55); transform: translate(-50%, -50%) rotate(calc(var(--r) * .4)) scale(1.06); }
   .snap .ph { aspect-ratio: 1; position: relative; overflow: hidden; background-image: var(--grain) !important; background-size: 120px 120px !important; animation: develop 1.6s ease-out both; }
@@ -749,6 +754,56 @@ function setupCarousel() {
 }
 
 let arCache = {}; try { arCache = JSON.parse(localStorage.getItem("arCache") || "{}"); } catch (e) {}
+/* little things floating around that run away from your finger / cursor; tap one and it spins */
+function floaters(box) {
+  const S = {
+    smile: '<circle cx="50" cy="50" r="38" fill="none" stroke-width="9"/><circle cx="37" cy="42" r="6"/><circle cx="63" cy="42" r="6"/><path d="M33 60Q50 76 67 60" fill="none" stroke-width="8" stroke-linecap="round"/>',
+    camera: '<g fill="none" stroke-width="8" stroke-linejoin="round"><path d="M22 36H36L40 28H60L64 36H78Q82 36 82 40V70Q82 74 78 74H22Q18 74 18 70V40Q18 36 22 36Z"/><circle cx="50" cy="54" r="10"/></g>',
+    star: '<path d="M50 10 61 38 91 39 67 57 76 87 50 70 24 87 33 57 9 39 39 38Z" stroke-width="5" stroke-linejoin="round"/>',
+    bolt: '<path d="M56 8 22 56H46L40 92 78 40H54Z" stroke-width="5" stroke-linejoin="round"/>',
+    film: '<g fill="none" stroke-width="7" stroke-linejoin="round"><rect x="26" y="12" width="48" height="76" rx="6"/><path d="M26 30H74M26 70H74"/></g><circle cx="34" cy="21" r="3"/><circle cx="66" cy="21" r="3"/><circle cx="34" cy="79" r="3"/><circle cx="66" cy="79" r="3"/>',
+    heart: '<path d="M50 84C20 64 12 46 18 32 24 18 42 16 50 30 58 16 76 18 82 32 88 46 80 64 50 84Z" stroke-width="5" stroke-linejoin="round"/>'
+  };
+  const icons = Object.values(S).concat(Object.entries(CONFIG.sectionIcons).filter(([k]) => k !== "_default").map(([, v]) => v));
+  const cols = ["#1b35ff", "#7bff00", "#ff3cac", "#ff7a00", "#9400e6", "#00c2d9", "#f5c400"];
+  const layer = document.createElement("div"); layer.className = "fl-layer"; box.prepend(layer);
+  const W = () => box.clientWidth, H = () => box.clientHeight, items = [];
+  const count = Math.min(16, Math.round(W() * H() / 26000));
+  for (let i = 0; i < count; i++) {
+    const depth = Math.random(), size = 26 + depth * 40, c = cols[i % cols.length];
+    const el = document.createElement("div"); el.className = "fl";
+    el.innerHTML = `<svg viewBox="0 0 100 100" style="fill:${c};stroke:${c}">${icons[i % icons.length]}</svg>`;
+    el.style.cssText = `width:${size}px;height:${size}px;filter:blur(${((1 - depth) * 3.5).toFixed(1)}px);opacity:${(.45 + depth * .55).toFixed(2)};z-index:1`;   /* always behind the text and buttons */
+    layer.appendChild(el);
+    const it = { el, x: Math.random() * W(), y: Math.random() * H(), vx: (Math.random() - .5) * 30, vy: (Math.random() - .5) * 30, r: Math.random() * 360, vr: (Math.random() - .5) * 40, s: size, d: depth, spin: 0 };
+    el.addEventListener("pointerdown", ev => { ev.stopPropagation(); it.spin = 1; it.vr += (Math.random() < .5 ? -1 : 1) * 720; it.vy -= 160; el.classList.remove("boing"); void el.offsetWidth; el.classList.add("boing"); });
+    items.push(it);
+  }
+  let px = -999, py = -999;
+  const setP = e => { const r = box.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; };
+  box.addEventListener("pointermove", setP); box.addEventListener("pointerdown", setP); box.addEventListener("pointerleave", () => { px = py = -999; });
+  let last = performance.now();
+  const tick = t => {
+    if (!box.isConnected) return;
+    const dt = Math.min(.05, (t - last) / 1000); last = t; const w = W(), h = H();
+    items.forEach(it => {
+      const dx = it.x - px, dy = it.y - py, d = Math.hypot(dx, dy), R = 140;
+      if (d < R && d > 0) { const f = (1 - d / R) * 900 * (.5 + it.d); it.vx += dx / d * f * dt; it.vy += dy / d * f * dt; it.vr += (dx > 0 ? 1 : -1) * 200 * dt; }   // run away from the finger
+      it.vx += (Math.random() - .5) * 20 * dt; it.vy += (Math.random() - .5) * 20 * dt;          // lazy drifting
+      const sp = Math.hypot(it.vx, it.vy), max = 260; if (sp > max) { it.vx *= max / sp; it.vy *= max / sp; }
+      it.vx *= 1 - .9 * dt; it.vy *= 1 - .9 * dt; it.vr *= 1 - .8 * dt;
+      if (Math.hypot(it.vx, it.vy) < 8) { it.vx += (Math.random() - .5) * 6; it.vy += (Math.random() - .5) * 6; }
+      it.x += it.vx * dt; it.y += it.vy * dt; it.r += it.vr * dt;
+      const m = it.s / 2;
+      if (it.x < m) { it.x = m; it.vx = Math.abs(it.vx); } if (it.x > w - m) { it.x = w - m; it.vx = -Math.abs(it.vx); }
+      if (it.y < m) { it.y = m; it.vy = Math.abs(it.vy); } if (it.y > h - m) { it.y = h - m; it.vy = -Math.abs(it.vy); }
+      it.el.style.transform = `translate(${(it.x - m).toFixed(1)}px,${(it.y - m).toFixed(1)}px) rotate(${it.r.toFixed(1)}deg)`;
+    });
+    requestAnimationFrame(tick);
+  };
+  if (!reduceMotion) requestAnimationFrame(tick); else items.forEach(it => it.el.style.transform = `translate(${it.x}px,${it.y}px)`);
+}
+
 /* "Back in a moment" toys: letters you can bounce, and tap anywhere to "shoot" little prints you can drag around */
 function soonPlay(box) {
   const h = box.querySelector("h2");
@@ -756,10 +811,11 @@ function soonPlay(box) {
   h.querySelectorAll(".lt").forEach(l => l.addEventListener("pointerenter", () => { l.classList.remove("hop"); void l.offsetWidth; l.classList.add("hop"); }));
   const cols = ["#1b35ff", "#7bff00", "#ff3cac", "#ff7a00", "#9400e6", "#00c2d9"];
   const caps = ["Out of focus", "Lens cap on", "Developing…", "Blurry, but art", "Shot from the pit", "Golden hour (ish)", "No flash please", "Masterpiece #", "Accidental selfie", "Too much grain", "Overexposed", "Wait, one more"];
+  floaters(box);
   let n = 0;
   const shots = document.createElement("small"); shots.className = "soon-count"; box.appendChild(shots);
   box.addEventListener("click", e => {
-    if (e.target.closest("button, a, .snap")) return;
+    if (e.target.closest("button, a, .snap, .fl")) return;
     n++; shots.textContent = n + (n > 1 ? " shots" : " shot");
     const blink = document.createElement("i"); blink.className = "soon-blink"; box.appendChild(blink); setTimeout(() => blink.remove(), 500);   // soft shutter blink, not a flash
     const c = cols[Math.floor(Math.random() * cols.length)], cap = caps[Math.floor(Math.random() * caps.length)];
