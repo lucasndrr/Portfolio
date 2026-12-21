@@ -321,11 +321,11 @@
   .f-cols a:hover, .f-bottom a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .f-cols .r, .f-bottom .r { text-align: right; }
   .f-cols .m, .f-bottom .m { text-align: center; }
-  .f-bottom .m { position: relative; }
+  .f-bottom { position: relative; }
   .f-bottom .m b { font-weight: inherit; display: block; }
   .f-bottom .m .a1 { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
-  .f-bottom .m .a2 { position: absolute; left: 50%; bottom: 100%; margin-bottom: 8px; white-space: nowrap; font-size: 1.5em; font-weight: 700; letter-spacing: .02em; opacity: 0; filter: blur(6px); transform: translate(-50%, 10px); pointer-events: none; transition: opacity .5s, filter .5s, transform .6s cubic-bezier(.2,.7,.2,1); }
-  html.arrived .f-bottom .m .a2 { opacity: 1; filter: none; transform: translate(-50%, 0); }
+  .f-bottom .m .a2 { position: absolute; left: 0; right: 0; text-align: center; bottom: 100%; margin-bottom: 12px; font-size: 1.5em; font-weight: 700; letter-spacing: .02em; line-height: 1.1; opacity: 0; filter: blur(6px); transform: translateY(10px); pointer-events: none; transition: opacity .5s, filter .5s, transform .6s cubic-bezier(.2,.7,.2,1); }
+  html.arrived .f-bottom .m .a2 { opacity: 1; filter: none; transform: none; }
   .f-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 56px; font-size: .92rem; letter-spacing: .03em; text-transform: uppercase; }
   @media (max-width: 640px) { .f-cols, .f-bottom { grid-template-columns: 1fr 1fr; } .f-cols .m, .f-bottom .m { text-align: left; } .f-cols .r, .f-bottom .r { grid-column: 1 / -1; text-align: left; } }
   /* "You're offline" screen: a darkroom-red signal hunt */
@@ -385,7 +385,7 @@
   #offline .hint { display: block; font: 600 .78rem/1 var(--font); letter-spacing: .2em; text-transform: uppercase; }
   #offline .found { display: block; margin-top: 12px; color: rgba(255,217,210,.55); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; min-height: 1em; }
   #backOnline { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 86; transform: translate(-50%, 20px); opacity: 0; background: #f4f1ec; color: #0b0b0c; font: 600 .75rem/1 var(--font); letter-spacing: .14em; text-transform: uppercase; padding: 13px 18px; border-radius: 2px; transition: opacity .4s, transform .4s; pointer-events: none; }
-  #backOnline.show { opacity: 1; transform: translate(-50%, 0); }
+  #backOnline.show { opacity: 1; transform: none; }
   /* "Back in a moment" screen, if the photos can't be loaded */
   .soon { min-height: 78vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 120px 24px 60px; }
   .soon h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 11vw, 6rem); line-height: 1; margin: 0 0 18px; animation: soonIn 1s cubic-bezier(.2,.7,.2,1) both; }
