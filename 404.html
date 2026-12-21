@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Out of focus — Lucasndrn</title>
+<link rel="icon" href="/Portfolio/favicon.ico">
+<style>
+  /* Page not found: the "404" is out of focus. Move your finger (or tilt your phone) to find the focus point. */
+  @font-face { font-family: Asul; src: url(/Portfolio/fonts/Asul-Regular.ttf); font-display: swap; }
+  @font-face { font-family: "DM Sans"; src: url(/Portfolio/fonts/DMSans-Variable.ttf); font-weight: 100 1000; font-display: swap; }
+  :root { --accent: #1b35ff; --text: #f4f1ec; --muted: rgba(244,241,236,.6); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #0b0b0c; color: var(--text); font-family: "DM Sans", "Helvetica Neue", Arial, sans-serif; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+  body::after { content: ""; position: fixed; inset: 0; background: url(/Portfolio/grain.png); background-size: 200px 200px; opacity: .8; pointer-events: none; }
+  .logo { position: fixed; top: 18px; left: 18px; width: 46px; height: 28px; background: #fff; -webkit-mask: url(/Portfolio/logo-ln.png) left center / contain no-repeat; mask: url(/Portfolio/logo-ln.png) left center / contain no-repeat; z-index: 3; }
+  /* viewfinder frame */
+  .vf { position: fixed; inset: 64px 7vmin 7vmin; pointer-events: none; z-index: 1; }
+  .vf i { position: absolute; width: 34px; height: 34px; border: 2px solid rgba(244,241,236,.55); }
+  .vf i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; } .vf i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+  .vf i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; } .vf i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+  .vf .rec { position: absolute; top: 12px; left: 48px; font: 600 .68rem/1 "DM Sans", sans-serif; letter-spacing: .18em; color: #ff3b3b; }
+  .vf .rec::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff3b3b; margin-right: 7px; animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .vf .meta { position: absolute; bottom: 12px; left: 48px; right: 48px; display: flex; justify-content: space-between; font: 500 .68rem/1 "DM Sans", sans-serif; letter-spacing: .14em; color: var(--muted); }
+  .af { position: fixed; width: 70px; height: 70px; margin: -35px 0 0 -35px; border: 2px solid rgba(244,241,236,.7); left: 50%; top: 50%; z-index: 2; pointer-events: none; transition: border-color .25s, transform .25s; }
+  .af.ok { border-color: #7bff00; transform: scale(.85); }
+  main { position: relative; z-index: 2; padding: 20px; }
+  .big { font-family: Asul, Georgia, serif; font-size: clamp(7rem, 42vw, 22rem); line-height: .9; letter-spacing: -.04em; filter: blur(var(--b, 18px)); transition: filter .15s linear; }
+  h1 { font-family: Asul, Georgia, serif; font-weight: 400; font-size: clamp(1.8rem, 7vw, 3.2rem); margin: 10px 0 10px; }
+  p { color: var(--muted); max-width: 25em; margin: 0 auto 26px; line-height: 1.5; }
+  .hint { display: block; font: 600 .72rem/1 "DM Sans", sans-serif; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 26px; min-height: 1em; }
+  a.btn { display: inline-block; font: 600 .72rem/1 "DM Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 13px 18px; border-radius: 2px; background: var(--accent); color: #fff; text-decoration: none; position: relative; z-index: 3; cursor: pointer; }
+  a.btn:hover { background: #fff; color: #0b0b0c; }
+  .shot { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 4; }
+  .shot.go { animation: shutter .5s ease-out; } @keyframes shutter { 0% { opacity: .35; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .big { filter: blur(6px); } }
+</style>
+</head>
+<body>
+<a class="logo" href="/Portfolio/" aria-label="Lucasndrn"></a>
+<div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="rec">REC</span><div class="meta"><span>ISO 404</span><span id="ap">f/1.4</span><span>1/404</span></div></div>
+<div class="af" id="af" aria-hidden="true"></div>
+<div class="shot" id="shot"></div>
+<main>
+  <div class="big" id="big">404</div>
+  <h1>Out of focus</h1>
+  <p>This page doesn't exist, or it moved. Find the focus while you're here: move your finger around, or tilt your phone.</p>
+  <b class="hint" id="hint">Focusing…</b>
+  <a class="btn" href="/Portfolio/">Back to the portfolio</a>
+</main>
+<script>
+(() => {
+  const big = document.getElementById("big"), af = document.getElementById("af"), hint = document.getElementById("hint"), ap = document.getElementById("ap"), shot = document.getElementById("shot");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let spot = { x: .2 + Math.random() * .6, y: .2 + Math.random() * .6 }, done = false, hits = 0;
+  const lines = ["Sharp! Still nothing here though", "In focus. Wrong page, great photo", "Nailed it. The page is still lost", "Crisp. Now go see the real photos"];
+  const look = (x, y) => {
+    if (done) return;
+    af.style.left = (x * 100) + "%"; af.style.top = (y * 100) + "%";
+    const d = Math.hypot((x - spot.x) * innerWidth, (y - spot.y) * innerHeight), b = Math.min(18, d / 14);
+    big.style.setProperty("--b", (reduce ? Math.max(b, 2) : b).toFixed(1) + "px");
+    ap.textContent = "f/" + (1.4 + Math.min(20, d / 25)).toFixed(1);
+    af.classList.toggle("ok", d < 30);
+    hint.textContent = d < 30 ? "" : d < 90 ? "Almost…" : d < 200 ? "Getting sharper" : "Focusing…";
+    if (d < 30) {                                                 // focused: shutter click, a joke, then the focus point moves
+      done = true; hits++; shot.classList.remove("go"); void shot.offsetWidth; shot.classList.add("go");
+      hint.textContent = lines[(hits - 1) % lines.length];
+      setTimeout(() => { done = false; spot = { x: .2 + Math.random() * .6, y: .2 + Math.random() * .6 }; af.classList.remove("ok"); }, 1600);
+    }
+  };
+  addEventListener("pointermove", e => look(e.clientX / innerWidth, e.clientY / innerHeight));
+  addEventListener("pointerdown", e => { if (!e.target.closest("a")) look(e.clientX / innerWidth, e.clientY / innerHeight); });
+  let b0 = null, on = false;
+  const tilt = e => { if (e.gamma == null) return; if (b0 === null) b0 = e.beta; look(.5 + Math.max(-1, Math.min(1, e.gamma / 25)) * .42, .5 + Math.max(-1, Math.min(1, (e.beta - b0) / 25)) * .42); };
+  const start = () => { if (!on) { on = true; addEventListener("deviceorientation", tilt); } };
+  if (window.DeviceOrientationEvent && !matchMedia("(hover: hover)").matches) {
+    if (typeof DeviceOrientationEvent.requestPermission === "function") addEventListener("click", () => DeviceOrientationEvent.requestPermission().then(r => { if (r === "granted") start(); }).catch(() => {}), { once: true });
+    else start();
+  }
+})();
+</script>
+</body>
+</html>
