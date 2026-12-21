@@ -155,6 +155,7 @@ const USER = "lucasndrr", REPO = "Portfolio", BRANCH = "main", FOLDER = "photos"
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
 const openFolds = new Set();
+let infoOK = false;                                             // true once photos/info.txt was read; saving needs it, so an empty copy can never overwrite your titles
 let upAt = {};                                                 // photos/added.json: when each photo was uploaded (newest shown first in each folder)
 let header = [], data = {}, order = [], extraLines = [], dirs = [], shaOf = {}, moves = {}, logos = [];   // data[path] = {title,location,date,tags,desc,camera,lens}
 const infoPath = FOLDER + "/info.txt";
@@ -208,6 +209,7 @@ function movesUI() { const n = Object.keys(moves).length, b = $("#applyMoves"); 
 $("#applyMoves").addEventListener("click", async () => {
   const tok = $("#token").value.trim();
   if (!tok) { status("Moving photos needs the key at the bottom of the page (it changes files on GitHub).", true); return; }
+  if (!infoOK) { status("Your photo info didn't load, so saving is disabled to protect it. Reload the page in a few minutes.", true); return; }
   const entries = Object.keys(moves), base = r => r.split("/").pop();
   const clash = entries.find(rel => order.includes(FOLDER + "/" + moves[rel] + "/" + base(rel)) || entries.some(o => o !== rel && moves[o] === moves[rel] && base(o) === base(rel)));
   if (clash) { status("A photo with the same file name already exists in the destination: " + base(clash), true); return; }
@@ -286,6 +288,7 @@ function logoPicker(box, get, set) {                          // Logo: none / on
 async function delPhoto(rel) {
   const tok = $("#token").value.trim();
   if (!tok) { status("Deleting needs the key at the bottom of the page.", true); return; }
+  if (!infoOK) { status("Your photo info didn't load, so saving is disabled to protect it. Reload the page in a few minutes.", true); return; }
   const name = (data[rel] && data[rel].title) || rel.split("/").pop();
   if (!confirm(`Delete "${name}" (${rel})?\n\nIt will be removed from your site and from GitHub.`)) return;
   status("Deleting…"); const bakData = JSON.parse(JSON.stringify(data)), bakOrder = order.slice();
@@ -320,6 +323,7 @@ $("#upGo").addEventListener("click", async () => {
   const tok = $("#token").value.trim(), files = [...$("#upFiles").files];
   if (!files.length) { status("Pick one or more photos first.", true); return; }
   if (!tok) { status("Uploading needs the key at the bottom of the page.", true); return; }
+  if (!infoOK) { status("Your photo info didn't load, so saving is disabled to protect it. Reload the page in a few minutes.", true); return; }
   let dir = $("#upDir").value === "__new" ? $("#upNew").value.trim().replace(/^\/+|\/+$/g, "").replace(/\s*\/\s*/g, "/") : $("#upDir").value;
   if ($("#upDir").value === "__new" && !dir) { status("Type a name for the new folder.", true); return; }
   if (/^hero(\/|$)/i.test(dir)) { status("Use GitHub directly for header photos.", true); return; }
@@ -450,6 +454,7 @@ function render() {
   status();
 }
 function status(txt, err) {
+  if (!txt && !infoOK && order.length) { txt = "Your photo info didn't load (GitHub busy). Saving is off to protect it. Reload in a few minutes."; err = true; }
   const m = $("#msg"); m.className = "grow" + (err ? " err" : ""); if (txt) { m.textContent = txt; return; }
   saveDraft();
   const total = order.length, done = order.filter(p => (data[p.slice(FOLDER.length + 1)] || {}).title).length;
@@ -466,6 +471,9 @@ async function load() {
                   .map(f => f.path).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     let text = ""; try { const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${infoPath}?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}
     if (!text) try { const r = await fetch(`https://raw.githubusercontent.com/${USER}/${REPO}/${BRANCH}/${infoPath}?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}
+    if (!text) try { const r = await fetch(`${infoPath}?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}   // 3rd try: the copy published with the site
+    infoOK = /\|/.test(text.split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith("#")).join(""));   // only allow saving if the photo info really loaded
+    if (!infoOK) status("Couldn't load your photo info right now (GitHub may be busy). Saving is disabled so nothing gets erased. Reload in a few minutes.", true);
     try { const r = await fetch(`https://raw.githubusercontent.com/${USER}/${REPO}/${BRANCH}/${FOLDER}/added.json?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) upAt = await r.json(); } catch (e) {}
     const keep = parse(text), lower = {};
     order.forEach(p => lower[p.slice(FOLDER.length + 1).normalize("NFC").toLowerCase()] = p.slice(FOLDER.length + 1));
@@ -481,6 +489,7 @@ async function load() {
 $("#onlyNew").addEventListener("change", render);
 let qT = 0; $("#q").addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(render, 250); });
 $("#copy").addEventListener("click", async () => {
+  if (!infoOK) { status("Your photo info didn't load, so copying is off (it would be empty). Reload in a few minutes.", true); return; }
   const txt = build(), n = txt.split("\n").filter(l => l.trim() && !l.startsWith("#")).length;
   let box = $("#out");
   if (!box) { box = document.createElement("textarea"); box.id = "out"; box.readOnly = true; box.style.cssText = "width:100%;height:220px;margin:18px 0 120px;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#111;color:#eee;font:12px/1.5 ui-monospace,monospace"; $("#list").after(box); }
@@ -496,6 +505,7 @@ $("#saveTok").addEventListener("click", () => { try { localStorage.setItem("ghTo
 $("#save").addEventListener("click", async () => {
   const tok = $("#token").value.trim();
   if (!tok) { status("No key yet: use Copy + Open editor, or add a key at the bottom.", true); return; }
+  if (!infoOK) { status("Your photo info didn't load, so saving is disabled to protect it. Reload the page in a few minutes.", true); return; }
   status("Saving…");
   try {                                                          // safety: if photos were renamed or moved since this page was opened, don't save old names over the new ones
     const t = await (await fetch(`https://api.github.com/repos/${USER}/${REPO}/git/trees/${BRANCH}?recursive=1`, { headers: { Authorization: "Bearer " + tok }, cache: "no-store" })).json();
