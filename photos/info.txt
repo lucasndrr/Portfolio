@@ -58,9 +58,9 @@ Concert/IMG_2913.jpg | JBalvin | Les Ardentes - Liege, Belgium | date: 8 July 20
 Concert/IMG_2914.jpg | Tyler Joseph - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Concert/IMG_2915.jpg | Theodora | Les Ardentes - Liege, Belgium | date: 2 July 2026 | also: Concert/Les Ardentes 2026
 Concert/IMG_9144_still.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/Rock Werchter/IMG_2548 copy.jpg | Clancy Tour - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | logo: logos/IMG_3124.png
 Daily life/218C4B09-4723-4BC0-97A3-EC8B9077F67D.jpg | Belgian Soldier - American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026 | camera: iPhone 15 Pro Max
-Daily life/7848BEFC-0F97-40D9-A3DC-E43C80DD9063.jpg | Cortège - Belgian National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
-Daily life/P90 - Belgian National Day.png | P90 - Belgium National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
+Daily life/ChatGPT Image 5 août 2026, 22_09_27-Recovered.png | P90 - Belgium National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
 Daily life/DSC00230_SnapseedCopy.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 16 Marche 2026
 Daily life/DSC00230.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 1 Marche 2026
 Daily life/DSC00269.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 1 Marche 2026
@@ -71,7 +71,6 @@ Daily life/DSC01595.jpg | American Day | Ardenne American Cemetary - Neupre, Bel
 Daily life/DSC01601.jpg | American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
 Daily life/DSC01608.jpg | American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
 Daily life/DSC01637.jpg | American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
-Daily life/DSC01747_SnapseedCopy.jpg | Eiffel Tower | Paris, France | date: 24 May 2026
 Daily life/EF706C23-F6B2-4C4C-B9E8-C9C9F81199E4.jpg | Eclipse | Neupre, Belgium | date: 12 August 2026 | camera: Sony A7Cii
 Daily life/IMG_5199.jpg | Eclipse | Neupre, Belgium | date: 12 August 2026 | camera: Sony A7Cii
 Events/1AAED38E-F0CA-400F-82B1-DD560064B15A.jpg | Gysèle - Gabber Set - Boiler Room | Maasilo - Rotterdam, Nederlands | date: 26 September 2026 | logo: logos/MagicEraser_261221_011523.png
@@ -88,4 +87,6 @@ Events/Squeezie b&w.PNG | Squeezie Close Up - Final Slam | Plenitude Arena - Par
 Events/Squeezie Close u.jpg | Entry Squeezie - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
 Events/Squeezie debout.JPG | 3rd Rope Squeezie - Final Slam | Planitude Arena - Paris, France | date: 14 November 2026 | camera: iPhone 15 Pro Max
 Events/Squeezie ring.jpg | Posing Squeezie - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026 | camera: iPhone 15 Pro Max
+Daily life/7848BEFC-0F97-40D9-A3DC-E43C80DD9063.jpg | Cortège - Belgian National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
+Daily life/DSC01747_SnapseedCopy.jpg | Eiffel Tower | Paris, France | date: 24 May 2026
 Daily life/Untitled-1.psd | Eclipse | Neupre, Belgium | date: 12 August 2026
