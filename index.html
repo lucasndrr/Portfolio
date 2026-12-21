@@ -314,12 +314,13 @@
   /* FIRST-VISIT INTRO: shown once per visit (comes back only after the tab is closed and the site opened again) */
   #intro { display: none; }
   html.intro #intro { display: flex; position: fixed; inset: 0; z-index: 90; align-items: center; justify-content: center; background: #1b35ff var(--grain); background-size: 200px 200px; color: #f4f1ec; transition: clip-path .9s cubic-bezier(.76,0,.24,1); clip-path: inset(0 0 0 0); }
+  #intro { transition: clip-path .9s cubic-bezier(.76,0,.24,1), background-color .32s ease, color .32s ease; }
   html.intro.intro-out #intro { clip-path: inset(0 0 100% 0); }
   #intro .w { font-family: var(--display); font-size: clamp(3rem, 17vw, 12rem); line-height: 1; letter-spacing: -.03em; display: flex; overflow: hidden; padding: .08em 0 .12em; }
-  #intro .w span { display: inline-block; transform: translateY(110%); animation: introUp .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  #intro .w span { display: inline-block; transform: translateY(70%); opacity: 0; filter: blur(14px); animation: introUp 1s cubic-bezier(.2,.7,.2,1) forwards; }   /* each letter fades in from a blur while rising */
   #intro small { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font: 500 .72rem/1 var(--font); letter-spacing: .3em; text-transform: uppercase; opacity: 0; animation: introFade .6s .7s forwards; }
   html.intro.intro-out #intro .w span { transition: transform .6s cubic-bezier(.76,0,.24,1); transform: translateY(-110%); }
-  @keyframes introUp { to { transform: none; } }
+  @keyframes introUp { 60% { opacity: 1; } to { transform: none; opacity: 1; filter: blur(0); } }
   @keyframes introFade { to { opacity: .75; } }
   html.intro body { overflow: hidden; }
 </style>
@@ -467,10 +468,13 @@ const introDone = (() => {
   const box = document.querySelector("#intro .w"), el = document.getElementById("intro");
   el.style.backgroundColor = CONFIG.accent;
   box.innerHTML = [...CONFIG.name].map((ch, i) => `<span style="animation-delay:${(.05 + i * .045).toFixed(3)}s">${ch === " " ? "&nbsp;" : ch.replace(/[&<>"]/g, "")}</span>`).join("");
+  const cols = [CONFIG.accent].concat(Object.values(CONFIG.subColors), [CONFIG.accent]);   // runs through your bold section colours, ending on the main blue
+  const ink = c => { const m = c.replace("#", "").match(/../g).map(h => parseInt(h, 16) / 255); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2] > .5 ? "#0a0a0b" : "#f4f1ec"; };
+  cols.forEach((c, i) => setTimeout(() => { if (!document.documentElement.classList.contains("intro-out")) { el.style.backgroundColor = c; el.style.color = ink(c); } }, i * 300));
   const t0 = performance.now(); let ended = false;
   const finish = () => {
     if (ended) return; ended = true;
-    const wait = Math.max(0, 1500 - (performance.now() - t0));
+    const wait = Math.max(0, (cols.length - 1) * 300 + 350 - (performance.now() - t0));
     setTimeout(() => {
       document.documentElement.classList.add("intro-out");
       try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
