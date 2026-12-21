@@ -316,35 +316,37 @@
   #offline .lamp::after { content: ""; position: absolute; left: 50%; bottom: -26px; width: 54px; height: 30px; transform: translateX(-50%); border-radius: 30px 30px 6px 6px; background: #ff2a12; box-shadow: 0 0 40px 14px rgba(255,40,18,.55), 0 0 140px 50px rgba(255,30,10,.25); animation: safelight 5s ease-in-out infinite; }
   @keyframes safelight { 0%, 100% { opacity: 1; } 48% { opacity: .92; } 50% { opacity: .78; } 52% { opacity: .95; } }
   #offline .line { position: absolute; left: -2%; right: -2%; top: 20vh; height: 60px; border-top: 1px solid rgba(255,120,100,.35); display: flex; justify-content: space-around; padding: 0 12%; }
-  #offline .line .pr { width: 58px; height: 74px; margin-top: 6px; background: #2a0606 center / cover; box-shadow: 0 6px 14px rgba(0,0,0,.5); position: relative; transform-origin: 50% -6px; animation: sway 6s ease-in-out infinite; filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(3.5) brightness(.55) contrast(1.15); }
+  #offline .line .pr { display: block; height: 84px; width: auto; max-width: 124px; margin-top: 6px; background: #2a0606; box-shadow: 0 6px 14px rgba(0,0,0,.5); position: relative; transform-origin: 50% -6px; animation: sway 6s ease-in-out infinite; filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(3.5) brightness(.55) contrast(1.15); }
   #offline .line .pr::before { content: ""; position: absolute; top: -10px; left: 50%; width: 7px; height: 14px; transform: translateX(-50%); background: #5a1410; border-radius: 2px; }
   #offline .line .pr:nth-child(2) { animation-delay: -2s; margin-top: 14px; } #offline .line .pr:nth-child(3) { animation-delay: -4s; }
   #offline .line .pr.gy { animation: none; }
+  #offline .line .pr img { display: block; height: 84px; width: auto; max-width: 124px; }   /* whole photo, its real shape */
+  #offline .line .pr:not(:has(img)) { width: 64px; }
   @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
-  #offline .ob { position: relative; z-index: 1; margin-top: 12vh; }
-  #offline .bars i { transition: background .35s, box-shadow .35s, transform .35s; }
+  #offline .ob { position: relative; z-index: 1; margin-top: calc(20vh + 60px); }
+  /* wifi signal: dot + 3 arcs light up one by one */
+  #offline .bars { display: block; width: 112px; height: 86px; margin: 0 auto 18px; overflow: visible; }
+  #offline .bars .w { fill: none; stroke: rgba(255,217,210,.16); stroke-width: 11; stroke-linecap: round; transition: stroke .3s, fill .3s, filter .3s, transform .3s; transform-box: fill-box; transform-origin: 50% 100%; }
+  #offline .bars circle.w { fill: rgba(255,217,210,.16); stroke: none; }
+  #offline .bars .w.lit { stroke: #ff5a3c; filter: drop-shadow(0 0 8px rgba(255,90,60,.7)); } #offline .bars circle.w.lit { fill: #ff5a3c; }
+  #offline .bars.got .w { animation: barJump .5s cubic-bezier(.3,1.7,.5,1) both; } #offline .bars.got .w:nth-child(2) { animation-delay: .05s; } #offline .bars.got .w:nth-child(3) { animation-delay: .1s; } #offline .bars.got .w:nth-child(4) { animation-delay: .15s; }
+  #offline.done .bars .w.lit { stroke: #fff3ee; filter: drop-shadow(0 0 10px rgba(255,240,230,.85)); } #offline.done .bars circle.w.lit { fill: #fff3ee; }
   #offline .bars.shake { animation: shake .4s; } @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   /* back online */
   #offline h2, #offline .ob p { transition: opacity .26s, filter .26s, transform .26s; }
   #offline .swap { opacity: 0; filter: blur(8px); transform: translateY(6px); }
-  #offline.done .bars i.lit { background: #fff3ee; box-shadow: 0 0 26px rgba(255,240,230,.8); transform: scaleY(1.08); }
   #offline::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(ellipse 80% 60% at 50% 0%, #fff6ef, rgba(255,246,239,.55) 55%, rgba(255,246,239,.25)); opacity: 0; transition: opacity .9s ease; }   /* room lights switching on, softly */
   #offline.lights::before { opacity: .9; }
   #offline.lights .lamp::after { animation: none; background: #5a1410; box-shadow: none; transition: background .4s, box-shadow .4s; }
   #offline.lights .line .pr { filter: none; transition: filter 1s ease; }
-  #offline.lights .ob { color: #120203; transition: color .6s; } #offline.lights .ob p, #offline.lights .hint { color: #120203; }
+  #offline.lights .ob h2 { color: #120203; transition: color .6s; } #offline.lights .ob p, #offline.lights .hint, #offline.lights .found { color: #fff4ee; text-shadow: 0 1px 12px rgba(0,0,0,.45); transition: color .6s; }
   #offline.lights .ob, #offline.lights .line { z-index: 3; }
   #offline.lift { transition: clip-path .8s cubic-bezier(.76,0,.24,1), opacity .3s .6s; clip-path: inset(0 0 100% 0); }
   #offline .reload { margin-top: 26px; font: 600 .72rem/1 var(--font); letter-spacing: .14em; text-transform: uppercase; padding: 12px 18px; border: 1px solid rgba(255,120,100,.45); border-radius: 2px; background: rgba(255,40,20,.12); color: #ffd9d2; cursor: pointer; }
   #offline .reload:hover { background: #ff2a12; color: #120203; }
   #offline h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 11vw, 6rem); line-height: 1; margin: 0 0 16px; }
   #offline p { max-width: 24em; margin: 0 auto 34px; color: rgba(255,217,210,.7); line-height: 1.5; }
-  #offline .bars { display: flex; align-items: flex-end; justify-content: center; gap: 9px; height: 90px; margin-bottom: 18px; }
-  #offline .bars i { width: 20px; border-radius: 4px; background: rgba(255,217,210,.16); transition: background .25s, transform .25s; }
-  #offline .bars i:nth-child(1) { height: 25%; } #offline .bars i:nth-child(2) { height: 50%; } #offline .bars i:nth-child(3) { height: 75%; } #offline .bars i:nth-child(4) { height: 100%; }
-  #offline .bars i.lit { background: #ff5a3c; box-shadow: 0 0 22px rgba(255,90,60,.6); }
-  #offline .bars.got i { animation: barJump .5s cubic-bezier(.3,1.7,.5,1) both; } #offline .bars.got i:nth-child(2) { animation-delay: .05s; } #offline .bars.got i:nth-child(3) { animation-delay: .1s; } #offline .bars.got i:nth-child(4) { animation-delay: .15s; }
-  @keyframes barJump { 40% { transform: translateY(-18px) scaleY(1.15); } }
+  @keyframes barJump { 40% { transform: translateY(-8px) scale(1.08); } }
   #offline .hint { display: block; font: 600 .78rem/1 var(--font); letter-spacing: .2em; text-transform: uppercase; }
   #offline .found { display: block; margin-top: 12px; color: rgba(255,217,210,.55); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; min-height: 1em; }
   #backOnline { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 86; transform: translate(-50%, 20px); opacity: 0; background: #f4f1ec; color: #0b0b0c; font: 600 .75rem/1 var(--font); letter-spacing: .14em; text-transform: uppercase; padding: 13px 18px; border-radius: 2px; transition: opacity .4s, transform .4s; pointer-events: none; }
@@ -411,7 +413,7 @@
 
 <div id="offline" aria-live="polite"><div class="lamp" aria-hidden="true"></div><div class="line" aria-hidden="true"></div>
   <div class="ob"><h2>You're offline</h2><p>The site went into the darkroom. Hunt for signal while you wait: move your finger around, or tilt your phone slowly.</p>
-  <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div><b class="hint">Searching…</b><small class="found"></small>
+  <svg class="bars" viewBox="0 0 120 92" aria-hidden="true"><circle class="w" cx="60" cy="80" r="8"/><path class="w" d="M42 62a26 26 0 0 1 36 0"/><path class="w" d="M26 46a48 48 0 0 1 68 0"/><path class="w" d="M10 30a70 70 0 0 1 100 0"/></svg><b class="hint">Searching…</b><small class="found"></small>
   <button type="button" class="reload">Reload</button></div></div>
 <div id="wipe" aria-hidden="true"><i class="t"></i><i class="b"></i><b class="ic"></b><span></span></div>
 <div id="cursor"></div><div id="cursor2"></div>
@@ -905,7 +907,7 @@ function soonPlay(box) {
 
 /* ---------- "You're offline": shows when the phone loses its connection, hides by itself when it's back ---------- */
 {
-  const ov = document.getElementById("offline"), bars = ov.querySelectorAll(".bars i"), hint = ov.querySelector(".hint"), found = ov.querySelector(".found"), bw = ov.querySelector(".bars");
+  const ov = document.getElementById("offline"), bars = ov.querySelectorAll(".bars .w"), hint = ov.querySelector(".hint"), found = ov.querySelector(".found"), bw = ov.querySelector(".bars");
   let spot = { x: .5, y: .5 }, got = 0, lock = false, raf = 0;
   const newSpot = () => { spot = { x: .12 + Math.random() * .76, y: .15 + Math.random() * .7 }; };
   const words = ["Searching…", "Cold", "Warmer", "Hot!", "So close…"], jokes = ["Found some! …just kidding", "Nope, that was a pigeon", "One bar! Gone again", "Almost streamed a photo", "Signal spotted. It ran away"];
@@ -951,7 +953,7 @@ function soonPlay(box) {
     const line = ov.querySelector(".line"); if (line.children.length) return;
     let list = []; try { list = JSON.parse(localStorage.getItem("tree-last") || "[]").filter(f => /\.(jpe?g|png|webp)$/i.test(f.path) && /^photos\//.test(f.path) && !/\/(hero|logos)\/|\/logo\.|placeholder\./i.test(f.path)).map(f => f.path); } catch (e) {}
     list.sort(() => Math.random() - .5);
-    for (let i = 0; i < 3; i++) { const d = document.createElement("i"); d.className = "pr"; if (list[i]) d.style.backgroundImage = `url("${src(list[i])}")`; line.appendChild(d); }
+    for (let i = 0; i < 3; i++) { const d = document.createElement("i"); d.className = "pr"; if (list[i]) { const im = new Image(); im.src = src(list[i]); im.alt = ""; im.onerror = () => im.remove(); d.appendChild(im); } line.appendChild(d); }
   };
   const h2 = ov.querySelector("h2"), pp = ov.querySelector(".ob p"), H2 = h2.textContent, PP = pp.textContent;
   const swapText = (el, txt) => { el.classList.add("swap"); setTimeout(() => { el.textContent = txt; el.classList.remove("swap"); }, 260); };   // old words blur out, new ones blur in
