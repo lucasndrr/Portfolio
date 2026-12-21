@@ -678,10 +678,16 @@ async function getTree() {
 /* ---------- load titles & locations from photos/info.txt ---------- */
 async function loadInfo() {
   try {
-    const r = await fetch(`https://raw.githubusercontent.com/${CONFIG.githubUser}/${CONFIG.repo}/${CONFIG.branch}/${CONFIG.folder}/info.txt`);
-    if (!r.ok) return {};
+    // names & locations must never vanish: GitHub raw → the copy published with the site → last good copy on this device
+    const ok = t => /\|/.test((t || "").split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith("#")).join(""));
+    let text = "";
+    try { const r = await fetch(`https://raw.githubusercontent.com/${CONFIG.githubUser}/${CONFIG.repo}/${CONFIG.branch}/${CONFIG.folder}/info.txt`); if (r.ok) text = await r.text(); } catch (e) {}
+    if (!ok(text)) try { const r = await fetch(`${CONFIG.folder}/info.txt`); if (r.ok) text = await r.text(); } catch (e) {}
+    if (ok(text)) { try { localStorage.setItem("info-last", text); } catch (e) {} }
+    else { try { text = localStorage.getItem("info-last") || ""; } catch (e) { text = ""; } }
+    if (!ok(text)) return {};
     const map = {};
-    (await r.text()).split(/\r?\n/).forEach(line => {
+    text.split(/\r?\n/).forEach(line => {
       if (!line.trim() || line.trim().startsWith("#")) return;
       const parts = line.split("|").map(s => s.trim());
       const [file, t, l] = parts;
