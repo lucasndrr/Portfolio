@@ -131,7 +131,10 @@
   .intro-row { border-top: 0; padding-top: 90px; }
   .pcar { grid-column: 1 / -1; overflow: hidden; margin: 0 -28px 26px; }
   .pcar-track { display: flex; gap: 10px; width: max-content; will-change: transform; }
-  .pcar a { flex: none; display: block; }
+  .pcar a { flex: none; display: block; position: relative; overflow: hidden; border-radius: var(--radius); min-width: 40vw; }
+  .pcar a.ok { min-width: 0; }
+  .pcar img { position: relative; z-index: 1; opacity: 0; transition: opacity .6s; }
+  .pcar a.ok img { opacity: 1; }
   .pcar img { display: block; height: clamp(170px, 26vw, 340px); width: auto; border-radius: var(--radius); user-select: none; -webkit-user-drag: none; }
   @media (max-width: 760px) { .pcar { margin: 0 -16px 18px; } .pcar img { height: 52vw; } }
   a.row { cursor: pointer; isolation: isolate; }
@@ -198,11 +201,20 @@
     .gallery { justify-content: center; }
     .gallery::after { display: none; }
     .gallery .brk { display: block; flex-basis: 100%; height: 0; }
-    .gallery figure:last-of-type:nth-of-type(odd) { max-width: calc(var(--ar, 1.5) * 640px); margin: 0 auto; }   /* a lone last photo is centred instead of stretched */
+    .gallery figure:last-of-type:nth-of-type(odd) { max-width: calc(var(--ar, .78) * 640px); margin: 0 auto; }   /* a lone last photo is centred instead of stretched */
   }
-  .gallery figure { margin: 0; flex: calc(var(--ar, 1.5) * 100) 1 calc(var(--ar, 1.5) * var(--rowh)); aspect-ratio: var(--ar, 1.5); position: relative; overflow: hidden; border-radius: var(--radius); cursor: zoom-in; background: #1a1a1c; }
+  .gallery figure { margin: 0; flex: calc(var(--ar, .78) * 100) 1 calc(var(--ar, .78) * var(--rowh)); aspect-ratio: var(--ar, .78); position: relative; overflow: hidden; border-radius: var(--radius); cursor: zoom-in; background: #1a1a1c; }
   .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .8s, transform .6s; }
   .gallery img.loaded { opacity: 1; }
+  /* loading skeleton: a soft light sweeps across each photo's box until the photo has loaded */
+  .gallery figure::before, .pcar a::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.07) 45%, rgba(255,255,255,.11) 50%, rgba(255,255,255,.07) 55%, transparent 80%) #1a1a1c;
+    background-size: 250% 100%; animation: skel 1.4s ease-in-out infinite; transition: opacity .6s; }
+  .gallery figure:has(img.loaded)::before, .pcar a.ok::before { opacity: 0; animation: none; }
+  .gallery figure img { position: relative; z-index: 1; }
+  .gallery figure figcaption { z-index: 2; }
+  @keyframes skel { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+  @media (prefers-reduced-motion: reduce) { .gallery figure::before, .pcar a::before { animation: none; } }
   .gallery figure:hover img { transform: scale(1.04); }
   .gallery figcaption { position: absolute; inset: auto 0 0 0; padding: 30px 14px 12px; font-size: .95rem; font-family: var(--display); background: linear-gradient(transparent, rgba(0,0,0,.75)); opacity: 0; transition: opacity .3s; }
   .gallery figure:hover figcaption { opacity: 1; }
@@ -212,7 +224,7 @@
 
   @media (max-width: 900px) { .gallery { --rowh: 170px; } nav .links { display: none; } #menuBtn { display: block; margin-left: auto; } }
   @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: 14px; padding: 28px 16px 32px; } .row .right { padding-left: 0; padding-right: 0; } .intro-row { padding-top: 60px; } .intro-row .left { display: none; } #peek { display: none; } }
-  @media (max-width: 520px) { .gallery { --rowh: 112px; justify-content: center; } .gallery::after { display: none; } .gallery .brk { display: block; flex-basis: 100%; height: 0; } .gallery figure:last-of-type:nth-of-type(odd) { max-width: calc(var(--ar, 1.5) * 300px); margin: 0 auto; } .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
+  @media (max-width: 520px) { .gallery { --rowh: 112px; justify-content: center; } .gallery::after { display: none; } .gallery .brk { display: block; flex-basis: 100%; height: 0; } .gallery figure:last-of-type:nth-of-type(odd) { max-width: calc(var(--ar, .78) * 300px); margin: 0 auto; } .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
 
   /* LIGHTBOX (photo slides left, info panel slides in on the right) */
   #lightbox { position: fixed; inset: 0; background: #070708; display: none; z-index: 20; --panel: 460px; }
@@ -645,10 +657,11 @@ function setupCarousel() {
     requestAnimationFrame(step);
   };
   let left = tr.querySelectorAll("img").length;
-  tr.querySelectorAll("img").forEach(im => { if (im.complete) { if (!--left) go(); } else im.onload = im.onerror = () => { if (!--left) go(); }; });
+  tr.querySelectorAll("img").forEach(im => { const done = () => { im.parentElement.classList.add("ok"); if (!--left) go(); }; if (im.complete && im.naturalWidth) done(); else { im.onload = done; im.onerror = () => { if (!--left) go(); }; } });
   setTimeout(() => { if (!tr.classList.contains("run")) go(); }, 4000);
 }
 
+let arCache = {}; try { arCache = JSON.parse(localStorage.getItem("arCache") || "{}"); } catch (e) {}
 const enc = encodeURIComponent;
 function galleryView(key, evKey) {
   const isAll = key === "all";
@@ -687,9 +700,10 @@ function galleryView(key, evKey) {
     ${c.photos.length ? `<main class="gallery">${c.photos.map((p, i) => `
       <figure data-i="${i}"><img src="${src(p.path)}" alt="${esc(p.name)}">
       ${CONFIG.showCaptions && (p.name || p.location || p.date) ? `<figcaption><b>${esc(p.name)}</b>${p.location || p.date ? `<span>${[p.location ? ICO.pin + " " + esc(p.location) : "", p.date ? esc(p.date) : ""].filter(Boolean).join("  ·  ")}</span>` : ""}</figcaption>` : ""}</figure>${i % 2 ? '<i class="brk"></i>' : ""}`).join("")}</main>` : ""}`;
+  app.querySelectorAll(".gallery img").forEach(img => { const k = arCache[img.getAttribute("src")]; if (k) img.parentElement.style.setProperty("--ar", k); });   // shape remembered from an earlier visit: boxes have the right size before the photo arrives
   app.querySelectorAll(".gallery img").forEach(img => {
     const done = () => {                                   // each photo tells its row its real shape
-      if (img.naturalWidth) img.parentElement.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(4));
+      if (img.naturalWidth) { const ar = (img.naturalWidth / img.naturalHeight).toFixed(4); img.parentElement.style.setProperty("--ar", ar); try { arCache[img.getAttribute("src")] = ar; localStorage.setItem("arCache", JSON.stringify(arCache)); } catch (e) {} }
       img.classList.add("loaded");
     };
     if (img.complete) done(); else img.onload = done;
