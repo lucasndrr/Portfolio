@@ -56,7 +56,8 @@
   #wipe i.t { top: 0; height: calc(var(--cy, 50%) + 1px); transform-origin: 50% 100%; transform: scaleY(0); }
   #wipe i.b { bottom: 0; height: auto; top: calc(var(--cy, 50%) - 1px); transform-origin: 50% 0; transform: scaleY(0); }
   #wipe.in i { transform: scaleY(1); }
-  #wipe.out i.t { transform: translateY(-101%); }
+  #wipe.out i.t { transform-origin: 0 0; transform: scaleY(var(--k, .02)); }                /* the top half shrinks into the thin progress line at the very top... */
+  #wipe.merge i.t { transition-duration: .5s; transform: scaleX(var(--p, 0)) scaleY(var(--k, .02)); }   /* ...then shortens to the page's scroll progress and hands over to it */
   #wipe.out i.b { transform: translateY(101%); }
   #wipe span { position: absolute; left: 0; right: 0; top: 50%; text-align: right; padding: 0 28px 0 6vw; color: #0a0a0b; font-family: var(--display); font-size: clamp(2.6rem, 11vw, 7.5rem); line-height: 1; letter-spacing: -.02em;
                opacity: 0; transform: translateY(-50%) translateY(10px); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
@@ -1574,8 +1575,13 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     await wait(150);
     wipe.classList.remove("name");                             // name fades out, then the two halves slide off to the top and bottom edges
     await wait(200);
+    const tp = wipe.querySelector("i.t"), max = document.documentElement.scrollHeight - innerHeight;
+    wipe.style.setProperty("--k", (4 / Math.max(8, tp.offsetHeight)).toFixed(4));                   // 4px = the height of the progress line
+    wipe.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
     wipe.classList.remove("in"); wipe.classList.add("out");
-    await wait(620);
+    await wait(600);
+    wipe.classList.add("merge");
+    await wait(520);
     wipe.className = ""; busy = false;
   });
 }
