@@ -132,6 +132,7 @@
   #menu { overflow: hidden; }
   #menu .crest { position: absolute; left: 50%; bottom: 0; width: min(120vw, 720px); aspect-ratio: 878 / 763; transform: translate(-50%, 34%); pointer-events: none;
                  background: var(--accent); -webkit-mask: url(emblem.png) center / contain no-repeat; mask: url(emblem.png) center / contain no-repeat; }   /* your emblem in the accent colour, cut off by the bottom edge */
+  #menuDots { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 36vh; pointer-events: none; }   /* dot-matrix animation at the bottom of the phone menu (a camera that clicks) */
   #menu a { font-family: var(--display); font-size: clamp(2.3rem, 11.5vw, 5.4rem); line-height: 1.1; }
   #menu a:hover { color: var(--accent-t); }
 
@@ -532,7 +533,7 @@
   <button id="menuBtn">Menu</button>
 </nav>
 <div id="menu"><a href="#/" class="js-home">Home</a><a href="#/" class="js-folders">Folders</a><a href="#/all">All photos</a><a id="instaLink" href="#" target="_blank" rel="noopener">Instagram</a><a id="contactLink2" href="#">Contact</a>
-  <div class="crest" aria-hidden="true"></div></div>
+  <canvas id="menuDots" aria-hidden="true"></canvas></div>
 
 <div id="app"><div id="msg">Loading…</div></div>
 
@@ -1853,6 +1854,56 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     if (!run && (target || v)) { run = true; requestAnimationFrame(loop); }
   }, { passive: true });
   document.documentElement.addEventListener("mouseleave", () => { target = 0; });
+})();
+
+/* phone menu: dot-matrix animation (a camera whose lens opens, flashes and sends a ripple of light across the dots) */
+(function () {
+  const cv = document.getElementById("menuDots"), menuEl = document.getElementById("menu"); if (!cv || !menuEl) return;
+  const ctx = cv.getContext("2d"); let raf = 0, t0 = 0, W = 0, H = 0, dpr = 1, p = 12, cols = 30, rows = 20;
+  const size = () => {
+    dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cols = 30; p = W / cols; rows = Math.max(12, Math.floor(H / p));
+  };
+  const sdRect = (x, y, hx, hy, r) => { const qx = Math.abs(x) - hx + r, qy = Math.abs(y) - hy + r; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; };
+  const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  function frame(now) {
+    if (!menuEl.classList.contains("open")) { raf = 0; return; }
+    const t = ((now - t0) / 1000) % 6;                      // 6 second loop
+    const col = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#1b35ff";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const cx = cols / 2 - .5, cy = rows - 11;             // camera centre (cell units)
+    const open = t < 1.4 ? ease(t / 1.4) : t < 2.6 ? 1 : t < 3.4 ? 1 - ease((t - 2.6) / .8) * .85 : t < 4 ? .15 + ease((t - 3.4) / .6) * .85 : 1;   // iris: opens, holds, snaps shut at the click, opens again
+    const flash = t > 3.4 && t < 4.1 ? 1 - (t - 3.4) / .7 : 0;
+    const ripple = t > 3.4 ? (t - 3.4) * 16 : -99;          // light spreading out of the lens after the click
+    const sweep = t < 1.4 ? (t / 1.4) * (cols + rows) : 999;
+    ctx.fillStyle = col;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = i - cx, y = j - cy, d = Math.hypot(x, y);
+      let on = 0;
+      const body = sdRect(x, y, 12.5, 7.5, 2.2);
+      if (body < 0 && body > -2.1) on = 1;                          // outline of the body, not a solid block
+      { const v = sdRect(x + 7, y + 9, 3.2, 1.8, .8); if (v < 0 && v > -1.7) on = 1; }           // viewfinder bump
+      if (d < 6.4) on = 0;                                          // lens cut-out
+      if (d >= 4.4 && d < 5.4) on = 1;                              // lens ring
+      if (d < 3.6 && d > 3) on = .35;                               // inner glass edge
+      if (d < 3 * open + .3) on = Math.max(on, 1);                  // iris
+      if (sdRect(x - 9, y + 4.6, .9, .9, .3) < 0) on = flash > 0 ? 0 : .25;   // flash window
+      if (x + y * 0 > 8.6 && y < -5 && y > -7 && x < 11) on = on;   // (kept simple)
+      let a = on ? .55 + .45 * on : .1;
+      if (on === 1 || on > .9) a = 1;
+      const wave = Math.abs(d - ripple); if (wave < 1.3) a = Math.max(a, 1 - wave / 1.3 * .6);
+      if (flash) a = Math.min(1, a + flash * .5);
+      if (i + j > sweep) a = .1;                                    // first second: the picture "develops" diagonally across the matrix
+      const r = p * (.17 + .27 * a);
+      ctx.globalAlpha = Math.min(1, .15 + a * .85);
+      ctx.beginPath(); ctx.arc((i + .5) * p, H - (rows - j - .5) * p, r, 0, 6.2832); ctx.fill();
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  const start = () => { size(); if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(frame); } };
+  new MutationObserver(() => { if (menuEl.classList.contains("open")) start(); }).observe(menuEl, { attributes: true, attributeFilter: ["class"] });
+  window.addEventListener("resize", size);
 })();
 
 /* phones: the area above the progress line is solid black, or white when the page under it is light */
