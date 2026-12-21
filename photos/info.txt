@@ -31,6 +31,7 @@ Concert/8EE559C3-2381-4EA7-871C-B5259D82D82F_SnapseedCopy_SnapseedCopy.jpg | Fon
 Concert/8F2AA458-5FBA-4AF1-9A0C-CD2180D94717.jpg | Kanye West - Bully World Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
 Concert/9C55826C-4C51-43D2-81B6-2E2029C68600.png | Grian Chatten - FD.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/13E54EA8-FC69-46AF-8E7B-D0368DA5BEAD.png | Gorillaz | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
+Concert/20D99606-7502-4B99-A427-0784FA9097AA.jpg | Tyler, The Creator - Don’t Tap The Glass Tour | Pukkelpop - Hasselt, Belgium | date: 23 August 2026 | also: Concert/Pukkelpop 2026
 Concert/30F3701B-65DF-47F3-8607-BA22F612CCCF.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/44BC2EEF-18DA-4848-A3C8-E2466E772F14.jpg | Crowd - Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/47C80770-1433-4137-80F4-9132D58A6B71.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
@@ -64,6 +65,7 @@ Concert/halo final 13-13.png | Djo | Pukkelpop - Hasselt, Belgium | date: 21 Aug
 Concert/halo final 13-14.jpg | Asap Rocky - Don’t Be Dumb Tour | ING Arena - Brussels, Belgium | date: 25 August 2026
 Concert/halo final 13-15 copy 2.png | Asap Rocky - Don’t Be Dumb Tour | ING Arena - Brussels, Belgium | date: 25 August 2026
 Concert/halo final 13-15.png | Asap Rocky - Don’t Be Dumb Tour | ING Arena - Brussels, Belgium | date: 25 August 2026
+Concert/halo final 13-16-2.png | Tyler, The Creator - Don’t Tap The Glass Tour | Pukkelpop - Hasselt, Belgium | date: 23 August 2026 | also: Concert/Pukkelpop 2026
 Concert/halo final 13-16.png | Asap Rocky - Don’t Be Dumb Tour | ING Arena - Brussels, Belgium | date: 25 August 2026
 Concert/halo final 13-17.png | Asap Rocky - Don’t Be Dumb Tour | ING Arena - Brussels, Belgium | date: 25 August 2026
 Concert/halo final 13-18.png | Florence + The Machine | Pukkelpop - Hasselt, Belgium | date: 22 August 2026 | also: Concert/Pukkelpop 2026
