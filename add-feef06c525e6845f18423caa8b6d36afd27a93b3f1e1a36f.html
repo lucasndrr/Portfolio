@@ -67,6 +67,11 @@
   details.fold .fold { margin-left: 14px; }
   details.fold .fold > summary .fn { font-size: 1.2rem; }
   .fb { padding-bottom: 14px; }
+  .traffic { display: grid; gap: 10px; margin: 0 0 18px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; max-width: 640px; }
+  .traffic b { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+  .tnums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tnums span { display: block; font-family: Asul, serif; font-size: 1.9rem; line-height: 1.1; }
+  .tnums small { color: var(--muted); font-size: .75rem; }
   .up { display: grid; gap: 8px; margin: 0 0 18px; padding: 14px; border: 1px dashed rgba(255,255,255,.3); border-radius: 10px; max-width: 640px; }
   .up b { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
   .up select, .up input[type=text] { font: inherit; font-size: 16px; padding: 9px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: inherit; width: 100%; }
@@ -89,6 +94,12 @@
   <li>Tap <b>Save to GitHub</b> (needs the one-time key below), or <b>Copy</b> then <b>Open editor</b>, paste over everything and press Commit.</li>
   <li>Your site updates in about a minute.</li>
 </ol>
+
+<div class="traffic" id="traffic" style="display:none">
+  <b>Traffic</b>
+  <div class="tnums"><div><span id="tToday">–</span><small>today</small></div><div><span id="tWeek">–</span><small>last 7 days</small></div><div><span id="tAll">–</span><small>all time</small></div></div>
+  <a class="btn ghost" id="tDash" target="_blank" rel="noopener">Open full stats (pages, Instagram…)</a>
+</div>
 
 <div class="up" id="up">
   <b>Add photos</b>
@@ -496,6 +507,16 @@ $("#save").addEventListener("click", async () => {
     status("Couldn't save (" + e.message + "): " + (why || "check the key") + ". Or use Copy + Open editor.", true); }
 });
 load();
+(async () => {                                                   // Traffic: numbers come from GoatCounter (the code is set in index.html CONFIG)
+  try {
+    const html = await (await fetch("index.html", { cache: "no-store" })).text(), m = html.match(/goatcounter:\s*"([a-z0-9-]+)"/i);
+    if (!m) return;
+    const gc = `https://${m[1]}.goatcounter.com`, d = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    $("#traffic").style.display = ""; $("#tDash").href = gc;
+    const get = async q => { try { const r = await fetch(`${gc}/counter/TOTAL.json${q}`, { cache: "no-store" }); return r.ok ? (await r.json()).count : "?"; } catch (e) { return "?"; } };
+    $("#tAll").textContent = await get(""); $("#tWeek").textContent = await get(`?start=${d(6)}`); $("#tToday").textContent = await get(`?start=${d(0)}`);
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
