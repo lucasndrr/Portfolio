@@ -159,7 +159,8 @@
   #peek img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   /* GALLERY */
-  .gallery-head { max-width: none; margin: 0; padding: 130px var(--gap) 24px; }
+  .gallery-head { max-width: none; margin: 0; padding: 110px var(--gap) 24px; }
+  @media (max-width: 760px) { .gallery-head { padding-top: 76px; } }   /* phones: Back + title closer to the top */
   .gallery-head a.back { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font: 600 .72rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; transition: background .2s, color .2s; }   /* same look as Home / Full screen in photo view */
   .gallery-head a.back svg { flex: none; display: block; width: 13px; height: 13px; }
   .gallery-head a.back:hover { background: var(--accent); border-color: var(--accent); color: #000; }
