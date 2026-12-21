@@ -1,29 +1,66 @@
 # Lucasndrn: photography portfolio
 
-Live: https://lucasndrr.github.io/Portfolio  (everything is one file, `index.html`; options are in the `CONFIG` block at the top of its script)
+Live: https://lucasndrr.github.io/Portfolio
 
-## Adding photos
-Use the **Add photos** box at the top of the helper page (pick a folder, choose photos, Upload), or drop files into `photos/` on GitHub. No code changes needed.
+Everything runs from a few plain files. No build step: change a file on GitHub and the site updates about a minute later (GitHub restarts publishing on every save, so changes appear a minute after your *last* save).
+
+## Files
+
+| File / folder | What it is |
+|---|---|
+| `index.html` | The whole website. All settings are in the `CONFIG` block at the top of its script (a map of the file is just above it). |
+| `add-….html` | Your **helper page** (long private-looking name, not linked anywhere). Upload, edit, move, delete photos, see traffic. |
+| `404.html` | "Out of focus" page shown for wrong links. |
+| `sw.js` | Lets the site open without internet (shows the "You're offline" darkroom). Always loads fresh online. |
+| `photos/` | All photos (see below). |
+| `photos/info.txt` | Titles, locations, dates, tags… one line per photo. |
+| `photos/added.json` | Upload dates (newest first in the helper page). Kept up to date by the helper page. |
+| `photos/logos/` | Logos you add to photos from the helper page. |
+| `fonts/` | Asul (titles) and DM Sans (small text), both free (OFL). |
+| `logo-ln.png`, `emblem.png`, `grain.png`, icons | Logo, menu emblem, film grain texture, site icons. |
+
+## Photos
 
 | Folder | What it does |
 |---|---|
-| `photos/<Collection>/` | A collection (row on the home page), e.g. `Concert`, `Landscape`, `Daily life`, `Events` |
-| `photos/<Collection>/<Event>/` | An event tile inside the collection. Put a `logo.png` (white, transparent) in it for the tile. A year in the name (`Les Ardentes 2026`) sorts events by year; a prefix like `01-` sets order and is hidden |
-| `photos/hero/` | Header photos, one picked at random on every load. Add `<name>-cutout.png` next to `<name>.jpg` for the depth effect |
-| `photos/info.txt` | Titles, locations, dates, tags (see below) |
+| `photos/<Collection>/` | A section on the home page (Concert, Landscape, Daily life, Events…). |
+| `photos/<Collection>/<Event>/` | An event tile inside the section. Put a white transparent `logo.png` in it for the tile. A year in the name (`Les Ardentes 2026`) sorts events. |
+| `photos/hero/` | Header photos, one picked at random. Add `<name>-cutout.png` next to `<name>.jpg` for the depth effect. |
 
-Delete `placeholder.jpg` in a folder once it has real photos.
+- **Placeholders** (`placeholder.jpg`) disappear by themselves as soon as a folder has a real photo.
+- File names are kept as you upload them; the title shown on the site comes from `info.txt`.
 
-## Titles and locations
-Easiest: open the helper page (its file name starts with `add-`, find it in the repo), fill in the fields, then Save (or Copy and paste into `photos/info.txt`).
-Manually, one line per photo in `photos/info.txt`:
+## Helper page (easiest way)
 
-`Concert/IMG_2911.jpg | Title | Location | date: 14 Nov 2025 | tags: live, crowd | Description`
+Open the `add-….html` page, paste your GitHub key once at the bottom (Fine-grained token, Portfolio only, Contents: Read and write).
 
-To show a photo in a second place too (it stays in its own folder), add `also: Concert/Les Ardentes 2023` (or `also: Concert` for the main collection page). In the helper page this is the **Also show in** menu under each photo.
+- **Add photos**: pick a folder, choose photos, fill title / place / date / tags / logo once for all of them, Upload.
+- **Folders**: tap to open/close, newest uploads first, orange count = photos still to fill in. **Search** finds title, place, tag, date or file.
+- Per photo: **Move to**, **Also show in** (shows the photo in a second folder too), **Logo** (upload or reuse; shown next to the photo info), **Delete photo**.
+- **Save to GitHub** saves `info.txt`. Always reload the page before saving if you changed things elsewhere; it refuses to save from an outdated page.
+- **Traffic** box appears at the top once visit stats are on.
 
-## Colours, text, order
-In `CONFIG`: `subColors` (accent per collection), `descriptions`, `order`, `eventOrder`, `bannerSpeed`, `hoverGrey`, `protectPhotos`, and so on.
+## info.txt by hand
 
-## Files
-`add-….html` (helper page for photo info, with a private-looking name), `fonts/` (Asul and DM Sans, both OFL), `logo-ln.png` (header logo), `icon-192.png` / `favicon*` / `apple-touch-icon.png` (site icons), `emblem.png` (shape shown at the bottom of the mobile menu).
+`Concert/IMG_2911.jpg | Title | Location | date: 14 Nov 2025 | tags: live, crowd | camera: … | lens: … | also: Concert/Les Ardentes 2023 | logo: logos/name.png | Description`
+
+Everything after the location is optional and in any order.
+
+## Settings worth knowing (`CONFIG` in index.html)
+
+- Colours: `accent`, `subColors` (one per section), `darkPhotoLimit` (when photo view turns white).
+- Home: `intro`, `introLink`, `introLinkHref`, banner texts and speeds, photo strip (`carouselCount`, `carouselSpeed`, `carouselScrollBoost`).
+- Section icons in the colour transition: `sectionIcons`.
+- **Visit stats**: `goatcounter: ""`. Put your GoatCounter code there to start counting (no cookies, the site only sends a tiny "page viewed" message). Empty it to stop. Bio link that marks Instagram visits: `https://lucasndrr.github.io/Portfolio/?utm_source=instagram`
+- `protectPhotos`, `customCursor`, `showCaptions`, `roundedCorners`.
+
+## Screens you rarely see
+
+- **Intro**: colour wash + name, once per visit (comes back when the tab is closed and reopened).
+- **Back in a moment**: if the photo list can't load. Tap to take "prints" of your photos, floating toys that follow tilt and run from your finger. Retries by itself.
+- **You're offline**: darkroom signal hunt; finale when the connection is back.
+- **404 "Out of focus"**: find the focus point to sharpen the 404.
+
+## Credits
+
+Icons: Bold and Saucy by Kostas Ladauskas (CC BY 4.0), credited in the footer. Fonts: Asul and DM Sans (SIL Open Font License).

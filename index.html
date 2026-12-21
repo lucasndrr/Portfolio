@@ -451,6 +451,18 @@
 </div>
 
 <script>
+/* ============================================================================
+   MAP OF THIS FILE (search for the names in capitals / the dashed headers)
+   1. CONFIG ................ all your settings (text, colours, speeds, stats…)
+   2. Loading ............... photo list (GitHub → CDN → last known), info.txt
+   3. Views ................. home (header, banner, photo strip, folders),
+                              folder / event / All photos pages, timeline
+   4. Photo view ............ open animation, sizing, light/dark mode, arrows,
+                              logo, swipe, full screen
+   5. Extras ................ intro, folder transition + icons, menu, footer,
+                              cursor, logo colour, back-to-top, visit stats,
+                              "Back in a moment", "You're offline", offline copy
+   ========================================================================== */
 /* ================= EDIT ONLY THIS BLOCK ================= */
 const CONFIG = {
   // GitHub (case-sensitive!)
@@ -466,7 +478,6 @@ const CONFIG = {
   footer: "© Lucasndrn 2026",
   instagram: "https://instagram.com/lucasndrn",   // your Instagram link
   footerRight: "",                                  // optional small text, top right of the footer
-  goatcounter: "",           // visit stats: your GoatCounter code (e.g. "lucasndrn"). Empty = no counting. Delete it to stop counting at any time.
   footerCredit: "",                                 // optional, bottom right (e.g. "Website designed by ...")
   allLabel: "All photos",
   allDesc: "Every photo, in one place.",
@@ -485,13 +496,18 @@ const CONFIG = {
   // Moving banner
   bannerText: "Portfolio Lucasndrn",
   bannerIcon: "✦",            // symbol between repeats (any emoji or character)
-  carouselCount: 12,          // photos in the moving strip on the home page (picked at random on every load)
-  carouselSpeed: 42,          // its speed in px/second
-  carouselScrollBoost: 40,    // extra px/second at most while scrolling
   bannerSpeed: 12,            // px/second of constant drift (0 = only moves with the cursor)
   bannerReact: 220,           // how strongly the cursor pushes it (negative = reversed)
   bannerFont: '"Asul", Georgia, serif',
   heroParallax: true,         // photo + subject drift slightly with the cursor (depth)
+
+  // Moving photo strip on the home page (under the header)
+  carouselCount: 12,          // photos in the moving strip on the home page (picked at random on every load)
+  carouselSpeed: 42,          // its speed in px/second
+  carouselScrollBoost: 40,    // extra px/second at most while scrolling
+
+  // Visit stats (GoatCounter, privacy-friendly, no cookies)
+  goatcounter: "",           // visit stats: your GoatCounter code (e.g. "lucasndrn"). Empty = no counting. Delete it to stop counting at any time.
 
   // Collections: custom titles / descriptions / covers (folder name -> value)
   // If you don't write a description, one is generated from the photo locations.

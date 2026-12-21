@@ -145,6 +145,12 @@
 </div>
 
 <script>
+/* ============================================================================
+   HELPER PAGE (private-looking name, not linked anywhere on the site)
+   Traffic box · Add photos (with info + logo) · search · folders you open/close
+   (newest uploads first) · per photo: info, tags, Move to, Also show in, Logo,
+   Delete · Save / Copy / Open editor. Changes need the GitHub key at the bottom.
+   ========================================================================== */
 const USER = "lucasndrr", REPO = "Portfolio", BRANCH = "main", FOLDER = "photos";
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
@@ -308,7 +314,7 @@ function upDirs() {
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
 }
 $("#upDir").addEventListener("change", () => { $("#upNew").style.display = $("#upDir").value === "__new" ? "" : "none"; });
-const slugify = t => (t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 60).replace(/-+$/, "");
+const slugify = t =>   /* spare helper: turns a title into a clean file name (not used right now) */  (t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 60).replace(/-+$/, "");
 const b64 = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(file); });
 $("#upGo").addEventListener("click", async () => {
   const tok = $("#token").value.trim(), files = [...$("#upFiles").files];
