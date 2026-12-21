@@ -46,6 +46,7 @@ Concert/3904DD82-430D-4CD6-B5FA-4E532ED7AF6F copy.png | Asap Rocky - Don’t Be 
 Concert/5341FC32-CA66-407E-8B6B-8A9B5921E4D0.jpg | Fontaine D.C Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/6481AF1D-8CC1-4B6E-B6FE-3F5810A5E358 copy.png | Drum Show - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Concert/54504FD4-5758-4841-B286-989292457069-2.jpg | EsDeeKid | Les Ardentes - Liege, Belgium | date: 5 July 2026 | also: Concert/Les Ardentes 2026
+Concert/90923B21-5ED6-43A1-96CA-56CC764D2DB8.jpg | Tyler Joseph Piano - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Concert/514596AF-3426-426A-8F06-F9ACE8AD38B1.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
 Concert/7042200C-356F-4C25-9CB9-268B018C0449.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/A8BA7FFC-6014-4262-A9A5-982ED815BA07.jpg | Gorillaz | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
