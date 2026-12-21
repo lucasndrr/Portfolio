@@ -498,7 +498,7 @@ async function loadInfo() {
         else m[key] = k[2].trim();
       });
       m.desc = desc.join(" | ");
-      if (file) map[file.toLowerCase()] = m;
+      if (file) map[file.normalize("NFC").toLowerCase()] = m;   // same accents however the phone wrote the name
     });
     return map;
   } catch (e) { return {}; }
@@ -542,7 +542,7 @@ async function init() {
       const evName = rel.length > 2 ? rel[1] : "";
       const ev = evName ? (col.events[evName] = col.events[evName] || { key: evName, label: evName.replace(/^\d{1,2}[-_ ]+/, "").replace(/[-_]+/g, " ").trim(), logo: "", photos: [] }) : null;
       if (isLogo) { ev.logo = f.path; return; }
-      const meta = info[rel.join("/").toLowerCase()] || {};
+      const meta = info[rel.join("/").normalize("NFC").toLowerCase()] || {};
       const p = { ts: parseDate(meta.date), path: f.path, name: meta.title || pretty(fname), location: meta.location || "", desc: meta.desc || "", date: meta.date || "", tags: meta.tags || [], camera: meta.camera || "", lens: meta.lens || "", logo: meta.logo ? CONFIG.folder + "/" + meta.logo.replace(/^\/+/, "") : "", cat: key, ev: evName };
       col.photos.push(p);
       if (ev) ev.photos.push(p);

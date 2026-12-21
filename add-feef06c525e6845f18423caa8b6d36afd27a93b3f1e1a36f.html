@@ -446,8 +446,8 @@ async function load() {
     let text = ""; try { const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${infoPath}?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}
     if (!text) try { const r = await fetch(`https://raw.githubusercontent.com/${USER}/${REPO}/${BRANCH}/${infoPath}?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}
     const keep = parse(text), lower = {};
-    order.forEach(p => lower[p.slice(FOLDER.length + 1).toLowerCase()] = p.slice(FOLDER.length + 1));
-    Object.keys(keep).forEach(k => { const real = lower[k.toLowerCase()]; if (real) data[real] = keep[k]; else extraLines.push(text.split(/\r?\n/).find(l => l.split("|")[0].trim() === k)); });
+    order.forEach(p => lower[p.slice(FOLDER.length + 1).normalize("NFC").toLowerCase()] = p.slice(FOLDER.length + 1));
+    Object.keys(keep).forEach(k => { const real = lower[k.normalize("NFC").toLowerCase()]; if (real) data[real] = keep[k]; else extraLines.push(text.split(/\r?\n/).find(l => l.split("|")[0].trim() === k)); });
     let draft = {}; try { draft = JSON.parse(localStorage.getItem(DRAFT) || "{}"); } catch (e) {}
     Object.keys(draft).forEach(rel => { if (!lower[rel.toLowerCase()]) return; const real = lower[rel.toLowerCase()], d = draft[rel], m = data[real] = data[real] || { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "", also: "" };
       ["title", "location", "date", "tags", "camera", "lens", "desc", "also", "logo"].forEach(k => { if (!m[k] && d[k]) m[k] = d[k]; }); });   // fill only what GitHub doesn't have yet
