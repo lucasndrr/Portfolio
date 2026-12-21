@@ -331,6 +331,7 @@
   .snap { position: absolute; z-index: 3; width: 104px; padding: 7px 7px 0; background: #f4f1ec; color: #0b0b0c; box-shadow: 0 10px 30px rgba(0,0,0,.45); transform: translate(-50%, -50%) rotate(var(--r)); animation: snapIn .5s cubic-bezier(.2,1.4,.4,1) both; cursor: grab; touch-action: none; }
   .snap.up { cursor: grabbing; box-shadow: 0 18px 44px rgba(0,0,0,.55); transform: translate(-50%, -50%) rotate(calc(var(--r) * .4)) scale(1.06); }
   .snap .ph { aspect-ratio: 1; position: relative; overflow: hidden; background-image: var(--grain) !important; background-size: 120px 120px !important; animation: develop 1.6s ease-out both; }
+  .snap .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .snap .ph i { position: absolute; inset: 0; background: var(--grain); background-size: 120px; mix-blend-mode: overlay; }
   .snap b { display: block; font: 400 .78rem/1.2 var(--display); padding: 7px 2px 9px; text-align: center; }
   @keyframes snapIn { from { transform: translate(-50%, -30%) rotate(0deg) scale(.4); opacity: 0; } }
@@ -812,6 +813,12 @@ function soonPlay(box) {
   const cols = ["#1b35ff", "#7bff00", "#ff3cac", "#ff7a00", "#9400e6", "#00c2d9"];
   const caps = ["Out of focus", "Lens cap on", "Developing…", "Blurry, but art", "Shot from the pit", "Golden hour (ish)", "No flash please", "Masterpiece #", "Accidental selfie", "Too much grain", "Overexposed", "Wait, one more"];
   floaters(box);
+  let pics = [];                                                // your photos for the prints: from the list kept on the site itself (works even when GitHub's list is refused)
+  (async () => {
+    try { const t = JSON.parse(localStorage.getItem("tree-last") || "[]"); pics = t.filter(f => f.type === "blob" && /\.(jpe?g|png|webp)$/i.test(f.path) && f.path.startsWith(CONFIG.folder + "/") && !/\/(hero|logos)\/|\/logo\.|placeholder\./i.test(f.path)).map(f => f.path); } catch (e) {}
+    if (!pics.length) try { const a = await (await fetch(CONFIG.folder + "/added.json", { cache: "no-store" })).json(); pics = Object.keys(a).map(k => CONFIG.folder + "/" + k); } catch (e) {}
+    pics.sort(() => Math.random() - .5).slice(0, 4).forEach(p => { const i = new Image(); i.src = src(p); });   // warm up a few
+  })();
   let n = 0;
   const shots = document.createElement("small"); shots.className = "soon-count"; box.appendChild(shots);
   box.addEventListener("click", e => {
@@ -820,7 +827,8 @@ function soonPlay(box) {
     const blink = document.createElement("i"); blink.className = "soon-blink"; box.appendChild(blink); setTimeout(() => blink.remove(), 500);   // soft shutter blink, not a flash
     const c = cols[Math.floor(Math.random() * cols.length)], cap = caps[Math.floor(Math.random() * caps.length)];
     const s = document.createElement("div"); s.className = "snap";
-    s.innerHTML = `<div class="ph" style="background:${c}"><i></i></div><b>${cap === "Masterpiece #" ? cap + n : cap}</b>`;
+    const pic = pics.length ? pics[Math.floor(Math.random() * pics.length)] : "";
+    s.innerHTML = `<div class="ph" style="background-color:${c}">${pic ? `<img src="${src(pic)}" alt="" draggable="false" onerror="this.remove()">` : ""}<i></i></div><b>${cap === "Masterpiece #" ? cap + n : cap}</b>`;
     const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, rot = (Math.random() * 24 - 12).toFixed(1);
     s.style.cssText = `left:${x}px;top:${y}px;--r:${rot}deg`; box.appendChild(s);
     const all = box.querySelectorAll(".snap"); if (all.length > 10) all[0].remove();
