@@ -17,6 +17,7 @@
 # ---------------------------------------------------------------
 
 Concert/5C7E966C-17DD-4566-A4D7-16ACC06E1B89.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/5C316D92-E3A1-4697-8162-F1E5C77B82D8.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
 Concert/05F18F81-DEB9-490C-94DA-54743AE13845.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
 Concert/6F9245EF-208D-4077-9A94-EFFBE2B539CE.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
 Concert/7D4CDC8A-D528-48D5-833F-E3E489C6A24D.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
@@ -26,6 +27,7 @@ Concert/30F3701B-65DF-47F3-8607-BA22F612CCCF.jpg | Fontaine D.C - Dopamine Chamb
 Concert/44BC2EEF-18DA-4848-A3C8-E2466E772F14.jpg | Crowd - Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/47C80770-1433-4137-80F4-9132D58A6B71.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
 Concert/66CC4599-30CD-4DFE-A04E-4BF0464BDC11.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/73A66E20-83FE-474C-8E6A-57E376A2208F_SnapseedCopy.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
 Concert/766DB869-AC70-4EA9-9DB3-4BFE4451733B.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135.png
 Concert/5341FC32-CA66-407E-8B6B-8A9B5921E4D0.jpg | Fontaine D.C Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/7042200C-356F-4C25-9CB9-268B018C0449.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
@@ -33,9 +35,13 @@ Concert/AB0996E2-2763-4F93-B8A3-E3BC619F88D3.jpg | Angèle - Instinct Release Pa
 Concert/B48669A6-14E4-4581-B154-E68DBB82F4B6.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
 Concert/BAFF6680-D696-49B1-A9C7-85E1E86D9A9A.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
 Concert/C55AF161-8986-426E-B2DB-7C8E334962AC.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/C82AA382-53A2-4C34-9820-F28482D73238.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
 Concert/CDE12F33-9D1B-49DD-855D-DDAE583F8A93.png | Contract Signing - Squeezie - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 14 November 2026
 Concert/F0EB3ECC-BB9A-489A-A2DA-E4E09B0BC62E.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/F1001557-77BE-4C4B-9C4C-CDB57DDE9A6E.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
 Concert/halo final 13-5.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/halo final 13-8.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
+Concert/halo final 13-11.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
 Concert/IMG_0685_still.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
 Concert/IMG_0744_still.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
 Concert/IMG_0763_still.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
