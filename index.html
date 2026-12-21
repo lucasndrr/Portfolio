@@ -311,9 +311,22 @@
   /* gentle film grain on every coloured area (grain.png is a small transparent noise tile; lower/raise the look by editing it) */
   :root { --grain: url(grain.png); }
   #wipe i, footer, html.at-end, a.row::before, .ev:hover .ev-art, #menu .crest { background-image: var(--grain); background-size: 200px 200px; }
+  /* FIRST-VISIT INTRO: shown once per visit (comes back only after the tab is closed and the site opened again) */
+  #intro { display: none; }
+  html.intro #intro { display: flex; position: fixed; inset: 0; z-index: 90; align-items: center; justify-content: center; background: #1b35ff var(--grain); background-size: 200px 200px; color: #f4f1ec; transition: clip-path .9s cubic-bezier(.76,0,.24,1); clip-path: inset(0 0 0 0); }
+  html.intro.intro-out #intro { clip-path: inset(0 0 100% 0); }
+  #intro .w { font-family: var(--display); font-size: clamp(3rem, 17vw, 12rem); line-height: 1; letter-spacing: -.03em; display: flex; overflow: hidden; padding: .08em 0 .12em; }
+  #intro .w span { display: inline-block; transform: translateY(110%); animation: introUp .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  #intro small { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font: 500 .72rem/1 var(--font); letter-spacing: .3em; text-transform: uppercase; opacity: 0; animation: introFade .6s .7s forwards; }
+  html.intro.intro-out #intro .w span { transition: transform .6s cubic-bezier(.76,0,.24,1); transform: translateY(-110%); }
+  @keyframes introUp { to { transform: none; } }
+  @keyframes introFade { to { opacity: .75; } }
+  html.intro body { overflow: hidden; }
 </style>
+<script>try { if (!sessionStorage.getItem("introSeen") && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro"); } catch (e) {}</script>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><div class="w"></div><small>Photography</small></div>
 
 <div id="wipe" aria-hidden="true"><i class="t"></i><i class="b"></i><b class="ic"></b><span></span></div>
 <div id="cursor"></div><div id="cursor2"></div>
@@ -448,6 +461,25 @@ rs.setProperty("--gap", CONFIG.gap + "px"); rs.setProperty("--radius", CONFIG.ro
 document.title = CONFIG.name + " — Photography";
 { const lg = document.getElementById("logo"); lg.setAttribute("aria-label", CONFIG.name); lg.innerHTML = '<div class="lg"></div>'; }   // LN icon as the logo (swap logo-ln.png for a final logo later)
 document.getElementById("fWord").textContent = CONFIG.name;
+/* first-visit intro: the name rises letter by letter, then the colour lifts away to show the site */
+const introDone = (() => {
+  if (!document.documentElement.classList.contains("intro")) return () => {};
+  const box = document.querySelector("#intro .w"), el = document.getElementById("intro");
+  el.style.backgroundColor = CONFIG.accent;
+  box.innerHTML = [...CONFIG.name].map((ch, i) => `<span style="animation-delay:${(.05 + i * .045).toFixed(3)}s">${ch === " " ? "&nbsp;" : ch.replace(/[&<>"]/g, "")}</span>`).join("");
+  const t0 = performance.now(); let ended = false;
+  const finish = () => {
+    if (ended) return; ended = true;
+    const wait = Math.max(0, 1500 - (performance.now() - t0));
+    setTimeout(() => {
+      document.documentElement.classList.add("intro-out");
+      try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
+      setTimeout(() => document.documentElement.classList.remove("intro", "intro-out"), 950);
+    }, wait);
+  };
+  setTimeout(finish, 4000);                                     // never keep people waiting
+  return finish;
+})();
 document.getElementById("fCopy").textContent = CONFIG.footer;
 document.getElementById("fRight").textContent = CONFIG.footerRight;
 document.getElementById("fCredit").textContent = CONFIG.footerCredit;
@@ -1250,7 +1282,7 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
   setInterval(req, 400); req();
 })();
 
-init();
+init().finally(() => (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(introDone));
 </script>
 </body>
 </html>
