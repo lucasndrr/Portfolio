@@ -313,10 +313,8 @@ $("#upGo").addEventListener("click", async () => {
     const base = FOLDER + "/" + (dir ? dir + "/" : ""), taken = new Set(Object.keys(shaOf).map(p => p.toLowerCase())), tree = [], added = [];
     for (let i = 0; i < files.length; i++) {
       status(`Uploading ${i + 1} of ${files.length}…`);
-      const ext = ((files[i].name.match(/\.[a-z0-9]+$/i) || [".jpg"])[0]).toLowerCase().replace(".jpeg", ".jpg");
-      const nice = slugify(upMeta().title) || slugify(dir.split("/").pop()) || "photo";     // clean file names from the title: "fontaine-dc-tour-03.jpg"
-      let path, n = 1;
-      do { path = base + nice + "-" + String(n).padStart(2, "0") + ext; n++; } while (taken.has(path.toLowerCase()));   // never overwrite a photo
+      let name = files[i].name.replace(/[\/\\|#?%"<>:*]+/g, "-").replace(/\.jpeg$/i, ".jpg"), path = base + name, n = 2;   // keeps your own file name
+      while (taken.has(path.toLowerCase())) path = base + name.replace(/(\.[a-z0-9]+)?$/i, m => "-" + n + m), n++;   // never overwrite a photo
       taken.add(path.toLowerCase());
       const blob = await j(`${api}/blobs`, { method: "POST", body: JSON.stringify({ content: await b64(files[i]), encoding: "base64" }) });
       tree.push({ path, mode: "100644", type: "blob", sha: blob.sha }); added.push([path, blob.sha]);

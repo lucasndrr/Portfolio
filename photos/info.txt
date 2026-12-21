@@ -16,77 +16,77 @@
 # Lines starting with # are ignored. A photo with no line just uses its file name.
 # ---------------------------------------------------------------
 
-Concert/joe-hisaishi-cinema-music-concert-01.png | Joe Hisaishi - Cinema Music Concert | Ziggo Dome - Amsterdam, Nederlands | date: 4 October 2026
-Concert/ptite-soeur-s-01.png | Ptite Soeur's | La Cigale - Paris, France | date: 12 October 2026
-Concert/fontaine-d-c-dopamine-chamber-tour-03.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
-Concert/wallace-cleaver-marcel-tour-01.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
-Concert/angele-instinct-release-party-01.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
-Concert/fontaine-d-c-dopamine-chamber-tour-05.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
-Concert/angele-instinct-release-party-03.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
-Concert/fontaine-d-c-dopamine-chamber-tour-08.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
-Concert/grian-chatten-fd-c-dopamine-chamber-tour-01.png | Grian Chatten - FD.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
-Concert/fontaine-d-c-dopamine-chamber-tour-01.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026
-Concert/crowd-fontaine-d-c-dopamine-chamber-tour-01.jpg | Crowd - Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
-Concert/angele-instinct-release-party-02.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
-Concert/fontaine-d-c-dopamine-chamber-tour-04.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
-Concert/wallace-cleaver-marcel-tour-02.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
-Concert/fontaine-d-c-dopamine-chamber-tour-07.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135.png
-Concert/fontaine-d-c-dopamine-chamber-tour-02.jpg | Fontaine D.C Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
-Concert/fontaine-d-c-dopamine-chamber-tour-06.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
-Concert/angele-instinct-release-party-04.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
-Concert/angele-instinct-release-party-05.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
-Concert/angele-instinct-release-party-06.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
-Concert/angele-instinct-release-party-07.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
-Concert/wallace-cleaver-marcel-tour-03.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
-Concert/angele-instinct-release-party-08.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
-Concert/wallace-cleaver-marcel-tour-04.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
-Concert/angele-amelie-lens-instinct-release-party-01.jpg | Angèle & Amélie Lens - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
-Concert/wallace-cleaver-marcel-tour-06.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
-Concert/wallace-cleaver-marcel-tour-05.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
-Concert/joe-hisaishi-cinema-music-concert-02.png | Joe Hisaishi - Cinema Music Concert | Ziggo Dome - Amsterdam, Nederlands | date: 4 October 2026
-Concert/fontaine-d-c-dopamine-chamber-tour-09.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
-Concert/fontaine-d-c-dopamine-chamber-tour-10.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
-Concert/fontaine-d-c-dopamine-chamber-tour-11.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
-Concert/fontaine-d-c-dopamine-chamber-tour-12.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
-Concert/fontaine-d-c-dopamine-chamber-tour-13.png | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
-Concert/luther-shelf-tour-01.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026 | camera: iPhone 15 Pro Max
-Concert/luther-shelf-tour-02.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
-Concert/luther-shelf-tour-03.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
-Concert/josh-dun-twenty-one-pilots-01.jpg | Josh Dun - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | camera: iPhone 15 Pro Max | lens: Main camera | also: Concert/Rock Werchter | logo: logos/IMG_3120.png
-Concert/kanye-west-bully-world-tour-01.jpg | Kanye West - Bully World Tour | Arnhem, Nederlands | date: 8 June 2026
-Concert/jbalvin-01.jpg | JBalvin | Les Ardentes - Liege, Belgium | date: 8 July 2023 | also: Concert/Les Ardentes 2023
-Concert/tyler-joseph-twenty-one-pilots-01.jpg | Tyler Joseph - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
-Concert/theodora-01.jpg | Theodora | Les Ardentes - Liege, Belgium | date: 2 July 2026 | also: Concert/Les Ardentes 2026
-Concert/angele-instinct-release-party-09.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
-Concert/Rock Werchter/clancy-tour-twenty-one-pilots-01.jpg | Clancy Tour - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | logo: logos/IMG_3124.png
-Daily life/belgian-soldier-american-day-01.jpg | Belgian Soldier - American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026 | camera: iPhone 15 Pro Max
-Daily life/p90-belgium-national-day-01.png | P90 - Belgium National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
-Daily life/american-ardenne-cemetary-02.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 16 Marche 2026
-Daily life/american-ardenne-cemetary-01.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 1 Marche 2026
-Daily life/american-ardenne-cemetary-03.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 1 Marche 2026
-Daily life/american-ardenne-cemetary-04.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 1 Marche 2026
-Daily life/electric-pole-01.jpg | Electric Pole | Liege, Belgium | date: 13 February 2026
-Daily life/serre-de-laeken-01.jpg | Serre de Laeken | Domaine royal de Laeken - Brussels, Belgium | date: 1 May 2026
-Daily life/american-day-01.jpg | American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
-Daily life/american-day-02.jpg | American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
-Daily life/american-day-03.jpg | American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
-Daily life/american-day-04.jpg | American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
-Daily life/eclipse-01.jpg | Eclipse | Neupre, Belgium | date: 12 August 2026 | camera: Sony A7Cii
-Daily life/eclipse-02.jpg | Eclipse | Neupre, Belgium | date: 12 August 2026 | camera: Sony A7Cii
-Events/gysele-gabber-set-boiler-room-01.jpg | Gysèle - Gabber Set - Boiler Room | Maasilo - Rotterdam, Nederlands | date: 26 September 2026 | logo: logos/MagicEraser_261221_011523.png
-Events/delicieux-david-catsello-lopez-01.jpg | Délicieux - David Catsello-Lopez | Forum - Liege, Belgium | date: 17 December 2026
-Events/amine-wrestling-night-final-slam-01.jpg | Amine - Wrestling Night - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 October 2026
-Events/amine-final-slam-01.jpg | Amine - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
-Events/amine-tope-con-hilo-final-slam-01.jpg | Amine Tope con hilo - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
-Events/amine-squeezie-01.jpg | Amine & Squeezie | Plenitude Arena - Paris, France | date: 14 November 2026
-Events/delicieux-david-castello-lopez-01.jpg | Délicieux - David Castello-Lopez | Forum - Liege, Belgium | date: 17 December 2026
-Events/contract-signing-squeezie-final-slam-01.png | Contract Signing - Squeezie - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 September 2026
-Events/wrestling-night-squeezie-vs-amine-final-slam-01.png | Wrestling Night Squeezie VS Amine - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 October 2026
-Events/squeezie-on-3rd-rope-wrestling-night-final-slam-01.jpg | Squeezie on 3rd rope - Wrestling Night - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 October 2026
-Events/squeezie-close-up-final-slam-01.png | Squeezie Close Up - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
-Events/entry-squeezie-final-slam-01.jpg | Entry Squeezie - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
-Events/3rd-rope-squeezie-final-slam-01.jpg | 3rd Rope Squeezie - Final Slam | Planitude Arena - Paris, France | date: 14 November 2026 | camera: iPhone 15 Pro Max
-Events/posing-squeezie-final-slam-01.jpg | Posing Squeezie - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026 | camera: iPhone 15 Pro Max
-Daily life/cortege-belgian-national-day-01.jpg | Cortège - Belgian National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
-Daily life/eiffel-tower-01.jpg | Eiffel Tower | Paris, France | date: 24 May 2026
+Concert/4AA33B27-4EC1-4DBB-B8A0-8793C36D7276.png | Joe Hisaishi - Cinema Music Concert | Ziggo Dome - Amsterdam, Nederlands | date: 4 October 2026
+Concert/4F68F2C6-622E-4195-BAB0-F06C21CABB58.png | Ptite Soeur's | La Cigale - Paris, France | date: 12 October 2026
+Concert/5C7E966C-17DD-4566-A4D7-16ACC06E1B89.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/5C316D92-E3A1-4697-8162-F1E5C77B82D8.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
+Concert/05F18F81-DEB9-490C-94DA-54743AE13845.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/6F9245EF-208D-4077-9A94-EFFBE2B539CE.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/7D4CDC8A-D528-48D5-833F-E3E489C6A24D.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/8EE559C3-2381-4EA7-871C-B5259D82D82F_SnapseedCopy_SnapseedCopy.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/9C55826C-4C51-43D2-81B6-2E2029C68600.png | Grian Chatten - FD.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/30F3701B-65DF-47F3-8607-BA22F612CCCF.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026
+Concert/44BC2EEF-18DA-4848-A3C8-E2466E772F14.jpg | Crowd - Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
+Concert/47C80770-1433-4137-80F4-9132D58A6B71.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/66CC4599-30CD-4DFE-A04E-4BF0464BDC11.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/73A66E20-83FE-474C-8E6A-57E376A2208F_SnapseedCopy.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
+Concert/766DB869-AC70-4EA9-9DB3-4BFE4451733B.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135.png
+Concert/5341FC32-CA66-407E-8B6B-8A9B5921E4D0.jpg | Fontaine D.C Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
+Concert/7042200C-356F-4C25-9CB9-268B018C0449.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/AB0996E2-2763-4F93-B8A3-E3BC619F88D3.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/B48669A6-14E4-4581-B154-E68DBB82F4B6.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/BAFF6680-D696-49B1-A9C7-85E1E86D9A9A.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/C55AF161-8986-426E-B2DB-7C8E334962AC.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/C82AA382-53A2-4C34-9820-F28482D73238.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
+Concert/F0EB3ECC-BB9A-489A-A2DA-E4E09B0BC62E.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/F1001557-77BE-4C4B-9C4C-CDB57DDE9A6E.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
+Concert/halo final 13-5.jpg | Angèle & Amélie Lens - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/halo final 13-8.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
+Concert/halo final 13-11.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
+Concert/halo final 13.png | Joe Hisaishi - Cinema Music Concert | Ziggo Dome - Amsterdam, Nederlands | date: 4 October 2026
+Concert/IMG_0685_still.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/IMG_0744_still.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/IMG_0763_still.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/IMG_0764_still.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/IMG_1009.png | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
+Concert/IMG_1449.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026 | camera: iPhone 15 Pro Max
+Concert/IMG_1663.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
+Concert/IMG_2873.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
+Concert/IMG_2911.jpg | Josh Dun - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | camera: iPhone 15 Pro Max | lens: Main camera | also: Concert/Rock Werchter | logo: logos/IMG_3120.png
+Concert/IMG_2912.jpg | Kanye West - Bully World Tour | Arnhem, Nederlands | date: 8 June 2026
+Concert/IMG_2913.jpg | JBalvin | Les Ardentes - Liege, Belgium | date: 8 July 2023 | also: Concert/Les Ardentes 2023
+Concert/IMG_2914.jpg | Tyler Joseph - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
+Concert/IMG_2915.jpg | Theodora | Les Ardentes - Liege, Belgium | date: 2 July 2026 | also: Concert/Les Ardentes 2026
+Concert/IMG_9144_still.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
+Concert/Rock Werchter/IMG_2548 copy.jpg | Clancy Tour - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | logo: logos/IMG_3124.png
+Daily life/218C4B09-4723-4BC0-97A3-EC8B9077F67D.jpg | Belgian Soldier - American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026 | camera: iPhone 15 Pro Max
+Daily life/P90 - Belgian National Day.png | P90 - Belgium National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
+Daily life/DSC00230_SnapseedCopy.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 16 Marche 2026
+Daily life/DSC00230.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 1 Marche 2026
+Daily life/DSC00269.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 1 Marche 2026
+Daily life/DSC00272 copy_SnapseedCopy.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 1 Marche 2026
+Daily life/DSC00313.jpg | Electric Pole | Liege, Belgium | date: 13 February 2026
+Daily life/DSC01272.jpg | Serre de Laeken | Domaine royal de Laeken - Brussels, Belgium | date: 1 May 2026
+Daily life/DSC01595.jpg | American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
+Daily life/DSC01601.jpg | American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
+Daily life/DSC01608.jpg | American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
+Daily life/DSC01637.jpg | American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
+Daily life/EF706C23-F6B2-4C4C-B9E8-C9C9F81199E4.jpg | Eclipse | Neupre, Belgium | date: 12 August 2026 | camera: Sony A7Cii
+Daily life/IMG_5199.jpg | Eclipse | Neupre, Belgium | date: 12 August 2026 | camera: Sony A7Cii
+Events/1AAED38E-F0CA-400F-82B1-DD560064B15A.jpg | Gysèle - Gabber Set - Boiler Room | Maasilo - Rotterdam, Nederlands | date: 26 September 2026 | logo: logos/MagicEraser_261221_011523.png
+Events/7C297987-9E0C-41E0-B9C3-86B52B8707EC.jpg | Délicieux - David Catsello-Lopez | Forum - Liege, Belgium | date: 17 December 2026
+Events/2163C277-E6B7-465A-93CE-33DB9D98069B.jpg | Amine - Wrestling Night - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 October 2026
+Events/Amine Close Up.jpg | Amine - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
+Events/Amine saut.jpg | Amine Tope con hilo - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
+Events/Amine: Squeezie.jpg | Amine & Squeezie | Plenitude Arena - Paris, France | date: 14 November 2026
+Events/C859EEB9-A376-4505-9505-597C8960423D.jpg | Délicieux - David Castello-Lopez | Forum - Liege, Belgium | date: 17 December 2026
+Events/CDE12F33-9D1B-49DD-855D-DDAE583F8A93.png | Contract Signing - Squeezie - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 September 2026
+Events/halo final 13-2.png | Wrestling Night Squeezie VS Amine - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 October 2026
+Events/halo final 13-3.jpg | Squeezie on 3rd rope - Wrestling Night - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 October 2026
+Events/Squeezie b&w.PNG | Squeezie Close Up - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
+Events/Squeezie Close u.jpg | Entry Squeezie - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
+Events/Squeezie debout.JPG | 3rd Rope Squeezie - Final Slam | Planitude Arena - Paris, France | date: 14 November 2026 | camera: iPhone 15 Pro Max
+Events/Squeezie ring.jpg | Posing Squeezie - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026 | camera: iPhone 15 Pro Max
+Daily life/7848BEFC-0F97-40D9-A3DC-E43C80DD9063.jpg | Cortège - Belgian National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
+Daily life/DSC01747_SnapseedCopy.jpg | Eiffel Tower | Paris, France | date: 24 May 2026
 Daily life/Untitled-1.psd | Eclipse | Neupre, Belgium | date: 12 August 2026
