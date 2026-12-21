@@ -547,6 +547,8 @@ async function init() {
       col.photos.push(copy);
       if (eKey) col.events[eKey].photos.push(copy);
     }));
+    const isPh = p => /\/placeholder\.[a-z]+$/i.test(p.path), dropPh = arr => arr.some(p => !isPh(p)) ? arr.filter(p => !isPh(p)) : arr;   // a placeholder disappears as soon as a folder has a real photo
+    Object.values(collections).forEach(c => { Object.values(c.events).forEach(e => e.photos = dropPh(e.photos)); c.photos = c.photos.filter(p => !isPh(p) || (p.ev ? c.events[p.ev].photos.includes(p) : !c.photos.some(q => !q.ev && !isPh(q)))); });
     route();
   } catch (e) {
     app.innerHTML = `<div id="msg">Couldn't load photos.<br>Check githubUser / repo / branch in CONFIG, and that the "${CONFIG.folder}" folder exists.</div>`;
