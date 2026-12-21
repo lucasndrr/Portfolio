@@ -320,7 +320,8 @@
   #offline .line .pr::before { content: ""; position: absolute; top: -10px; left: 50%; width: 7px; height: 14px; transform: translateX(-50%); background: #5a1410; border-radius: 2px; }
   #offline .line .pr:nth-child(2) { animation-delay: -2s; margin-top: 14px; } #offline .line .pr:nth-child(3) { animation-delay: -4s; }
   #offline .line .pr.gy { animation: none; }
-  #offline .line .pr img { display: block; height: 84px; width: auto; max-width: 124px; }   /* whole photo, its real shape */
+  #offline .line .pr img { display: block; height: 84px; width: auto; max-width: 124px; opacity: 0; filter: blur(7px) brightness(.35) contrast(.5); }   /* whole photo, its real shape; blank paper until the connection is back, then it develops */
+  #offline.lights .line .pr img { opacity: 1; filter: none; transition: opacity 2.8s cubic-bezier(.3,.1,.3,1), filter 2.8s cubic-bezier(.3,.1,.3,1); }
   #offline .line .pr:not(:has(img)) { width: 64px; }
   @media (min-width: 901px) and (hover: hover) {                 /* computer: bigger prints, hung closer together */
     #offline { align-items: flex-start; }
@@ -329,8 +330,8 @@
     #offline .line .pr img { height: 150px; max-width: 190px; }
     #offline .line .pr:not(:has(img)) { width: 110px; }
     #offline .line .pr:nth-child(even) { margin-top: 26px; } #offline .line .pr:nth-child(3n) { margin-top: 14px; }
-    #offline .ob { margin-top: calc(15vh + 250px); }
-    #offline h2 { font-size: clamp(2.6rem, 6vw, 5rem); }
+    #offline > .ob { margin-top: calc(15vh + 268px); }
+    #offline > .ob h2 { font-size: clamp(2.6rem, 6vw, 5rem); }
   }
   @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
   #offline .ob { position: relative; z-index: 1; margin-top: calc(20vh + 60px); }
@@ -972,12 +973,12 @@ function soonPlay(box) {
   const hide = () => {                                          // back online: the bars fill up for real, the lights come on, the prints develop, then the room lifts away
     if (!ov.classList.contains("on") || ov.classList.contains("done")) return;
     lock = true; ov.classList.add("done"); hint.textContent = "Signal found. For real this time!"; found.textContent = "";
-    swapText(ov.querySelector("h2"), "You're back online"); swapText(ov.querySelector(".ob p"), "Lights on, prints are dry. Taking you back to the photos…");
+    swapText(ov.querySelector("h2"), "You're back online"); swapText(ov.querySelector(".ob p"), "Lights on. Developing the prints, then back to the photos…");
     bars.forEach((b, i) => setTimeout(() => { b.classList.add("lit"); }, 120 * i));
-    setTimeout(() => ov.classList.add("lights"), 650);
-    setTimeout(() => ov.classList.add("lift"), 1700);
-    setTimeout(() => { ov.classList.remove("show", "on", "done", "lights", "lift"); lock = false; document.documentElement.style.overflow = ""; }, 2500);
-    setTimeout(finishHide, 1700);
+    setTimeout(() => ov.classList.add("lights"), 900);
+    setTimeout(() => ov.classList.add("lift"), 4600);
+    setTimeout(() => { ov.classList.remove("show", "on", "done", "lights", "lift"); lock = false; document.documentElement.style.overflow = ""; }, 5400);
+    setTimeout(finishHide, 4600);
   };
   const finishHide = () => {
     let t = document.getElementById("backOnline"); if (!t) { t = document.createElement("div"); t.id = "backOnline"; t.textContent = "Back online ✦"; document.body.appendChild(t); }
