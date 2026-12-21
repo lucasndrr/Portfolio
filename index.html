@@ -91,10 +91,14 @@
 
   /* CUSTOM CURSOR */
   /* two cheap blend layers (no backdrop-filter): the first greys what is under the dot, the second inverts it -> black & white inversion */
-  #cursor, #cursor2 { position: fixed; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%;
+  /* liquid glass: a clear round lens that blurs/brightens what is under it, with a bright rim, a faint colour fringe and a highlight; it stretches a little in the direction it moves */
+  #cursor, #cursor2 { position: fixed; top: 0; left: 0; width: 40px; height: 40px; border-radius: 50%;
             pointer-events: none; z-index: 100; opacity: 0; transition: opacity .3s; will-change: transform; }
-  #cursor { background: #808080; mix-blend-mode: saturation; }
-  #cursor2 { background: #fff; mix-blend-mode: difference; z-index: 101; }
+  #cursor { background: radial-gradient(circle at 32% 24%, rgba(255,255,255,.3), rgba(255,255,255,.02) 42%, rgba(255,255,255,.03) 68%, rgba(255,255,255,.14) 100%);
+            -webkit-backdrop-filter: blur(1.5px) saturate(1.9) brightness(1.1) contrast(1.06); backdrop-filter: blur(1.5px) saturate(1.9) brightness(1.1) contrast(1.06);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 3px 7px rgba(255,255,255,.55), inset 0 -4px 9px rgba(255,255,255,.25), inset 4px 0 7px rgba(110,150,255,.38), inset -4px 0 7px rgba(255,130,110,.32), 0 8px 22px rgba(0,0,0,.28); }
+  #cursor::after { content: ""; position: absolute; left: 17%; top: 11%; width: 38%; height: 20%; border-radius: 50%; background: rgba(255,255,255,.75); filter: blur(2px); transform: rotate(-28deg); }
+  #cursor2 { display: none; }
   #cursor.on, #cursor2.on { opacity: 1; }
 
   /* PAGE TRANSITION: two panels of the folder's colour close from top and bottom to the middle (name appears), then open again from the middle */
@@ -690,7 +694,7 @@ const CONFIG = {
   gap: 14, roundedCorners: 0,                     // 0 = square photo corners
   showCaptions: true,
   protectPhotos: true,        // no right-click / drag / long-press save, hides photos on screenshot attempts and when you leave the tab
-  customCursor: true          // round black & white inversion cursor (mouse devices only)
+  customCursor: true          // round liquid-glass cursor (mouse devices only)
 };
 /* ======================================================== */
 
@@ -1610,13 +1614,14 @@ if (CONFIG.customCursor && canHover) {
   window.addEventListener("pointermove", e => {
     tx = e.clientX; ty = e.clientY; dot.classList.add("on"); dot2.classList.add("on");
     const hov = !!(e.target.closest && e.target.closest("a, button, figure, .row"));
-    ts = hov ? 3.2 : 1;
+    ts = hov ? 1.9 : 1;
   });
   window.addEventListener("pointerdown", () => { ts = Math.max(.6, ts * .75); });
   document.documentElement.addEventListener("mouseleave", () => { dot.classList.remove("on"); dot2.classList.remove("on"); });
   (function loop() {
-    x += (tx - x) * .6; y += (ty - y) * .6; s += (ts - s) * .25;
-    dot.style.transform = dot2.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${s})`;
+    const px = x, py = y; x += (tx - x) * .35; y += (ty - y) * .35; s += (ts - s) * .2;
+    const vx = x - px, vy = y - py, sp = Math.min(1, Math.hypot(vx, vy) / 28), ang = Math.atan2(vy, vx) * 180 / Math.PI;   // liquid: stretches along its movement, squashes across it
+    dot.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) rotate(${ang.toFixed(1)}deg) scale(${(s * (1 + .38 * sp)).toFixed(3)},${(s * (1 - .22 * sp)).toFixed(3)})`;
     requestAnimationFrame(loop);
   })();
 }
