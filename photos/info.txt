@@ -39,7 +39,7 @@ Concert/C82AA382-53A2-4C34-9820-F28482D73238.jpg | Wallace Cleaver - Marcel. Tou
 Concert/CDE12F33-9D1B-49DD-855D-DDAE583F8A93.png | Contract Signing - Squeezie - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 14 November 2026
 Concert/F0EB3ECC-BB9A-489A-A2DA-E4E09B0BC62E.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
 Concert/F1001557-77BE-4C4B-9C4C-CDB57DDE9A6E.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
-Concert/halo final 13-3.jpg | Squeezie on 3rd rope - Wrestling Night - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 14 November 2026
+Events/halo final 13-3.jpg | Squeezie on 3rd rope - Wrestling Night - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 14 November 2026
 Concert/halo final 13-5.jpg | Angèle & Amélie Lens - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
 Concert/halo final 13-8.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
 Concert/halo final 13-11.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
