@@ -28,7 +28,7 @@
   html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
   #progress { position: fixed; left: 0; top: 0; height: 4px; width: 100%; z-index: 65; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; opacity: 0; pointer-events: none; transition: opacity .3s; }
   html.sub #progress { opacity: 1; }
-  #progress.roll { transition: opacity .3s, transform 1.1s cubic-bezier(.7, 0, .25, 1); }   /* when you start scrolling, the full bar rolls back to its real place: fast, smooth, fast */
+  #progress.roll { transition: opacity .3s, transform 1.1s cubic-bezier(.05, .85, .15, 1); }   /* when you start scrolling, the full bar rolls back to its real place: fast start, then brakes slowly */
   html { scroll-behavior: smooth; background-color: var(--bg); transition: background-color .3s; }
   html.at-end { background-color: var(--footer-bg); }   /* at the very bottom the whole screen (incl. under Safari's toolbar / overscroll) takes the footer colour */
   body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; overflow-x: hidden; }
