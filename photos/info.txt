@@ -16,6 +16,7 @@
 # Lines starting with # are ignored. A photo with no line just uses its file name.
 # ---------------------------------------------------------------
 
+Concert/4F68F2C6-622E-4195-BAB0-F06C21CABB58.png | Ptite Soeur's | La Cigale - Paris, France | date: 12 October 2026
 Concert/5C7E966C-17DD-4566-A4D7-16ACC06E1B89.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
 Concert/5C316D92-E3A1-4697-8162-F1E5C77B82D8.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
 Concert/05F18F81-DEB9-490C-94DA-54743AE13845.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
