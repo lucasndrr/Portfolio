@@ -1538,7 +1538,7 @@ document.querySelectorAll(".js-home").forEach(a => a.addEventListener("click", e
 document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click", e => {      // "Folders" = the list of collections on the home page
   e.preventDefault();
   if (location.hash && location.hash !== "#/") location.hash = "#/";
-  setTimeout(() => { const l = document.querySelector(".list"); if (l) l.scrollIntoView({ behavior: "smooth" }); }, 200);
+  setTimeout(() => { const r = document.querySelector(".list a.row"); if (r) window.scrollTo({ top: r.getBoundingClientRect().top + scrollY - 120, behavior: "smooth" }); }, 200);   // the first folder lands just under the header
 }));
 
 /* ---------- folder transition: two colour panels close to the middle with the folder name, then open again ---------- */
