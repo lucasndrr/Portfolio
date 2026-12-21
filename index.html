@@ -887,6 +887,8 @@ function soonPlay(box) {
   if (navigator.onLine === false) show();
 }
 
+if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));   // lets the site open offline (shows "You're offline")
+
 const enc = encodeURIComponent;
 function galleryView(key, evKey) {
   const isAll = key === "all";
