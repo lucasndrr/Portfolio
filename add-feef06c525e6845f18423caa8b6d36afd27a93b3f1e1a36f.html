@@ -55,6 +55,18 @@
   .mv.moving select { border-color: #1b35ff; background: rgba(27,53,255,.25); }
   .del { font: inherit; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding: 7px 10px; border-radius: 6px; border: 1px solid rgba(255,90,90,.45); background: transparent; color: #ff7a7a; cursor: pointer; align-self: flex-start; }
   .del:hover { background: rgba(255,90,90,.15); }
+  .bar input[type=search] { flex: 1 1 260px; font-size: 16px; padding: 11px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); }
+  details.fold { border-top: 1px solid var(--line); }
+  details.fold > summary { list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 2px; cursor: pointer; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary .fn { font-family: Asul, serif; font-size: 1.5rem; }
+  details.fold > summary .fn::before { content: "▸ "; font-size: .8em; opacity: .6; }
+  details.fold[open] > summary .fn::before { content: "▾ "; }
+  details.fold > summary .fc { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+  details.fold.todo > summary .fc { color: #ffb86b; }
+  details.fold .fold { margin-left: 14px; }
+  details.fold .fold > summary .fn { font-size: 1.2rem; }
+  .fb { padding-bottom: 14px; }
   .up { display: grid; gap: 8px; margin: 0 0 18px; padding: 14px; border: 1px dashed rgba(255,255,255,.3); border-radius: 10px; max-width: 640px; }
   .up b { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
   .up select, .up input[type=text] { font: inherit; font-size: 16px; padding: 9px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: inherit; width: 100%; }
@@ -100,6 +112,7 @@
 </div>
 
 <div class="bar">
+  <input type="search" id="q" placeholder="Search: title, place, tag, date, file…" autocomplete="off">
   <label class="chk"><input type="checkbox" id="onlyNew"> Only photos without a title</label>
 </div>
 <datalist id="locs"></datalist>
@@ -124,6 +137,7 @@
 const USER = "lucasndrr", REPO = "Portfolio", BRANCH = "main", FOLDER = "photos";
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+const openFolds = new Set();
 let header = [], data = {}, order = [], extraLines = [], dirs = [], shaOf = {}, moves = {}, logos = [];   // data[path] = {title,location,date,tags,desc,camera,lens}
 const infoPath = FOLDER + "/info.txt";
 $("#edit").href = `https://github.com/${USER}/${REPO}/edit/${BRANCH}/${infoPath}`;
@@ -328,10 +342,28 @@ function render() {
   const only = $("#onlyNew").checked, groups = {};
   order.forEach(p => { const rel = p.slice(FOLDER.length + 1), g = rel.includes("/") ? rel.split("/").slice(0, -1).join(" / ") : "Loose photos"; (groups[g] = groups[g] || []).push(rel); });
   const el = $("#list"); el.innerHTML = "";
+  const q = ($("#q").value || "").trim().toLowerCase(), tops = {};
+  const hit = r => { if (!q) return true; const m = data[r] || {}; return [r, m.title, m.location, m.date, m.tags, m.desc, m.camera, m.also].join(" ").toLowerCase().includes(q); };
+  const fold = (name, parent, key) => {                         // a folder you can open and close, like on the website
+    const d = document.createElement("details"); d.className = "fold"; d.dataset.key = key;
+    d.innerHTML = `<summary><span class="fn"></span><span class="fc"></span></summary><div class="fb"></div>`;
+    d.querySelector(".fn").textContent = name;
+    d.addEventListener("toggle", () => { if (!$("#q").value.trim() && !$("#onlyNew").checked) { if (d.open) openFolds.add(key); else openFolds.delete(key); } if (d.open && d._fill) { const fn = d._fill; d._fill = null; fn(); } });
+    parent.appendChild(d); return d;
+  };
+  const count = (d, n, todo) => { d._n = (d._n || 0) + n; d._todo = (d._todo || 0) + todo; d.querySelector(".fc").textContent = `${d._n} photo${d._n > 1 ? "s" : ""}${d._todo ? ` · ${d._todo} to fill in` : ""}`; d.classList.toggle("todo", !!d._todo); };
   Object.keys(groups).forEach(g => {
-    const rels = groups[g].filter(r => !only || !(data[r] && data[r].title));
+    const rels = groups[g].filter(r => (!only || !(data[r] && data[r].title)) && hit(r));
     if (!rels.length) return;
-    const h = document.createElement("h2"); h.textContent = g; el.appendChild(h);
+    const parts = g.split(" / "), topName = parts[0];
+    const top = tops[topName] || (tops[topName] = fold(topName, el, topName));
+    const box = parts.length > 1 ? fold(parts.slice(1).join(" / "), top.querySelector(".fb"), g) : top;
+    const todo = rels.filter(r => !(data[r] && data[r].title)).length;
+    count(box, rels.length, todo); if (box !== top) count(top, rels.length, todo);
+    const wantOpen = openFolds.has(g) || !!q || only || (todo > 0 && !openFolds.has("_seen:" + g));
+    if (wantOpen) { box.open = true; if (box !== top) top.open = true; }
+    const sub = box.querySelector(".fb");
+    const h = document.createElement("span"); h.style.display = "none"; sub.appendChild(h);
     const bar = document.createElement("div"); bar.className = "all";
     bar.innerHTML = `<b>Fill all in this folder (only empty fields)</b><input placeholder="Location" list="locs"><input placeholder="Date"><input placeholder="Tags: live, crowd"><button type="button">Apply</button>`;
     bar.querySelector("button").onclick = () => {
@@ -339,9 +371,9 @@ function render() {
       groups[g].forEach(r => { const m = data[r] || (data[r] = { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "", also: "" }); if (lo.value && !m.location) m.location = lo.value; if (da.value && !m.date) m.date = da.value; if (ta.value) m.tags = mergeTags(m.tags, ta.value); });
       render();
     };
-    el.appendChild(bar);
-    const grid = document.createElement("div"); grid.className = "grid"; el.appendChild(grid);
-    rels.forEach(rel => {
+    const holder = document.createElement("div"); sub.insertBefore(holder, box !== top ? null : sub.querySelector(".fold")); holder.appendChild(bar);
+    const grid = document.createElement("div"); grid.className = "grid"; holder.appendChild(grid);
+    box._fill = () => { openFolds.add("_seen:" + g); rels.forEach(rel => {
       const m = data[rel] = data[rel] || { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "", also: "" };
       const c = document.createElement("div"); c.className = "card" + (m.title ? " done" : "");
       const enc = rel.split("/").map(encodeURIComponent).join("/");
@@ -390,7 +422,8 @@ function render() {
       c.querySelector(".del").onclick = () => delPhoto(rel);
       if (m.desc || m.camera || m.lens) c.querySelector("details").open = true;
       grid.appendChild(c);
-    });
+    }); };
+    if (box.open) { const fn = box._fill; box._fill = null; fn(); }   // closed folders are only filled when you open them (fast with many photos)
   });
   if (!el.children.length) el.textContent = only ? "Every photo already has a title. 🎉" : "No photos found.";
   status();
@@ -424,6 +457,7 @@ async function load() {
 }
 
 $("#onlyNew").addEventListener("change", render);
+let qT = 0; $("#q").addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(render, 250); });
 $("#copy").addEventListener("click", async () => {
   const txt = build(), n = txt.split("\n").filter(l => l.trim() && !l.startsWith("#")).length;
   let box = $("#out");
