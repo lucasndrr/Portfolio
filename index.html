@@ -496,9 +496,9 @@
   html.intro-2 #intro .i2bg { display: block; position: absolute; inset: 0; --hw: 0px; --hh: 0px;
     -webkit-mask: linear-gradient(#000 0 0) center / 100% 100% no-repeat, linear-gradient(#000 0 0) center / var(--hw) var(--hh) no-repeat; -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) center / 100% 100% no-repeat, linear-gradient(#000 0 0) center / var(--hw) var(--hh) no-repeat; mask-composite: exclude; }
-  html.intro-2 #intro .i2g { position: absolute; inset: 0; background: var(--grain), linear-gradient(115deg, #1b35ff 0%, #4a2fff 40%, #8a2be0 100%); background-size: 200px 200px, 100% 100%; }
+  html.intro-2 #intro .i2g { position: absolute; inset: 0; background: var(--grain), linear-gradient(115deg, #1b35ff 0%, #5a2bff 22%, #b02bd8 46%, #ff3d8b 68%, #ff7a3a 86%, #ffb23a 100%); background-size: 200px 200px, 260% 100%; background-position: 0 0, 0% 50%; }
   html.intro-2 #intro .i2d { position: absolute; left: 0; right: 0; bottom: 0; height: var(--d, 0%); background: var(--bg) var(--grain); background-size: auto, 200px 200px; will-change: height; }
-  html.intro-2 #intro .i2n { display: block; position: absolute; z-index: 3; left: clamp(16px, 3vw, 44px); bottom: clamp(10px, 2.4vw, 34px); font-family: var(--display); font-size: clamp(4rem, 11vw, 10rem); line-height: .82; letter-spacing: -.02em; color: #f4efe6; font-variant-numeric: tabular-nums; transition: opacity .35s; }
+  html.intro-2 #intro .i2n { display: block; position: absolute; z-index: 3; left: clamp(16px, 3vw, 44px); bottom: clamp(10px, 2.4vw, 34px); font-family: var(--display); font-size: clamp(6.5rem, 24vw, 21rem); line-height: .8; letter-spacing: -.02em; color: #f4efe6; font-variant-numeric: tabular-nums; transition: opacity .35s; }
   html.intro-2.i2-name #intro .i2n { opacity: 0; }
   html.intro-2 #intro .i2w { display: flex; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; justify-content: center; font-family: var(--display); font-size: 20vw; line-height: .8; letter-spacing: -.03em; color: #f4efe6; transform: translateY(14%); pointer-events: none; transition: opacity .6s, transform .8s cubic-bezier(.7,0,.3,1); }
   html.intro-2 #intro .i2w span { display: inline-block; opacity: 0; transform: translate3d(0, 55%, 0); }
@@ -762,7 +762,7 @@ const introDone = (() => {
   const DESK = matchMedia("(min-width: 901px) and (hover: hover)").matches;
   if (CONFIG.introStyle === 2) {                              // ---- style 2 ----
     root.classList.add("intro-2");
-    const bg = el.querySelector(".i2bg"), dark = el.querySelector(".i2d"), num = el.querySelector(".i2n"), word = el.querySelector(".i2w");
+    const gr = el.querySelector(".i2g"), bg = el.querySelector(".i2bg"), dark = el.querySelector(".i2d"), num = el.querySelector(".i2n"), word = el.querySelector(".i2w");
     word.innerHTML = [...CONFIG.name].map((ch, i) => `<span style="animation-delay:${(i * .06).toFixed(2)}s">${ch === " " ? "&nbsp;" : ch.replace(/[&<>"]/g, "")}</span>`).join("");
     const t0 = performance.now(), MIN = 2300; let real = 0, shown = 0, ended = false, raf = 0;
     loader.onProgress(f => { real = Math.max(real, f); });
@@ -772,7 +772,7 @@ const introDone = (() => {
       const timeF = Math.min(1, (performance.now() - t0) / MIN), target = Math.min(real, 1 - Math.pow(1 - timeF, 2));
       shown += (target - shown) * .12; if (target >= 1 && shown > .993) shown = 1;
       const v = Math.round(shown * 100);
-      el.style.setProperty("--d", (shown * 100).toFixed(2) + "%"); dark.style.setProperty("--d", (shown * 100).toFixed(2) + "%");
+      el.style.setProperty("--d", (shown * 100).toFixed(2) + "%"); dark.style.setProperty("--d", (shown * 100).toFixed(2) + "%"); gr.style.backgroundPosition = "0 0, " + (shown * 100).toFixed(1) + "% 50%";
       num.textContent = String(Math.max(3, v)).padStart(2, "0");
       if (ended && shown >= 1 && !go) { go = true; proceed(); return; }
       raf = requestAnimationFrame(paint);
