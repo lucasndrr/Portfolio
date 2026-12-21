@@ -760,8 +760,12 @@ function setupTimeline(photos) {
       }
       const left = gal.getBoundingClientRect().bottom - innerHeight;
       if (left < 400) f += (n - 1 - f) * (1 - Math.max(0, left) / 400);         // glide to the end of the line when reaching the last photos
-      const ft = document.querySelector("footer"), lift = ft ? Math.max(0, (110 + tl.offsetHeight) - (ft.getBoundingClientRect().top - 30)) : 0;   // based on the line's own fixed size, not the window (which changes while the phone toolbar moves)
-      tl.style.transform = lift ? `translateY(${-lift}px)` : "";                // the line stops above the footer and scrolls away with the page
+      const ft = document.querySelector("footer");               // near the footer the line stops being fixed and is pinned to the page instead,
+      if (ft) {                                                  // so it scrolls with the page natively (no lag or jumping)
+        const stopTop = ft.getBoundingClientRect().top + scrollY - 30 - tl.offsetHeight;
+        if (scrollY + 110 >= stopTop) { tl.style.position = "absolute"; tl.style.top = stopTop + "px"; }
+        else { tl.style.position = ""; tl.style.top = ""; }
+      }
       setHandle(Math.max(0, Math.min(n - 1, f)));
     });
   };
