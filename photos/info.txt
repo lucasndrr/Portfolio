@@ -45,12 +45,14 @@ Concert/605A374A-1E99-4A16-B413-3C0D7231DE1B copy.jpg | Tyler, The Creator - Don
 Concert/766DB869-AC70-4EA9-9DB3-4BFE4451733B.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/3904DD82-430D-4CD6-B5FA-4E532ED7AF6F copy.png | Asap Rocky - Don’t Be Dumb Tour | ING Arena - Brussels, Belgium | date: 25 August 2026
 Concert/5341FC32-CA66-407E-8B6B-8A9B5921E4D0.jpg | Fontaine D.C Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
+Concert/6093F915-835D-4535-B972-F8F095B50C84.jpg | Josh Dun - Twenty One Pilots - Clancy Tour | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Concert/6481AF1D-8CC1-4B6E-B6FE-3F5810A5E358 copy.png | Drum Show - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Concert/54504FD4-5758-4841-B286-989292457069-2.jpg | EsDeeKid | Les Ardentes - Liege, Belgium | date: 5 July 2026 | also: Concert/Les Ardentes 2026
 Concert/90923B21-5ED6-43A1-96CA-56CC764D2DB8.jpg | Tyler Joseph Piano - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Concert/514596AF-3426-426A-8F06-F9ACE8AD38B1.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
 Concert/7042200C-356F-4C25-9CB9-268B018C0449.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/A8BA7FFC-6014-4262-A9A5-982ED815BA07.jpg | Gorillaz | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
+Concert/A6789894-D51C-44BC-BA3D-46B9E39973E8.jpg | Josh Dun - Twenty One Pilots - Clancy Tour | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Concert/AB0996E2-2763-4F93-B8A3-E3BC619F88D3.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
 Concert/B48669A6-14E4-4581-B154-E68DBB82F4B6.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
 Concert/BAFF6680-D696-49B1-A9C7-85E1E86D9A9A.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
