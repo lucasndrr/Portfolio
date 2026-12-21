@@ -791,8 +791,8 @@ function floaters(box) {
       const dx = it.x - px, dy = it.y - py, d = Math.hypot(dx, dy), R = 140;
       if (d < R && d > 0) { const f = (1 - d / R) * 900 * (.5 + it.d); it.vx += dx / d * f * dt; it.vy += dy / d * f * dt; it.vr += (dx > 0 ? 1 : -1) * 200 * dt; }   // run away from the finger
       it.vx += (Math.random() - .5) * 20 * dt; it.vy += (Math.random() - .5) * 20 * dt;          // lazy drifting
-      if (gyro) { const k = 520 * (.45 + it.d); it.vx += mq.mx * k * dt; it.vy += mq.my * k * dt; }   // phone tilt: they slide towards the low side (closer ones faster)
-      const sp = Math.hypot(it.vx, it.vy), max = gyro ? 420 : 260; if (sp > max) { it.vx *= max / sp; it.vy *= max / sp; }
+      if (gyro) { const k = 80 * (.5 + it.d), e = Math.min(1, 7 * dt); it.vx += (mq.mx * k - it.vx) * e; it.vy += (mq.my * k - it.vy) * e; }   // phone tilt: they follow straight away, at a gentle speed (closer ones a bit faster)
+      const sp = Math.hypot(it.vx, it.vy), max = 260; if (sp > max) { it.vx *= max / sp; it.vy *= max / sp; }
       it.vx *= 1 - .9 * dt; it.vy *= 1 - .9 * dt; it.vr *= 1 - .8 * dt;
       if (Math.hypot(it.vx, it.vy) < 8) { it.vx += (Math.random() - .5) * 6; it.vy += (Math.random() - .5) * 6; }
       it.x += it.vx * dt; it.y += it.vy * dt; it.r += it.vr * dt;
