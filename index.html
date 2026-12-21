@@ -461,6 +461,19 @@
   /* gentle film grain on every coloured area (grain.png is a small transparent noise tile; lower/raise the look by editing it) */
   :root { --grain: url(grain.png); }
   #wipe i, footer, html.at-end, a.row::before, .ev:hover .ev-art, #menu .crest { background-image: var(--grain); background-size: 200px 200px; }
+
+  /* footer: "tracing paper" look: everything sits under a frosted, slightly translucent sheet. Ink is soft and bleeds a little, paper fibres and dust show, and a faint sheen crosses it */
+  footer { position: relative; isolation: isolate; }
+  footer a, footer .f-cols, footer .f-bottom, footer .f-wordmark { text-shadow: 0 0 .7px rgba(0,0,0,.4), 0 0 10px rgba(0,0,0,.16); }
+  footer::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    -webkit-backdrop-filter: blur(.7px); backdrop-filter: blur(.7px);
+    background: linear-gradient(115deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,.18) 38%, rgba(255,255,255,.07) 52%, rgba(255,255,255,.15) 100%); }
+  footer::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: soft-light; opacity: .85;
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.35'/></filter><rect width='300' height='300' filter='url(%23f)'/></svg>"),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.006 .02' numOctaves='2' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 -.55'/></filter><rect width='900' height='900' filter='url(%23g)'/></svg>"),
+      radial-gradient(circle at 12% 78%, rgba(0,0,0,.35) 0 1px, transparent 2px), radial-gradient(circle at 63% 22%, rgba(0,0,0,.3) 0 1px, transparent 2px), radial-gradient(circle at 88% 64%, rgba(0,0,0,.3) 0 1.5px, transparent 2.5px), radial-gradient(circle at 38% 91%, rgba(0,0,0,.25) 0 1px, transparent 2px);
+    background-size: 300px 300px, 900px 900px, 100% 100%, 100% 100%, 100% 100%, 100% 100%; }
   /* FIRST-VISIT INTRO: shown once per visit (comes back only after the tab is closed and the site opened again) */
   #intro { display: none; }
   html.intro #intro { display: flex; position: fixed; inset: 0; z-index: 90; align-items: center; justify-content: center; background: #1b35ff var(--grain); background-size: 200px 200px; color: #f4f1ec; transition: clip-path .7s cubic-bezier(.76,0,.24,1); clip-path: inset(0 0 0 0); }
