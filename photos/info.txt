@@ -16,7 +16,7 @@
 # Lines starting with # are ignored. A photo with no line just uses its file name.
 # ---------------------------------------------------------------
 
-ChatGPT Image 5 août 2026, 22_09_27-Recovered.png | P90 - Belgium National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
+Daily life/ChatGPT Image 5 août 2026, 22_09_27-Recovered.png | P90 - Belgium National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
 Concert/4AA33B27-4EC1-4DBB-B8A0-8793C36D7276.png | Joe Hisaishi - Cinema Music Concert | Ziggo Dome - Amsterdam, Nederlands | date: 4 October 2026
 Concert/4F68F2C6-622E-4195-BAB0-F06C21CABB58.png | Ptite Soeur's | La Cigale - Paris, France | date: 12 October 2026
 Concert/5C7E966C-17DD-4566-A4D7-16ACC06E1B89.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
