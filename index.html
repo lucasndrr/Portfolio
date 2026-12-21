@@ -41,11 +41,14 @@
   #logo { transition: top .5s cubic-bezier(.2,.7,.2,1); } nav { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
   @media (max-width: 520px) { html.loading #logo { top: 34px; } html.sub.loading #logo { top: 28px; } }
   /* sections: the accent line (scroll line) is already there, full width, from the curtain; the loading bar is a black bar with an accent outline and the percentage in accent colour inside; when done it lifts away */
-  html.sub #loadbar { top: 0; background: #000; box-shadow: inset 0 0 0 1px var(--accent); border-radius: 0 0 4px 0; }
-  html.sub #loadpct { top: 0; color: var(--accent) !important; }
-  html.sub.loading::before { display: none; }
-  html.sub #loadbar.out { transform: translateY(-110%); opacity: 0; transition: transform .55s cubic-bezier(.7, 0, .2, 1), opacity .3s .25s, width .5s; }
+  html.sub #loadbar { top: auto; bottom: 0; background: #000; box-shadow: none; border-radius: 0 9px 9px 0; }
+  html.sub #loadpct { top: auto; bottom: 0; color: var(--accent) !important; }
+  html.sub.loading::before { top: auto; bottom: 0; height: 18px; background: var(--accent); transform-origin: 0 50%; animation: lbBase .7s cubic-bezier(.7, 0, .2, 1); transition: transform .55s cubic-bezier(.7, 0, .2, 1); }   /* sections: the accent line grows across the bottom edge with the curtain, the black bar fills over it */
+  html.sub.lb-out::before { transform: translateY(110%); }
+  @keyframes lbBase { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  html.sub #loadbar.out { transform: translateY(110%); transition: transform .55s cubic-bezier(.7, 0, .2, 1), width .5s; }
   html.sub #loadbar.out + #loadpct { opacity: 0; }
+  html.sub.loading #logo { top: 21px; } @media (max-width: 520px) { html.sub.loading #logo { top: 17px; } } html.sub.loading nav { transform: none; }
   #loadbar.on { opacity: 1; }
   html.intro #loadbar { visibility: hidden; }
   html.loading #progress { opacity: 0; }
@@ -736,8 +739,8 @@ const loader = (() => {
     setTimeout(() => {
       if (id !== run) return;
       if (root.classList.contains("sub")) {
-        bar.classList.add("out");                              // sections: the black loading bar lifts away and leaves the accent line (the scroll line) alone at the top
-        setTimeout(() => { root.classList.remove("loading"); }, 700);
+        bar.classList.add("out"); root.classList.add("lb-out");   // sections: the black bar and the accent line under it slide down off the bottom edge; the scroll line stays at the top
+        setTimeout(() => { root.classList.remove("loading", "lb-out"); }, 800);
       } else { bar.classList.add("melt"); root.classList.remove("loading"); }
       setTimeout(() => { if (id === run) { bar.className = ""; set(0); shown = false; } }, 1300);
     }, 560);
