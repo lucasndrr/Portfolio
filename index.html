@@ -1135,6 +1135,17 @@ function setupTimeline(photos) {
   });
   tl.innerHTML = html + '<div class="th"></div><div class="tb"></div>';
   document.body.appendChild(tl);
+  const spread = () => {                                     // labels never overlap: they keep the order and are pushed apart when years are close together; crowded ticks are thinned
+    if (!tl.isConnected) { window.removeEventListener("resize", spread); return; }
+    const H = tl.clientHeight, gap = 24, ls = [...tl.querySelectorAll(".tl")], ts = [...tl.querySelectorAll(".tk")];
+    let last = -99; ts.forEach(t => { const y = parseFloat(t.style.top) / 100 * H; t.style.display = y - last < 4 ? "none" : ""; if (y - last >= 4) last = y; });
+    const ys = ls.map(l => parseFloat(l.dataset.p) / 100 * H);
+    for (let i = 1; i < ys.length; i++) ys[i] = Math.max(ys[i], ys[i - 1] + gap);
+    if (ys.length && ys[ys.length - 1] > H) { ys[ys.length - 1] = H; for (let i = ys.length - 2; i >= 0; i--) ys[i] = Math.min(ys[i], ys[i + 1] - gap); }
+    ls.forEach((l, i) => l.style.top = Math.max(0, ys[i]) + "px");
+  };
+  tl.querySelectorAll(".tl").forEach(l => l.dataset.p = parseFloat(l.style.top));
+  spread(); window.addEventListener("resize", spread);
   const th = tl.querySelector(".th"), tb = tl.querySelector(".tb"), figs = [...gal.querySelectorAll("figure")];
   const setHandle = f => {                                   // f can be fractional: the handle glides between photos
     const top = (f / (n - 1) * 100) + "%"; th.style.top = top; tb.style.top = top;
