@@ -53,6 +53,11 @@
   /* home: no bar, the page itself starts blurred and comes into focus as the photos arrive */
   #loadblur { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0; -webkit-backdrop-filter: blur(var(--bl, 0px)); backdrop-filter: blur(var(--bl, 0px)); transition: opacity .7s ease .1s, -webkit-backdrop-filter .7s cubic-bezier(.2, .7, .2, 1), backdrop-filter .7s cubic-bezier(.2, .7, .2, 1); }
   html.loading:not(.sub) #loadblur { opacity: 1; transition: opacity .35s, -webkit-backdrop-filter .7s cubic-bezier(.2, .7, .2, 1), backdrop-filter .7s cubic-bezier(.2, .7, .2, 1); }
+  #loadblur .lbn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; color: #fff; text-shadow: 0 2px 24px rgba(0,0,0,.45); font-family: var(--font); }
+  #loadblur .lbn span { display: block; font-size: .72rem; letter-spacing: .38em; text-transform: uppercase; opacity: .85; animation: lbBlink 1.6s ease-in-out infinite; }
+  #loadblur .lbn b { display: block; margin-top: .35rem; font: 700 clamp(3.6rem, 16vw, 8rem)/1 var(--font); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  #loadblur .lbn i { display: block; height: 2px; width: min(46vw, 220px); margin: 1rem auto 0; background: linear-gradient(90deg, #fff var(--lp, 0%), rgba(255,255,255,.28) 0); }
+  @keyframes lbBlink { 50% { opacity: .35; } }
   html:not(.sub) #loadbar, html:not(.sub) #loadbar + #loadpct, html:not(.sub).loading::before { display: none; }
   html.loading:not(.sub) #logo { top: 21px; } html.loading:not(.sub) nav { transform: none; }
   @media (max-width: 520px) { html.loading:not(.sub) #logo { top: 17px; } }
@@ -547,7 +552,7 @@
 <div id="cursor"></div><div id="cursor2"></div>
 <div id="topCover" aria-hidden="true"></div>
 <div id="progress" aria-hidden="true"></div>
-<div id="loadblur" aria-hidden="true"></div><div id="loadbar" role="progressbar" aria-label="Loading photos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><div id="loadpct" aria-hidden="true">0%</div>
+<div id="loadblur" aria-hidden="true"><div class="lbn"><span>Loading</span><b>0%</b><i></i></div></div><div id="loadbar" role="progressbar" aria-label="Loading photos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><div id="loadpct" aria-hidden="true">0%</div>
 <button id="toTop" type="button" aria-label="Back to top">↑</button>
 <div id="peek"><img alt=""></div>
 
@@ -715,6 +720,7 @@ const loader = (() => {
   const imgs = () => [...document.querySelectorAll("#app img")].filter(im => im.getAttribute("src") && im.loading !== "lazy");
   const pct = document.getElementById("loadpct");
   const set = f => { if (pct && !pct.dataset.c) { const m = (getComputedStyle(bar).backgroundColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number); pct.style.color = (.299 * m[0] + .587 * m[1] + .114 * m[2]) > 150 ? "#000" : "#fff"; }
+    { const lb = document.getElementById("loadblur"), v = Math.round(f * 100); lb.querySelector("b").textContent = v + "%"; lb.querySelector(".lbn").style.setProperty("--lp", v + "%"); }
     document.getElementById("loadblur").style.setProperty("--bl", (Math.pow(1 - f, 1.4) * 26).toFixed(1) + "px");
     bar.style.width = (f * 100).toFixed(2) + "%"; bar.setAttribute("aria-valuenow", Math.round(f * 100)); if (pct) { pct.textContent = Math.round(f * 100) + "%"; pct.style.left = `max(64px, ${(f * 100).toFixed(2)}%)`; } };
   function paintRail(t, f) {                                  // the line fills from the top; each date lights up when the fill reaches it
