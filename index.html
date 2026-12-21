@@ -322,6 +322,16 @@
   #offline .line .pr.gy { animation: none; }
   #offline .line .pr img { display: block; height: 84px; width: auto; max-width: 124px; }   /* whole photo, its real shape */
   #offline .line .pr:not(:has(img)) { width: 64px; }
+  @media (min-width: 901px) and (hover: hover) {                 /* computer: bigger prints, hung closer together */
+    #offline { align-items: flex-start; }
+    #offline .line { padding: 0 4%; top: 15vh; }
+    #offline .line .pr { height: 150px; max-width: 190px; margin-top: 8px; }
+    #offline .line .pr img { height: 150px; max-width: 190px; }
+    #offline .line .pr:not(:has(img)) { width: 110px; }
+    #offline .line .pr:nth-child(even) { margin-top: 26px; } #offline .line .pr:nth-child(3n) { margin-top: 14px; }
+    #offline .ob { margin-top: calc(15vh + 250px); }
+    #offline h2 { font-size: clamp(2.6rem, 6vw, 5rem); }
+  }
   @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
   #offline .ob { position: relative; z-index: 1; margin-top: calc(20vh + 60px); }
   /* wifi signal: dot + 3 arcs light up one by one */
@@ -953,7 +963,8 @@ function soonPlay(box) {
     const line = ov.querySelector(".line"); if (line.children.length) return;
     let list = []; try { list = JSON.parse(localStorage.getItem("tree-last") || "[]").filter(f => /\.(jpe?g|png|webp)$/i.test(f.path) && /^photos\//.test(f.path) && !/\/(hero|logos)\/|\/logo\.|placeholder\./i.test(f.path)).map(f => f.path); } catch (e) {}
     list.sort(() => Math.random() - .5);
-    for (let i = 0; i < 3; i++) { const d = document.createElement("i"); d.className = "pr"; if (list[i]) { const im = new Image(); im.src = src(list[i]); im.alt = ""; im.onerror = () => im.remove(); d.appendChild(im); } line.appendChild(d); }
+    const desk = matchMedia("(min-width: 901px) and (hover: hover)").matches, N = desk ? Math.max(5, Math.min(8, Math.floor(innerWidth / 230))) : 3;   // computer: more and bigger prints
+    for (let i = 0; i < N; i++) { const d = document.createElement("i"); d.className = "pr"; if (list[i]) { const im = new Image(); im.src = src(list[i]); im.alt = ""; im.onerror = () => im.remove(); d.appendChild(im); } line.appendChild(d); }
   };
   const h2 = ov.querySelector("h2"), pp = ov.querySelector(".ob p"), H2 = h2.textContent, PP = pp.textContent;
   const swapText = (el, txt) => { el.classList.add("swap"); setTimeout(() => { el.textContent = txt; el.classList.remove("swap"); }, 260); };   // old words blur out, new ones blur in
