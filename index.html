@@ -313,13 +313,13 @@
   #wipe i, footer, html.at-end, a.row::before, .ev:hover .ev-art, #menu .crest { background-image: var(--grain); background-size: 200px 200px; }
   /* FIRST-VISIT INTRO: shown once per visit (comes back only after the tab is closed and the site opened again) */
   #intro { display: none; }
-  html.intro #intro { display: flex; position: fixed; inset: 0; z-index: 90; align-items: center; justify-content: center; background: #1b35ff var(--grain); background-size: 200px 200px; color: #f4f1ec; transition: clip-path .9s cubic-bezier(.76,0,.24,1); clip-path: inset(0 0 0 0); }
+  html.intro #intro { display: flex; position: fixed; inset: 0; z-index: 90; align-items: center; justify-content: center; background: #1b35ff var(--grain); background-size: 200px 200px; color: #f4f1ec; transition: clip-path .7s cubic-bezier(.76,0,.24,1); clip-path: inset(0 0 0 0); }
   /* bold colour clouds drifting in from different sides and blending (no rainbow order, no flashing) */
   html.intro #intro { background: #1b35ff; overflow: hidden; }
   #intro::before, #intro::after, #intro .c3 { content: ""; position: absolute; width: 130vmax; height: 130vmax; border-radius: 50%; filter: blur(60px); pointer-events: none; will-change: transform; }
-  #intro::before { left: -65vmax; top: -65vmax; background: radial-gradient(circle at 50% 50%, #ff2d7a 0 22%, #ff7a00 38%, transparent 62%); animation: introA 2.8s cubic-bezier(.45,0,.25,1) both; }
-  #intro::after { right: -65vmax; bottom: -65vmax; background: radial-gradient(circle at 50% 50%, #7bff00 0 18%, #00c2d9 36%, transparent 60%); animation: introB 2.8s cubic-bezier(.45,0,.25,1) both; }
-  #intro .c3 { right: -70vmax; top: -75vmax; background: radial-gradient(circle at 50% 50%, #9400e6 0 24%, #ff3cac 40%, transparent 62%); animation: introC 2.8s cubic-bezier(.45,0,.25,1) both; }
+  #intro::before { left: -65vmax; top: -65vmax; background: radial-gradient(circle at 50% 50%, #ff2d7a 0 22%, #ff7a00 38%, transparent 62%); animation: introA 1.9s cubic-bezier(.45,0,.25,1) both; }
+  #intro::after { right: -65vmax; bottom: -65vmax; background: radial-gradient(circle at 50% 50%, #7bff00 0 18%, #00c2d9 36%, transparent 60%); animation: introB 1.9s cubic-bezier(.45,0,.25,1) both; }
+  #intro .c3 { right: -70vmax; top: -75vmax; background: radial-gradient(circle at 50% 50%, #9400e6 0 24%, #ff3cac 40%, transparent 62%); animation: introC 1.9s cubic-bezier(.45,0,.25,1) both; }
   #intro .grain { position: absolute; inset: 0; background: var(--grain); background-size: 200px 200px; pointer-events: none; }
   #intro .w, #intro small { position: relative; z-index: 1; }
   #intro small { position: absolute; }
@@ -329,8 +329,8 @@
   @keyframes introC { from { transform: translate(20vmax, -30vmax) scale(.6); opacity: 0; } 40% { opacity: 1; } to { transform: translate(-30vmax, 35vmax) scale(1.1); } }
   html.intro.intro-out #intro { clip-path: inset(0 0 100% 0); }
   #intro .w { font-family: var(--display); font-size: clamp(3rem, 17vw, 12rem); line-height: 1; letter-spacing: -.03em; display: flex; overflow: hidden; padding: .08em 0 .12em; }
-  #intro .w span { display: inline-block; transform: translateY(70%); opacity: 0; filter: blur(14px); animation: introUp 1s cubic-bezier(.2,.7,.2,1) forwards; }   /* each letter fades in from a blur while rising */
-  #intro small { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font: 500 .72rem/1 var(--font); letter-spacing: .3em; text-transform: uppercase; opacity: 0; animation: introFade .6s .7s forwards; }
+  #intro .w span { display: inline-block; transform: translateY(70%); opacity: 0; filter: blur(14px); animation: introUp .75s cubic-bezier(.2,.7,.2,1) forwards; }   /* each letter fades in from a blur while rising */
+  #intro small { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font: 500 .72rem/1 var(--font); letter-spacing: .3em; text-transform: uppercase; opacity: 0; animation: introFade .5s .45s forwards; }
   html.intro.intro-out #intro .w span { transition: transform .6s cubic-bezier(.76,0,.24,1); transform: translateY(-110%); }
   @keyframes introUp { 60% { opacity: 1; } to { transform: none; opacity: 1; filter: blur(0); } }
   @keyframes introFade { to { opacity: .75; } }
@@ -479,15 +479,15 @@ document.getElementById("fWord").textContent = CONFIG.name;
 const introDone = (() => {
   if (!document.documentElement.classList.contains("intro")) return () => {};
   const box = document.querySelector("#intro .w"), el = document.getElementById("intro");
-  box.innerHTML = [...CONFIG.name].map((ch, i) => `<span style="animation-delay:${(.05 + i * .045).toFixed(3)}s">${ch === " " ? "&nbsp;" : ch.replace(/[&<>"]/g, "")}</span>`).join("");
+  box.innerHTML = [...CONFIG.name].map((ch, i) => `<span style="animation-delay:${(.03 + i * .035).toFixed(3)}s">${ch === " " ? "&nbsp;" : ch.replace(/[&<>"]/g, "")}</span>`).join("");
   const t0 = performance.now(); let ended = false;
   const finish = () => {
     if (ended) return; ended = true;
-    const wait = Math.max(0, 2700 - (performance.now() - t0));
+    const wait = Math.max(0, 1750 - (performance.now() - t0));
     setTimeout(() => {
       document.documentElement.classList.add("intro-out");
       try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
-      setTimeout(() => document.documentElement.classList.remove("intro", "intro-out"), 950);
+      setTimeout(() => document.documentElement.classList.remove("intro", "intro-out"), 750);
     }, wait);
   };
   setTimeout(finish, 4000);                                     // never keep people waiting
