@@ -309,6 +309,22 @@
   /* "You're offline" screen: a darkroom-red signal hunt */
   #offline { position: fixed; inset: 0; z-index: 85; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; background: radial-gradient(circle at var(--hx, 50%) var(--hy, 50%), rgba(255,60,40,.28), transparent 45%), #160406 var(--grain); color: #ffd9d2; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; opacity: 0; transition: opacity .5s; }
   #offline.on { display: flex; } #offline.show { opacity: 1; }
+  /* darkroom: a red safelight hanging at the top, a drying line with prints, everything in red */
+  #offline { background: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,40,20,.42), transparent 70%), radial-gradient(circle at var(--hx, 50%) var(--hy, 60%), rgba(255,60,40,.16), transparent 40%), #120203; overflow: hidden; }
+  #offline::after { content: ""; position: absolute; inset: 0; background: var(--grain); background-size: 200px 200px; opacity: .7; pointer-events: none; }
+  #offline .lamp { position: absolute; top: 0; left: 50%; width: 2px; height: 9vh; background: #3a0b0b; transform: translateX(-50%); }
+  #offline .lamp::after { content: ""; position: absolute; left: 50%; bottom: -26px; width: 54px; height: 30px; transform: translateX(-50%); border-radius: 30px 30px 6px 6px; background: #ff2a12; box-shadow: 0 0 40px 14px rgba(255,40,18,.55), 0 0 140px 50px rgba(255,30,10,.25); animation: safelight 5s ease-in-out infinite; }
+  @keyframes safelight { 0%, 100% { opacity: 1; } 48% { opacity: .92; } 50% { opacity: .78; } 52% { opacity: .95; } }
+  #offline .line { position: absolute; left: -2%; right: -2%; top: 20vh; height: 60px; border-top: 1px solid rgba(255,120,100,.35); display: flex; justify-content: space-around; padding: 0 12%; }
+  #offline .line .pr { width: 58px; height: 74px; margin-top: 6px; background: #2a0606 center / cover; box-shadow: 0 6px 14px rgba(0,0,0,.5); position: relative; transform-origin: 50% -6px; animation: sway 6s ease-in-out infinite; filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(3.5) brightness(.55) contrast(1.15); }
+  #offline .line .pr::before { content: ""; position: absolute; top: -10px; left: 50%; width: 7px; height: 14px; transform: translateX(-50%); background: #5a1410; border-radius: 2px; }
+  #offline .line .pr:nth-child(2) { animation-delay: -2s; margin-top: 14px; } #offline .line .pr:nth-child(3) { animation-delay: -4s; }
+  @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+  #offline .ob { position: relative; z-index: 1; margin-top: 12vh; }
+  #offline .bars i { transition: background .35s, box-shadow .35s, transform .35s; }
+  #offline .bars.shake { animation: shake .4s; } @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  #offline .reload { margin-top: 26px; font: 600 .72rem/1 var(--font); letter-spacing: .14em; text-transform: uppercase; padding: 12px 18px; border: 1px solid rgba(255,120,100,.45); border-radius: 2px; background: rgba(255,40,20,.12); color: #ffd9d2; cursor: pointer; }
+  #offline .reload:hover { background: #ff2a12; color: #120203; }
   #offline h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 11vw, 6rem); line-height: 1; margin: 0 0 16px; }
   #offline p { max-width: 24em; margin: 0 auto 34px; color: rgba(255,217,210,.7); line-height: 1.5; }
   #offline .bars { display: flex; align-items: flex-end; justify-content: center; gap: 9px; height: 90px; margin-bottom: 18px; }
@@ -381,8 +397,10 @@
 <body>
 <div id="intro" aria-hidden="true"><div class="w"></div><small>Photography</small></div>
 
-<div id="offline" aria-live="polite"><div class="ob"><h2>You're offline</h2><p>Your phone lost its signal. Hunt for it while you wait: move your finger around the screen.</p>
-  <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div><b class="hint">Searching…</b><small class="found"></small></div></div>
+<div id="offline" aria-live="polite"><div class="lamp" aria-hidden="true"></div><div class="line" aria-hidden="true"></div>
+  <div class="ob"><h2>You're offline</h2><p>The site went into the darkroom. Hunt for signal while you wait: move your finger around, or tilt your phone slowly.</p>
+  <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div><b class="hint">Searching…</b><small class="found"></small>
+  <button type="button" class="reload">Reload</button></div></div>
 <div id="wipe" aria-hidden="true"><i class="t"></i><i class="b"></i><b class="ic"></b><span></span></div>
 <div id="cursor"></div><div id="cursor2"></div>
 <button id="toTop" type="button" aria-label="Back to top">↑</button>
@@ -863,19 +881,38 @@ function soonPlay(box) {
   let spot = { x: .5, y: .5 }, got = 0, lock = false, raf = 0;
   const newSpot = () => { spot = { x: .12 + Math.random() * .76, y: .15 + Math.random() * .7 }; };
   const words = ["Searching…", "Cold", "Warmer", "Hot!", "So close…"], jokes = ["Found some! …just kidding", "Nope, that was a pigeon", "One bar! Gone again", "Almost streamed a photo", "Signal spotted. It ran away"];
-  const probe = (x, y) => {                                     // closer to the hidden spot = more bars
+  let shown = 0, target = 0, fast = 0;
+  const paint = () => { bars.forEach((b, i) => b.classList.toggle("lit", i < shown)); };
+  setInterval(() => { if (!ov.classList.contains("on") || lock) return; if (shown !== target) { shown += shown < target ? 1 : -1; paint(); } }, 140);   // bars climb or drop one at a time
+  const probe = (x, y, speed) => {                              // closer to the hidden spot = more bars; moving too fast loses the signal
     if (lock) return;
     ov.style.setProperty("--hx", (x * 100) + "%"); ov.style.setProperty("--hy", (y * 100) + "%");
+    if (speed > 2.2) { fast = performance.now(); target = 0; hint.textContent = "Too fast! Slowly…"; if (!bw.classList.contains("shake")) { bw.classList.add("shake"); setTimeout(() => bw.classList.remove("shake"), 400); } return; }
+    if (performance.now() - fast < 700) return;                 // calm down a moment after shaking
     const d = Math.hypot((x - spot.x) * innerWidth, (y - spot.y) * innerHeight), lv = d < 34 ? 4 : d < 90 ? 3 : d < 170 ? 2 : d < 280 ? 1 : 0;
-    bars.forEach((b, i) => b.classList.toggle("lit", i < lv)); hint.textContent = words[Math.min(lv, 4)];
-    if (lv === 4) { lock = true; got++; bw.classList.remove("got"); void bw.offsetWidth; bw.classList.add("got"); hint.textContent = jokes[(got - 1) % jokes.length];
+    target = lv; hint.textContent = words[Math.min(lv, 4)];
+    if (lv === 4 && shown >= 3) { lock = true; shown = 4; paint(); got++; bw.classList.remove("got"); void bw.offsetWidth; bw.classList.add("got"); hint.textContent = jokes[(got - 1) % jokes.length];
       found.textContent = got + (got > 1 ? " signals found (none of them real)" : " signal found (not a real one)");
-      setTimeout(() => { lock = false; newSpot(); }, 1400); }
+      setTimeout(() => { lock = false; newSpot(); target = 0; }, 1400); }
   };
-  ov.addEventListener("pointermove", e => probe(e.clientX / innerWidth, e.clientY / innerHeight));
-  ov.addEventListener("pointerdown", e => probe(e.clientX / innerWidth, e.clientY / innerHeight));
-  const tilt = () => { if (!ov.classList.contains("on")) return; if (gyro) probe(.5 + mq.mx * .45, .5 + mq.my * .45); raf = requestAnimationFrame(tilt); };   // on phones, tilting works too
-  const show = () => { newSpot(); got = 0; found.textContent = ""; ov.classList.add("on"); requestAnimationFrame(() => ov.classList.add("show")); document.documentElement.style.overflow = "hidden"; cancelAnimationFrame(raf); raf = requestAnimationFrame(tilt); };
+  let lp = null;
+  const fromPointer = e => { const x = e.clientX / innerWidth, y = e.clientY / innerHeight, t = performance.now();
+    const sp = lp ? Math.hypot(x - lp.x, y - lp.y) / Math.max(.016, (t - lp.t) / 1000) : 0; lp = { x, y, t }; probe(x, y, sp * 0); };   // finger: speed doesn't matter
+  ov.addEventListener("pointermove", fromPointer); ov.addEventListener("pointerdown", fromPointer);
+  ov.querySelector(".reload").onclick = e => { e.stopPropagation(); location.reload(); };
+  let lt = null;
+  const tilt = () => {                                          // phone: tilt to search; shake or swing too fast and the bars drop
+    if (!ov.classList.contains("on")) return;
+    if (gyro) { const x = .5 + mq.mx * .45, y = .5 + mq.my * .45, t = performance.now(); const sp = lt ? Math.hypot(x - lt.x, y - lt.y) / Math.max(.016, (t - lt.t) / 1000) : 0; lt = { x, y, t }; probe(x, y, sp); }
+    raf = requestAnimationFrame(tilt);
+  };
+  const prints = () => {                                        // a few of your photos drying on the line, in safelight red
+    const line = ov.querySelector(".line"); if (line.children.length) return;
+    let list = []; try { list = JSON.parse(localStorage.getItem("tree-last") || "[]").filter(f => /\.(jpe?g|png|webp)$/i.test(f.path) && /^photos\//.test(f.path) && !/\/(hero|logos)\/|\/logo\.|placeholder\./i.test(f.path)).map(f => f.path); } catch (e) {}
+    list.sort(() => Math.random() - .5);
+    for (let i = 0; i < 3; i++) { const d = document.createElement("i"); d.className = "pr"; if (list[i]) d.style.backgroundImage = `url("${src(list[i])}")`; line.appendChild(d); }
+  };
+  const show = () => { prints(); newSpot(); got = 0; shown = target = 0; paint(); found.textContent = ""; ov.classList.add("on"); requestAnimationFrame(() => ov.classList.add("show")); document.documentElement.style.overflow = "hidden"; cancelAnimationFrame(raf); raf = requestAnimationFrame(tilt); };
   const hide = () => {
     if (!ov.classList.contains("on")) return;
     ov.classList.remove("show"); setTimeout(() => ov.classList.remove("on"), 500); document.documentElement.style.overflow = "";
