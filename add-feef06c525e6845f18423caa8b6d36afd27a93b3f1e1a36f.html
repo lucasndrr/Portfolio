@@ -138,6 +138,7 @@ const USER = "lucasndrr", REPO = "Portfolio", BRANCH = "main", FOLDER = "photos"
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
 const openFolds = new Set();
+let upAt = {};                                                 // photos/added.json: when each photo was uploaded (newest shown first in each folder)
 let header = [], data = {}, order = [], extraLines = [], dirs = [], shaOf = {}, moves = {}, logos = [];   // data[path] = {title,location,date,tags,desc,camera,lens}
 const infoPath = FOLDER + "/info.txt";
 $("#edit").href = `https://github.com/${USER}/${REPO}/edit/${BRANCH}/${infoPath}`;
@@ -202,9 +203,9 @@ $("#applyMoves").addEventListener("click", async () => {
     entries.forEach(rel => { const sha = shaOf[FOLDER + "/" + rel]; if (!sha) throw new Error("missing " + rel);
       tree.push({ path: FOLDER + "/" + moves[rel] + "/" + base(rel), mode: "100644", type: "blob", sha });
       tree.push({ path: FOLDER + "/" + rel, mode: "100644", type: "blob", sha: null }); });
-    entries.forEach(rel => { const np = moves[rel] + "/" + base(rel); data[np] = data[rel]; delete data[rel]; });   // keep titles, tags… with the photo
+    entries.forEach(rel => { const np = moves[rel] + "/" + base(rel); data[np] = data[rel]; delete data[rel]; if (upAt[rel]) { upAt[np] = upAt[rel]; delete upAt[rel]; } });   // keep titles, tags, upload date… with the photo
     order = order.map(p => { const rel = p.slice(FOLDER.length + 1); return moves[rel] ? FOLDER + "/" + moves[rel] + "/" + base(rel) : p; });
-    tree.push({ path: infoPath, mode: "100644", type: "blob", content: build() });
+    tree.push({ path: infoPath, mode: "100644", type: "blob", content: build() }, { path: FOLDER + "/added.json", mode: "100644", type: "blob", content: JSON.stringify(upAt, null, 0).replace(/,"/g, ",\n\"") });
     const nt = await j(`${api}/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
     const nc = await j(`${api}/commits`, { method: "POST", body: JSON.stringify({ message: "Move photos", tree: nt.sha, parents: [head] }) });
     await j(`${api}/refs/heads/${BRANCH}`, { method: "PATCH", body: JSON.stringify({ sha: nc.sha }) });
@@ -276,7 +277,8 @@ async function delPhoto(rel) {
     const j = async (u, o) => { const r = await fetch(u, Object.assign({ headers: H, cache: "no-store" }, o)); if (!r.ok) throw new Error(r.status); return r.json(); };
     const path = FOLDER + "/" + rel;
     delete data[rel]; order = order.filter(p => p !== path);
-    const tree = [{ path, mode: "100644", type: "blob", sha: null }, { path: infoPath, mode: "100644", type: "blob", content: build() }];   // the photo and its info line go together
+    delete upAt[rel];
+    const tree = [{ path, mode: "100644", type: "blob", sha: null }, { path: infoPath, mode: "100644", type: "blob", content: build() }, { path: FOLDER + "/added.json", mode: "100644", type: "blob", content: JSON.stringify(upAt, null, 0).replace(/,"/g, ",\n\"") }];   // the photo and its info line go together
     const ref = await j(`${api}/ref/heads/${BRANCH}`), head = ref.object.sha, commit = await j(`${api}/commits/${head}`);
     const nt = await j(`${api}/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
     const nc = await j(`${api}/commits`, { method: "POST", body: JSON.stringify({ message: "Delete " + rel, tree: nt.sha, parents: [head] }) });
@@ -325,7 +327,8 @@ $("#upGo").addEventListener("click", async () => {
     if (meta.also && meta.also.toLowerCase() === dir.toLowerCase()) meta.also = "";
     added.forEach(([p]) => { order.push(p); data[p.slice(FOLDER.length + 1)] = Object.assign({}, meta); });
     order.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-    tree.push({ path: infoPath, mode: "100644", type: "blob", content: build() });   // titles, locations… saved together with the photos
+    const nowIso = new Date().toISOString(); added.forEach(([p]) => upAt[p.slice(FOLDER.length + 1)] = nowIso);
+    tree.push({ path: infoPath, mode: "100644", type: "blob", content: build() }, { path: FOLDER + "/added.json", mode: "100644", type: "blob", content: JSON.stringify(upAt, null, 0).replace(/,"/g, ",\n\"") });   // titles, locations, upload date… saved together with the photos
     const ref = await j(`${api}/ref/heads/${BRANCH}`), head = ref.object.sha, commit = await j(`${api}/commits/${head}`);
     const nt = await j(`${api}/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
     const nc = await j(`${api}/commits`, { method: "POST", body: JSON.stringify({ message: `Add ${files.length} photo${files.length > 1 ? "s" : ""}`, tree: nt.sha, parents: [head] }) });
@@ -356,7 +359,7 @@ function render() {
   };
   const count = (d, n, todo) => { d._n = (d._n || 0) + n; d._todo = (d._todo || 0) + todo; d.querySelector(".fc").textContent = `${d._n} photo${d._n > 1 ? "s" : ""}${d._todo ? ` · ${d._todo} to fill in` : ""}`; d.classList.toggle("todo", !!d._todo); };
   Object.keys(groups).forEach(g => {
-    const rels = groups[g].filter(r => (!only || !(data[r] && data[r].title)) && hit(r));
+    const rels = groups[g].filter(r => (!only || !(data[r] && data[r].title)) && hit(r)).sort((a, b) => (upAt[b] || "9") .localeCompare(upAt[a] || "9") || a.localeCompare(b, undefined, { numeric: true }));   // newest uploads first
     if (!rels.length) return;
     const parts = g.split(" / "), topName = parts[0];
     const top = tops[topName] || (tops[topName] = fold(topName, el, topName));
@@ -448,6 +451,7 @@ async function load() {
                   .map(f => f.path).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     let text = ""; try { const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${infoPath}?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}
     if (!text) try { const r = await fetch(`https://raw.githubusercontent.com/${USER}/${REPO}/${BRANCH}/${infoPath}?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) text = await r.text(); } catch (e) {}
+    try { const r = await fetch(`https://raw.githubusercontent.com/${USER}/${REPO}/${BRANCH}/${FOLDER}/added.json?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) upAt = await r.json(); } catch (e) {}
     const keep = parse(text), lower = {};
     order.forEach(p => lower[p.slice(FOLDER.length + 1).normalize("NFC").toLowerCase()] = p.slice(FOLDER.length + 1));
     Object.keys(keep).forEach(k => { const real = lower[k.normalize("NFC").toLowerCase()]; if (real) data[real] = keep[k]; else extraLines.push(text.split(/\r?\n/).find(l => l.split("|")[0].trim() === k)); });
