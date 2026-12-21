@@ -231,6 +231,14 @@
   html:has(#lightbox.open), body:has(#lightbox.open) { overflow: hidden; }   /* lock the page behind the photo view */
   #lightbox { touch-action: none; overscroll-behavior: none; }   /* no scrolling inside the photo view on touch screens (swipe left/right still works) */
   #lightbox.open { display: block; }
+  /* opening animation: the tapped photo flies to its spot, everything else fades in */
+  .lb-fly { position: fixed; z-index: 25; object-fit: cover; pointer-events: none; transition: left .5s cubic-bezier(.2,.7,.2,1), top .5s cubic-bezier(.2,.7,.2,1), width .5s cubic-bezier(.2,.7,.2,1), height .5s cubic-bezier(.2,.7,.2,1), border-radius .5s; }
+  #lightbox.zooming .stage img { opacity: 0; animation: none; }
+  #lightbox.zooming .stage { transition: none; }
+  #lightbox.fadein { animation: lbBg .45s ease both; }
+  #lightbox.fadein .panel > *, #lightbox.fadein .lb-tools, #lightbox.fadein #close, #lightbox.fadein #prev, #lightbox.fadein #next { animation: lbFade .5s .15s ease both; }
+  @keyframes lbBg { from { background-color: transparent; } }
+  @keyframes lbFade { from { opacity: 0; } }
   /* dark photo -> white viewer with black text (set in show() from the photo's brightness) */
   #lightbox { transition: background .35s, color .35s; }
   #lightbox.lightbg { background: #fff; color: #0b0b0c; --text: #0b0b0c; --muted: rgba(11,11,12,.6); --accent-t: color-mix(in srgb, var(--accent) 62%, #000); }
@@ -669,7 +677,7 @@ function galleryView(key, evKey) {
   const col = isAll ? null : collections[key];
   if (!isAll && !col) { location.hash = "#/"; return; }
   let c, back = { href: "#/", text: "Back" }, tiles = "", sub = "";
-  if (isAll) c = { label: CONFIG.allLabel, desc: "", photos: allPhotos };
+  if (isAll) c = { label: CONFIG.allLabel, desc: "", photos: allPhotos.filter(p => !/\/placeholder\.[a-z]+$/i.test(p.path)) };   // no placeholders in All photos
   else if (evKey) {
     const ev = col.events[evKey];
     if (!ev) { location.hash = "#/" + enc(key); return; }
@@ -1064,7 +1072,7 @@ function isDark(img) {                                          // average brigh
 }
 function setupLightbox(photos) {
   list = photos;
-  app.querySelectorAll(".gallery figure").forEach(f => f.onclick = () => show(+f.dataset.i));
+  app.querySelectorAll(".gallery figure").forEach(f => f.onclick = () => openFrom(f, +f.dataset.i));
 }
 function show(i) {
   cur = (i + list.length) % list.length;
@@ -1072,7 +1080,7 @@ function show(i) {
   const p = list[cur], c = collections[p.cat];
   const im = lb.querySelector("img");
   im.onload = () => { fitImg(); const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
-  if (im.getAttribute("src") !== src(p.path)) { im.style.width = ""; im.style.height = ""; }
+  if (im.getAttribute("src") !== src(p.path)) { im.style.width = ""; im.style.height = ""; im.style.animation = ""; }
   im.src = src(p.path);
   if (im.complete && im.naturalWidth) im.onload();
   lb.querySelector(".count").textContent = String(cur + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
@@ -1089,6 +1097,26 @@ function show(i) {
   lb.classList.add("open");
   barColor(); fitPanel();
   if (!wasOpen) { void lb.offsetWidth; requestAnimationFrame(() => lb.classList.add("in")); }
+}
+function openFrom(fig, i) {                                    // the photo you tap grows from its place in the grid to its place in the viewer; the rest fades in
+  const th = fig.querySelector("img");
+  if (reduceMotion || !th || !th.naturalWidth || lb.classList.contains("open")) { show(i); return; }
+  const r = th.getBoundingClientRect();
+  lb.classList.add("zooming", "fadein");
+  show(i);
+  const im = lb.querySelector(".stage img");
+  const fly = () => {
+    fitImg(); const t = im.getBoundingClientRect();
+    if (!t.width) { lb.classList.remove("zooming"); return; }
+    const c = document.createElement("img"); c.src = th.currentSrc || th.src; c.className = "lb-fly";
+    Object.assign(c.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: getComputedStyle(fig).borderRadius });
+    document.body.appendChild(c); void c.offsetWidth;
+    Object.assign(c.style, { left: t.left + "px", top: t.top + "px", width: t.width + "px", height: t.height + "px", borderRadius: "0px" });
+    let done = false; const end = () => { if (done) return; done = true; im.style.animation = "none"; lb.classList.remove("zooming"); setTimeout(() => c.remove(), 60); };
+    c.addEventListener("transitionend", end); setTimeout(end, 700);
+  };
+  if (im.complete && im.naturalWidth) requestAnimationFrame(fly); else { const prev = im.onload; im.onload = () => { if (prev) prev(); requestAnimationFrame(fly); }; setTimeout(() => { if (lb.classList.contains("zooming") && !im.naturalWidth) lb.classList.remove("zooming"); }, 2500); }
+  setTimeout(() => lb.classList.remove("fadein"), 900);
 }
 const fsEl = document.documentElement;
 const inFs = () => document.fullscreenElement || document.webkitFullscreenElement;
