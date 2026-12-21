@@ -454,7 +454,9 @@
   /* computer: calmer colours (blue to violet to a hint of magenta) and the name melts in from a soft blur, letter by letter */
   @media (min-width: 901px) and (hover: hover) {
     html.intro #intro { background: var(--grain), linear-gradient(115deg, #1b35ff 0%, #3a30ff 35%, #6a2cf0 70%, #9a2ad8 100%); background-size: 200px 200px, 300% 100%; animation-duration: 2.4s; }
-    #intro .w { overflow: visible; }
+    html.intro #intro { align-items: flex-end; overflow: hidden; }
+    #intro .w { overflow: visible; position: absolute; left: 0; right: 0; bottom: 0; justify-content: center; font-size: 20vw; line-height: .8; padding: 0; transform: translateY(15%); }   /* huge, sitting on the bottom edge and cut by it */
+    #intro small { top: calc(34px + env(safe-area-inset-top)); bottom: auto; }
     #intro .w span { transform: scale(1.08); filter: blur(26px); animation: introMelt 1.5s cubic-bezier(.3,.55,.2,1) forwards; }
     @keyframes introMelt { 40% { opacity: .85; } to { transform: none; opacity: 1; filter: blur(0); } }
   }
