@@ -295,6 +295,7 @@ function upDirs() {
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
 }
 $("#upDir").addEventListener("change", () => { $("#upNew").style.display = $("#upDir").value === "__new" ? "" : "none"; });
+const slugify = t => (t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 60).replace(/-+$/, "");
 const b64 = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(file); });
 $("#upGo").addEventListener("click", async () => {
   const tok = $("#token").value.trim(), files = [...$("#upFiles").files];
@@ -310,8 +311,10 @@ $("#upGo").addEventListener("click", async () => {
     const base = FOLDER + "/" + (dir ? dir + "/" : ""), taken = new Set(Object.keys(shaOf).map(p => p.toLowerCase())), tree = [], added = [];
     for (let i = 0; i < files.length; i++) {
       status(`Uploading ${i + 1} of ${files.length}…`);
-      let name = files[i].name.replace(/[\/\\|#?%"<>:*]+/g, "-").replace(/\.jpeg$/i, ".jpg"), path = base + name, n = 2;
-      while (taken.has(path.toLowerCase())) path = base + name.replace(/(\.[a-z0-9]+)?$/i, m => "-" + n + m), n++;   // never overwrite a photo
+      const ext = ((files[i].name.match(/\.[a-z0-9]+$/i) || [".jpg"])[0]).toLowerCase().replace(".jpeg", ".jpg");
+      const nice = slugify(upMeta().title) || slugify(dir.split("/").pop()) || "photo";     // clean file names from the title: "fontaine-dc-tour-03.jpg"
+      let path, n = 1;
+      do { path = base + nice + "-" + String(n).padStart(2, "0") + ext; n++; } while (taken.has(path.toLowerCase()));   // never overwrite a photo
       taken.add(path.toLowerCase());
       const blob = await j(`${api}/blobs`, { method: "POST", body: JSON.stringify({ content: await b64(files[i]), encoding: "base64" }) });
       tree.push({ path, mode: "100644", type: "blob", sha: blob.sha }); added.push([path, blob.sha]);
@@ -475,6 +478,11 @@ $("#save").addEventListener("click", async () => {
   const tok = $("#token").value.trim();
   if (!tok) { status("No key yet: use Copy + Open editor, or add a key at the bottom.", true); return; }
   status("Saving…");
+  try {                                                          // safety: if photos were renamed or moved since this page was opened, don't save old names over the new ones
+    const t = await (await fetch(`https://api.github.com/repos/${USER}/${REPO}/git/trees/${BRANCH}?recursive=1`, { headers: { Authorization: "Bearer " + tok }, cache: "no-store" })).json();
+    const now = new Set(t.tree.filter(x => x.type === "blob").map(x => x.path.normalize("NFC")));
+    if (order.some(p => !now.has(p.normalize("NFC")))) { status("Your photos changed since this page was opened (renamed or moved). Reload the page, then save again.", true); saveDraft(); return; }
+  } catch (e) {}
   try {
     const api = `https://api.github.com/repos/${USER}/${REPO}/contents/${infoPath}`, H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" };
     const cur = await fetch(api + "?ref=" + BRANCH, { headers: H, cache: "no-store" }); const sha = cur.ok ? (await cur.json()).sha : undefined;
