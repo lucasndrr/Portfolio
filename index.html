@@ -488,6 +488,24 @@
     @keyframes introBlur { to { filter: blur(0); } }
     @keyframes introGlide { to { transform: none; opacity: 1; } }
   }
+  /* ---- loading intro, style 2 (CONFIG.introStyle = 2): a counter, the dark colour rising over the blue, a huge name on the bottom edge, then the site opens like a window ---- */
+  #intro .i2bg, #intro .i2w, #intro .i2n { display: none; }
+  html.intro-2 #intro { background: none !important; animation: none !important; align-items: flex-end; overflow: hidden; }
+  html.intro-2 #intro .w, html.intro-2 #intro small .pc { display: none; }
+  html.intro-2 #intro .i2bg { display: block; position: absolute; inset: 0; --hw: 0px; --hh: 0px;
+    -webkit-mask: linear-gradient(#000 0 0) center / 100% 100% no-repeat, linear-gradient(#000 0 0) center / var(--hw) var(--hh) no-repeat; -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) center / 100% 100% no-repeat, linear-gradient(#000 0 0) center / var(--hw) var(--hh) no-repeat; mask-composite: exclude; }
+  html.intro-2 #intro .i2g { position: absolute; inset: 0; background: var(--grain), linear-gradient(115deg, #1b35ff 0%, #4a2fff 40%, #8a2be0 100%); background-size: 200px 200px, 100% 100%; }
+  html.intro-2 #intro .i2d { position: absolute; left: 0; right: 0; bottom: 0; height: var(--d, 0%); background: var(--bg) var(--grain); background-size: auto, 200px 200px; will-change: height; }
+  html.intro-2 #intro .i2n { display: block; position: absolute; z-index: 3; left: clamp(16px, 3vw, 44px); bottom: clamp(10px, 2.4vw, 34px); font-family: var(--display); font-size: clamp(4rem, 11vw, 10rem); line-height: .82; letter-spacing: -.02em; color: #f4efe6; font-variant-numeric: tabular-nums; transition: opacity .35s; }
+  html.intro-2.i2-name #intro .i2n { opacity: 0; }
+  html.intro-2 #intro .i2w { display: flex; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; justify-content: center; font-family: var(--display); font-size: 20vw; line-height: .8; letter-spacing: -.03em; color: #f4efe6; transform: translateY(14%); pointer-events: none; transition: opacity .6s, transform .8s cubic-bezier(.7,0,.3,1); }
+  html.intro-2 #intro .i2w span { display: inline-block; opacity: 0; transform: translate3d(0, 55%, 0); }
+  html.intro-2.i2-name #intro .i2w span { animation: i2up 1s cubic-bezier(.16,1,.3,1) forwards; }
+  html.intro-2.i2-end #intro .i2w { opacity: 0; transform: translateY(40%); }
+  html.intro-2 #intro small { z-index: 3; top: calc(26px + env(safe-area-inset-top)); bottom: auto; left: clamp(16px, 3vw, 44px); right: auto; text-align: left; }
+  @keyframes i2up { to { opacity: 1; transform: none; } }
+  @media (min-width: 901px) { html.intro-2 #intro .i2w { font-size: 21.5vw; } }
   html.intro body { overflow: hidden; }
   /* intro loading: the name is the loading bar. Each letter fills with white as the photos arrive (dim until then) */
   @property --f { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
@@ -500,7 +518,7 @@
 <script>try { if (!sessionStorage.getItem("introSeen") && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro"); } catch (e) {}</script>
 </head>
 <body>
-<div id="intro" aria-hidden="true"><div class="w"></div><small>Photography <em class="pc"></em></small></div>
+<div id="intro" aria-hidden="true"><div class="i2bg"><i class="i2g"></i><i class="i2d"></i></div><div class="i2w"></div><div class="i2n">00</div><div class="w"></div><small>Photography <em class="pc"></em></small></div>
 
 <div id="offline" aria-live="polite"><div class="lamp" aria-hidden="true"></div><div class="line" aria-hidden="true"></div>
   <div class="ob"><h2>You're offline</h2><p>The site went into the darkroom. Hunt for signal while you wait: move your finger around, or tilt your phone slowly.</p>
@@ -595,6 +613,7 @@ const CONFIG = {
   lastViewedHeader: true,     // the Home button in the photo viewer puts the photo you were looking at in the header (false = off)
   heroImage: "",              // optional override, e.g. "photos/concert/01-crowd.jpg"
   heroCutout: "",             // optional override, transparent PNG of the subject
+  introStyle: 2,                                   // loading intro: 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
   intro: "Write one or two sentences about you and your work here.",
   introLink: "More about me",
   introLinkHref: "mailto:hello@yourname.com",
@@ -739,6 +758,43 @@ const introDone = (() => {
   if (!document.documentElement.classList.contains("intro")) return () => {};
   const root = document.documentElement, box = document.querySelector("#intro .w"), el = document.getElementById("intro");
   const DESK = matchMedia("(min-width: 901px) and (hover: hover)").matches;
+  if (CONFIG.introStyle === 2) {                              // ---- style 2 ----
+    root.classList.add("intro-2");
+    const bg = el.querySelector(".i2bg"), dark = el.querySelector(".i2d"), num = el.querySelector(".i2n"), word = el.querySelector(".i2w");
+    word.innerHTML = [...CONFIG.name].map((ch, i) => `<span style="animation-delay:${(i * .06).toFixed(2)}s">${ch === " " ? "&nbsp;" : ch.replace(/[&<>"]/g, "")}</span>`).join("");
+    const t0 = performance.now(), MIN = 2300; let real = 0, shown = 0, ended = false, raf = 0;
+    loader.onProgress(f => { real = Math.max(real, f); });
+    const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    let go = false;
+    const paint = () => {                                      // the counter follows what has really loaded, but never faster than a steady pace
+      const timeF = Math.min(1, (performance.now() - t0) / MIN), target = Math.min(real, 1 - Math.pow(1 - timeF, 2));
+      shown += (target - shown) * .12; if (target >= 1 && shown > .993) shown = 1;
+      const v = Math.round(shown * 100);
+      el.style.setProperty("--d", (shown * 100).toFixed(2) + "%"); dark.style.setProperty("--d", (shown * 100).toFixed(2) + "%");
+      num.textContent = String(Math.max(3, v)).padStart(2, "0");
+      if (ended && shown >= 1 && !go) { go = true; proceed(); return; }
+      raf = requestAnimationFrame(paint);
+    };
+    raf = requestAnimationFrame(paint);
+    const proceed = () => setTimeout(() => {
+      root.classList.add("i2-name");                           // counter goes, the huge name glides up from the bottom edge
+      setTimeout(() => {                                       // the site opens like a window from the middle
+        const W = innerWidth + 6, H = innerHeight + 6, t1 = performance.now(), D = 1250, w0 = Math.min(innerWidth * .2, 260), h0 = w0 * .62;
+        (function f() {
+          const x = Math.min(1, (performance.now() - t1) / D), e = ease(x);
+          bg.style.setProperty("--hw", (w0 + (W - w0) * e).toFixed(1) + "px"); bg.style.setProperty("--hh", (h0 + (H - h0) * e).toFixed(1) + "px");
+          if (x < 1) requestAnimationFrame(f);
+          else {
+            root.classList.add("i2-end"); try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
+            setTimeout(() => root.classList.remove("intro", "intro-2", "i2-name", "i2-end"), 700);
+          }
+        })();
+      }, 1250);
+    }, 450);
+    const finish = () => { ended = true; };
+    setTimeout(finish, 16000);
+    return finish;
+  }
   box.innerHTML = [...CONFIG.name].map((ch, i) => `<span style="animation-delay:${(.05 + i * (DESK ? .07 : .035)).toFixed(3)}s">${ch === " " ? "&nbsp;" : ch.replace(/[&<>"]/g, "")}</span>`).join("");
   const letters = [...box.children], pc = el.querySelector(".pc");
   const t0 = performance.now(); let ended = false, shownP = 0;
