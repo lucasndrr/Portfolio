@@ -32,10 +32,17 @@
   @media (max-width: 900px), (hover: none) { html.sub #topCover { display: block; position: fixed; left: 0; right: 0; top: -240px; height: 240px; z-index: 66; pointer-events: none; background: #000; transition: background .3s; } html.sub #topCover.light { background: #fff; } }   /* phones: solid black or white over the area above the progress line (never photos showing through) */
   #progress.roll { transition: opacity .3s, transform 1.1s cubic-bezier(.05, .85, .15, 1); }   /* when you start scrolling, the full bar rolls back to its real place: fast start, then brakes slowly */
   /* LOADING BAR: real progress (photos actually arrived / photos on the page). When done it fuses: into the reading-progress line inside a section, into the LN logo on the home page */
-  #loadbar { position: fixed; left: 0; top: 0; height: 22px; width: 0; z-index: 67; pointer-events: none; opacity: 0; background: var(--accent); transition: width .5s cubic-bezier(.2, .7, .2, 1), height .6s cubic-bezier(.7, 0, .2, 1), opacity .3s; }   /* thick while loading, with the percentage inside its end; slims down to the thin reading line when done */
-  #loadpct { position: fixed; top: 0; left: 0; height: 22px; line-height: 22px; z-index: 68; pointer-events: none; opacity: 0; transform: translateX(calc(-100% - 8px)); color: #fff; font: 700 .72rem/22px var(--font); letter-spacing: .08em; font-variant-numeric: tabular-nums; transition: left .5s cubic-bezier(.2, .7, .2, 1), opacity .3s; }
+  #loadbar { position: fixed; left: 0; top: 0; height: 18px; width: 0; z-index: 67; pointer-events: none; opacity: 0; background: var(--accent); transition: width .5s cubic-bezier(.2, .7, .2, 1), height .6s cubic-bezier(.7, 0, .2, 1), opacity .3s; }   /* thick while loading, with the percentage inside its end; slims down to the thin reading line when done */
+  #loadpct { position: fixed; top: 0; left: 0; height: 18px; line-height: 18px; z-index: 68; pointer-events: none; opacity: 0; transform: translateX(calc(-100% - 8px)); color: #fff; font: 700 .66rem/18px var(--font); letter-spacing: .08em; font-variant-numeric: tabular-nums; transition: left .5s cubic-bezier(.2, .7, .2, 1), opacity .3s; }
   #loadbar.on + #loadpct { opacity: 1; }
   #loadbar.fuse + #loadpct, #loadbar.melt + #loadpct { opacity: 0; transition: left .5s cubic-bezier(.2, .7, .2, 1), opacity .25s; }
+  #loadbar::before { content: ""; position: absolute; inset: 0; opacity: .9; animation: lbFilm .9s linear infinite;
+    background: repeating-linear-gradient(90deg, rgba(0,0,0,.3) 0 5px, transparent 5px 12px) 0 2px / 100% 3px no-repeat, repeating-linear-gradient(90deg, rgba(0,0,0,.3) 0 5px, transparent 5px 12px) 0 calc(100% - 2px) / 100% 3px no-repeat; }   /* film-strip holes sliding along the bar while it loads */
+  @keyframes lbFilm { to { background-position: -12px 2px, -12px calc(100% - 2px); } }
+  #loadbar.fuse::before, #loadbar.melt::before { animation: none; opacity: 0; transition: opacity .3s; }
+  html.loading #logo { top: 34px; } html.loading nav { transform: translateY(14px); }   /* the logo and menu step down while the thick bar is there */
+  #logo { transition: top .5s cubic-bezier(.2,.7,.2,1); } nav { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  @media (max-width: 520px) { html.loading #logo { top: 31px; } }
   #loadbar.on { opacity: 1; }
   html.intro #loadbar { visibility: hidden; }
   html.loading #progress { opacity: 0; }   /* while loading, the reading line waits underneath; the loading bar becomes it */
@@ -691,7 +698,7 @@ const loader = (() => {
   let run = 0, shown = false, showT = 0, tick = 0, startT = 0, dataPending = true;
   const doneFns = [], progFns = [];
   const intro = () => root.classList.contains("intro");
-  const rail = () => { const t = document.getElementById("timeline"); return t && root.classList.contains("sub") ? t : null; };
+  const rail = () => null;                                  // (the timeline-fill version is switched off: sections use the same thick bar as everywhere)
   const imgs = () => [...document.querySelectorAll("#app img")].filter(im => im.getAttribute("src") && im.loading !== "lazy");
   const pct = document.getElementById("loadpct");
   const set = f => { if (pct && !pct.dataset.c) { const m = (getComputedStyle(bar).backgroundColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number); pct.style.color = (.299 * m[0] + .587 * m[1] + .114 * m[2]) > 150 ? "#000" : "#fff"; }
