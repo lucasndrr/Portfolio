@@ -451,6 +451,13 @@
   html.intro.intro-out #intro .w span { transition: transform .6s cubic-bezier(.76,0,.24,1); transform: translateY(-110%); }
   @keyframes introUp { 60% { opacity: 1; } to { transform: none; opacity: 1; filter: blur(0); } }
   @keyframes introFade { to { opacity: .75; } }
+  /* computer: calmer colours (blue to violet to a hint of magenta) and the name melts in from a soft blur, letter by letter */
+  @media (min-width: 901px) and (hover: hover) {
+    html.intro #intro { background: var(--grain), linear-gradient(115deg, #1b35ff 0%, #3a30ff 35%, #6a2cf0 70%, #9a2ad8 100%); background-size: 200px 200px, 300% 100%; animation-duration: 2.4s; }
+    #intro .w { overflow: visible; }
+    #intro .w span { transform: scale(1.08); filter: blur(26px); animation: introMelt 1.5s cubic-bezier(.3,.55,.2,1) forwards; }
+    @keyframes introMelt { 40% { opacity: .85; } to { transform: none; opacity: 1; filter: blur(0); } }
+  }
   html.intro body { overflow: hidden; }
 </style>
 <script>try { if (!sessionStorage.getItem("introSeen") && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro"); } catch (e) {}</script>
@@ -618,11 +625,12 @@ document.getElementById("fWord").textContent = CONFIG.name;
 const introDone = (() => {
   if (!document.documentElement.classList.contains("intro")) return () => {};
   const box = document.querySelector("#intro .w"), el = document.getElementById("intro");
-  box.innerHTML = [...CONFIG.name].map((ch, i) => `<span style="animation-delay:${(.03 + i * .035).toFixed(3)}s">${ch === " " ? "&nbsp;" : ch.replace(/[&<>"]/g, "")}</span>`).join("");
+  const DESK = matchMedia("(min-width: 901px) and (hover: hover)").matches;
+  box.innerHTML = [...CONFIG.name].map((ch, i) => `<span style="animation-delay:${(.05 + i * (DESK ? .09 : .035)).toFixed(3)}s">${ch === " " ? "&nbsp;" : ch.replace(/[&<>"]/g, "")}</span>`).join("");
   const t0 = performance.now(); let ended = false;
   const finish = () => {
     if (ended) return; ended = true;
-    const wait = Math.max(0, 1750 - (performance.now() - t0));
+    const wait = Math.max(0, (DESK ? 2900 : 1750) - (performance.now() - t0));
     setTimeout(() => {
       document.documentElement.classList.add("intro-out");
       try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
