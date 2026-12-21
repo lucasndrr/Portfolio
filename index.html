@@ -513,6 +513,13 @@
 <button id="toTop" type="button" aria-label="Back to top">↑</button>
 <div id="peek"><img alt=""></div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <filter id="logoGoo" x="-50%" y="-80%" width="200%" height="260%" color-interpolation-filters="sRGB">
+    <feTurbulence id="lgT" type="fractalNoise" baseFrequency=".03" numOctaves="1" seed="3" result="n"/>
+    <feDisplacementMap id="lgD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur id="lgB" in="d" stdDeviation="0" result="b"/>
+    <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -10"/>
+  </filter></defs></svg>
 <a class="logo" id="logo" href="#/"></a>
 <nav>
   <div class="links">
@@ -1824,6 +1831,29 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
   document.documentElement.addEventListener("mouseleave", () => { tx = ty = 0; ts = 1; });
 })();
 
+
+/* logo: liquid melt on hover (letters swell, merge and wobble like drops of ink, then settle back) */
+(function () {
+  const logo = document.getElementById("logo"), lg = logo && logo.querySelector(".lg");
+  if (!lg || !matchMedia("(hover: hover) and (pointer: fine)").matches || reduceMotion) return;
+  const B = document.getElementById("lgB"), D = document.getElementById("lgD"), T = document.getElementById("lgT");
+  let target = 0, v = 0, run = false, t0 = 0;
+  const loop = now => {
+    v += (target - v) * (target ? .07 : .1);
+    const t = (now - t0) / 1000, k = v;
+    B.setAttribute("stdDeviation", (k * (2.8 + Math.sin(t * 2.4) * .5)).toFixed(3));
+    D.setAttribute("scale", (k * (5 + Math.sin(t * 1.7) * 2)).toFixed(2));
+    T.setAttribute("baseFrequency", (.028 + Math.sin(t * .9) * .008).toFixed(4) + " " + (.04 + Math.cos(t * .7) * .01).toFixed(4));
+    if (k > .01 || target) { logo.style.filter = "url(#logoGoo)"; requestAnimationFrame(loop); } else { v = 0; run = false; logo.style.filter = ""; }
+  };
+  window.addEventListener("pointermove", e => {
+    const r = logo.getBoundingClientRect(), pad = 12;
+    const on = e.clientX > r.left - pad && e.clientX < r.right + pad && e.clientY > r.top - pad && e.clientY < r.bottom + pad;
+    if (on !== !!target) { target = on ? 1 : 0; if (on && !run) t0 = performance.now(); }
+    if (!run && (target || v)) { run = true; requestAnimationFrame(loop); }
+  }, { passive: true });
+  document.documentElement.addEventListener("mouseleave", () => { target = 0; });
+})();
 
 /* phones: the area above the progress line is solid black, or white when the page under it is light */
 (function () {
