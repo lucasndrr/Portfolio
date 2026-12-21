@@ -324,6 +324,8 @@
   #offline .bars i { transition: background .35s, box-shadow .35s, transform .35s; }
   #offline .bars.shake { animation: shake .4s; } @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   /* back online */
+  #offline h2, #offline .ob p { transition: opacity .26s, filter .26s, transform .26s; }
+  #offline .swap { opacity: 0; filter: blur(8px); transform: translateY(6px); }
   #offline.done .bars i.lit { background: #fff3ee; box-shadow: 0 0 26px rgba(255,240,230,.8); transform: scaleY(1.08); }
   #offline::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(ellipse 80% 60% at 50% 0%, #fff6ef, rgba(255,246,239,.55) 55%, rgba(255,246,239,.25)); opacity: 0; transition: opacity .9s ease; }   /* room lights switching on, softly */
   #offline.lights::before { opacity: .9; }
@@ -937,10 +939,13 @@ function soonPlay(box) {
     list.sort(() => Math.random() - .5);
     for (let i = 0; i < 3; i++) { const d = document.createElement("i"); d.className = "pr"; if (list[i]) d.style.backgroundImage = `url("${src(list[i])}")`; line.appendChild(d); }
   };
-  const show = () => { prints(); newSpot(); got = 0; shown = target = 0; paint(); found.textContent = ""; ov.classList.add("on"); requestAnimationFrame(() => ov.classList.add("show")); document.documentElement.style.overflow = "hidden"; cancelAnimationFrame(raf); raf = requestAnimationFrame(tilt); };
+  const h2 = ov.querySelector("h2"), pp = ov.querySelector(".ob p"), H2 = h2.textContent, PP = pp.textContent;
+  const swapText = (el, txt) => { el.classList.add("swap"); setTimeout(() => { el.textContent = txt; el.classList.remove("swap"); }, 260); };   // old words blur out, new ones blur in
+  const show = () => { h2.textContent = H2; pp.textContent = PP; prints(); newSpot(); got = 0; shown = target = 0; paint(); found.textContent = ""; ov.classList.add("on"); requestAnimationFrame(() => ov.classList.add("show")); document.documentElement.style.overflow = "hidden"; cancelAnimationFrame(raf); raf = requestAnimationFrame(tilt); };
   const hide = () => {                                          // back online: the bars fill up for real, the lights come on, the prints develop, then the room lifts away
     if (!ov.classList.contains("on") || ov.classList.contains("done")) return;
     lock = true; ov.classList.add("done"); hint.textContent = "Signal found. For real this time!"; found.textContent = "";
+    swapText(ov.querySelector("h2"), "You're back online"); swapText(ov.querySelector(".ob p"), "Lights on, prints are dry. Taking you back to the photos…");
     bars.forEach((b, i) => setTimeout(() => { b.classList.add("lit"); }, 120 * i));
     setTimeout(() => ov.classList.add("lights"), 650);
     setTimeout(() => ov.classList.add("lift"), 1700);
