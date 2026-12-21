@@ -522,12 +522,21 @@ async function getTree() {
     const c = JSON.parse(sessionStorage.getItem(key) || "null");
     if (c && Date.now() - c.t < 60000) return c.d;
   } catch (e) {}
-  const url = `https://api.github.com/repos/${CONFIG.githubUser}/${CONFIG.repo}/git/trees/${CONFIG.branch}?recursive=1`;
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error(res.status);
-  const d = (await res.json()).tree;
-  try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
-  return d;
+  const save = d => { try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); localStorage.setItem("tree-last", JSON.stringify(d)); } catch (e) {} return d; };
+  try {                                                       // 1. GitHub's file list (limited to 60 requests an hour per visitor)
+    const res = await fetch(`https://api.github.com/repos/${CONFIG.githubUser}/${CONFIG.repo}/git/trees/${CONFIG.branch}?recursive=1`, { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    return save((await res.json()).tree);
+  } catch (e) {}
+  try {                                                       // 2. if that is refused (too many requests), the same list from a free CDN
+    const res = await fetch(`https://data.jsdelivr.com/v1/packages/gh/${CONFIG.githubUser}/${CONFIG.repo}@${CONFIG.branch}?structure=flat`);
+    if (!res.ok) throw new Error(res.status);
+    const d = (await res.json()).files.map(f => ({ type: "blob", path: f.name.replace(/^\//, "") })).filter(f => f.path.startsWith(CONFIG.folder + "/"));
+    if (d.length) return save(d);
+  } catch (e) {}
+  const last = JSON.parse(localStorage.getItem("tree-last") || "null");   // 3. last list that worked on this device
+  if (last && last.length) return last;
+  throw new Error("no list");
 }
 
 /* ---------- load titles & locations from photos/info.txt ---------- */
