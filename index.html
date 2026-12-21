@@ -33,14 +33,15 @@
   #progress.roll { transition: opacity .3s, transform 1.1s cubic-bezier(.05, .85, .15, 1); }   /* when you start scrolling, the full bar rolls back to its real place: fast start, then brakes slowly */
   /* LOADING BAR: real progress (photos actually arrived / photos on the page). When done it fuses: into the reading-progress line inside a section, into the LN logo on the home page */
   #loadbar { position: fixed; left: 0; top: 0; height: 4px; width: 0; z-index: 67; pointer-events: none; opacity: 0; background: var(--accent); transition: width .5s cubic-bezier(.2, .7, .2, 1), opacity .3s; }
-  #loadbar::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent) 0 0 / 40% 100% no-repeat; animation: lbShine 1.1s linear infinite; }   /* light running along it while it works */
-  #loadbar::after { content: ""; position: absolute; right: -6px; top: -5px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px 3px var(--accent), 0 0 4px 1px #fff inset; transition: transform .35s, opacity .35s; }   /* glowing head */
+  #loadpct { position: fixed; top: 11px; left: 0; z-index: 67; pointer-events: none; opacity: 0; transform: translateX(calc(-100% - 8px)); padding: 3px 8px 3px 9px; border-radius: 999px; background: rgba(10,10,12,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font: 600 .78rem/1.2 var(--font); letter-spacing: .06em; font-variant-numeric: tabular-nums; transition: left .5s cubic-bezier(.2, .7, .2, 1), opacity .3s; }   /* the percentage rides along the end of the loading bar */
+  #loadpct { --pcmin: 128px; --pcmax: calc(100% - 96px); }   /* stays clear of the LN logo and the menu button */
+  @media (min-width: 901px) { #loadpct { --pcmax: calc(100% - 430px); } }
+  #loadbar.on + #loadpct { opacity: 1; }
+  #loadbar.fuse + #loadpct, #loadbar.melt + #loadpct { opacity: 0; transition: left .5s cubic-bezier(.2, .7, .2, 1), opacity .3s .15s; }
   #loadbar.on { opacity: 1; }
   html.intro #loadbar { visibility: hidden; }
   html.loading #progress { opacity: 0; }   /* while loading, the reading line waits underneath; the loading bar becomes it */
   #loadbar.fuse { transition: width 1.1s cubic-bezier(.05, .85, .15, 1), opacity .25s 1s; opacity: 0; }   /* section: slides to where the reading line is, then melts into it */
-  #loadbar.fuse::before, #loadbar.home::before { animation: none; opacity: 0; }
-  #loadbar.fuse::after { transform: scale(0); opacity: 0; transition-delay: .8s; }
   #loadbar.melt { opacity: 0; transition: opacity .5s; }
   @keyframes lbShine { from { background-position: -60% 0; } to { background-position: 160% 0; } }
   #progress.pulse { animation: pgPulse .9s ease-out; }
@@ -528,7 +529,7 @@
 <div id="cursor"></div><div id="cursor2"></div>
 <div id="topCover" aria-hidden="true"></div>
 <div id="progress" aria-hidden="true"></div>
-<div id="loadbar" role="progressbar" aria-label="Loading photos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+<div id="loadbar" role="progressbar" aria-label="Loading photos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><div id="loadpct" aria-hidden="true">0%</div>
 <button id="toTop" type="button" aria-label="Back to top">↑</button>
 <div id="peek"><img alt=""></div>
 
@@ -694,7 +695,8 @@ const loader = (() => {
   const intro = () => root.classList.contains("intro");
   const rail = () => { const t = document.getElementById("timeline"); return t && root.classList.contains("sub") ? t : null; };
   const imgs = () => [...document.querySelectorAll("#app img")].filter(im => im.getAttribute("src") && im.loading !== "lazy");
-  const set = f => { bar.style.width = (f * 100).toFixed(2) + "%"; bar.setAttribute("aria-valuenow", Math.round(f * 100)); };
+  const pct = document.getElementById("loadpct");
+  const set = f => { bar.style.width = (f * 100).toFixed(2) + "%"; bar.setAttribute("aria-valuenow", Math.round(f * 100)); if (pct) { pct.textContent = Math.round(f * 100) + "%"; pct.style.left = `clamp(var(--pcmin), ${(f * 100).toFixed(2)}%, var(--pcmax))`; } };
   function paintRail(t, f) {                                  // the line fills from the top; each date lights up when the fill reaches it
     if (!t.querySelector(".tf")) t.insertAdjacentHTML("afterbegin", '<i class="tf"></i><b class="tp"></b>');
     t.classList.add("loading"); t.style.setProperty("--lp", f.toFixed(3)); t.querySelector(".tp").textContent = Math.round(f * 100) + "%";
@@ -729,7 +731,7 @@ const loader = (() => {
         setTimeout(() => { root.classList.remove("loading"); pg.classList.remove("pulse"); void pg.offsetWidth; pg.classList.add("pulse"); }, 950);
       } else { bar.classList.add("melt"); root.classList.remove("loading"); }
       setTimeout(() => { if (id === run) { bar.className = ""; set(0); shown = false; } }, 1300);
-    }, 380);
+    }, 560);
   }
   function start() {
     const id = ++run; clearInterval(tick); clearTimeout(showT);
