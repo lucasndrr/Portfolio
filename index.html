@@ -32,17 +32,15 @@
   @media (max-width: 900px), (hover: none) { html.sub #topCover { display: block; position: fixed; left: 0; right: 0; top: -240px; height: 240px; z-index: 66; pointer-events: none; background: #000; transition: background .3s; } html.sub #topCover.light { background: #fff; } }   /* phones: solid black or white over the area above the progress line (never photos showing through) */
   #progress.roll { transition: opacity .3s, transform 1.1s cubic-bezier(.05, .85, .15, 1); }   /* when you start scrolling, the full bar rolls back to its real place: fast start, then brakes slowly */
   /* LOADING BAR: real progress (photos actually arrived / photos on the page). When done it fuses: into the reading-progress line inside a section, into the LN logo on the home page */
-  #loadbar { position: fixed; left: 0; top: 0; height: 4px; width: 0; z-index: 67; pointer-events: none; opacity: 0; background: var(--accent); transition: width .5s cubic-bezier(.2, .7, .2, 1), opacity .3s; }
-  #loadpct { position: fixed; top: 11px; left: 0; z-index: 67; pointer-events: none; opacity: 0; transform: translateX(calc(-100% - 8px)); padding: 3px 8px 3px 9px; border-radius: 999px; background: rgba(10,10,12,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font: 600 .78rem/1.2 var(--font); letter-spacing: .06em; font-variant-numeric: tabular-nums; transition: left .5s cubic-bezier(.2, .7, .2, 1), opacity .3s; }   /* the percentage rides along the end of the loading bar */
-  #loadpct { --pcmin: 128px; --pcmax: calc(100% - 96px); }   /* stays clear of the LN logo and the menu button */
-  @media (min-width: 901px) { #loadpct { --pcmax: calc(100% - 430px); } }
+  #loadbar { position: fixed; left: 0; top: 0; height: 22px; width: 0; z-index: 67; pointer-events: none; opacity: 0; background: var(--accent); transition: width .5s cubic-bezier(.2, .7, .2, 1), height .6s cubic-bezier(.7, 0, .2, 1), opacity .3s; }   /* thick while loading, with the percentage inside its end; slims down to the thin reading line when done */
+  #loadpct { position: fixed; top: 0; left: 0; height: 22px; line-height: 22px; z-index: 68; pointer-events: none; opacity: 0; transform: translateX(calc(-100% - 8px)); color: #fff; font: 700 .72rem/22px var(--font); letter-spacing: .08em; font-variant-numeric: tabular-nums; transition: left .5s cubic-bezier(.2, .7, .2, 1), opacity .3s; }
   #loadbar.on + #loadpct { opacity: 1; }
-  #loadbar.fuse + #loadpct, #loadbar.melt + #loadpct { opacity: 0; transition: left .5s cubic-bezier(.2, .7, .2, 1), opacity .3s .15s; }
+  #loadbar.fuse + #loadpct, #loadbar.melt + #loadpct { opacity: 0; transition: left .5s cubic-bezier(.2, .7, .2, 1), opacity .25s; }
   #loadbar.on { opacity: 1; }
   html.intro #loadbar { visibility: hidden; }
   html.loading #progress { opacity: 0; }   /* while loading, the reading line waits underneath; the loading bar becomes it */
-  #loadbar.fuse { transition: width 1.1s cubic-bezier(.05, .85, .15, 1), opacity .25s 1s; opacity: 0; }   /* section: slides to where the reading line is, then melts into it */
-  #loadbar.melt { opacity: 0; transition: opacity .5s; }
+  #loadbar.fuse { height: 4px; transition: width 1.1s cubic-bezier(.05, .85, .15, 1), height .6s cubic-bezier(.7, 0, .2, 1), opacity .25s 1s; opacity: 0; }   /* section: slides to where the reading line is, then melts into it */
+  #loadbar.melt { height: 4px; opacity: 0; transition: height .5s, opacity .5s; }
   @keyframes lbShine { from { background-position: -60% 0; } to { background-position: 160% 0; } }
   #progress.pulse { animation: pgPulse .9s ease-out; }
   @keyframes pgPulse { 0% { box-shadow: 0 0 0 0 var(--accent); filter: brightness(1); } 30% { box-shadow: 0 0 16px 3px var(--accent); filter: brightness(1.6); } 100% { box-shadow: 0 0 0 0 transparent; filter: brightness(1); } }
@@ -696,7 +694,8 @@ const loader = (() => {
   const rail = () => { const t = document.getElementById("timeline"); return t && root.classList.contains("sub") ? t : null; };
   const imgs = () => [...document.querySelectorAll("#app img")].filter(im => im.getAttribute("src") && im.loading !== "lazy");
   const pct = document.getElementById("loadpct");
-  const set = f => { bar.style.width = (f * 100).toFixed(2) + "%"; bar.setAttribute("aria-valuenow", Math.round(f * 100)); if (pct) { pct.textContent = Math.round(f * 100) + "%"; pct.style.left = `clamp(var(--pcmin), ${(f * 100).toFixed(2)}%, var(--pcmax))`; } };
+  const set = f => { if (pct && !pct.dataset.c) { const m = (getComputedStyle(bar).backgroundColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number); pct.style.color = (.299 * m[0] + .587 * m[1] + .114 * m[2]) > 150 ? "#000" : "#fff"; }
+    bar.style.width = (f * 100).toFixed(2) + "%"; bar.setAttribute("aria-valuenow", Math.round(f * 100)); if (pct) { pct.textContent = Math.round(f * 100) + "%"; pct.style.left = `max(64px, ${(f * 100).toFixed(2)}%)`; } };
   function paintRail(t, f) {                                  // the line fills from the top; each date lights up when the fill reaches it
     if (!t.querySelector(".tf")) t.insertAdjacentHTML("afterbegin", '<i class="tf"></i><b class="tp"></b>');
     t.classList.add("loading"); t.style.setProperty("--lp", f.toFixed(3)); t.querySelector(".tp").textContent = Math.round(f * 100) + "%";
