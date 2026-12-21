@@ -319,6 +319,7 @@
   #offline .line .pr { width: 58px; height: 74px; margin-top: 6px; background: #2a0606 center / cover; box-shadow: 0 6px 14px rgba(0,0,0,.5); position: relative; transform-origin: 50% -6px; animation: sway 6s ease-in-out infinite; filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(3.5) brightness(.55) contrast(1.15); }
   #offline .line .pr::before { content: ""; position: absolute; top: -10px; left: 50%; width: 7px; height: 14px; transform: translateX(-50%); background: #5a1410; border-radius: 2px; }
   #offline .line .pr:nth-child(2) { animation-delay: -2s; margin-top: 14px; } #offline .line .pr:nth-child(3) { animation-delay: -4s; }
+  #offline .line .pr.gy { animation: none; }
   @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
   #offline .ob { position: relative; z-index: 1; margin-top: 12vh; }
   #offline .bars i { transition: background .35s, box-shadow .35s, transform .35s; }
@@ -930,8 +931,21 @@ function soonPlay(box) {
   let lt = null;
   const tilt = () => {                                          // phone: tilt to search; shake or swing too fast and the bars drop
     if (!ov.classList.contains("on")) return;
+    if (gyro) swing();
     if (gyro) { const x = .5 + mq.mx * .45, y = .5 + mq.my * .45, t = performance.now(); const sp = lt ? Math.hypot(x - lt.x, y - lt.y) / Math.max(.016, (t - lt.t) / 1000) : 0; lt = { x, y, t }; probe(x, y, sp); }
     raf = requestAnimationFrame(tilt);
+  };
+  const sw = [];                                                // hanging prints: gravity keeps them pointing down, so they swing when you tilt the phone
+  let swT = 0;
+  const swing = () => {
+    const prs = ov.querySelectorAll(".line .pr"); if (!prs.length) return;
+    const t = performance.now(), dt = Math.min(.05, swT ? (t - swT) / 1000 : .016); swT = t;
+    prs.forEach((p, i) => {
+      const s = sw[i] || (sw[i] = { a: 0, v: 0 }); p.classList.add("gy");
+      const target = -mq.mx * 26 * (1 + i * .12);                // lean against the tilt (a bit different each)
+      s.v += ((target - s.a) * 38 - s.v * 3.2) * dt; s.a += s.v * dt;   // springy, like a print on a clothespin
+      p.style.transform = `rotate(${s.a.toFixed(2)}deg)`;
+    });
   };
   const prints = () => {                                        // a few of your photos drying on the line, in safelight red
     const line = ov.querySelector(".line"); if (line.children.length) return;
