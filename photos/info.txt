@@ -16,6 +16,7 @@
 # Lines starting with # are ignored. A photo with no line just uses its file name.
 # ---------------------------------------------------------------
 
+Concert/1B464288-1989-48C8-90AC-A4BED87DA320 copy-2.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
 Concert/1CE63349-E4B7-4A48-978D-1BE8E3D49C8F.jpg | Tyler, The Creator - Don’t Tap The Glass Tour | Pukkelpop - Hasselt, Belgium | date: 23 August 2026 | also: Concert/Pukkelpop 2026
 Concert/2A947E3A-9649-4FFE-BFF8-D9052AEE9475.jpg | Tyler, The Creator- Don’t Tap The Glass | Pukkelpop - Hasselt, Belgium | date: 23 August 2026 | also: Concert/Pukkelpop 2026
 Concert/4AA33B27-4EC1-4DBB-B8A0-8793C36D7276.png | Joe Hisaishi - Cinema Music Concert | Ziggo Dome - Amsterdam, Nederlands | date: 4 October 2026
@@ -26,6 +27,7 @@ Concert/05F18F81-DEB9-490C-94DA-54743AE13845.png | Angèle - Instinct Release Pa
 Concert/6F9245EF-208D-4077-9A94-EFFBE2B539CE.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-3.png
 Concert/7D4CDC8A-D528-48D5-833F-E3E489C6A24D.png | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
 Concert/8EE559C3-2381-4EA7-871C-B5259D82D82F_SnapseedCopy_SnapseedCopy.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
+Concert/8F2AA458-5FBA-4AF1-9A0C-CD2180D94717.jpg | Kanye West - Bully World Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
 Concert/9C55826C-4C51-43D2-81B6-2E2029C68600.png | Grian Chatten - FD.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/13E54EA8-FC69-46AF-8E7B-D0368DA5BEAD.png | Gorillaz | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Concert/30F3701B-65DF-47F3-8607-BA22F612CCCF.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
@@ -67,7 +69,16 @@ Concert/IMG_0685_still.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - 
 Concert/IMG_0744_still.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/IMG_0763_still.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/IMG_0764_still.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
+Concert/IMG_0925_still.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
+Concert/IMG_0932_still.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
+Concert/IMG_0947_still.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
+Concert/IMG_0956_still.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
+Concert/IMG_0965_still-2.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
+Concert/IMG_0978_still_2.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
+Concert/IMG_0993_still.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
 Concert/IMG_1009.png | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
+Concert/IMG_1015_still_2.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
+Concert/IMG_1015_still.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
 Concert/IMG_1449.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026 | camera: iPhone 15 Pro Max
 Concert/IMG_1663.jpg | Luther - Shelf Tour | AB - Brussels, Belgium | date: 18 November 2026
 Concert/IMG_2310_still copy.jpg | Bigflo - Karma Tour | Les Ardentes - Liege, Belgium | date: 5 July 2026 | also: Concert/Les Ardentes 2026
@@ -85,22 +96,11 @@ Concert/IMG_6398.jpg | Asap Rocky - Don’t Be Dumb Tour | ING Arena - Brussels,
 Concert/IMG_8706 copy.jpg | Tyler, The Creator - CMIYGL Tour | Les Ardentes - Liege, Belgium | date: 8 July 2022
 Concert/IMG_9144_still.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
 Concert/ken carson 2 copy-2.jpg | Ken Carson | Les Ardentes - Liege, Belgium | date: 4 July 2025 | also: Concert/Les Ardentes 2025
-Concert/1B464288-1989-48C8-90AC-A4BED87DA320 copy-2.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
-Concert/8F2AA458-5FBA-4AF1-9A0C-CD2180D94717.jpg | Kanye West - Bully World Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
-Concert/IMG_0925_still.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
-Concert/IMG_0932_still.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
-Concert/IMG_0947_still.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
-Concert/IMG_0956_still.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
-Concert/IMG_0965_still-2.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
-Concert/IMG_0978_still_2.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
-Concert/IMG_0993_still.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
-Concert/IMG_1015_still_2.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
-Concert/IMG_1015_still.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
 Concert/Pukkelpop 2026/IMG_5615_still copy.jpg | Sombr | Pukkelpop - Hasselt, Belgium | date: 23 August 2026
 Concert/Pukkelpop 2026/olol.png | Sombr | Pukkelpop - Hasselt, Belgium | date: 23 August 2026
-Concert/sc 2026-07-11 at 8.54.13 PM.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
 Concert/Rock Werchter/IMG_2548 copy.jpg | Clancy Tour - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | logo: logos/IMG_3124.png
 Concert/sc 2026-07-11 at 8.23.40 PM copy_SnapseedCopy.jpg | Globe - Kanye West Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
+Concert/sc 2026-07-11 at 8.54.13 PM.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
 Daily life/218C4B09-4723-4BC0-97A3-EC8B9077F67D.jpg | Belgian Soldier - American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026 | camera: iPhone 15 Pro Max
 Daily life/7848BEFC-0F97-40D9-A3DC-E43C80DD9063.jpg | Cortège - Belgian National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
 Daily life/DSC00230_SnapseedCopy.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 16 Marche 2026
