@@ -87,9 +87,10 @@
   nav .links { margin-left: auto; }
   /* LN logo: white glyph blended with "difference", so it turns dark on light areas and white on dark ones */
   #logo { position: fixed; top: 21px; left: 20px; z-index: 16; line-height: 0; display: block; width: 46px; height: 28px; }
-  #logo .lg { width: 100%; height: 100%; background: #fff; transition: background .25s;   /* plain white logo, or the black version on light backgrounds (chosen by the script below) */
+  #logo { --lg: #fff; } #logo.dark { --lg: #000; }
+  #logo .lg { width: 100%; height: 100%; background: linear-gradient(90deg, var(--accent) 50%, var(--lg) 50%) 100% 0 / 200% 100%; transition: background-position .55s cubic-bezier(.7,0,.2,1), transform .5s cubic-bezier(.3,1.6,.5,1); transform-origin: 50% 80%;   /* plain white logo, or the black version on light backgrounds (chosen by the script below) */
               -webkit-mask: url(logo-ln.png) center / contain no-repeat; mask: url(logo-ln.png) center / contain no-repeat; }
-  #logo.dark .lg { background: #000; }
+  @media (hover: hover) { #logo:hover .lg { background-position: 0 0; transform: scale(1.14) rotate(-4deg); } }   /* hover: the accent colour sweeps through the letters and the logo gives a little tilt */
   @media (max-width: 520px) { #logo { top: 17px; left: 14px; } }
   nav .links { display: flex; gap: 6px; }
   nav .links a, #menuBtn { background: rgba(10,10,12,.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff;
