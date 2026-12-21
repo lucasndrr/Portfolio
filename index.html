@@ -50,6 +50,12 @@
   html.sub #loadbar.out + #loadpct { opacity: 0; }
   html.sub.loading #logo { top: 21px; } @media (max-width: 520px) { html.sub.loading #logo { top: 17px; } } html.sub.loading nav { transform: none; }
   #loadbar.on { opacity: 1; }
+  /* home: no bar, the page itself starts blurred and comes into focus as the photos arrive */
+  #loadblur { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0; -webkit-backdrop-filter: blur(var(--bl, 0px)); backdrop-filter: blur(var(--bl, 0px)); transition: opacity .7s ease .1s, -webkit-backdrop-filter .7s cubic-bezier(.2, .7, .2, 1), backdrop-filter .7s cubic-bezier(.2, .7, .2, 1); }
+  html.loading:not(.sub) #loadblur { opacity: 1; transition: opacity .35s, -webkit-backdrop-filter .7s cubic-bezier(.2, .7, .2, 1), backdrop-filter .7s cubic-bezier(.2, .7, .2, 1); }
+  html:not(.sub) #loadbar, html:not(.sub) #loadbar + #loadpct, html:not(.sub).loading::before { display: none; }
+  html.loading:not(.sub) #logo { top: 21px; } html.loading:not(.sub) nav { transform: none; }
+  @media (max-width: 520px) { html.loading:not(.sub) #logo { top: 17px; } }
   html.intro #loadbar { visibility: hidden; }
   html.loading #progress { opacity: 0; }
   html.loading.sub #progress { opacity: 1; }   /* while loading, the reading line waits underneath; the loading bar becomes it */
@@ -541,7 +547,7 @@
 <div id="cursor"></div><div id="cursor2"></div>
 <div id="topCover" aria-hidden="true"></div>
 <div id="progress" aria-hidden="true"></div>
-<div id="loadbar" role="progressbar" aria-label="Loading photos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><div id="loadpct" aria-hidden="true">0%</div>
+<div id="loadblur" aria-hidden="true"></div><div id="loadbar" role="progressbar" aria-label="Loading photos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><div id="loadpct" aria-hidden="true">0%</div>
 <button id="toTop" type="button" aria-label="Back to top">↑</button>
 <div id="peek"><img alt=""></div>
 
@@ -709,6 +715,7 @@ const loader = (() => {
   const imgs = () => [...document.querySelectorAll("#app img")].filter(im => im.getAttribute("src") && im.loading !== "lazy");
   const pct = document.getElementById("loadpct");
   const set = f => { if (pct && !pct.dataset.c) { const m = (getComputedStyle(bar).backgroundColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number); pct.style.color = (.299 * m[0] + .587 * m[1] + .114 * m[2]) > 150 ? "#000" : "#fff"; }
+    document.getElementById("loadblur").style.setProperty("--bl", (Math.pow(1 - f, 1.4) * 26).toFixed(1) + "px");
     bar.style.width = (f * 100).toFixed(2) + "%"; bar.setAttribute("aria-valuenow", Math.round(f * 100)); if (pct) { pct.textContent = Math.round(f * 100) + "%"; pct.style.left = `max(64px, ${(f * 100).toFixed(2)}%)`; } };
   function paintRail(t, f) {                                  // the line fills from the top; each date lights up when the fill reaches it
     if (!t.querySelector(".tf")) t.insertAdjacentHTML("afterbegin", '<i class="tf"></i><b class="tp"></b>');
