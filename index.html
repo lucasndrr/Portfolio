@@ -308,7 +308,7 @@
   @media (max-width: 640px) { .f-cols, .f-bottom { grid-template-columns: 1fr 1fr; } .f-cols .m, .f-bottom .m { text-align: left; } .f-cols .r, .f-bottom .r { grid-column: 1 / -1; text-align: left; } }
   /* "You're offline" screen: a darkroom-red signal hunt */
   #offline { position: fixed; inset: 0; z-index: 85; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; background: radial-gradient(circle at var(--hx, 50%) var(--hy, 50%), rgba(255,60,40,.28), transparent 45%), #160406 var(--grain); color: #ffd9d2; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; opacity: 0; transition: opacity .5s; }
-  #offline.on { display: flex; } #offline.show { opacity: 1; }
+  #offline.on { display: flex; } #offline.show { opacity: 1; } #offline { clip-path: inset(0 0 0 0); }
   /* darkroom: a red safelight hanging at the top, a drying line with prints, everything in red */
   #offline { background: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,40,20,.42), transparent 70%), radial-gradient(circle at var(--hx, 50%) var(--hy, 60%), rgba(255,60,40,.16), transparent 40%), #120203; overflow: hidden; }
   #offline::after { content: ""; position: absolute; inset: 0; background: var(--grain); background-size: 200px 200px; opacity: .7; pointer-events: none; }
@@ -323,6 +323,15 @@
   #offline .ob { position: relative; z-index: 1; margin-top: 12vh; }
   #offline .bars i { transition: background .35s, box-shadow .35s, transform .35s; }
   #offline .bars.shake { animation: shake .4s; } @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  /* back online */
+  #offline.done .bars i.lit { background: #fff3ee; box-shadow: 0 0 26px rgba(255,240,230,.8); transform: scaleY(1.08); }
+  #offline::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(ellipse 80% 60% at 50% 0%, #fff6ef, rgba(255,246,239,.55) 55%, rgba(255,246,239,.25)); opacity: 0; transition: opacity .9s ease; }   /* room lights switching on, softly */
+  #offline.lights::before { opacity: .9; }
+  #offline.lights .lamp::after { animation: none; background: #5a1410; box-shadow: none; transition: background .4s, box-shadow .4s; }
+  #offline.lights .line .pr { filter: none; transition: filter 1s ease; }
+  #offline.lights .ob { color: #120203; transition: color .6s; } #offline.lights .ob p, #offline.lights .hint { color: #120203; }
+  #offline.lights .ob, #offline.lights .line { z-index: 3; }
+  #offline.lift { transition: clip-path .8s cubic-bezier(.76,0,.24,1), opacity .3s .6s; clip-path: inset(0 0 100% 0); }
   #offline .reload { margin-top: 26px; font: 600 .72rem/1 var(--font); letter-spacing: .14em; text-transform: uppercase; padding: 12px 18px; border: 1px solid rgba(255,120,100,.45); border-radius: 2px; background: rgba(255,40,20,.12); color: #ffd9d2; cursor: pointer; }
   #offline .reload:hover { background: #ff2a12; color: #120203; }
   #offline h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 11vw, 6rem); line-height: 1; margin: 0 0 16px; }
@@ -913,12 +922,19 @@ function soonPlay(box) {
     for (let i = 0; i < 3; i++) { const d = document.createElement("i"); d.className = "pr"; if (list[i]) d.style.backgroundImage = `url("${src(list[i])}")`; line.appendChild(d); }
   };
   const show = () => { prints(); newSpot(); got = 0; shown = target = 0; paint(); found.textContent = ""; ov.classList.add("on"); requestAnimationFrame(() => ov.classList.add("show")); document.documentElement.style.overflow = "hidden"; cancelAnimationFrame(raf); raf = requestAnimationFrame(tilt); };
-  const hide = () => {
-    if (!ov.classList.contains("on")) return;
-    ov.classList.remove("show"); setTimeout(() => ov.classList.remove("on"), 500); document.documentElement.style.overflow = "";
+  const hide = () => {                                          // back online: the bars fill up for real, the lights come on, the prints develop, then the room lifts away
+    if (!ov.classList.contains("on") || ov.classList.contains("done")) return;
+    lock = true; ov.classList.add("done"); hint.textContent = "Signal found. For real this time!"; found.textContent = "";
+    bars.forEach((b, i) => setTimeout(() => { b.classList.add("lit"); }, 120 * i));
+    setTimeout(() => ov.classList.add("lights"), 650);
+    setTimeout(() => ov.classList.add("lift"), 1700);
+    setTimeout(() => { ov.classList.remove("show", "on", "done", "lights", "lift"); lock = false; document.documentElement.style.overflow = ""; }, 2500);
+    setTimeout(finishHide, 1700);
+  };
+  const finishHide = () => {
     let t = document.getElementById("backOnline"); if (!t) { t = document.createElement("div"); t.id = "backOnline"; t.textContent = "Back online ✦"; document.body.appendChild(t); }
     requestAnimationFrame(() => t.classList.add("show")); setTimeout(() => t.classList.remove("show"), 2600);
-    if (app.querySelector(".soon")) location.reload();          // photos couldn't load while offline: load them now
+    if (app.querySelector(".soon")) setTimeout(() => location.reload(), 800);   // photos couldn't load while offline: load them now
   };
   addEventListener("offline", show); addEventListener("online", hide);
   if (navigator.onLine === false) show();
