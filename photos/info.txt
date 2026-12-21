@@ -57,8 +57,8 @@ Concert/IMG_2913.jpg | JBalvin | Les Ardentes - Liege, Belgium | date: 8 July 20
 Concert/IMG_2914.jpg | Tyler Joseph - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Concert/IMG_2915.jpg | Theodora | Les Ardentes - Liege, Belgium | date: 2 July 2026 | also: Concert/Les Ardentes 2026
 Concert/IMG_9144_still.jpg | Angèle - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
-Daily life/EF706C23-F6B2-4C4C-B9E8-C9C9F81199E4.jpg | Eclipse | Neupre, Belgium | date: 12 August 2026
-Daily life/IMG_5199.jpg | Eclipse | Neupre, Belgium | date: 12 August 2026
+Daily life/EF706C23-F6B2-4C4C-B9E8-C9C9F81199E4.jpg | Eclipse | Neupre, Belgium | date: 12 August 2026 | camera: Sony A7Cii
+Daily life/IMG_5199.jpg | Eclipse | Neupre, Belgium | date: 12 August 2026 | camera: Sony A7Cii
 Events/1AAED38E-F0CA-400F-82B1-DD560064B15A.jpg | Gysèle - Gabber Set - Boiler Room | Maasilo - Rotterdam, Nederlands | date: 26 September 2026 | logo: logos/MagicEraser_261221_011523.png
 Events/7C297987-9E0C-41E0-B9C3-86B52B8707EC.jpg | Délicieux - David Catsello-Lopez | Forum - Liege, Belgium | date: 17 December 2026
 Events/2163C277-E6B7-465A-93CE-33DB9D98069B.jpg | Amine - Wrestling Night - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 14 November 2026
