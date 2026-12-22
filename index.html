@@ -499,13 +499,16 @@
   /* zoom hint: the pinch animation in the middle of the globe, the text under it at the bottom centre; shows 3 s, comes back 5 s later until you zoom (CONFIG.globeHint) */
   .zhint { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .5s; }
   .zhint.on { opacity: 1; }
-  .zhint .zi { position: absolute; left: 50%; top: 58%; width: 120px; height: 120px; margin: -60px 0 0 -60px; transform: scale(.65); }
+  .zhint .zi { display: none; position: absolute; left: 50%; top: 58%; width: 120px; height: 120px; margin: -60px 0 0 -60px; transform: scale(.65); }
   .zhint .zi i { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent); transform: translate(-50%, -50%); animation: zRing 1.8s cubic-bezier(.2,.6,.3,1) infinite; }
   .zhint .zi i:nth-child(2) { animation-delay: .45s; } .zhint .zi i:nth-child(3) { animation-delay: .9s; }
   .zhint .zi b { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px rgba(255,255,255,.7); animation: zFinger 1.8s cubic-bezier(.6,0,.2,1) infinite; }
   .zhint .zi b + b { animation-name: zFinger2; }
-  .zhint span { position: absolute; left: 50%; bottom: 10px; transform: translate(-50%, 10px); transition: transform .6s cubic-bezier(.2,.9,.2,1); font: 600 .6rem/1 var(--font); letter-spacing: .18em; text-transform: uppercase; color: #fff; padding: 8px 12px; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 30px; border: 1px solid rgba(255,255,255,.18); white-space: nowrap; }
+  .zhint span { position: absolute; left: 50%; bottom: 76px; display: flex; align-items: center; transform: translate(-50%, 10px); transition: transform .6s cubic-bezier(.2,.9,.2,1); font: 600 .6rem/1 var(--font); letter-spacing: .18em; text-transform: uppercase; color: #fff; padding: 8px 12px; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 30px; border: 1px solid rgba(255,255,255,.18); white-space: nowrap; }
   .zhint.on span { transform: translate(-50%, 0); }
+  .zhint .zg { position: relative; width: 26px; height: 8px; margin-right: 10px; } .zhint .zg i { position: absolute; top: 0; width: 8px; height: 8px; border-radius: 50%; background: #fff; }   /* two small dots drifting apart and together: the zoom gesture */
+  .zhint .zg i:first-child { left: 3px; animation: zgA 1.6s ease-in-out infinite alternate; } .zhint .zg i:last-child { right: 3px; animation: zgB 1.6s ease-in-out infinite alternate; }
+  @keyframes zgA { from { transform: translateX(5px); } to { transform: translateX(-3px); } } @keyframes zgB { from { transform: translateX(-5px); } to { transform: translateX(3px); } }
   @keyframes zRing { 0% { transform: translate(-50%, -50%) scale(.3); opacity: .9; } 100% { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
   @keyframes zFinger { 0%, 10% { transform: translate(-6px, 6px); opacity: 1; } 65%, 100% { transform: translate(-34px, 34px); opacity: 0; } 55% { opacity: 1; } }
   @keyframes zFinger2 { 0%, 10% { transform: translate(6px, -6px); opacity: 1; } 65%, 100% { transform: translate(34px, -34px); opacity: 0; } 55% { opacity: 1; } }
@@ -1865,7 +1868,7 @@ function globeView() {
   const page = document.getElementById("globePage"), wrap = document.getElementById("globeWrap"), panel = document.getElementById("gPanel"), grid = document.getElementById("gpGrid"), cv = document.getElementById("globeCv"), box = document.getElementById("globeBox"), toast = document.getElementById("globeToast"), fl = document.getElementById("globeFlash"), ctx = cv.getContext("2d");
   if (CONFIG.globeHint !== false && pins.length) {                                         // invitation to zoom: shows 3 s, comes back 5 s later (a few times) until you zoom
     const touchy = matchMedia("(hover: none)").matches, h = document.createElement("div"); h.className = "zhint"; h.setAttribute("aria-hidden", "true");
-    h.innerHTML = '<div class="zi"><i></i><i></i><i></i><b></b><b></b></div><span>' + (touchy ? "Pinch to zoom" : "Scroll to zoom") + '</span>'; box.appendChild(h);
+    h.innerHTML = '<span><em class="zg"><i></i><i></i></em>' + (touchy ? "Pinch to zoom" : "Scroll to zoom") + '</span>'; box.appendChild(h);
     let tm = 0, n = 0, done = false;
     const cycle = () => { if (done || !h.isConnected) return; h.classList.add("on"); tm = setTimeout(() => { h.classList.remove("on"); if (++n < 4) tm = setTimeout(cycle, 5000); }, 3000); };
     const stop = () => { done = true; clearTimeout(tm); h.classList.remove("on"); setTimeout(() => h.remove(), 600); box.removeEventListener("wheel", stop); box.removeEventListener("touchstart", two); };
