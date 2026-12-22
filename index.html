@@ -996,7 +996,7 @@ document.getElementById("fWord").textContent = CONFIG.name;
   const frame = now => {
     raf = 0; const t = (now - t0) / 1000;
     if (mode === "loading") draw(PAT[pick], t, Math.min(1, t / .4));         // one pattern for the whole load
-    else if (mode === "done") { const u = (now - tDone) / 1000; if (u < .2) draw(PAT[pick], tDone0 + u, 1 - u / .2); else draw(CHECK, u - .2, 1, 152); }
+    else if (mode === "done") { const u = (now - tDone) / 1000; if (u < .2) draw(PAT[pick], tDone0 + u, 1 - u / .2); else draw(CHECK, u - .2, 1); }
     else if (mode === "out") { const u = (now - tOut) / 1000; draw(OUT, u, outFade(u)); }
     else return;
     raf = requestAnimationFrame(frame);
@@ -1014,7 +1014,7 @@ document.getElementById("fWord").textContent = CONFIG.name;
    home (first visit) = the name in the intro fills letter by letter, then flies into the banner; sections = the timeline line fills, then pours into its dot ---------- */
 const loader = (() => {
   const bar = document.getElementById("loadbar"), root = document.documentElement, pg = document.getElementById("progress");
-  let run = 0, shown = false, showT = 0, tick = 0, startT = 0, dataPending = true;
+  let lastSig = "", stable = 0, run = 0, shown = false, showT = 0, tick = 0, startT = 0, dataPending = true;
   const doneFns = [], progFns = [];
   const intro = () => root.classList.contains("intro");
   const rail = () => null;                                  // (the timeline-fill version is switched off: sections use the same thick bar as everywhere)
@@ -1077,17 +1077,18 @@ const loader = (() => {
     }, 560);
   }
   function start() {
-    const id = ++run; clearInterval(tick); clearTimeout(showT);
+    const id = ++run; clearInterval(tick); clearTimeout(showT); lastSig = ""; stable = 0;
     bar.className = ""; set(0); shown = false;
     startT = Date.now();
     const step = () => {
       const list = imgs(), total = list.length + (dataPending ? 1 : 0);
-      const done = list.filter(im => im.complete).length;
+      const done = list.filter(im => im.complete).length;   // loaded (or failed) = finished; one still on its way does not count
       const frac = Math.max(.04, total ? done / total : 1) * (dataPending ? .15 : 1);   // before the photo list arrives it stays in its first stretch
       progFns.forEach(f => f(frac));
       if (shown && !intro()) { const t = rail(); if (t) { bar.classList.remove("on"); paintRail(t, frac); } else { bar.classList.add("on"); set(frac); } }
-      if (!dataPending && done >= list.length) finish(id);
-      else if (Date.now() - startT > 15000) { dataPending = false; finish(id); }   // never stays forever
+      const sig = list.length + ":" + done; if (sig !== lastSig) { lastSig = sig; stable = 0; } else stable++;     // 'finished' needs every photo on the page in AND the list unchanged for a moment (so photos added a beat later are counted too)
+      if (!dataPending && done >= list.length && stable >= 3) finish(id);
+      else if (Date.now() - startT > 60000) { dataPending = false; finish(id); }   // never stays forever
     };
     showT = setTimeout(() => { if (id === run) { shown = true; root.classList.add("loading"); step(); } }, 180);   // fast (cached) pages show nothing at all
     requestAnimationFrame(() => requestAnimationFrame(step));
