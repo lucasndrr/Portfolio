@@ -1009,7 +1009,7 @@ document.getElementById("fWord").textContent = CONFIG.name;
     cell.classList.remove("bye", "done", "fit"); cell.style.width = ""; lcB.style.opacity = ""; lcB.textContent = "Pictures loading"; cell.classList.add("show"); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame); };
   const lcB = cell.querySelector(".lc-t b");
   const finish = () => { if (mode !== "loading") return; mode = "done"; tDone = performance.now(); tDone0 = (tDone - t0) / 1000;               // 1) the dots become a green tick and the text says "Done"  2) the soft ripple goes out  3) the cell slides away
-    cell.classList.add("done");
+    cell.classList.add("done"); { const lp = document.getElementById("lcPct"); if (lp) lp.textContent = "100%"; }     // the % stays at 100% while the tick plays (the bar behind it resets to 0)
     const w0 = cell.getBoundingClientRect().width; cell.style.width = w0 + "px"; cell.classList.add("fit");           // 1) freeze the width, 2) change the words (fade), 3) let the box glide to the new width
     lcB.style.opacity = "0";                                                                        // the old words fade out first ...
     setTimeout(() => { lcB.textContent = "Done"; cell.style.width = "auto"; const w1 = cell.getBoundingClientRect().width; cell.style.width = w0 + "px"; void cell.offsetWidth; cell.style.width = w1 + "px"; lcB.style.opacity = "1"; }, 300);   // ... then the new word fades in while the box glides (slow start, fast middle, soft landing)
@@ -1029,7 +1029,7 @@ const loader = (() => {
   const pct = document.getElementById("loadpct");
   const paint = f => { if (pct && !pct.dataset.c) { const m = (getComputedStyle(bar).backgroundColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number); pct.style.color = (.299 * m[0] + .587 * m[1] + .114 * m[2]) > 150 ? "#000" : "#fff"; }
     document.getElementById("loadblur").style.setProperty("--bl", (Math.pow(1 - f, 1.4) * 26).toFixed(1) + "px");
-    bar.style.width = (f * 100).toFixed(2) + "%"; bar.setAttribute("aria-valuenow", Math.round(f * 100)); { const lp = document.getElementById("lcPct"); if (lp) lp.textContent = Math.round(f * 100) + "%"; } if (pct) { pct.textContent = Math.round(f * 100) + "%"; pct.style.left = `max(64px, ${(f * 100).toFixed(2)}%)`; } };
+    bar.style.width = (f * 100).toFixed(2) + "%"; bar.setAttribute("aria-valuenow", Math.round(f * 100)); { const lp = document.getElementById("lcPct"); if (lp && !document.getElementById("loadcell").classList.contains("done")) lp.textContent = Math.round(f * 100) + "%"; } if (pct) { pct.textContent = Math.round(f * 100) + "%"; pct.style.left = `max(64px, ${(f * 100).toFixed(2)}%)`; } };
   /* the bar never jumps: what is really loaded sets a target, the bar glides to it every frame, and while it waits for slow photos it creeps forward a little so it never looks frozen */
   let tgt = 0, disp = 0, raf = 0, pl = 0;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
