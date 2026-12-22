@@ -1088,7 +1088,7 @@ const loader = (() => {
     startT = Date.now();
     const step = () => {
       const list = imgs(), total = list.length + (dataPending ? 1 : 0);
-      const done = list.filter(im => im.complete).length;   // loaded (or failed) = finished; one still on its way does not count
+      const done = list.filter(im => im.complete && (im.naturalWidth > 0 || !im.closest(".gallery") || (im._r || 0) > 2)).length;   // loaded (or failed) = finished; one still on its way does not count
       const frac = Math.max(.04, total ? done / total : 1) * (dataPending ? .15 : 1);   // before the photo list arrives it stays in its first stretch
       progFns.forEach(f => f(frac));
       if (shown && !intro()) { const t = rail(); if (t) { bar.classList.remove("on"); paintRail(t, frac); } else { bar.classList.add("on"); set(frac); } }
@@ -1990,9 +1990,9 @@ function galleryView(key, evKey) {
   });
   {                                                         // photos load when they are near the screen. The ones in or near view start right now (so the loading bar counts them), the rest as you scroll
     const wake = img => { if (!img.dataset.src) return; img.onload = img._done; img.src = img.dataset.src; delete img.dataset.src; if (img.complete && img.naturalWidth) img._done(); };
-    const later = [...app.querySelectorAll(".gallery img[data-src]")];
-    const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); wake(en.target.querySelector("img")); } }), { rootMargin: "900px 0px" }) : null;
-    later.forEach(img => { const r = img.getBoundingClientRect(); if (!io || r.top < innerHeight + 900) wake(img); else io.observe(img.parentElement); });
+    app.querySelectorAll(".gallery img").forEach(img => img.addEventListener("error", () => {      // a photo that fails to arrive is asked for again (twice) before the loader gives up on it
+      img._r = (img._r || 0) + 1; if (img._r > 2) return; const u = img.getAttribute("src").replace(/[?&]r=\d$/, ""); setTimeout(() => { img.src = u + (u.includes("?") ? "&" : "?") + "r=" + img._r; }, 600 * img._r); }));
+    app.querySelectorAll(".gallery img[data-src]").forEach(wake);      // every photo of the page starts now, so the loader counts all of them and only says "Done" when the last one is really in
   }
   setupLightbox(c.photos);
   setupTimeline(c.photos);
