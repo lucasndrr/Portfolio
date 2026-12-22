@@ -947,7 +947,7 @@ document.getElementById("fWord").textContent = CONFIG.name;
     (r, c, t) => { const dx = c - C, dy = r - C, d = Math.hypot(dx, dy); if (d > 4.6) return 0; const a = (Math.atan2(dy, dx) + TAU) % TAU, h = (t * 3.6) % TAU; return Math.max(0, 1 - ((h - a + TAU) % TAU) / 2.2) * (1 - d / 9); },        // radar sweep
     (r, c, t) => { const k = Math.sin((r * 12.9898 + c * 78.233) * 43758.5453) * 43758.5453, ph = (k - Math.floor(k)) * TAU; return Math.pow(.5 + .5 * Math.sin(t * 3.4 + ph), 5); }          // twinkling stars
   );
-  let order = PAT.map((_, i) => i).sort(() => Math.random() - .5), raf = 0, t0 = 0, mode = "idle", tOut = 0, hue = 230, sat = 80;
+  let pick = 0, raf = 0, t0 = 0, mode = "idle", tOut = 0, hue = 230, sat = 80;
   const accent = () => { let h = (getComputedStyle(root).getPropertyValue("--accent").trim() || "#1b35ff").replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&"); const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
     let H = 0; if (d) H = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hue = H * 60; sat = Math.max(55, Math.min(95, d ? d / (1 - Math.abs(mx + mn - 1)) * 100 : 70)); };
   const draw = (f, t, fade) => {
@@ -967,12 +967,13 @@ document.getElementById("fWord").textContent = CONFIG.name;
   const outFade = u => 1 - sm(.9, 1.35, u);
   const frame = now => {
     raf = 0; const t = (now - t0) / 1000;
-    if (mode === "loading") { const seg = 3.2, k = Math.floor(t / seg), u = t % seg; draw(PAT[order[k % order.length]], t, Math.min(1, u / .35, (seg - u) / .35)); }
+    if (mode === "loading") draw(PAT[pick], t, Math.min(1, t / .4));         // one pattern for the whole load
     else if (mode === "out") { const u = (now - tOut) / 1000; draw(OUT, u, outFade(u)); }
     else return;
     raf = requestAnimationFrame(frame);
   };
-  const start = () => { if (mode === "loading") return; mode = "loading"; accent(); cell.classList.remove("bye"); cell.classList.add("show"); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame); };
+  const start = () => { if (mode === "loading") return; mode = "loading"; accent(); { let last = -1; try { last = +sessionStorage.getItem("lcLast"); } catch (e) {} do pick = Math.floor(Math.random() * PAT.length); while (pick === last && PAT.length > 1); try { sessionStorage.setItem("lcLast", pick); } catch (e) {} }   // a new pattern on every load (never the same twice in a row)
+    cell.classList.remove("bye"); cell.classList.add("show"); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame); };
   const finish = () => { if (mode !== "loading") return; mode = "out"; tOut = performance.now(); setTimeout(() => { cell.classList.add("bye"); }, 1150); setTimeout(() => { cell.classList.remove("show", "bye"); mode = "idle"; }, 1900); };
   new MutationObserver(() => { const l = root.classList.contains("loading"); if (l && !root.classList.contains("lb-out")) start(); else if (mode === "loading") finish(); }).observe(root, { attributes: true, attributeFilter: ["class"] });
 })();
