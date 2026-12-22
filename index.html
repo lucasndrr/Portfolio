@@ -420,6 +420,7 @@
   #lightbox .lb-tools { position: absolute; top: 0; left: 0; z-index: 3; display: flex; gap: 6px; padding: 14px; }
   #lightbox .lb-tools button { position: static; font: 600 .72rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; padding: 10px 14px; opacity: 1; background: rgba(255,255,255,.1); border-radius: 2px; transition: background .2s, color .2s; }
   #lightbox .lb-tools button:hover { background: var(--accent); color: var(--on-accent, #000); }
+  #lightbox .lb-tools #lbPlus, #lightbox .lb-tools #lbMinus { font-size: 1rem; line-height: 1; padding: 9px 13px; letter-spacing: 0; }
   #lightbox.open.in.full .panel { transform: translateX(100%); visibility: hidden; opacity: 0; }
   #lightbox.open.in.full .stage { right: 0; bottom: 0; padding: 0; }
   #lightbox.full #prev, #lightbox.full #next { opacity: .35; }
@@ -800,7 +801,7 @@
 
 <div id="lightbox">
   <button id="close">×</button>
-  <div class="lb-tools"><button id="lbHome" type="button">Home</button><button id="lbFull" type="button">Full screen</button></div>
+  <div class="lb-tools"><button id="lbHome" type="button">Home</button><button id="lbFull" type="button">Full screen</button><button id="lbMinus" type="button" aria-label="Zoom out">&minus;</button><button id="lbPlus" type="button" aria-label="Zoom in">+</button></div>
   <div class="stage"><button id="prev" aria-label="Previous photo"><svg viewBox="0 0 22 22" width="22" height="22" fill="currentColor" aria-hidden="true" style="transform:scaleX(-1)"><circle cx="3" cy="11" r="1.6" opacity="0.45"/><circle cx="7" cy="11" r="1.6" opacity="0.65"/><circle cx="11" cy="11" r="1.6" opacity="0.85"/><circle cx="15" cy="11" r="1.6" opacity="1"/><circle cx="19" cy="11" r="1.6" opacity="1"/><circle cx="15" cy="7" r="1.6" opacity="1"/><circle cx="15" cy="15" r="1.6" opacity="1"/></svg></button><img alt=""><button id="next" aria-label="Next photo"><svg viewBox="0 0 22 22" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="3" cy="11" r="1.6" opacity="0.45"/><circle cx="7" cy="11" r="1.6" opacity="0.65"/><circle cx="11" cy="11" r="1.6" opacity="0.85"/><circle cx="15" cy="11" r="1.6" opacity="1"/><circle cx="19" cy="11" r="1.6" opacity="1"/><circle cx="15" cy="7" r="1.6" opacity="1"/><circle cx="15" cy="15" r="1.6" opacity="1"/></svg></button></div>
   <aside class="panel">
     <div class="count"></div><h3 class="t"></h3><div class="loc"></div><div class="date"></div><div class="tags"></div><div class="desc"></div><div class="gear"></div><div class="coll"></div><img class="plogo" alt="">
@@ -1267,7 +1268,7 @@ const introDone = (() => {
         [nm, tp, pcw, cnt].forEach(e => { e.style.opacity = inn; e.style.transform = `translateY(${((1 - inn) * 10).toFixed(1)}px)`; });
         if (queued && shown >= 1 && now - t0 > MIN && cur === fin) { opening = 1; tO = now + 30; z0 = zNow; ib.style.opacity = 0; ia.style.transform = `scale(${z0})`; cnt.textContent = ""; }
       } else if (now >= tO) {
-        const D = 900, x = clamp((now - tO) / D), e = EN(x), sx = innerWidth / 2 - w0 / 2, sy = innerHeight / 2 - h0 / 2;     // slow at first, then it speeds up: entering the picture
+        const D = 1100, x = clamp((now - tO) / D), e = (Math.pow(2, 10 * x) - 1) / 1023 * .96 + .04 * x * x, sx = innerWidth / 2 - w0 / 2, sy = innerHeight / 2 - h0 / 2;     // exponential ease-in: the speed keeps doubling, so you are pulled into the picture
         setRect(lerp(sx, rect.left, e), lerp(sy, rect.top, e), lerp(w0, rect.width, e), lerp(h0, rect.height, e));
         ia.style.transform = `scale(${lerp(z0, 1.1, e).toFixed(3)})`; ia.style.filter = `brightness(${(1 - .15 * e).toFixed(3)})`;
         const a = 1 - sm(0, .3, x); [nm, tp, pcw, cnt].forEach(el2 => { el2.style.opacity = a; });
@@ -2750,6 +2751,12 @@ const zUp = e => {
   zKick();
 };
 zst.addEventListener("pointerup", zUp); zst.addEventListener("pointercancel", zUp);
+const zStep = f => {                                            // the + / - buttons: zoom around the middle of the photo area, smoothly
+  const r = zst.getBoundingClientRect(); zvs = 0; zoomAt(f, r.left + r.width / 2, r.top + r.height / 2);
+  if (zs < 1.05) { zs = 1; zx = zy = 0; } zClamp(); zApply(true);
+};
+document.getElementById("lbPlus").addEventListener("click", () => zStep(1.6));
+document.getElementById("lbMinus").addEventListener("click", () => zStep(1 / 1.6));
 zst.addEventListener("wheel", e => {                            // mouse wheel / trackpad: zoom around the cursor
   e.preventDefault(); const f = Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), n = performance.now();
   zvs = zvs * .5 + Math.max(-5, Math.min(5, Math.log(f) / Math.max(.008, (n - zwt) / 1000))) * .5 * (n - zwt < 120 ? 1 : .3); zwt = n;
