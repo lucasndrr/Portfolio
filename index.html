@@ -384,7 +384,7 @@
   #lightbox.lightbg .lb-tools button { background: rgba(0,0,0,.08); }
   #lightbox.lightbg .lb-tools button:hover { color: #fff; background: #0b0b0c; }
   #lightbox.lightbg .panel .tags span { border-color: rgba(0,0,0,.3); }
-  #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 48px 14px 16px; transition: right .55s cubic-bezier(.2,.7,.2,1); }
+  #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 48px 14px 16px; overflow: hidden; transition: right .55s cubic-bezier(.2,.7,.2,1); }   /* a zoomed photo stays inside its own area, never over the info bar */
   #lightbox.open.in .stage { right: var(--panel); }
   #lightbox .stage img { max-width: 100%; max-height: 100%; flex: none; object-fit: contain; animation: fade .3s; transform-origin: 50% 50%; will-change: transform; user-select: none; -webkit-user-drag: none; }
   @keyframes fade { from { opacity: 0; transform: scale(.98); } }
@@ -2017,9 +2017,6 @@ function globeView() {
       const on = p === sel || p === hov, t = ((((now / 1000 + p.lon) % 2) + 2) % 2) / 2, r = 4 + (on ? 3 : 0), al = Math.min(1, q[2] * 3);
       ctx.strokeStyle = p.color; ctx.globalAlpha = (1 - t) * .8 * al; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q[0], q[1], r + t * 16, 0, 6.2832); ctx.stroke();
       ctx.globalAlpha = al; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 6.2832); ctx.fill();
-      if (p !== sel && (p === hov || (zm > 1.35 && q[2] > .35))) {                                     // hovered: the name; zoomed in: every visible name (all of them are clickable)
-        const nm = (p.knight ? "Sir " : "") + (p.country ? p.name.toUpperCase() : p.name), hv2 = p === hov; ctx.fillStyle = txt; ctx.font = (hv2 ? "500 12px" : "500 11px") + " system-ui,sans-serif"; if (!hv2) ctx.globalAlpha = al * .7;
-        ctx.fillText(nm, q[0] + r + 6, q[1] + 4); labBoxes.push({ p, x: q[0] + r, y: q[1] - 11, w: ctx.measureText(nm).width + 14, h: 22 }); ctx.globalAlpha = al; }
       if (p === sel && v > .02) {
         const k = Math.min(1, v), right = q[0] <= cx, ex = q[0] + (right ? 1 : -1) * 46 * k, ey = q[1] - 44 * k, tx = ex + (right ? 8 : -8);
         ctx.globalAlpha = k; ctx.strokeStyle = p.color; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(ex, ey); ctx.stroke(); ctx.textAlign = right ? "left" : "right";
