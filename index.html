@@ -133,7 +133,8 @@
   #wipe span img { height: clamp(60px, 15vh, 150px); max-width: 50vw; width: auto; object-fit: contain; filter: brightness(0); display: inline-block; vertical-align: middle; }   /* logo in black on the colour */
   @media (max-width: 900px), (hover: none) { #wipe span:has(img) { text-align: center; padding: 0 6vw; } }   /* on phones the logo sits in the middle */
   #wipe.name span { opacity: 1; transform: translateY(-50%); }
-  #wipe .ic { position: absolute; left: 6vw; top: 50%; width: clamp(44px, 14vw, 96px); aspect-ratio: 1; opacity: 0; transform: translateY(-50%) translateY(10px) scale(.92); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  #wipe .ic { position: absolute; left: 6vw; top: 50%; width: clamp(26px, 6vw, 46px); aspect-ratio: 1; opacity: 0; transform: translateY(-50%) translateY(10px) scale(.92); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  #wipe .ic canvas { width: 100%; height: 100%; display: block; }
   #wipe .ic svg { width: 100%; height: 100%; display: block; fill: #0a0a0b; stroke: #0a0a0b; stroke-width: 0; }
   #wipe .ic svg path[fill-rule] { stroke: var(--wc, #9b9b9b); stroke-width: 5; stroke-linejoin: round; }   /* filled icons: an outline in the background colour makes their lines thinner */
   #wipe.name .ic { opacity: 1; transform: translateY(-50%); }
@@ -899,6 +900,7 @@ const CONFIG = {
   },
   covers:  { /* concert: "photos/concert/01-crowd.jpg" */ },
   order:   [ "concert", "landscape", "daily life", "events" ],   // collections listed first, in this order
+  pixelIcons: true,           // section transition: small animated block icon (true) or the old drawn icons (false)
   hoverPreview: false,        // small cover photo at the right edge when hovering a row (true = on)
 
   // Look
@@ -940,6 +942,47 @@ rs.setProperty("--banner", CONFIG.bannerFont);
 rs.setProperty("--gap", CONFIG.gap + "px"); rs.setProperty("--radius", CONFIG.roundedCorners + "px");
 
 document.title = CONFIG.name + " — Photography";
+
+/* ---- animated block icons for the folder transition (CONFIG.pixelIcons): rounded blocks that fuse together and move in steps ---- */
+const pxIcon = (() => {
+  const A = (rows, dx = 0, dy = 0) => { const s = new Set(); rows.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "#") s.add((c + dx) + "," + (r + dy)); })); return s; };
+  const U = (...a) => { const s = new Set(); a.forEach(x => x.forEach(v => s.add(v))); return s; };
+  const ICON = {
+    "concert": t => { const b = A(["...###...", "..#####..", "..#####..", "..#####..", "#.#####.#", "#..###..#", "##.....##", ".##...##.", "..#####..", "....#....", "...###..."], 2, 0), p = Math.floor(t * 3) % 3;
+      if (p === 1) ["0,3", "0,4", "12,3", "12,4"].forEach(v => b.add(v)); if (p === 2) ["0,2", "0,3", "0,4", "0,5", "12,2", "12,3", "12,4", "12,5"].forEach(v => b.add(v)); return b; },
+    "landscape": t => { const p = Math.floor(t * 2.5) % 2, sun = A([".....#.....", "..#.....#..", "....###....", "...#####...", "..#######.."], 0, 1 - p); if (p) { sun.add("1,2"); sun.add("9,2"); } return U(sun, A(["###########", "...........", ".#########.", "....###...."], 0, 6)); },
+    "daily life": t => { const p = Math.floor(t * 3) % 3, st = [["..#...#....", "...#...#...", "..#...#...."], ["...#...#...", "..#...#....", "...#...#..."], ["..#...#....", "..#...#....", "...#...#..."]][p];
+      return U(A(st), A([".#######...", ".#######.##", ".#######..#", ".#######.##", "..#####....", ".#########."], 0, 4)); },
+    "events": t => { const s = A(["..#######..", ".#########.", "###########", ".#########.", "..#######..", "...#####...", "....###....", ".....#....."], 0, 1), g = (t * 5) % 14, o = new Set();
+      s.forEach(v => { const [c, r] = v.split(",").map(Number); if (!(c + r === Math.round(g) && r >= 2 && r <= 6)) o.add(v); }); const p = Math.floor(t * 3) % 2; o.add(p ? "0,9" : "0,10"); o.add(p ? "10,9" : "10,10"); return o; },
+    "all photos": t => { const s = A(["###########", "#.........#", "#......#..#", "#..#......#", "#.###..#..#", "#.####.##.#", "###########"], 0, 1); if (Math.floor(t * 2) % 2) { s.delete("7,3"); s.add("6,3"); } return s; },
+    "globe": t => { const s = new Set(); for (let r = 0; r < 11; r++) for (let c = 0; c < 11; c++) { const d = Math.hypot(c - 5, r - 5); if (d > 4.6 && d <= 5.45) s.add(c + "," + r); }
+      for (let c = 0; c < 11; c++) s.add(c + ",5"); [[5], [3, 7], [2, 8], [3, 7]][Math.floor(t * 3) % 4].forEach(c => { for (let r = 0; r < 11; r++) if (Math.hypot(c - 5, r - 5) <= 5.3) s.add(c + "," + r); }); return s; }
+  };
+  ICON["all"] = ICON["all photos"];
+  let cv = null, key = "", t0 = 0, raf = 0;
+  const draw = now => {
+    raf = 0; if (!cv || !cv.isConnected) return;
+    const w = cv.clientWidth || 40, dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(w * dpr)) { cv.width = cv.height = Math.round(w * dpr); }
+    const x = cv.getContext("2d"), cs = cv.width / 13; x.clearRect(0, 0, cv.width, cv.width); x.fillStyle = "#0a0a0b";
+    const t = t0 ? (now - t0) / 1000 : -1;
+    if (t >= 0) {
+      const cells = ICON[key](Math.max(0, t - .4)), S = new Map(), oy = (13 - 11) / 2;
+      cells.forEach(v => { const [c, r] = v.split(",").map(Number), dist = Math.hypot(c - 6, r - 5) / 9, k0 = Math.min(1, Math.max(0, (t - (.03 + dist * .3)) / .24)), k = 1 - Math.pow(1 - k0, 3); S.set(v, [c, r, k * (1 + .25 * Math.sin(k0 * Math.PI))]); });
+      const box = (c, r, k) => { const m = cs * (1 - k) / 2; return [c * cs + m, (r + oy) * cs + m, cs * k]; }, rr = .3;
+      S.forEach(([c, r, k]) => { if (k <= .01) return; const [bx, by, bs] = box(c, r, k); x.beginPath(); x.roundRect(bx, by, bs, bs, cs * rr * Math.min(1, k)); x.fill(); });
+      S.forEach(([c, r, k]) => [[c + 1, r], [c, r + 1]].forEach(([c2, r2]) => { const o = S.get(c2 + "," + r2); if (!o) return; const m = Math.min(k, o[2], 1); if (m <= .2) return; const a = box(c, r, m), b = box(c2, r2, m);
+        if (r2 === r) x.fillRect(a[0] + cs * rr * m, a[1], b[0] + b[2] - a[0] - 2 * cs * rr * m, a[2]); else x.fillRect(a[0], a[1] + cs * rr * m, a[2], b[1] + b[2] - a[1] - 2 * cs * rr * m); }));
+    }
+    raf = requestAnimationFrame(draw);
+  };
+  return {
+    has: k => !!(CONFIG.pixelIcons && ICON[k]),
+    mount(el, k) { key = k; cv = document.createElement("canvas"); t0 = 0; el.innerHTML = ""; el.appendChild(cv); if (!raf) raf = requestAnimationFrame(draw); },
+    go() { t0 = performance.now(); },
+    stop() { cv = null; t0 = 0; }
+  };
+})();
 { const lg = document.getElementById("logo"); lg.setAttribute("aria-label", CONFIG.name); lg.innerHTML = '<div class="lg"></div>'; }   // LN icon as the logo (swap logo-ln.png for a final logo later)
 document.getElementById("fWord").textContent = CONFIG.name;
 /* ---------- LOADING DOTS: the little dot-matrix loader in the loading cell. A 9x9 grid of small dots with a colour gradient (accent colour, turning white-hot at the peak), a new pattern every ~3 s, and an "out" ripple when the photos are in ---------- */
@@ -2871,12 +2914,13 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     wipe.style.setProperty("--wc", color);
     const ic = wipe.querySelector(".ic"), secKey = row ? decodeURIComponent(a.getAttribute("href").slice(2)).toLowerCase() : "";
     const svg = row ? (CONFIG.sectionIcons[secKey] || CONFIG.sectionIcons._default || "") : "";      // sections get their icon on the left; event logos don't
-    ic.innerHTML = svg ? `<svg viewBox="0 0 100 100">${svg}</svg>` : "";
+    const pk = pxIcon.has(secKey === "all" ? "all photos" : secKey) ? (secKey === "all" ? "all photos" : secKey) : "";
+    if (pk) pxIcon.mount(ic, pk); else { pxIcon.stop(); ic.innerHTML = svg ? `<svg viewBox="0 0 100 100">${svg}</svg>` : ""; }
     const rc = a.getBoundingClientRect();                       // the colour starts from where the clicked section sits on screen
     wipe.style.setProperty("--cy", Math.round(Math.min(innerHeight, Math.max(0, rc.top + rc.height / 2))) + "px");
     wipe.className = "on"; void wipe.offsetWidth;
     wipe.classList.add("in");                                  // colour grows from the middle out to the top and bottom edges
-    await wait(430); wipe.classList.add("name");               // the name fades in
+    await wait(430); wipe.classList.add("name"); pxIcon.go();               // the name fades in
     await wait(430);
     location.hash = a.getAttribute("href");                    // the page changes behind the colour
     await wait(150);
@@ -2887,7 +2931,7 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     wipe.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
     wipe.classList.remove("in"); wipe.classList.add("out");
     await wait(580);
-    wipe.className = ""; busy = false;                           // the page's own progress bar is already full width underneath
+    wipe.className = ""; pxIcon.stop(); busy = false;                           // the page's own progress bar is already full width underneath
   });
 }
 
