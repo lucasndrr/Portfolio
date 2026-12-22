@@ -192,7 +192,6 @@
   .ab-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; justify-content: center; padding: 0 6vw; z-index: 2; }
   .ab-text { margin: 0; max-width: 1180px; text-align: center; font-family: var(--display); font-size: clamp(2.1rem, 6.4vw, 6rem); line-height: 1.1; letter-spacing: -.01em; will-change: transform; }
   .ab-text .w { display: inline-block; opacity: .14; will-change: opacity, transform; }
-  .ab-bar { position: absolute; left: 0; top: 0; height: 2px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
   .ab-fl { position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; }
   .ab-fl .fl { position: absolute; will-change: transform; }
   .ab-fl .fl img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; filter: brightness(.6); }
@@ -1215,7 +1214,7 @@ function homeView() {
       ${cutSrc ? `<img class="hero-img hero-cut" src="${src(cutSrc)}" alt="">` : ""}
       <div class="hero-scroll">Scroll ↓</div>
     </section>
-    ${CONFIG.about ? `<section class="about" id="about" aria-label="About"><div class="ab-fl" aria-hidden="true"></div><div class="ab-stage"><div class="ab-bar"></div><p class="ab-text"></p></div></section>` : ""}
+    ${CONFIG.about ? `<section class="about" id="about" aria-label="About"><div class="ab-fl" aria-hidden="true"></div><div class="ab-stage"><p class="ab-text"></p></div></section>` : ""}
     <section class="list">
       <div class="row intro-row"><div class="pcar" aria-hidden="true"><div class="pcar-track"></div></div><div class="left"></div>
         <div class="right"><span class="d">${esc(CONFIG.intro)}</span>
@@ -1234,7 +1233,7 @@ function homeView() {
 /* ---------- About: scroll-driven word-by-word text + floating photos and shapes (parallax) ---------- */
 function setupAbout() {
   const sec = app.querySelector("#about"); if (!sec) return;
-  const txt = sec.querySelector(".ab-text"), bar = sec.querySelector(".ab-bar"), fl = sec.querySelector(".ab-fl");
+  const txt = sec.querySelector(".ab-text"), fl = sec.querySelector(".ab-fl");
   txt.innerHTML = CONFIG.about.split(/\s+/).map(w => `<span class="w">${esc(w)}</span>`).join(" ");
   const ws = [...txt.querySelectorAll(".w")], n = ws.length;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1269,7 +1268,6 @@ function setupAbout() {
       const a = CONFIG.accent.replace("#", ""), ar = parseInt(a.slice(0, 2), 16), ag = parseInt(a.slice(2, 4), 16), ab = parseInt(a.slice(4, 6), 16);
       w.style.color = hot > .01 ? `rgb(${mix(244, Math.min(255, ar + 80), hot)},${mix(241, Math.min(255, ag + 90), hot)},${mix(236, 255, hot)})` : "";
     });
-    bar.style.transform = `scaleX(${cur.toFixed(4)})`;
     if (still) return;
     txt.style.transform = `scale(${(.94 + cur * .06).toFixed(4)})`;
     const base = (.5 - cp) * vh;
