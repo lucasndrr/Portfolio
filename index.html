@@ -1863,8 +1863,8 @@ window.addEventListener("resize", fitFooter);
     let bg = nums(cs.backgroundColor); const hx = ac.match(/^#([0-9a-f]{6})$/i); if (hx) { const n = parseInt(hx[1], 16); bg = [n >> 16, n >> 8 & 255, n & 255]; }
     const tx = nums(cs.color); if (bg.length < 3) return;
     const [h, s, L] = toHsl(bg[0], bg[1], bg[2]), S = Math.max(75, s), darkText = tx.length >= 3 && (tx[0] * .3 + tx[1] * .59 + tx[2] * .11) < 110;
-    const lo = darkText ? L - 8 : L * .5, hi = darkText ? Math.min(95, L + 34) : Math.min(90, L + 38), mid = darkText ? L - 3 : L * .75;   // every band is the section colour itself, only darker or lighter
-    pal = [hsl(h, S, lo), hsl(h, S, mid), hsl(h, S, L), hsl(h, S * .6, hi), hsl(h, S, L), hsl(h, S, mid), hsl(h, S, lo)];
+    const lo = darkText ? L - 12 : L * .36, hi = darkText ? Math.min(92, L + 30) : Math.min(76, L + 22), mid = darkText ? L - 5 : L * .62;   // every band is the section colour itself, only darker or lighter
+    pal = [hsl(h, S, lo), hsl(h, S, mid), hsl(h, S, L), hsl(h, S * .75, hi), hsl(h, S, L), hsl(h, S, mid), hsl(h, S, lo)];
   }
   const lut = t => { t -= Math.floor(t); const x = t * (pal.length - 1), i = Math.floor(x), f = x - i, a = pal[i], b = pal[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
   const ease = x => 1 - Math.pow(1 - x, 4);
