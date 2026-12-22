@@ -429,9 +429,11 @@
   html.ft1 footer.go .f-bottom .m .a1 { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { html.ft1 #fWord span, html.ft1 .f-cols > div, html.ft1 .f-bottom > span:not(.m), html.ft1 .f-bottom .m .a1 { opacity: 1; transform: none; transition: none; } }
   /* hover roll on button/link text: every letter rolls up and an identical copy slides in from below, first letter to last */
-  .rl { display: inline-block; overflow: hidden; height: 1.25em; line-height: 1.25em; margin-block: -.1em; vertical-align: top; white-space: pre; }
+  .rolled { position: absolute; pointer-events: none; }                                  /* the rolling letters sit on top of the real (hidden) text, each exactly where its letter is, so nothing shifts */
+  .rt { visibility: hidden; }
+  .rl { position: absolute; top: 0; display: block; overflow: hidden; height: var(--h); line-height: var(--h); white-space: pre; }
   .rl > span { display: block; animation: rollUp .42s cubic-bezier(.7, 0, .2, 1) both; animation-delay: var(--d); }
-  .rl > span > i { display: block; font-style: normal; height: 1.25em; }
+  .rl > span > i { display: block; font-style: normal; height: var(--h); }
   @keyframes rollUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }
   /* globe page */
   #globeBox { position: relative; margin: 6px 18px 0; height: clamp(420px, 74vh, 760px); overflow: hidden; }
@@ -2624,12 +2626,20 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
   function roll(el) {
     if (el._rolling) return;
     const nodes = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());        // only the text itself rolls; an icon next to it (the arrow of Back) stays put
-    if (nodes.length !== 1 || el.querySelector(".rl")) return;
+    if (nodes.length !== 1 || el.querySelector(".rl, .rolled")) return;
     const tn = nodes[0], t = tn.textContent; el._rolling = true;
-    const span = document.createElement("span"); span.className = "rolled";
-    const ch = [...t]; span.innerHTML = ch.map((c, i) => `<span class="rl"><span style="--d:${(i * .025).toFixed(3)}s"><i>${esc(c)}</i><i>${esc(c)}</i></span></span>`).join("");
-    tn.replaceWith(span);
-    setTimeout(() => { if (span.isConnected) span.replaceWith(document.createTextNode(t)); el._rolling = false; }, 420 + ch.length * 25 + 60);
+    const cs = getComputedStyle(el), er = el.getBoundingClientRect(), moved = cs.position === "static";
+    if (moved) el.style.position = "relative";                                                  // so the overlay can be placed inside the element
+    const rg = document.createRange(), boxes = []; let off = 0;
+    for (const c of t) { rg.setStart(tn, off); rg.setEnd(tn, off + c.length); off += c.length; const r = rg.getBoundingClientRect(); boxes.push([c, r.left, r.top, r.width, r.height]); }
+    const f = boxes[0], bl = parseFloat(cs.borderLeftWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0;
+    const keep = document.createElement("span"); keep.className = "rt"; keep.textContent = t;     // the real text stays in the flow (hidden), so the layout can't move
+    tn.replaceWith(keep);
+    const er2 = el.getBoundingClientRect();
+    const ov = document.createElement("span"); ov.className = "rolled"; ov.style.cssText = `left:${(f[1] - er2.left - bl).toFixed(2)}px;top:${(f[2] - er2.top - bt).toFixed(2)}px;height:${f[4].toFixed(2)}px;--h:${f[4].toFixed(2)}px`;
+    ov.innerHTML = boxes.map((b, i) => `<span class="rl" style="left:${(b[1] - f[1]).toFixed(2)}px;width:${b[3].toFixed(2)}px"><span style="--d:${(i * .025).toFixed(3)}s"><i>${esc(b[0])}</i><i>${esc(b[0])}</i></span></span>`).join("");
+    el.appendChild(ov);
+    setTimeout(() => { ov.remove(); if (keep.isConnected) keep.replaceWith(document.createTextNode(t)); if (moved) el.style.position = ""; el._rolling = false; }, 420 + boxes.length * 25 + 60);
   }
   document.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const el = e.target.closest && e.target.closest(SEL); if (el && !el.contains(e.relatedTarget)) roll(el); });
 })();
