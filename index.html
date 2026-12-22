@@ -87,7 +87,7 @@
   @keyframes pgPulse { 0% { box-shadow: 0 0 0 0 var(--accent); filter: brightness(1); } 30% { box-shadow: 0 0 16px 3px var(--accent); filter: brightness(1.6); } 100% { box-shadow: 0 0 0 0 transparent; filter: brightness(1); } }
   /* timeline as the loader: the line fills downwards, dates light up as it passes, then it pours back into the dot */
   #timeline .tf { position: absolute; right: 6px; top: 0; width: 6px; height: calc(var(--lp, 0) * 100%); background: var(--accent); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 3px; opacity: 0; pointer-events: none; transition: height .55s cubic-bezier(.2,.7,.2,1), opacity .3s; }
-  #timeline .tp { position: absolute; right: 22px; top: calc(var(--lp, 0) * 100%); z-index: 2; transform: translateY(-50%); background: var(--accent); color: #000; font-size: .8rem; font-weight: 600; letter-spacing: .06em; padding: 5px 9px; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0; pointer-events: none; transition: top .55s cubic-bezier(.2,.7,.2,1), opacity .3s; }   /* the percentage rides along with the end of the line */
+  #timeline .tp { position: absolute; right: 22px; top: calc(var(--lp, 0) * 100%); z-index: 2; transform: translateY(-50%); background: var(--accent); color: var(--on-accent, #000); font-size: .8rem; font-weight: 600; letter-spacing: .06em; padding: 5px 9px; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0; pointer-events: none; transition: top .55s cubic-bezier(.2,.7,.2,1), opacity .3s; }   /* the percentage rides along with the end of the line */
   #timeline.loading .tf, #timeline.loading .tp { opacity: 1; }
   #timeline.thin .tf { right: 8px; width: 1px; box-shadow: none; border-radius: 0; transition: right .7s cubic-bezier(.65,0,.35,1), width .7s cubic-bezier(.65,0,.35,1), box-shadow .7s, opacity .4s .55s; opacity: 0; }   /* done: the thick line slims down to the normal timeline line */
   #timeline.thin .tp { opacity: 0; transition: opacity .3s .15s; }
@@ -279,7 +279,7 @@
   @media (max-width: 760px) { .gallery-head { padding-top: 76px; } }   /* phones: Back + title closer to the top */
   .gallery-head a.back { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font: 600 .72rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; transition: background .2s, color .2s; }   /* same look as Home / Full screen in photo view */
   .gallery-head a.back svg { flex: none; display: block; width: 13px; height: 13px; }
-  .gallery-head a.back:hover { background: var(--accent); border-color: var(--accent); color: #000; }
+  .gallery-head a.back:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #000); }
   .gallery-head h2 { margin: 26px 0 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 7vw, 5rem); }
   .gallery-head p { color: var(--muted); margin: 6px 0 0; }
   /* EVENT FOLDERS inside a collection (logo tile -> that event's photos) */
@@ -304,7 +304,7 @@
   #timeline .tk { position: absolute; right: 8px; width: 7px; height: 1px; background: rgba(255,255,255,.5); }
   #timeline .tl { position: absolute; right: 20px; transform: translateY(-50%); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; pointer-events: none; }
   #timeline .th { position: absolute; right: 3px; width: 11px; height: 11px; margin-top: -5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(0,0,0,.5); }
-  #timeline .tb { position: absolute; right: 26px; transform: translateY(-50%); background: var(--accent); color: #000; font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 6px 10px; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
+  #timeline .tb { position: absolute; right: 26px; transform: translateY(-50%); background: var(--accent); color: var(--on-accent, #000); font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 6px 10px; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
   #timeline.drag .tb, #timeline:hover .tb { opacity: 1; }
   #timeline.drag { cursor: grabbing; }
   .gallery { --rowh: 360px; max-width: none; margin: 0; padding: 0 var(--gap) 70px; display: flex; flex-wrap: wrap; gap: var(--gap); }
@@ -409,7 +409,7 @@
   /* ink that follows what is behind it (set by arrowColors in JS, also when the photo is zoomed over the buttons) */
   #lightbox button[data-tone="l"] { color: #0b0b0c; } #lightbox button[data-tone="d"] { color: #fff; }
   #lightbox .lb-tools button[data-tone="l"] { background: rgba(255,255,255,.55); } #lightbox .lb-tools button[data-tone="d"] { background: rgba(0,0,0,.45); }
-  #lightbox .lb-tools button[data-tone]:hover { background: var(--accent); color: #000; }
+  #lightbox .lb-tools button[data-tone]:hover { background: var(--accent); color: var(--on-accent, #000); }
   #lightbox .panel[data-tone="l"] { color: #0b0b0c; --text: #0b0b0c; --muted: rgba(11,11,12,.7); --accent-t: color-mix(in srgb, var(--accent) 62%, #000); }
   #lightbox .panel[data-tone="d"] { color: #f4f1ec; --text: #f4f1ec; --muted: rgba(244,241,236,.7); --accent-t: var(--accent); }
   #lightbox .panel[data-tone="l"] .tags span { border-color: rgba(0,0,0,.3); } #lightbox .panel[data-tone="d"] .tags span { border-color: rgba(255,255,255,.28); }
@@ -419,7 +419,7 @@
   #lightbox button:hover { opacity: 1; color: var(--accent-t); }
   #lightbox .lb-tools { position: absolute; top: 0; left: 0; z-index: 3; display: flex; gap: 6px; padding: 14px; }
   #lightbox .lb-tools button { position: static; font: 600 .72rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; padding: 10px 14px; opacity: 1; background: rgba(255,255,255,.1); border-radius: 2px; transition: background .2s, color .2s; }
-  #lightbox .lb-tools button:hover { background: var(--accent); color: #000; }
+  #lightbox .lb-tools button:hover { background: var(--accent); color: var(--on-accent, #000); }
   #lightbox.open.in.full .panel { transform: translateX(100%); visibility: hidden; opacity: 0; }
   #lightbox.open.in.full .stage { right: 0; bottom: 0; padding: 0; }
   #lightbox.full #prev, #lightbox.full #next { opacity: .35; }
@@ -501,7 +501,7 @@
   .gnav button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.2); color: var(--text); font-size: 1.7rem; line-height: 1; padding: 0 0 3px; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .25s, color .25s, transform .2s; }
   .gnav button { display: grid; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.16); background: rgba(10,10,10,.55); }   /* dark glass with a chevron drawn in dots, like the globe */
   .gnav button svg { display: block; transition: transform .35s cubic-bezier(.2,.8,.2,1); }  #gPrev svg { transform: scaleX(-1); } #gPrev:hover svg { transform: scaleX(-1) translateX(3px) !important; } #gNext:hover svg { transform: translateX(3px) !important; }
-  .gnav button:hover { background: var(--accent); color: #000; border-color: transparent; } .gnav button:active { transform: scale(.9); }
+  .gnav button:hover { background: var(--accent); color: var(--on-accent, #000); border-color: transparent; } .gnav button:active { transform: scale(.9); }
   .gnav span { min-width: 46px; text-align: center; font: 600 .72rem/1 var(--font); letter-spacing: .1em; color: var(--text); text-shadow: 0 0 6px var(--bg), 0 0 12px var(--bg); }
   /* zoom hint: the pinch animation in the middle of the globe, the text under it at the bottom centre; shows 3 s, comes back 5 s later until you zoom (CONFIG.globeHint) */
   .zhint { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .5s; }
@@ -523,7 +523,7 @@
   .gz { position: absolute; left: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
   .gz button { width: 38px; height: 38px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font-size: 1.3rem; line-height: 1; cursor: pointer; transition: background .25s, color .25s, transform .2s; }
   .gz, .gz button, .gnav, .gnav button { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }   /* quick taps on + / − (and the arrows) never zoom the web page */
-  .gz button:hover { background: var(--accent); color: #000; } .gz button:active { transform: scale(.92); }
+  .gz button:hover { background: var(--accent); color: var(--on-accent, #000); } .gz button:active { transform: scale(.92); }
   #globeFlash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   #globeToast { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 8px); max-width: 84%; text-align: center; font-size: .8rem; letter-spacing: .04em; padding: 9px 14px; background: #f4f1ec; color: #0b0b0c; border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity .35s, transform .45s cubic-bezier(.2,.7,.2,1); }
   #globeToast.on { opacity: 1; transform: translate(-50%, 0); }
@@ -568,15 +568,15 @@
   #gPanel h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1.05; }
   #gPanel p { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
   #gPanel .gp-all { display: block; margin: 6px 0 44px; padding: 15px 16px; text-align: center; background: rgba(255,255,255,.1); color: var(--text); font: 600 .72rem/1 var(--font); letter-spacing: .1em; text-transform: uppercase; border-radius: 2px; transition: background .25s, color .25s; }
-  #gPanel .gp-all:hover { background: var(--accent); color: #000; }
+  #gPanel .gp-all:hover { background: var(--accent); color: var(--on-accent, #000); }
   #gPanel #gpClose { flex: none; width: 38px; height: 38px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font-size: 1.5rem; line-height: 1; cursor: pointer; transition: background .25s, color .25s; }
-  #gPanel #gpClose:hover { background: var(--accent); color: #000; }
+  #gPanel #gpClose:hover { background: var(--accent); color: var(--on-accent, #000); }
   #gPanel .gallery { --rowh: 290px; padding: 0 0 40px; }   /* bigger photos in the globe grid (they scroll) */
   @media (max-width: 759px) { #gPanel .gallery { --rowh: 220px; } }
   @media (max-width: 759px) { #gPanel { position: static; width: auto; margin: 18px 18px 0; overflow: visible; display: none; opacity: 1; transform: none; } #gPanel.on { display: block; scroll-margin-top: 72px; } #gPanel .gp-bar { top: 72px; padding-top: 10px; } #globePage.stuck #gPanel .gp-bar { box-shadow: 0 -72px 0 var(--bg); } }      /* the cover over the header strip only appears once the title bar is pinned, so it never hides the globe's buttons */   /* phones: the title bar stays below the logo / Menu while you scroll the photos */
   .globe-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 18px 0; }
   .globe-chips button { border: 0; cursor: pointer; font: 600 .72rem/1 var(--font); letter-spacing: .1em; text-transform: uppercase; padding: 9px 12px; background: rgba(255,255,255,.1); color: var(--text); border-radius: 2px; transition: background .25s, color .25s; }
-  .globe-chips button:hover { background: var(--accent); color: #000; }
+  .globe-chips button:hover { background: var(--accent); color: var(--on-accent, #000); }
   .globe-chips button span { opacity: .6; margin-left: 4px; }
   /* "You're offline" screen: a darkroom-red signal hunt */
   #offline { position: fixed; inset: 0; z-index: 85; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; background: radial-gradient(circle at var(--hx, 50%) var(--hy, 50%), rgba(255,60,40,.28), transparent 45%), #160406 var(--grain); color: #ffd9d2; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; opacity: 0; transition: opacity .5s; }
@@ -930,9 +930,10 @@ const CONFIG = {
 /* ======================================================== */
 
 const rs = document.documentElement.style;
+const inkOn = c => { let h = String(c || "").trim().replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&"); if (!/^[0-9a-f]{6}$/i.test(h)) return "#000"; const n = parseInt(h, 16); return ((n >> 16 & 255) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255 < .55 ? "#fff" : "#000"; };   // text on an accent colour: white on dark colours, black on light ones
 if (CONFIG.loadStyle === "bar") document.documentElement.classList.add("lc-bar");
 rs.setProperty("--bg", CONFIG.background); rs.setProperty("--text", CONFIG.textColor);
-rs.setProperty("--accent", CONFIG.accent);
+rs.setProperty("--accent", CONFIG.accent); rs.setProperty("--on-accent", inkOn(CONFIG.accent));
 rs.setProperty("--font", CONFIG.font); rs.setProperty("--display", CONFIG.displayFont);
 rs.setProperty("--banner", CONFIG.bannerFont);
 rs.setProperty("--gap", CONFIG.gap + "px"); rs.setProperty("--radius", CONFIG.roundedCorners + "px");
@@ -1027,7 +1028,6 @@ document.getElementById("fWord").textContent = CONFIG.name;
     mk((t, g) => { const u = (t % 2.6) / 2.6, k = 1 - Math.pow(1 - Math.min(1, u / .38), 3); for (const sg of [1, -1]) { const x0 = C - 3.9 * sg, y0 = .6, x1 = C + 3.9 * sg, y1 = 8.4; seg(g, x0, y0, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, .7); seg(g, x0 - .8 * sg * .7, y0 + .8 * .7, x0 + .8 * sg * .7, y0 - .8 * .7, .95); } if (u > .38) { const v = (u - .38) / .62, a = Math.exp(-v * 3.2); splat(g, C, C, a); for (let i = 0; i < 8; i++) { const q = i * TAU / 8 + .4, r = v * 4.4; splat(g, C + Math.cos(q) * r, C + Math.sin(q) * r, a * .9); } } }),   // medieval: two swords cross and clash, sparks fly
     (r, c, t) => { const u = (t % 3) / 3, hw = r <= 4 ? 3.6 : 3.6 * (1 - (r - 4) / 5.2), dx = Math.abs(c - C); if (dx > hw + .25) return 0; const edge = dx > hw - .7 || r === 0; let v = edge ? .65 : .16; if (!edge && (c === C || r === 2)) v = .5; const d = (c + r) * .5 - (u * 14 - 3); v += Math.max(0, 1 - Math.abs(d) / 1.2) * .7; return cl(v * (.88 + .12 * Math.sin(t * 5))); },   // medieval: a heraldic shield with a shine sweeping over it
     mk((t, g) => { const u = (t % 2.4) / 2.4, hit = u > .5, x = hit ? 6.4 : -2 + u / .5 * 8.4, fade = u > .88 ? 1 - (u - .88) / .12 : 1; for (const [dx, dy] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) splat(g, 7.4 + dx, 4 + dy, (dx || dy ? .22 : .5) * fade); for (let j = 0; j < 4; j++) splat(g, x - j * .9, 4, (1 - j * .2) * fade); if (hit) { const r = (u - .5) * 9, a = Math.max(0, 1 - (u - .5) * 2.4); for (let i = 0; i < 8; i++) { const q = i * TAU / 8; splat(g, 7.4 + Math.cos(q) * r * .6, 4 + Math.sin(q) * r * .6, a * fade); } } }),   // medieval: an arrow flies and hits the target
-    mk((t, g) => { const L = 2.4, p = uu => { const hp = (((uu % L) + L) % L) / L * 3, i = Math.floor(hp), f = hp - i; return [.8 + (i + f) * 2.6, 7.4 - 5.6 * 4 * f * (1 - f), f, i]; }, [x, y, f, i] = p(t); for (let j = 4; j >= 1; j--) { const q = p(t - j * .035); splat(g, q[0], q[1], .32 - j * .06); } for (let c = 0; c < N; c++) splat(g, c, 8.4, .1); if (f < .12 || f > .88) { splat(g, x - .9, y, .8); splat(g, x + .9, y, .8); } splat(g, x, y, 1); const h = (7.4 - y) / 5.6; splat(g, x, 8.4, .12 + .3 * (1 - h)); if (f < .45) { const xl = .8 + i * 2.6, r = f * 7, a = (1 - f / .45) * .8; splat(g, xl - r, 8.4, a); splat(g, xl + r, 8.4, a); } }),   // fun: a ball hops across, ripples where it lands
     mk((t, g) => { const path = []; for (let x = 1; x <= 7; x++) path.push([x, 1]); for (let y = 2; y <= 7; y++) path.push([7, y]); for (let x = 6; x >= 1; x--) path.push([x, 7]); for (let y = 6; y >= 2; y--) path.push([1, y]); const n = path.length, lap = Math.floor(t * 9 / n), h = (t * 9) % n, fx = 2 + Math.floor(hs(lap, 9) * 5), fy = 2 + Math.floor(hs(lap, 11) * 5); splat(g, fx, fy, .35 + .65 * (Math.sin(t * 9) > 0 ? 1 : .2)); for (let k = 0; k < 8; k++) { const q = path[((Math.floor(h) - k) % n + n) % n]; splat(g, q[0], q[1], k ? .8 - k * .09 : 1); } }),   // fun: a snake loops round the board
     mk((t, g) => { const u = (t % 2.8) / 2.8, x = -1 + u * 11, px = Math.round(x), open = Math.sin(t * 11) > 0; for (let d = 1; d <= 8; d += 2) if (d > px + 1) splat(g, d, 4, .42); for (const [dx, dy] of [[0, 0], [-1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1]]) splat(g, px + dx, 4 + dy, 1); if (!open) { splat(g, px + 1, 4, .9); } splat(g, px + 1, 3, .7); splat(g, px + 1, 5, .7); }),   // fun: a chomping Pac-Man
     mk((t, g) => { const h = 3.6 + .8 * Math.sin(t * 13) + .5 * Math.sin(t * 23); for (let y = 6; y > 6 - h; y -= .5) { const k = (6 - y) / h, w = 1.4 * (1 - k), sway = .55 * Math.sin(t * 9 + y * .9) * k; for (let dx = -1.5; dx <= 1.5; dx += .5) if (Math.abs(dx) <= w) splat(g, C + sway + dx, y, (1 - k * .6) * (1 - Math.abs(dx) / (w + .1) * .5)); } splat(g, C, 7, .45); splat(g, C, 8, .45); for (let i = 0; i < 3; i++) { const s = (t * 1.6 + i * .37) % 1; splat(g, C + (hs(i, Math.floor(t * 1.6 + i * .37)) - .5) * 3, 5 - s * 5, (1 - s) * .8); } }),   // medieval: a burning torch with sparks
@@ -2272,7 +2272,7 @@ function route() {
   peek.classList.remove("on");
   const sub = !!key;                                   // inside a collection or Work = neon green
   document.documentElement.classList.toggle("sub", sub);
-  rs.setProperty("--accent", sub ? (CONFIG.subColors[top.toLowerCase()] || CONFIG.hoverGrey) : CONFIG.accent);
+  { const ac = sub ? (CONFIG.subColors[top.toLowerCase()] || CONFIG.hoverGrey) : CONFIG.accent; rs.setProperty("--accent", ac); rs.setProperty("--on-accent", inkOn(ac)); }
   rs.setProperty("--footer-text", sub ? CONFIG.subFooterText : CONFIG.textColor);
   key ? (top === "globe" ? globeView() : galleryView(top, parts[1])) : homeView();
   document.documentElement.classList.toggle("bar-full", !!key);          // arriving in a section: the bar is full until you start scrolling
