@@ -1643,7 +1643,7 @@ function globeView() {
       const ph = c ? all.filter(x => x.cat === c) : all;
       document.getElementById("gpCount").textContent = ph.length + " photo" + (ph.length === 1 ? "" : "s");
       if (io) io.disconnect();
-      grid.innerHTML = ph.map((x, i) => `<figure data-i="${i}"><img data-src="${src(x.path)}" alt="${esc(x.name)}" decoding="async"></figure>`).join("");
+      grid.innerHTML = ph.map((x, i) => `<figure data-i="${i}"><img data-src="${src(x.path)}" alt="${esc(x.name)}" decoding="async">${CONFIG.showCaptions && (x.name || x.location) ? `<figcaption><b>${esc(x.name)}</b>${x.location ? `<span>${ICO.pin} ${esc(x.location)}</span>` : ""}</figcaption>` : ""}</figure>`).join("");
       const bar = document.getElementById("gpLoad"), fill = bar.firstChild; let want = 0, got = 0;
       const gb = glideBar(f => { if (fill.isConnected) fill.style.width = (f ? Math.max(4, f * 100) : 0) + "%"; });
       const prog = () => { const f = want ? got / want : 0; gb.set(Math.max(.04, f)); bar.classList.toggle("done", want > 0 && got >= want); };      // the bar counts the photos that are actually being fetched, so it only disappears when every one of them has arrived
