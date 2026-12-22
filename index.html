@@ -2114,13 +2114,17 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
 /* ---------- hover roll on the text of the Menu button and the footer links (mouse only; the plain text is put back afterwards) ---------- */
 (function () {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const SEL = "#menuBtn, footer .f-cols a, nav .links a";
+  const SEL = "#menuBtn, footer .f-cols a, nav .links a, #lightbox .lb-tools button, .gallery-head a.back";
   const esc = c => c === " " ? "&nbsp;" : c.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   function roll(el) {
-    if (el._rolling || el.childElementCount) return;
-    const t = el.textContent; if (!t.trim()) return; el._rolling = true;
-    const ch = [...t]; el.innerHTML = ch.map((c, i) => `<span class="rl"><span style="--d:${(i * .025).toFixed(3)}s"><i>${esc(c)}</i><i>${esc(c)}</i></span></span>`).join("");
-    setTimeout(() => { if (el.querySelector(".rl")) el.textContent = t; el._rolling = false; }, 420 + ch.length * 25 + 60);
+    if (el._rolling) return;
+    const nodes = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());        // only the text itself rolls; an icon next to it (the arrow of Back) stays put
+    if (nodes.length !== 1 || el.querySelector(".rl")) return;
+    const tn = nodes[0], t = tn.textContent; el._rolling = true;
+    const span = document.createElement("span"); span.className = "rolled";
+    const ch = [...t]; span.innerHTML = ch.map((c, i) => `<span class="rl"><span style="--d:${(i * .025).toFixed(3)}s"><i>${esc(c)}</i><i>${esc(c)}</i></span></span>`).join("");
+    tn.replaceWith(span);
+    setTimeout(() => { if (span.isConnected) span.replaceWith(document.createTextNode(t)); el._rolling = false; }, 420 + ch.length * 25 + 60);
   }
   document.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const el = e.target.closest && e.target.closest(SEL); if (el && !el.contains(e.relatedTarget)) roll(el); });
 })();
