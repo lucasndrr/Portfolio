@@ -1850,9 +1850,9 @@ window.addEventListener("resize", fitFooter);
   function palette() {                                          // built from the footer colour of the current section; lighter bands when the footer text is dark
     const cs = getComputedStyle(ft), k = cs.backgroundColor + "|" + cs.color; if (k === key) return; key = k;
     const bg = nums(cs.backgroundColor), tx = nums(cs.color); if (bg.length < 3) return;
-    const [h, s] = toHsl(bg[0], bg[1], bg[2]), S = Math.max(70, s), darkText = tx.length >= 3 && (tx[0] * .3 + tx[1] * .59 + tx[2] * .11) < 110;
-    const D = darkText ? 48 : 17, D2 = darkText ? 56 : 30;
-    pal = [hsl(h, S * .85, D), hsl(h + 8, S * .3, darkText ? 62 : 36), hsl(h + 10, S * .85, 76), hsl(h, S, 60), hsl(h, S, 52), hsl(h - 4, S * .9, D2), hsl(h, S * .85, D)];
+    const [h, s, L] = toHsl(bg[0], bg[1], bg[2]), S = Math.max(75, s), darkText = tx.length >= 3 && (tx[0] * .3 + tx[1] * .59 + tx[2] * .11) < 110;
+    const lo = darkText ? L - 8 : L * .42, hi = darkText ? Math.min(92, L + 24) : Math.min(80, L + 24), mid = darkText ? L - 3 : L * .72;   // every band is the section colour itself, only darker or lighter
+    pal = [hsl(h, S, lo), hsl(h, S, mid), hsl(h, S, L), hsl(h, S * .85, hi), hsl(h, S, L), hsl(h, S, mid), hsl(h, S, lo)];
   }
   const lut = t => { t -= Math.floor(t); const x = t * (pal.length - 1), i = Math.floor(x), f = x - i, a = pal[i], b = pal[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
   const ease = x => 1 - Math.pow(1 - x, 4);
@@ -1864,22 +1864,20 @@ window.addEventListener("resize", fitFooter);
   function draw(now) {
     raf = 0; if (!seen) return;
     palette(); if (!pal) return; size();
-    const k = Math.max(0, Math.min(1, (now - t0) / 2200)), e0 = ease(k), rv = .06 + .94 * e0, ph = reduce ? .1 : now / 11000 + (1 - e0) * .9;
-        const d = im.data;
+    const rv = 1, ph = reduce ? .1 : now / 11000, d = im.data;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const nx = (x + .5) / W * 2 - 1, ny = (y + .5) / H * 2 - 1, dd = Math.max(Math.abs(nx) / .62, Math.abs(ny) / .55) / rv, e = Math.max(0, dd - .5);
       const c = lut(ph - e * .55), o = (y * W + x) * 4;
       d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
     }
     ctx.putImageData(im, 0, 0);
-    if (!reduce || k < 1) raf = requestAnimationFrame(draw);
+    if (!reduce) raf = requestAnimationFrame(draw);
   }
   const kick = () => { if (!raf && seen) raf = requestAnimationFrame(draw); };
   if (!("IntersectionObserver" in window)) { seen = true; ft.classList.add("go"); kick(); return; }
   new IntersectionObserver(es => es.forEach(en => {
     seen = en.isIntersecting; if (seen) kick();
-    if (en.intersectionRatio >= .3 && !ft.classList.contains("go")) { t0 = performance.now(); ft.classList.add("go"); }      // arrival: the rectangles zoom out, the name rises, the links slide up
-    else if (!en.isIntersecting) ft.classList.remove("go");                                                                // and it plays again next time you come back
+    if (en.intersectionRatio >= .3 && !ft.classList.contains("go")) { t0 = performance.now(); ft.classList.add("go"); }      // arrival (first time only): the name rises, the links slide up
   }), { threshold: [0, .3] }).observe(ft);
 })();
 
@@ -2029,7 +2027,7 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, SEG = 5;
   function frame(now) {
     if (!menuEl.classList.contains("open")) { raf = 0; return; }
-    const T = (now - t0) / 1000, k = Math.floor(T / SEG), o = OBJ[k % OBJ.length], u = (T % SEG) / SEG, tt = T % SEG;
+    const T = Math.max(0, (now - t0) / 1000), k = Math.floor(T / SEG), o = OBJ[k % OBJ.length], u = (T % SEG) / SEG, tt = T % SEG;
     const eIn = ease(Math.min(1, tt / 1)), eOut = ease(Math.min(1, (SEG - tt) / 1)), L = eIn * eOut;        // each object spins in small out of the dots, grows, then spins away and shrinks before the next one
     const yaw = o.yaw + o.dyaw * tt - (1 - eIn) * 2.6 + (1 - eOut) * 2.6, pitch = o.pitch + .22 * Math.sin(tt * .9), roll = .12 * Math.sin(tt * .6 + k), D = o.D + 9 * Math.sin(tt * .7);   // the camera orbits and breathes in and out
     const cy_ = Math.cos(yaw), sy_ = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
