@@ -197,6 +197,13 @@
   a.row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--c, var(--accent)); pointer-events: none;
     transform: scaleY(0); transform-origin: var(--o, top); transition: transform .5s cubic-bezier(.19, 1, .22, 1); }
   a.row:hover::before { transform: scaleY(1); }
+  /* click on a section: the row reacts first (pulse, colour fills it, title nudges), the other rows fade away, then the colour wipe takes over */
+  a.row.hit::before { transform: scaleY(1); }
+  a.row.hit h3 { transform: translateX(16px); color: #0a0a0b; }
+  a.row.hit sup, a.row.hit .right, a.row.hit .right small { color: #0a0a0b; }
+  a.row.hit { animation: rowHit .45s cubic-bezier(.3,.7,.2,1); }
+  @keyframes rowHit { 0% { transform: scale(1); } 35% { transform: scale(.975); } 100% { transform: scale(1); } }
+  html.rowhit .row:not(.hit) { opacity: .12; filter: blur(3px); transform: scale(.97); transition: opacity .45s, filter .45s, transform .55s cubic-bezier(.7,0,.2,1); }
   .row .left { display: flex; align-items: flex-start; gap: 12px; }
   .row sup { font-family: var(--font); font-size: .82rem; letter-spacing: .1em; margin-top: .9em; color: var(--muted); }
   .row h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5.2vw, 5.4rem); line-height: 1; letter-spacing: -.015em;
@@ -1910,6 +1917,7 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     const lg = !row && a.querySelector("img.logo");           // folders with a logo (festivals...) show it instead of the name
     if (lg) { label.textContent = ""; const im = new Image(); im.src = lg.currentSrc || lg.src; im.alt = name; label.appendChild(im); } else label.textContent = name;
     wipe.style.setProperty("--wc", color);
+    if (row) { a.classList.add("hit"); document.documentElement.classList.add("rowhit"); await wait(380); }      // the row reacts before the wipe
     const ic = wipe.querySelector(".ic"), secKey = row ? decodeURIComponent(a.getAttribute("href").slice(2)).toLowerCase() : "";
     const svg = row ? (CONFIG.sectionIcons[secKey] || CONFIG.sectionIcons._default || "") : "";      // sections get their icon on the left; event logos don't
     ic.innerHTML = svg ? `<svg viewBox="0 0 100 100">${svg}</svg>` : "";
@@ -1928,7 +1936,7 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     wipe.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
     wipe.classList.remove("in"); wipe.classList.add("out");
     await wait(580);
-    wipe.className = ""; busy = false;                           // the page's own progress bar is already full width underneath
+    wipe.className = ""; busy = false; a.classList.remove("hit"); document.documentElement.classList.remove("rowhit");                           // the page's own progress bar is already full width underneath
   });
 }
 
