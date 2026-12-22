@@ -378,12 +378,18 @@
   #lightbox.fadein .panel > *, #lightbox.fadein .lb-tools, #lightbox.fadein #close, #lightbox.fadein #prev, #lightbox.fadein #next { animation: lbFade .5s .15s ease both; }
   @keyframes lbBg { from { background-color: transparent; } }
   @keyframes lbFade { from { opacity: 0; } }
-  /* skeleton photo: a soft shimmering frame shows where the picture is arriving while it loads */
-  #lightbox .stage::before { content: ""; position: absolute; left: 50%; top: calc(50% + 16px); width: min(72%, 110vh); max-height: 70%; aspect-ratio: 3 / 2; transform: translate(-50%, -50%); border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity .3s;
-    background: linear-gradient(100deg, rgba(255,255,255,.05) 30%, rgba(255,255,255,.13) 50%, rgba(255,255,255,.05) 70%) 0 0 / 250% 100%; animation: lbSk 1.3s linear infinite; }
-  #lightbox .stage.sk::before { opacity: 1; }
-  #lightbox.lightbg .stage::before { background-image: linear-gradient(100deg, rgba(0,0,0,.06) 30%, rgba(0,0,0,.14) 50%, rgba(0,0,0,.06) 70%); }
-  @keyframes lbSk { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+  /* skeleton photo: the same unexposed frame as the grid photos (film grain, drifting light, breathing corner marks), and the photo "develops" into focus when it arrives */
+  #lightbox .stage::before, #lightbox .stage::after { content: ""; position: absolute; left: 50%; top: calc(50% + 16px); width: min(72%, 110vh); max-height: 70%; aspect-ratio: 3 / 2; transform: translate(-50%, -50%); border-radius: var(--radius, 0); opacity: 0; pointer-events: none; transition: opacity .35s; box-sizing: border-box; }
+  #lightbox .stage::before { background: var(--grain) 0 0 / 200px 200px,
+      radial-gradient(ellipse 50% 45% at 50% 50%, rgba(255,255,255,.12), transparent 70%) 0% 20% / 190% 190% no-repeat,
+      radial-gradient(ellipse 45% 50% at 50% 50%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%) 100% 0% / 170% 170% no-repeat,
+      radial-gradient(ellipse 55% 40% at 50% 50%, rgba(255,255,255,.08), transparent 70%) 30% 100% / 200% 200% no-repeat, #141416; animation: skel 7s ease-in-out infinite alternate; }
+  #lightbox .stage::after { padding: 12px; --m: rgba(255,255,255,.4); background-origin: content-box; background-clip: content-box; background-repeat: no-repeat;
+    background-image: linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m));
+    background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; background-size: 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px; animation: skelMarksL 1.8s ease-in-out infinite alternate; }
+  @keyframes skelMarksL { from { opacity: .25; } to { opacity: .6; } }
+  #lightbox .stage.sk::before { opacity: 1; } #lightbox .stage.sk::after { opacity: 1; }
+  #lightbox .stage img.dev { animation: develop 1.6s cubic-bezier(.3, .6, .3, 1) backwards; }
   /* dark photo -> white viewer with black text (set in show() from the photo's brightness) */
   #lightbox { transition: background .35s, color .35s; }
   #lightbox.lightbg { background: #fff; color: #0b0b0c; --text: #0b0b0c; --muted: rgba(11,11,12,.6); --accent-t: color-mix(in srgb, var(--accent) 62%, #000); }
@@ -2645,7 +2651,7 @@ function show(i) {
   if (CONFIG.lastViewedHeader && list[cur]) heroOverride = list[cur].path;     // whatever photo you open (or flip to) becomes the next header
   const p = list[cur], c = collections[p.cat];
   const im = lb.querySelector("img");
-  const stg = lb.querySelector(".stage"), skOff = () => stg.classList.remove("sk");
+  const stg = lb.querySelector(".stage"), skOff = () => { if (stg.classList.contains("sk")) { im.classList.remove("dev"); void im.offsetWidth; im.classList.add("dev"); setTimeout(() => im.classList.remove("dev"), 1700); } stg.classList.remove("sk"); };
   im.onerror = () => { skOff(); lbEnd(); }; im.onload = () => { skOff(); lbEnd(); fitImg(); const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
   if (im.getAttribute("src") !== src(p.path)) { im.style.width = ""; im.style.height = ""; im.style.animation = ""; }
   im.src = src(p.path);
