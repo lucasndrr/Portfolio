@@ -157,6 +157,7 @@
   #menu > a { position: relative; z-index: 1; }
   #menu a { font-family: var(--display); font-size: clamp(2.3rem, 11.5vw, 5.4rem); line-height: 1.1; }
   #menu a:hover { color: var(--accent-t); }
+  @media (min-width: 901px) { #menu { padding: 0 7vw; align-items: flex-start; } #menu > a { width: max-content; font-size: clamp(2.6rem, 6vw, 5.6rem); } }   /* wide screens: the sections on the left, the dot animation on the right */
 
   /* HERO (3 layers: background photo -> moving text -> subject cutout in front) */
   .hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; display: flex; align-items: center; }
@@ -298,7 +299,8 @@
   .gallery figcaption svg { vertical-align: -.12em; }
   .gallery figcaption span { display: block; color: var(--accent-t); font-family: var(--font); font-size: .75rem; margin-top: 3px; letter-spacing: .05em; }
 
-  @media (max-width: 900px) { .gallery { --rowh: 170px; } nav .links { display: none; } #menuBtn { display: block; margin-left: auto; } }
+  @media (max-width: 900px) { .gallery { --rowh: 170px; } }
+  nav .links { display: none; } #menuBtn { display: block; margin-left: auto; }   /* every screen: just a Menu button at the top */
   @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: 14px; padding: 28px 16px 32px; } .row .right { padding-left: 0; padding-right: 0; } .intro-row { padding-top: 60px; } .intro-row .left { display: none; } #peek { display: none; } }
   @media (max-width: 520px) { .gallery { --rowh: 112px; justify-content: center; } .gallery::after { display: none; } .gallery .brk { display: block; flex-basis: 100%; height: 0; } .gallery figure:last-of-type:nth-of-type(odd) { max-width: calc(var(--ar, .78) * 300px); margin: 0 auto; } .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
 
@@ -1857,11 +1859,12 @@ window.addEventListener("resize", fitFooter);
   const nums = str => (str.match(/[\d.]+/g) || []).map(Number);
   let key = "", pal = null;
   function palette() {                                          // built from the footer colour of the current section; lighter bands when the footer text is dark
-    const cs = getComputedStyle(ft), k = cs.backgroundColor + "|" + cs.color; if (k === key) return; key = k;
-    const bg = nums(cs.backgroundColor), tx = nums(cs.color); if (bg.length < 3) return;
+    const cs = getComputedStyle(ft), ac = getComputedStyle(root).getPropertyValue("--accent").trim(), k = ac + "|" + cs.color; if (k === key) return; key = k;     // the section colour itself (not the footer's fading background)
+    let bg = nums(cs.backgroundColor); const hx = ac.match(/^#([0-9a-f]{6})$/i); if (hx) { const n = parseInt(hx[1], 16); bg = [n >> 16, n >> 8 & 255, n & 255]; }
+    const tx = nums(cs.color); if (bg.length < 3) return;
     const [h, s, L] = toHsl(bg[0], bg[1], bg[2]), S = Math.max(75, s), darkText = tx.length >= 3 && (tx[0] * .3 + tx[1] * .59 + tx[2] * .11) < 110;
-    const lo = darkText ? L - 8 : L * .42, hi = darkText ? Math.min(92, L + 24) : Math.min(80, L + 24), mid = darkText ? L - 3 : L * .72;   // every band is the section colour itself, only darker or lighter
-    pal = [hsl(h, S, lo), hsl(h, S, mid), hsl(h, S, L), hsl(h, S * .85, hi), hsl(h, S, L), hsl(h, S, mid), hsl(h, S, lo)];
+    const lo = darkText ? L - 8 : L * .5, hi = darkText ? Math.min(95, L + 34) : Math.min(90, L + 38), mid = darkText ? L - 3 : L * .75;   // every band is the section colour itself, only darker or lighter
+    pal = [hsl(h, S, lo), hsl(h, S, mid), hsl(h, S, L), hsl(h, S * .6, hi), hsl(h, S, L), hsl(h, S, mid), hsl(h, S, lo)];
   }
   const lut = t => { t -= Math.floor(t); const x = t * (pal.length - 1), i = Math.floor(x), f = x - i, a = pal[i], b = pal[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
   const ease = x => 1 - Math.pow(1 - x, 4);
@@ -2013,11 +2016,12 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
 (function () {
   const cv = document.getElementById("menuDots"), menuEl = document.getElementById("menu"); if (!cv || !menuEl) return;
   const ctx = cv.getContext("2d"), S = 3, buf = document.createElement("canvas"), bx = buf.getContext("2d"), sm = document.createElement("canvas"), sx = sm.getContext("2d", { willReadFrequently: true });
-  let raf = 0, t0 = 0, W = 0, H = 0, dpr = 1, p = 12, cols = 30, rows = 60;
+  let raf = 0, t0 = 0, W = 0, H = 0, dpr = 1, p = 12, cols = 30, rows = 60, U = 1, mx = -999, my = -999, cx_ = -999, cy2 = -999, heat = 0;
   const size = () => {
     dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    cols = 40; p = W / cols; rows = Math.ceil(H / p) + 1;
+    if (W > 900) { p = 12; cols = Math.ceil(W / p) + 1; U = Math.min(H * .75, W * .42) / p / 30; } else { cols = 40; p = W / cols; U = 1; }
+    rows = Math.ceil(H / p) + 1;
     buf.width = cols * S; buf.height = rows * S; sm.width = cols; sm.height = rows;
   };
   /* ---- 3D shapes: lists of polylines made of [x, y, z] points ---- */
@@ -2041,7 +2045,7 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     const eIn = ease(Math.min(1, tt / 1)), eOut = ease(Math.min(1, (SEG - tt) / 1)), L = eIn * eOut;        // each object spins in small out of the dots, grows, then spins away and shrinks before the next one
     const yaw = o.yaw + o.dyaw * tt - (1 - eIn) * 2.6 + (1 - eOut) * 2.6, pitch = o.pitch + .22 * Math.sin(tt * .9), roll = .12 * Math.sin(tt * .6 + k), D = o.D + 9 * Math.sin(tt * .7);   // the camera orbits and breathes in and out
     const cy_ = Math.cos(yaw), sy_ = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
-    const ox = cols / 2, oy = rows * .70, kk = 1.2 * (.4 + .6 * eIn) * (.55 + .45 * eOut) * (1 + .12 * Math.sin(tt * .7));                            // object centre (cells) and cells per unit at the reference distance
+    const wide = W > 900, ox = wide ? cols * .72 : cols / 2, oy = wide ? rows * .5 : rows * .70, kk = U * 1.2 * (.4 + .6 * eIn) * (.55 + .45 * eOut) * (1 + .12 * Math.sin(tt * .7));                            // object centre (cells) and cells per unit at the reference distance
     const prj = q => { let x = q[0], y = q[1], z = q[2];
       let X = x * cy_ + z * sy_, Z = -x * sy_ + z * cy_; x = X; z = Z;
       let Y = y * cp - z * sp; Z = y * sp + z * cp; y = Y; z = Z;
@@ -2052,23 +2056,29 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     sx.clearRect(0, 0, cols, rows); sx.drawImage(buf, 0, 0, cols, rows); const px = sx.getImageData(0, 0, cols, rows).data;
     const col = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#1b35ff";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.fillStyle = col;
-    const rr = tt * 40, amp = Math.max(0, 1 - tt / 1.7), rr2 = Math.max(0, tt - .25) * 40, amp2 = Math.max(0, 1 - Math.max(0, tt - .25) / 1.7) * .6;   // a drop falls where the next object appears: rings of light spread over the whole page
-    const R0 = 22, R1 = 60;                                                                                  // full brightness near the object, dimmer from R0 outwards, faintest from R1
+    const rr = tt * 40 * U, amp = Math.max(0, 1 - tt / 1.7), rr2 = Math.max(0, tt - .25) * 40 * U, amp2 = Math.max(0, 1 - Math.max(0, tt - .25) / 1.7) * .6;   // a drop falls where the next object appears: rings of light spread over the whole page
+    const R0 = 22 * U, R1 = 60 * U, RW = 2.6 * U, sig = 2 * Math.pow(wide ? 6 : 4.5, 2); heat += ((mx > -900 ? 1 : 0) - heat) * .08; if (mx > -900) { cx_ = cx_ < -900 ? mx / p : cx_ + (mx / p - cx_) * .25; cy2 = cy2 < -900 ? my / p : cy2 + (my / p - cy2) * .25; }                                                                                   // full brightness near the object, dimmer from R0 outwards, faintest from R1
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
       const v = Math.min(1, Math.max(0, px[(j * cols + i) * 4 + 3] / 255 * 1.6 - .12)), d = Math.hypot(i + .5 - ox, (j + .5 - oy) * 1);
       const fall = d <= R0 ? 1 : d >= R1 ? .22 : 1 - (d - R0) / (R1 - R0) * .78;
       let a = Math.max(.1, v);
-      { const w1 = Math.abs(d - rr), w2 = Math.abs(d - rr2); if (w1 < 2.6) a = Math.max(a, (1 - w1 / 2.6) * amp); if (w2 < 2.6) a = Math.max(a, (1 - w2 / 2.6) * amp2); }
+      { const w1 = Math.abs(d - rr), w2 = Math.abs(d - rr2); if (w1 < RW) a = Math.max(a, (1 - w1 / RW) * amp); if (w2 < RW) a = Math.max(a, (1 - w2 / RW) * amp2); }
       const ringed = a > Math.max(.1, v) + .02;
       ctx.globalAlpha = Math.min(1, (.14 + a * .86) * (v > .1 ? 1 : fall));
       ctx.globalAlpha *= v > .1 ? Math.max(.55, fall) : (ringed ? Math.max(fall, .75) : fall);
-      ctx.beginPath(); ctx.arc((i + .5) * p, (j + .5) * p, p * (.15 + .3 * a), 0, 6.2832); ctx.fill();
+      let X = (i + .5) * p, Y = (j + .5) * p, rad = p * (.15 + .3 * a);
+      if (heat > .01) { const dx = i + .5 - cx_, dy = j + .5 - cy2, q = dx * dx + dy * dy, f = Math.exp(-q / sig) * heat;    // the cursor: dots near it swell, light up and are pushed away
+        if (f > .01) { const dd = Math.sqrt(q) || 1; X += dx / dd * f * p * 1.6; Y += dy / dd * f * p * 1.6; rad *= 1 + f * 1.5; ctx.globalAlpha = Math.min(1, ctx.globalAlpha + f * .7); } }
+      ctx.beginPath(); ctx.arc(X, Y, rad, 0, 6.2832); ctx.fill();
     }
     raf = requestAnimationFrame(frame);
   }
   const start = () => { size(); if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(frame); } };
   new MutationObserver(() => { if (menuEl.classList.contains("open")) start(); }).observe(menuEl, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("resize", size);
+  menuEl.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+  menuEl.addEventListener("pointerleave", () => { mx = my = -999; });
+  menuEl.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") mx = my = -999; });
 })();
 
 /* phones: the area above the progress line is solid black, or white when the page under it is light */
