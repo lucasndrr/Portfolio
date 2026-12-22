@@ -436,7 +436,7 @@
   #gPanel #gpClose { flex: none; width: 38px; height: 38px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font-size: 1.5rem; line-height: 1; cursor: pointer; transition: background .25s, color .25s; }
   #gPanel #gpClose:hover { background: var(--accent); color: #000; }
   #gPanel .gallery { --rowh: 170px; padding: 0 0 40px; }
-  @media (max-width: 759px) { #gPanel { position: static; width: auto; margin: 18px 18px 0; overflow: visible; display: none; opacity: 1; transform: none; } #gPanel.on { display: block; } #gPanel .gp-head { position: static; } }
+  @media (max-width: 759px) { #gPanel { position: static; width: auto; margin: 18px 18px 0; overflow: visible; display: none; opacity: 1; transform: none; } #gPanel.on { display: block; scroll-margin-top: 72px; } #gPanel .gp-head { top: 72px; padding-top: 10px; box-shadow: 0 -72px 0 var(--bg); } }   /* phones: the title bar stays below the logo / Menu while you scroll the photos */
   .globe-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 18px 0; }
   .globe-chips button { border: 0; cursor: pointer; font: 600 .72rem/1 var(--font); letter-spacing: .1em; text-transform: uppercase; padding: 9px 12px; background: rgba(255,255,255,.1); color: var(--text); border-radius: 2px; transition: background .25s, color .25s; }
   .globe-chips button:hover { background: var(--accent); color: #000; }
