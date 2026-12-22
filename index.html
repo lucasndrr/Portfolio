@@ -798,7 +798,7 @@
 <div id="lightbox">
   <button id="close">×</button>
   <div class="lb-tools"><button id="lbHome" type="button">Home</button><button id="lbFull" type="button">Full screen</button></div>
-  <div class="stage"><button id="prev" aria-label="Previous photo"><svg viewBox="0 0 22 22" width="36" height="36" fill="currentColor" aria-hidden="true" style="transform:scaleX(-1)"><circle cx="2.5" cy="11" r="1.6" opacity="0.45"/><circle cx="6.5" cy="11" r="1.6" opacity="0.6"/><circle cx="10.5" cy="11" r="1.6" opacity="0.8"/><circle cx="14.5" cy="11" r="1.6" opacity="1"/><circle cx="18.5" cy="11" r="1.6" opacity="1"/><circle cx="14.5" cy="7" r="1.6" opacity="1"/><circle cx="10.5" cy="3" r="1.6" opacity="1"/><circle cx="14.5" cy="15" r="1.6" opacity="1"/><circle cx="10.5" cy="19" r="1.6" opacity="1"/></svg></button><img alt=""><button id="next" aria-label="Next photo"><svg viewBox="0 0 22 22" width="36" height="36" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="11" r="1.6" opacity="0.45"/><circle cx="6.5" cy="11" r="1.6" opacity="0.6"/><circle cx="10.5" cy="11" r="1.6" opacity="0.8"/><circle cx="14.5" cy="11" r="1.6" opacity="1"/><circle cx="18.5" cy="11" r="1.6" opacity="1"/><circle cx="14.5" cy="7" r="1.6" opacity="1"/><circle cx="10.5" cy="3" r="1.6" opacity="1"/><circle cx="14.5" cy="15" r="1.6" opacity="1"/><circle cx="10.5" cy="19" r="1.6" opacity="1"/></svg></button></div>
+  <div class="stage"><button id="prev" aria-label="Previous photo"><svg viewBox="0 0 22 22" width="22" height="22" fill="currentColor" aria-hidden="true" style="transform:scaleX(-1)"><circle cx="3" cy="11" r="1.6" opacity="0.45"/><circle cx="7" cy="11" r="1.6" opacity="0.65"/><circle cx="11" cy="11" r="1.6" opacity="0.85"/><circle cx="15" cy="11" r="1.6" opacity="1"/><circle cx="19" cy="11" r="1.6" opacity="1"/><circle cx="15" cy="7" r="1.6" opacity="1"/><circle cx="15" cy="15" r="1.6" opacity="1"/></svg></button><img alt=""><button id="next" aria-label="Next photo"><svg viewBox="0 0 22 22" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="3" cy="11" r="1.6" opacity="0.45"/><circle cx="7" cy="11" r="1.6" opacity="0.65"/><circle cx="11" cy="11" r="1.6" opacity="0.85"/><circle cx="15" cy="11" r="1.6" opacity="1"/><circle cx="19" cy="11" r="1.6" opacity="1"/><circle cx="15" cy="7" r="1.6" opacity="1"/><circle cx="15" cy="15" r="1.6" opacity="1"/></svg></button></div>
   <aside class="panel">
     <div class="count"></div><h3 class="t"></h3><div class="loc"></div><div class="date"></div><div class="tags"></div><div class="desc"></div><div class="gear"></div><div class="coll"></div><img class="plogo" alt="">
   </aside>
@@ -1887,7 +1887,7 @@ function globeView() {
   const total = pins.reduce((a, p) => a + p.n, 0);
   app.innerHTML = `<div id="globePage"><div class="gallery-head"><a class="back" href="#/"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"/></svg>Back</a><h2>Globe</h2>
       <p>${pins.length ? pins.length + " place" + (pins.length > 1 ? "s" : "") + " · " + total + " photos" : "No places yet. Add a Location (a city or a country) to your photos in photos/info.txt and they appear here."}</p></div>
-    <div id="globeWrap"><div id="globeBox"><canvas id="globeCv" role="img" aria-label="Spinning globe with a pin for each place where photos were taken"></canvas><div class="gnav" id="gNav"><button type="button" id="gPrev" aria-label="Previous place"><svg viewBox="0 0 22 22" width="30" height="30" fill="currentColor" aria-hidden="true" style="transform:scaleX(-1)"><circle cx="2.5" cy="11" r="1.6" opacity="0.45"/><circle cx="6.5" cy="11" r="1.6" opacity="0.6"/><circle cx="10.5" cy="11" r="1.6" opacity="0.8"/><circle cx="14.5" cy="11" r="1.6" opacity="1"/><circle cx="18.5" cy="11" r="1.6" opacity="1"/><circle cx="14.5" cy="7" r="1.6" opacity="1"/><circle cx="10.5" cy="3" r="1.6" opacity="1"/><circle cx="14.5" cy="15" r="1.6" opacity="1"/><circle cx="10.5" cy="19" r="1.6" opacity="1"/></svg></button><span id="gPos"></span><button type="button" id="gNext" aria-label="Next place"><svg viewBox="0 0 22 22" width="30" height="30" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="11" r="1.6" opacity="0.45"/><circle cx="6.5" cy="11" r="1.6" opacity="0.6"/><circle cx="10.5" cy="11" r="1.6" opacity="0.8"/><circle cx="14.5" cy="11" r="1.6" opacity="1"/><circle cx="18.5" cy="11" r="1.6" opacity="1"/><circle cx="14.5" cy="7" r="1.6" opacity="1"/><circle cx="10.5" cy="3" r="1.6" opacity="1"/><circle cx="14.5" cy="15" r="1.6" opacity="1"/><circle cx="10.5" cy="19" r="1.6" opacity="1"/></svg></button></div><div class="gz"><button type="button" id="gzIn" aria-label="Zoom in">+</button><button type="button" id="gzOut" aria-label="Zoom out">−</button></div><div id="globeFlash"></div><div id="globeToast" aria-live="polite"></div></div>
+    <div id="globeWrap"><div id="globeBox"><canvas id="globeCv" role="img" aria-label="Spinning globe with a pin for each place where photos were taken"></canvas><div class="gnav" id="gNav"><button type="button" id="gPrev" aria-label="Previous place"><svg viewBox="0 0 22 22" width="22" height="22" fill="currentColor" aria-hidden="true" style="transform:scaleX(-1)"><circle cx="3" cy="11" r="1.6" opacity="0.45"/><circle cx="7" cy="11" r="1.6" opacity="0.65"/><circle cx="11" cy="11" r="1.6" opacity="0.85"/><circle cx="15" cy="11" r="1.6" opacity="1"/><circle cx="19" cy="11" r="1.6" opacity="1"/><circle cx="15" cy="7" r="1.6" opacity="1"/><circle cx="15" cy="15" r="1.6" opacity="1"/></svg></button><span id="gPos"></span><button type="button" id="gNext" aria-label="Next place"><svg viewBox="0 0 22 22" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="3" cy="11" r="1.6" opacity="0.45"/><circle cx="7" cy="11" r="1.6" opacity="0.65"/><circle cx="11" cy="11" r="1.6" opacity="0.85"/><circle cx="15" cy="11" r="1.6" opacity="1"/><circle cx="19" cy="11" r="1.6" opacity="1"/><circle cx="15" cy="7" r="1.6" opacity="1"/><circle cx="15" cy="15" r="1.6" opacity="1"/></svg></button></div><div class="gz"><button type="button" id="gzIn" aria-label="Zoom in">+</button><button type="button" id="gzOut" aria-label="Zoom out">−</button></div><div id="globeFlash"></div><div id="globeToast" aria-live="polite"></div></div>
       <aside id="gPanel" aria-label="Photos from this place"><div class="gp-bar"><div class="gp-head"><div><h3 id="gpName"></h3><p id="gpCount"></p></div><button id="gpClose" type="button" aria-label="Close">×</button></div><div class="gp-filters" id="gpF" role="group" aria-label="Filter by section"></div><div class="gp-load" id="gpLoad" aria-hidden="true"><i></i></div></div><div class="gallery" id="gpGrid"></div><a id="gpAll" class="gp-all" href="#/all">Open this place on its own page →</a><div class="gp-more" id="gpMore" aria-hidden="true"><span>Scroll for more</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></aside></div></div>
     <div class="globe-chips" role="list" aria-label="Places">${pins.map((p, i) => `<button type="button" data-pin="${i}">${esc(p.name)} <span>${p.n}</span></button>`).join("")}</div>`;
   const page = document.getElementById("globePage"), wrap = document.getElementById("globeWrap"), panel = document.getElementById("gPanel"), grid = document.getElementById("gpGrid"), cv = document.getElementById("globeCv"), box = document.getElementById("globeBox"), toast = document.getElementById("globeToast"), fl = document.getElementById("globeFlash"), ctx = cv.getContext("2d");
@@ -1915,7 +1915,8 @@ function globeView() {
   size(); window.addEventListener("resize", size); if (window.ResizeObserver) new ResizeObserver(size).observe(cv);      // the globe box changes height on phones when the photos open
   const proj = (lo, la) => { const dl = lo - l0, cp = Math.cos(la), x = cp * Math.sin(dl), y = Math.cos(p0) * Math.sin(la) - Math.sin(p0) * cp * Math.cos(dl), z = Math.sin(p0) * Math.sin(la) + Math.cos(p0) * cp * Math.cos(dl), RR = R * (1 + .04 * v); return [cx + RR * x, H / 2 - RR * y, z]; };
     const near = (arr, rr) => { let b = rr, o = null; arr.forEach(p => { const q = proj(rad(p.lon), rad(p.lat)); if (q[2] > .1) { const d = Math.hypot(q[0] - mx, q[1] - my); if (d < b) { b = d; o = p; } } }); return o; };
-  const pick = () => { hov = near(pins, 16); sec = hov ? null : near(SECRET, 20); cv.style.cursor = drag ? "grabbing" : (hov || sec) ? "pointer" : "grab"; };
+  const labBoxes = [];                                         // where the place names are drawn: clicking a name is the same as clicking its dot (the dots are small)
+  const pick = () => { hov = near(pins, 16); if (!hov) for (const b of labBoxes) if (mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) { hov = b.p; break; } sec = hov ? null : near(SECRET, 20); cv.style.cursor = drag ? "grabbing" : (hov || sec) ? "pointer" : "grab"; };
   const mine = p => allPhotos.filter(x => x.location && !/\/placeholder\.[a-z]+$/i.test(x.path) && (g => g && g.name === p.name)(placeOf(x.location)));
   const stick = () => { if (!cv.isConnected) return window.removeEventListener("scroll", stick); page.classList.toggle("stuck", !wide && !!open && panel.getBoundingClientRect().top <= 74); };
   window.addEventListener("scroll", stick, { passive: true });
@@ -2007,18 +2008,21 @@ function globeView() {
     for (const d of (zm > 1.7 ? dense() : D)) { const q = proj(d[0], d[1]); if (q[2] <= 0 || q[0] < -4 || q[0] > W + 4 || q[1] < -4 || q[1] > H + 4) continue; ctx.fillStyle = "rgba(244,241,236," + (.18 + .7 * Math.pow(q[2], .6)).toFixed(2) + ")"; ctx.beginPath(); ctx.arc(q[0], q[1], (dz + 1.1 * q[2]) * dr, 0, 6.2832); ctx.fill(); }
     pick();
     if (sec) { const q = proj(rad(sec.lon), rad(sec.lat)); ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.arc(q[0], q[1], 8, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.font = "500 11px system-ui,sans-serif"; ctx.fillText("?", q[0] - 3, q[1] + 4); }
-    lab = null;
+    lab = null; labBoxes.length = 0;
     pins.forEach(p => {
       const q = proj(rad(p.lon), rad(p.lat)); if (q[2] <= .05) return;
       const on = p === sel || p === hov, t = ((((now / 1000 + p.lon) % 2) + 2) % 2) / 2, r = 4 + (on ? 3 : 0), al = Math.min(1, q[2] * 3);
       ctx.strokeStyle = p.color; ctx.globalAlpha = (1 - t) * .8 * al; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q[0], q[1], r + t * 16, 0, 6.2832); ctx.stroke();
       ctx.globalAlpha = al; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 6.2832); ctx.fill();
-      if (p === hov && p !== sel) { ctx.fillStyle = txt; ctx.font = "500 12px system-ui,sans-serif"; ctx.fillText((p.knight ? "Sir " : "") + (p.country ? p.name.toUpperCase() : p.name), q[0] + r + 6, q[1] + 4); }
+      if (p !== sel && (p === hov || (zm > 1.35 && q[2] > .35))) {                                     // hovered: the name; zoomed in: every visible name (all of them are clickable)
+        const nm = (p.knight ? "Sir " : "") + (p.country ? p.name.toUpperCase() : p.name), hv2 = p === hov; ctx.fillStyle = txt; ctx.font = (hv2 ? "500 12px" : "500 11px") + " system-ui,sans-serif"; if (!hv2) ctx.globalAlpha = al * .7;
+        ctx.fillText(nm, q[0] + r + 6, q[1] + 4); labBoxes.push({ p, x: q[0] + r, y: q[1] - 11, w: ctx.measureText(nm).width + 14, h: 22 }); ctx.globalAlpha = al; }
       if (p === sel && v > .02) {
         const k = Math.min(1, v), right = q[0] <= cx, ex = q[0] + (right ? 1 : -1) * 46 * k, ey = q[1] - 44 * k, tx = ex + (right ? 8 : -8);
         ctx.globalAlpha = k; ctx.strokeStyle = p.color; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(ex, ey); ctx.stroke(); ctx.textAlign = right ? "left" : "right";
         ctx.fillStyle = txt; ctx.font = "400 26px " + CONFIG.displayFont; ctx.fillText((p.knight ? "Sir " : "") + (p.country ? p.name.toUpperCase() : p.name), tx, ey + 2);
         ctx.font = "500 10px system-ui,sans-serif"; ctx.fillStyle = p.color; ctx.fillText((p.n + " photo" + (p.n > 1 ? "s" : "")).toUpperCase(), tx, ey + 18);
+        ctx.font = "400 26px " + CONFIG.displayFont; { const lw = ctx.measureText((p.knight ? "Sir " : "") + (p.country ? p.name.toUpperCase() : p.name)).width + 12; labBoxes.push({ p, x: right ? tx - 6 : tx - lw + 6, y: ey - 26, w: lw, h: 52 }); }
         ctx.textAlign = "left";
       }
       ctx.globalAlpha = 1;
@@ -2533,16 +2537,19 @@ function setupLightbox(photos) {
   list = photos;
   app.querySelectorAll(".gallery figure").forEach(f => f.onclick = () => openFrom(f, +f.dataset.i));
 }
+let lbT = 0, lbP = 0;                                           // the photo viewer shows the same loading cell while a photo is on its way
+const lbStart = im => { const lc = window.loadCell; if (!lc) return; clearInterval(lbT); lbP = 0; lc.begin(() => !(im.complete && im.naturalWidth)); lc.pct(0); lbT = setInterval(() => { lbP += (92 - lbP) * .07; lc.pct(Math.round(lbP)); }, 120); };
+const lbEnd = () => { if (!lbT) return; clearInterval(lbT); lbT = 0; const lc = window.loadCell; if (lc) { lc.pct(100); setTimeout(() => lc.end(), 350); } };
 function show(i) {
   if (typeof zReset === "function") zReset();
   cur = (i + list.length) % list.length;
   if (CONFIG.lastViewedHeader && list[cur]) heroOverride = list[cur].path;     // whatever photo you open (or flip to) becomes the next header
   const p = list[cur], c = collections[p.cat];
   const im = lb.querySelector("img");
-  im.onload = () => { fitImg(); const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
+  im.onerror = lbEnd; im.onload = () => { lbEnd(); fitImg(); const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
   if (im.getAttribute("src") !== src(p.path)) { im.style.width = ""; im.style.height = ""; im.style.animation = ""; }
   im.src = src(p.path);
-  if (im.complete && im.naturalWidth) im.onload();
+  if (im.complete && im.naturalWidth) im.onload(); else lbStart(im);
   lb.querySelector(".count").textContent = String(cur + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
   lb.querySelector(".t").textContent = p.name;
   lb.querySelector(".loc").innerHTML = p.location ? ICO.pin + "<span>" + esc(p.location) + "</span>" : "";
