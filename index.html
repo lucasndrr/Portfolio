@@ -191,7 +191,7 @@
   .about { position: relative; height: 230vh; }
   .ab-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; justify-content: center; padding: 0 6vw; z-index: 2; }
   .ab-text { margin: 0; max-width: 1180px; text-align: center; font-family: var(--display); font-size: clamp(2.1rem, 6.4vw, 6rem); line-height: 1.1; letter-spacing: -.01em; will-change: transform; }
-  .ab-text .w { display: inline-block; opacity: .14; will-change: opacity, transform; }
+  .ab-text .w { display: inline-block; opacity: .14; will-change: opacity, transform; text-shadow: 0 0 .35em rgba(11,11,12,.85), 0 0 .9em rgba(11,11,12,.6); }
   .ab-fl { position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; }
   .ab-fl .fl { position: absolute; will-change: transform; }
   .ab-fl .fl img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; filter: brightness(.6); }
@@ -204,6 +204,17 @@
   .ab-fl .plus { font-family: var(--font); color: var(--muted); font-size: 2rem; line-height: 1; }
   @media (max-width: 700px) { .about { height: 210vh; } .ab-text { font-size: clamp(1.9rem, 9.4vw, 3rem); } }
   @media (prefers-reduced-motion: reduce) { .ab-text .w { opacity: 1 !important; transform: none !important; } }
+  /* the 3D camera: every face is a flat piece cut from your photos (camera/ folder); the textures only load when the section is near the screen */
+  .ab-cam { position: absolute; left: 56%; top: 34%; width: 0; height: 0; pointer-events: none; will-change: transform; filter: brightness(.85); }
+  .ab-cam .c3 { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+  .ab-cam .f { position: absolute; left: 0; top: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #18181a; background-size: 100% 100%; background-repeat: no-repeat; }
+  .ab-cam .dk { background: #141416; }
+  .ab-cam .lf { background-color: transparent; border-radius: 50%; }
+  .ab-cam.on .fr { background-image: url(camera/front_main.webp); } .ab-cam.on .gr { background-image: url(camera/front_grip.webp); }
+  .ab-cam.on .bk { background-image: url(camera/back.webp); } .ab-cam.on .sl { background-image: url(camera/side_left.webp); }
+  .ab-cam.on .tm { background-image: url(camera/top_main.webp); } .ab-cam.on .tg { background-image: url(camera/top_grip.webp); }
+  .ab-cam.on .ls { background-image: url(camera/lens_side.webp); } .ab-cam.on .lf { background-image: url(camera/lens_front.webp); }
+  @media (max-width: 700px) { .ab-cam { left: 48%; top: 52%; } }
   /* ===== end ABOUT SECTION CSS ===== */
   .list { max-width: none; margin: 0; padding: 0 0 60px; }   /* rows run edge to edge; their own padding keeps the text aligned */
   .row { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; padding: 40px 28px 46px; border-top: 1px solid var(--line);
@@ -776,6 +787,7 @@ const CONFIG = {
     "My camera battery is always at 2%, right when it gets good."
   ],
   aboutFloaters: 5,                                // how many small photos float around the text (0 = none; the shapes still float; max 5)
+  aboutCamera: true,                               // the 3D Sony a7C II (built from your photos, in the camera/ folder) that floats and turns while you scroll (false = off)
   aboutSpeed: 1,                                   // how far the floating things travel while you scroll (0 = they stay still, 2 = double)
   // ===== end ABOUT =====
   intro: "Write one or two sentences about you and your work here.",
@@ -1256,6 +1268,24 @@ function homeView() {
    ("ring", "dot", "vf" = viewfinder corners, "plus"). To add a new kind of shape: add a CSS rule ".ab-fl .yourtype" and use "yourtype". */
 const ABOUT_PHOTO_SPOTS = [[4, 10, 15, .9, -6], [78, 22, 12, 1.5, 5], [10, 62, 11, 1.2, 4], [72, 74, 16, .7, -4], [44, 90, 9, 1.8, 7]];
 const ABOUT_SHAPES = [];   // no floating shapes for now. To bring some back, add lines like: ["ring", 86, 8, 7, 1.7, 0], ["dot", 60, 14, 1.4, 2.1, 0], ["vf", 52, 6, 10, .8, 0], ["plus", 40, 22, 0, 1.9, 0]
+/* the 3D camera (Sony a7C II + 28-60 kit lens). Units = pixels of the front photo; origin = centre of the body. 1 px = 0.124 mm.
+   Body: 1002 x 570 px, 360 px deep behind the lens mount, the grip sticks 202 px out in front. Lens: radius 268, 430 long.
+   Each entry = [css class, x, y, z, width, height, rotation]. Faces: fr front, gr grip front, bk back, sl left side, tm top, tg grip top, dk = plain dark. */
+function aboutCameraHTML() {
+  const N = 24, R = 268, L = 430, Z0 = 180, ch = 2 * R * Math.sin(Math.PI / N), A = R * Math.cos(Math.PI / N), out = [];
+  const f = (c, x, y, z, w, h, rot) => out.push(`<i class="f ${c}" style="width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px;transform:translate3d(${x}px,${y}px,${z}px) ${rot || ""}"></i>`);
+  f("fr", 132, 0, 180, 738, 570); f("gr", -369, 0, 382, 264, 570);
+  f("dk", -237, 0, 281, 202, 570, "rotateY(90deg)"); f("dk", -501, 0, 101, 562, 570, "rotateY(-90deg)");
+  f("bk", 0, 0, -180, 1002, 570, "rotateY(180deg)"); f("sl", 501, 0, 0, 360, 570, "rotateY(90deg)");
+  f("tm", 0, -285, 0, 1002, 360, "rotateX(90deg)"); f("tg", -369, -285, 281, 264, 202, "rotateX(90deg)");
+  f("dk", 0, 285, 0, 1002, 360, "rotateX(-90deg)"); f("dk", -369, 285, 281, 264, 202, "rotateX(-90deg)");
+  for (let k = 0; k < N; k++) {                                                                  // the lens barrel: 24 flat strips around the axis
+    const al = -180 + (k + .5) * 360 / N, w = ch + 1;
+    out.push(`<i class="f ls" style="width:${w.toFixed(2)}px;height:${L}px;margin:${-L / 2}px 0 0 ${-(w / 2).toFixed(2)}px;transform:translate3d(88px,-14px,${Z0 + L / 2}px) rotateZ(${al.toFixed(3)}deg) translateY(${(-A).toFixed(2)}px) rotateX(90deg);background-position:${(-k * ch).toFixed(2)}px 0;background-size:${(N * ch).toFixed(2)}px 100%"></i>`);
+  }
+  f("lf", 88, -14, Z0 + L, 2 * R, 2 * R);
+  return `<div class="ab-cam" aria-hidden="true"><div class="c3">${out.join("")}</div></div>`;
+}
 function aboutHTML() {
   return CONFIG.about ? `<section class="about" id="about" aria-label="About"><div class="ab-fl" aria-hidden="true"></div><div class="ab-stage"><p class="ab-text"></p></div></section>` : "";
 }
@@ -1280,7 +1310,12 @@ function setupAbout() {
   for (let i = 0; i < k; i++) { const [l, t, w, d, r] = spots[i]; items.push({ h: `<div class="fl"><img src="${src(pool[i].path)}" alt="" draggable="false" loading="lazy"></div>`, l, t, w, d, r, ar: 1.25 }); }
   shapes.forEach(([ty, l, t, w, d, r]) => items.push({ h: `<div class="fl ${ty}">${ty === "plus" ? "+" : ""}</div>`, l, t, w, d, r, ar: 1 }));
   fl.innerHTML = items.map(o => o.h).join("");
-  const els = [...fl.children];
+  let cam = null, c3 = null;
+  if (CONFIG.aboutCamera) {
+    fl.insertAdjacentHTML("beforeend", aboutCameraHTML()); cam = fl.querySelector(".ab-cam"); c3 = cam.querySelector(".c3");
+    if ("IntersectionObserver" in window) { const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { cam.classList.add("on"); io.disconnect(); } }, { rootMargin: "1200px 0px" }); io.observe(sec); } else cam.classList.add("on");   // textures load only when the section is near
+  }
+  const els = [...fl.children].filter(e => !e.classList.contains("ab-cam"));
   els.forEach((el, i) => { const o = items[i]; el.style.left = o.l + "%"; el.style.top = o.t + "%"; if (o.w) { el.style.width = o.w + "vw"; el.style.height = (o.w * o.ar) + "vw"; } if (o.h.indexOf('class="fl"') === 5) { el.style.minWidth = "64px"; el.style.minHeight = "78px"; } o.el = el; });
   let target = 0, cur = 0, tp = 0, cp = 0, raf = 0, mx = 0, my = 0, tmx = 0, tmy = 0;   // mx/my: the cursor, -.5..+.5 across the screen (the photos drift away from it)
   const mix = (a, b, t) => Math.round(a + (b - a) * t);
@@ -1301,9 +1336,14 @@ function setupAbout() {
       const a = CONFIG.accent.replace("#", ""), ar = parseInt(a.slice(0, 2), 16), ag = parseInt(a.slice(2, 4), 16), ab = parseInt(a.slice(4, 6), 16);
       w.style.color = hot > .01 ? `rgb(${mix(244, Math.min(255, ar + 80), hot)},${mix(241, Math.min(255, ag + 90), hot)},${mix(236, 255, hot)})` : "";
     });
-    if (still) return;
+    if (still) { if (c3) { const sc = (innerWidth < 700 ? .62 : .33) * innerWidth / 1002; cam.style.perspective = Math.round(2600 * sc) + "px"; c3.style.transform = `scale3d(${sc},${sc},${sc}) rotateX(-20deg) rotateY(-40deg)`; } return; }      // reduced motion: the camera stands still
     txt.style.transform = `scale(${(.94 + cur * .06).toFixed(4)})`;
     const base = (.5 - cp) * vh * (CONFIG.aboutSpeed == null ? 1 : CONFIG.aboutSpeed);
+    if (c3) {                                                                                    // the camera turns from the front 3/4 view round to the back 3/4 view as you scroll, and leans towards the cursor
+      const sc = Math.min(1.1, Math.max(.2, (innerWidth < 700 ? .62 : .33) * innerWidth / 1002));
+      cam.style.perspective = Math.round(2600 * sc) + "px"; cam.style.transform = `translate3d(0,${(base * .5).toFixed(1)}px,0)`;
+      c3.style.transform = `scale3d(${sc},${sc},${sc}) rotateX(${(-20 + my * 14).toFixed(2)}deg) rotateY(${(-28 - cur * 112 + mx * 24).toFixed(2)}deg)`;
+    }
     items.forEach(o => { o.el.style.transform = `translate3d(${(-mx * o.d * 70).toFixed(1)}px,${(base * o.d * .9 - my * o.d * 70).toFixed(1)}px,0) rotate(${(o.r + (cp - .5) * o.r * 6).toFixed(1)}deg)`; });
   };
   const tick = () => {
