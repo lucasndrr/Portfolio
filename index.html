@@ -439,7 +439,7 @@
     #globePage.g-open .gallery-head h2 { font-size: 2.2rem; margin-top: 14px; }
     #globePage.g-open .gallery-head p { opacity: 0; }
     #globeBox { height: 100vh; height: 100svh; min-height: 520px; margin: 0 18px; }
-    #globePage #gPanel { top: 78px; bottom: 18px; right: 22px; width: calc(47% - 22px); padding-left: 14px; }
+    #globePage #gPanel { top: 78px; bottom: 18px; right: 22px; width: calc(53% - 22px); padding-left: 14px; }
   }
   #globeWrap { position: relative; }
   #gPanel { position: absolute; top: 0; right: 18px; bottom: 0; width: calc(47% - 18px); overflow-y: auto; background: var(--bg); scrollbar-width: thin; opacity: 0; transform: translateX(40px); pointer-events: none; transition: opacity .45s, transform .6s cubic-bezier(.2,.7,.2,1); }
@@ -448,6 +448,14 @@
   #gPanel .gp-head { display: flex; align-items: flex-end; gap: 14px; }
   #gPanel .gp-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
   #gPanel .gp-filters:empty { display: none; }
+  #gPanel { scrollbar-color: rgba(255,255,255,.4) transparent; }
+  #gPanel::-webkit-scrollbar { width: 6px; } #gPanel::-webkit-scrollbar-thumb { background: rgba(255,255,255,.35); border-radius: 3px; } #gPanel::-webkit-scrollbar-track { background: transparent; }
+  #gPanel .gp-more { position: sticky; bottom: 0; height: 96px; margin-top: -96px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding-bottom: 14px; pointer-events: none; z-index: 4; background: linear-gradient(transparent, var(--bg) 75%); opacity: 0; transition: opacity .4s; font: 600 .68rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
+  #gPanel .gp-more.on { opacity: 1; }
+  #gPanel .gp-more svg { animation: gpBob 1.4s ease-in-out infinite; }
+  @keyframes gpBob { 0%, 100% { transform: translateY(-3px); opacity: .6; } 50% { transform: translateY(4px); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { #gPanel .gp-more svg { animation: none; } }
+  @media (max-width: 759px) { #gPanel .gp-more { display: none; } }
   #gPanel .gp-load { height: 3px; margin-top: 12px; background: rgba(255,255,255,.1); overflow: hidden; border-radius: 2px; transition: opacity .6s .35s; }
   #gPanel .gp-load i { display: block; height: 100%; width: 0; background: var(--accent-t, var(--accent)); transition: width .5s cubic-bezier(.2,.7,.2,1); position: relative; overflow: hidden; }
   #gPanel .gp-load i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent); transform: translateX(-100%); animation: gpShine 1.1s linear infinite; }
@@ -465,7 +473,7 @@
   #gPanel #gpAll:hover { opacity: 1; color: var(--accent-t, var(--accent)); }
   #gPanel #gpClose { flex: none; width: 38px; height: 38px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font-size: 1.5rem; line-height: 1; cursor: pointer; transition: background .25s, color .25s; }
   #gPanel #gpClose:hover { background: var(--accent); color: #000; }
-  #gPanel .gallery { --rowh: 140px; padding: 0 0 40px; }
+  #gPanel .gallery { --rowh: 175px; padding: 0 0 40px; }
   @media (max-width: 759px) { #gPanel { position: static; width: auto; margin: 18px 18px 0; overflow: visible; display: none; opacity: 1; transform: none; } #gPanel.on { display: block; scroll-margin-top: 72px; } #gPanel .gp-bar { top: 72px; padding-top: 10px; box-shadow: 0 -72px 0 var(--bg); } }   /* phones: the title bar stays below the logo / Menu while you scroll the photos */
   .globe-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 18px 0; }
   .globe-chips button { border: 0; cursor: pointer; font: 600 .72rem/1 var(--font); letter-spacing: .1em; text-transform: uppercase; padding: 9px 12px; background: rgba(255,255,255,.1); color: var(--text); border-radius: 2px; transition: background .25s, color .25s; }
@@ -1396,7 +1404,7 @@ function globeView() {
   app.innerHTML = `<div id="globePage"><div class="gallery-head"><a class="back" href="#/"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"/></svg>Back</a><h2>Globe</h2>
       <p>${pins.length ? pins.length + " place" + (pins.length > 1 ? "s" : "") + " · " + total + " photos" : "No places yet. Add a Location (a city or a country) to your photos in photos/info.txt and they appear here."}</p></div>
     <div id="globeWrap"><div id="globeBox"><canvas id="globeCv" role="img" aria-label="Spinning globe with a pin for each place where photos were taken"></canvas><div class="gnav" id="gNav"><button type="button" id="gPrev" aria-label="Previous place">‹</button><span id="gPos"></span><button type="button" id="gNext" aria-label="Next place">›</button></div><div class="gz"><button type="button" id="gzIn" aria-label="Zoom in">+</button><button type="button" id="gzOut" aria-label="Zoom out">−</button></div><div id="globeFlash"></div><div id="globeToast" aria-live="polite"></div></div>
-      <aside id="gPanel" aria-label="Photos from this place"><div class="gp-bar"><div class="gp-head"><div><h3 id="gpName"></h3><p id="gpCount"></p></div><a id="gpAll" href="#/all">All photos view →</a><button id="gpClose" type="button" aria-label="Close">×</button></div><div class="gp-filters" id="gpF" role="group" aria-label="Filter by section"></div><div class="gp-load" id="gpLoad" aria-hidden="true"><i></i></div></div><div class="gallery" id="gpGrid"></div></aside></div></div>
+      <aside id="gPanel" aria-label="Photos from this place"><div class="gp-bar"><div class="gp-head"><div><h3 id="gpName"></h3><p id="gpCount"></p></div><a id="gpAll" href="#/all">All photos view →</a><button id="gpClose" type="button" aria-label="Close">×</button></div><div class="gp-filters" id="gpF" role="group" aria-label="Filter by section"></div><div class="gp-load" id="gpLoad" aria-hidden="true"><i></i></div></div><div class="gallery" id="gpGrid"></div><div class="gp-more" id="gpMore" aria-hidden="true"><span>Scroll for more</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></aside></div></div>
     <div class="globe-chips" role="list" aria-label="Places">${pins.map((p, i) => `<button type="button" data-pin="${i}">${esc(p.name)} <span>${p.n}</span></button>`).join("")}</div>`;
   const page = document.getElementById("globePage"), wrap = document.getElementById("globeWrap"), panel = document.getElementById("gPanel"), grid = document.getElementById("gpGrid"), cv = document.getElementById("globeCv"), box = document.getElementById("globeBox"), toast = document.getElementById("globeToast"), fl = document.getElementById("globeFlash"), ctx = cv.getContext("2d");
   const MW = 144, MH = 72, bin = atob("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPCf//8HAAAAAAAAAAAAAAAAyPzz//8A4AAAAAADAAAAAACAlAnw//8AAAAAB4AfAAAAAADAAywA/P8AAABgAP4fAAEAAQIAPvYH+H8AAABguP//7x8A4P//K9wc+B8AgH+g1///////z////z98+AMC4L/8////////AP///684+AAB8P7///////9/wP///wMGcAAAfP7//////38fgAf+/wd+AAAAfP7//////wEBAAH4/x9+AABAKP//////f8ABAADw/3//AQCw+P///////8AAAADg////AwDA/////////wAAAADA//8vBwDA/////////wAAAADA//8/AACA/6/v////fwAAAADA//8PAACA1wf3////PwIAAADA//8HAADwYW/P////DwEAAACA//8DAADwQPnP//9/BAEAAACA//8DAAAAD+D/////yAAAAAAA/v8BAADgD8D/////IAAAAAAA+n8AAADwf9f/////AQAAAAAA/IMAAADw///3////AQAAAAAA8IEAAAD8/7/P////AAAAAAAA4AEAAAD8/79/+P9/AQAAAAAAwBEAAAD+/3//8OcHAAAAAAAAwBsYAAD8/39/4MMLAAAAAAAAAB4AAAD+//8e4IEHAQAAAAAAAHAAAAD+//8HwIAPAwAAAAAAAAAUAAD8//8JwIAGAAAAAAAAAID+AAD4//8PAIAABAAAAAAAAAD+AQDw/f8PAAEBAAAAAAAAAAD+DwAA8P8HAIBhAAAAAAAAAAD/DwAA8P8DAABzAAAAAAAAAAD/PwAA8P8BAABzMQAAAAAAAAD//wEA8P8AAAACwQMAAAAAAAD//wMA4P8AAAAEgAcAAAAAAAD//wMA4P8AAACABQEAAAAAAAD+/wEA4P8AAAAAAAAAAAAAAAD+/wAA4P8IAAAAMAAAAAAAAAD4/wAA4P8MAAAAfgIAAAAAAADw/wAA4D8MAAAA/gcAAAAAAADw/wAA4D8GAADA/w8AAAAAAADwPwAAwD8GAADg/w8AAAAAAADwHwAAwB8AAADg/x8AAAAAAAD4DwAAgB8AAADA/x8AAAAAAAD4DwAAgA8AAADA/x8AAAAAAAD4BwAAgAMAAADAwx8AAAAAAAD4AQAAAAAAAAAAAA8AAAAAAAD4AAAAAAAAAAAAAARAAAAAAAA8AAAAAAAAAAAAAAQgAAAAAAA4AAAAAAAAAAAAAAAQAAAAAAAcAAAAAAAAAAAAAAAIAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAMAQAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAABAAAAAAABgAAAiAAAAAAAAAAAgAAAAACD+j////x8AAAAAAAB8AACg////5/////8PAACAgP/9AAD+//////////8HAMD///8PAMD///////////8BgPz///8BcPz///////////8HAPz///8fAP7///////////8AAPj///////////////////8P////////////////////////////////////////////////"), bits = Uint8Array.from(bin, c => c.charCodeAt(0));
@@ -1408,12 +1416,14 @@ function globeView() {
   let wt = 0, gest = false, zone = -9e9, zv = 0, pt = 0, zt = 1, zm = 1, burst = -9e9, pinch = 0, ptrs = {}, open = null, kk = 0, wide = true, W = 0, H = 0, R = 0, RB = 0, RO = 0, cx = 0, dpr = 1, l0 = 0, p0 = .35, vl = .12, drag = false, moved = 0, lx = 0, ly = 0, sel = null, hov = null, sec = null, tgt = null, last = performance.now(), mx = -99, my = -99, v = 0, touch = performance.now(), lab = null, clicks = [], star = null, nextStar = performance.now() + 9000, tt = 0;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const say = s => { toast.textContent = s; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("on"), 3600); };
-  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; RB = Math.min(W * .36, H * .38); RO = Math.min(W * .19, H * .36); wide = innerWidth >= 760; };
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; RB = Math.min(W * .36, H * .38); RO = Math.min(W * .17, H * .36); wide = innerWidth >= 760; };
   size(); window.addEventListener("resize", size);
   const proj = (lo, la) => { const dl = lo - l0, cp = Math.cos(la), x = cp * Math.sin(dl), y = Math.cos(p0) * Math.sin(la) - Math.sin(p0) * cp * Math.cos(dl), z = Math.sin(p0) * Math.sin(la) + Math.cos(p0) * cp * Math.cos(dl), RR = R * (1 + .04 * v); return [cx + RR * x, H / 2 - RR * y, z]; };
     const near = (arr, rr) => { let b = rr, o = null; arr.forEach(p => { const q = proj(rad(p.lon), rad(p.lat)); if (q[2] > .1) { const d = Math.hypot(q[0] - mx, q[1] - my); if (d < b) { b = d; o = p; } } }); return o; };
   const pick = () => { hov = near(pins, 16); sec = hov ? null : near(SECRET, 20); cv.style.cursor = drag ? "grabbing" : (hov || sec) ? "pointer" : "grab"; };
   const mine = p => allPhotos.filter(x => x.location && !/\/placeholder\.[a-z]+$/i.test(x.path) && (g => g && g.name === p.name)(placeOf(x.location)));
+  const mo = document.getElementById("gpMore"), more = () => mo.classList.toggle("on", wide && panel.scrollHeight - panel.scrollTop - panel.clientHeight > 24);      // the 'Scroll for more' cue shows while there is more to see below
+  panel.addEventListener("scroll", more, { passive: true }); window.addEventListener("resize", more);
   const openPanel = p => {                                        // the globe slides left, the place's photos appear on the right
     open = p; const all = mine(p), box = document.getElementById("gpF"), cnt = {};
     all.forEach(x => cnt[x.cat] = (cnt[x.cat] || 0) + 1);
@@ -1432,7 +1442,7 @@ function globeView() {
       bar.classList.remove("done"); fill.style.transition = "none"; fill.style.width = "0"; void fill.offsetWidth; fill.style.transition = "";
       const load = im => {                                        // start loading one photo
         if (!im.dataset.src) return; want++; prog();
-        let c = 0; const done = () => { if (c) return; c = 1; if (im.naturalWidth) im.parentElement.style.setProperty("--ar", (im.naturalWidth / im.naturalHeight).toFixed(4)); im.classList.add("loaded"); got++; if (grid.contains(im)) prog(); };
+        let c = 0; const done = () => { if (c) return; c = 1; if (im.naturalWidth) im.parentElement.style.setProperty("--ar", (im.naturalWidth / im.naturalHeight).toFixed(4)); im.classList.add("loaded"); got++; if (grid.contains(im)) { prog(); more(); } };
         im.onload = done; im.onerror = done; im.src = im.dataset.src; delete im.dataset.src;
         if (im.complete && im.naturalWidth) done();
       };
@@ -1441,7 +1451,7 @@ function globeView() {
         io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); load(en.target.querySelector("img")); } }), { root: wide ? panel : null, rootMargin: "300px 0px" });
         grid.querySelectorAll("figure").forEach(f => io.observe(f));
       } else imgs.forEach(load);
-      setupLightbox(ph); panel.scrollTop = 0;
+      setupLightbox(ph); panel.scrollTop = 0; setTimeout(more, 60);
     };
     box.querySelectorAll("button").forEach(b => b.onclick = () => { box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); draw(b.dataset.c); });
     draw(""); panel.classList.add("on"); wrap.classList.add("open"); page.classList.add("g-open");
@@ -1461,12 +1471,12 @@ function globeView() {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     kk += ((open && wide ? 1 : 0) - kk) * Math.min(1, dt * 5); R = (RB + (RO - RB) * kk) * zm; zm += (zt - zm) * Math.min(1, dt * (pinch || gest ? 14 : 5));
     if (!pinch && !gest && now - wt > 70 && Math.abs(zv) > .03) { const n = zt * Math.exp(zv * dt); zt = Math.min(5, Math.max(1, n)); if (zt !== n) zv = 0; zv *= Math.exp(-dt * 4); } else if (!pinch && !gest && now - wt > 70) zv = 0;     // after a pinch the zoom keeps gliding, then eases to a stop
-    cv.dataset.z = zm.toFixed(2); cv.dataset.r = R | 0; const sn = zm > 1.5 && ring.length > 1; nav.classList.toggle("on", sn); if (sn) { nav.style.left = cx + "px"; const cur = sel || open; pos.textContent = cur ? (ring.indexOf(cur) + 1) + " / " + ring.length : ""; } cx = W * (.5 - .235 * kk);     // panel open: the globe slides to the left
+    cv.dataset.z = zm.toFixed(2); cv.dataset.r = R | 0; const sn = zm > 1.5 && ring.length > 1; nav.classList.toggle("on", sn); if (sn) { nav.style.left = cx + "px"; const cur = sel || open; pos.textContent = cur ? (ring.indexOf(cur) + 1) + " / " + ring.length : ""; } cx = W * (.5 - .265 * kk);     // panel open: the globe slides to the left
     if (tgt) { let dl = tgt.l - l0; dl = Math.atan2(Math.sin(dl), Math.cos(dl)); l0 += dl * Math.min(1, dt * 5); p0 += (tgt.p - p0) * Math.min(1, dt * 5); if (Math.abs(dl) < .003 && Math.abs(tgt.p - p0) < .003) tgt = null; }
     else if (!drag) { const idle = !open && zt < 1.05 && (now - touch > 5000 || !sel); if (idle && !reduce) l0 += vl * dt; vl += ((idle ? .12 : 0) - vl) * Math.min(1, dt * 2); }     // 5 seconds untouched: it spins again
     if (sel && !open && now - touch > 5000 && !tgt) sel = null;
     v += ((sel ? 1 : 0) - v) * Math.min(1, dt * 4);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.save(); if (kk > .01) { ctx.beginPath(); ctx.rect(0, 0, W - kk * (W * .47 + 30), H); ctx.clip(); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.save(); if (kk > .01) { ctx.beginPath(); ctx.rect(0, 0, W - kk * (W * .53 + 30), H); ctx.clip(); }
     if (!star && now > nextStar && !reduce) {                                                  // a shooting star: random edge, direction, speed, length and brightness
       const side = Math.random(), sp = 260 + Math.random() * 360, a = (Math.random() - .5) * 1.1;
       if (side < .4) star = { x: -30, y: H * (.05 + Math.random() * .7), vx: sp * Math.cos(a), vy: sp * Math.sin(a) + 60 };
@@ -1505,7 +1515,7 @@ function globeView() {
       }
       ctx.globalAlpha = 1;
     });
-    if (kk > .01) { const e = W - kk * (W * .47 + 30); const g = ctx.createLinearGradient(e - 90, 0, e, 0); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,1)"); ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = g; ctx.fillRect(e - 90, 0, W, H); ctx.globalCompositeOperation = "source-over"; }      // the globe fades out before it reaches the photos
+    if (kk > .01) { const e = W - kk * (W * .53 + 30); const g = ctx.createLinearGradient(e - 90, 0, e, 0); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,1)"); ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = g; ctx.fillRect(e - 90, 0, W, H); ctx.globalCompositeOperation = "source-over"; }      // the globe fades out before it reaches the photos
     ctx.restore();
     if (burst > 0 && sel) { const t = (now - burst) / 900; if (t < 1) { const q = proj(rad(sel.lon), rad(sel.lat)); ctx.strokeStyle = sel.color; ctx.globalAlpha = (1 - t) * .7; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], 8 + t * 90, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1; } }
     requestAnimationFrame(frame);
