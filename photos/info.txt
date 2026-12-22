@@ -43,6 +43,7 @@ Concert/494D8E8E-A300-4E57-B9E9-BAF391F9DB55.png | Tyler, The Creator - Chromako
 Concert/545FE366-5500-4521-AE25-726E3C9F88E3.jpg | Asap Rocky - Don’t Be Dumb Tour | ING Arena - Brussels, Belgium | date: 25 August 2026
 Concert/605A374A-1E99-4A16-B413-3C0D7231DE1B copy.jpg | Tyler, The Creator - Don’t Tap The Glass | Pukkelpop - Hasselt, Belgium | date: 23 August 2026 | also: Concert/Pukkelpop 2026
 Concert/766DB869-AC70-4EA9-9DB3-4BFE4451733B.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
+Concert/1591C783-A2EF-4779-8878-46F1E5CFB678.jpg | Tyler jump - Twenty One Pilots - Clancy Tour | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Concert/3904DD82-430D-4CD6-B5FA-4E532ED7AF6F copy.png | Asap Rocky - Don’t Be Dumb Tour | ING Arena - Brussels, Belgium | date: 25 August 2026
 Concert/5341FC32-CA66-407E-8B6B-8A9B5921E4D0.jpg | Fontaine D.C Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/6093F915-835D-4535-B972-F8F095B50C84.jpg | Josh Dun - Twenty One Pilots - Clancy Tour | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
@@ -65,6 +66,7 @@ Concert/F760D87B-7345-44BE-8CC1-6532645144DD.jpg | Playboi Carti - Red Tour | Le
 Concert/F1001557-77BE-4C4B-9C4C-CDB57DDE9A6E.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
 Concert/FullSizeRender_SnapseedCopy.png | Tyler, The Creator - Chromakopia Tour | AFAS Dome - Antwerp, Belgium | date: 25 April 2025
 Concert/FullSizeRender.jpg | Tyler, The Creator - Chromakopia Tour | AFAS Dome - Antwerp, Belgium | date: 25 April 2025
+Concert/halo final 13-2.jpg | Travis Scott - Astroworld Tour  | Les Ardentes - Liege, Belgium | date: 7 July 2023 | also: Concert/Les Ardentes 2023
 Concert/halo final 13-5.jpg | Angèle & Amélie Lens - Instinct Release Party | Free Event - Grand Place de Bruxelle, Brussels, Belgium | date: 16 October 2026 | logo: logos/IMG_3124.png
 Concert/halo final 13-8.jpg | Wallace Cleaver - Marcel. Tour | L'Aéronef - Lille, France | date: 17 October 2026
 Concert/halo final 13-11-2.jpg | Tyler, The Creator - Don’t Tap The Glass | Pukkelpop - Hasselt, Belgium | date: 23 August 2026 | also: Concert/Pukkelpop 2026
@@ -133,7 +135,6 @@ Concert/sc 2026-07-11 at 8.23.40 PM copy_SnapseedCopy.jpg | Globe - Kanye West
 Concert/sc 2026-07-11 at 8.54.13 PM.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
 Daily life/3C375DE2-3723-4C45-A0F1-BBE912A5BE2B_SnapseedCopy_SnapseedCopy.jpg | Weapons - Belgium National Day | Brussels, Belgium | date: 21 July 2026
 Daily life/218C4B09-4723-4BC0-97A3-EC8B9077F67D.jpg | Belgian Soldier - American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026 | camera: iPhone 15 Pro Max
-Concert/1591C783-A2EF-4779-8878-46F1E5CFB678.jpg | Tyler jump - Twenty One Pilots - Clancy Tour | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Daily life/7848BEFC-0F97-40D9-A3DC-E43C80DD9063.jpg | Cortège - Belgian National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
 Daily life/DSC00230_SnapseedCopy.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 16 Marche 2026
 Daily life/DSC00230.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 1 Marche 2026
