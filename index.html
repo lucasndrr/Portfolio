@@ -376,6 +376,14 @@
   #lightbox.has-logo .panel .plogo { display: block; }
   @media (min-width: 901px) and (hover: hover) { #lightbox.has-logo .panel .plogo { position: absolute; right: 44px; bottom: 34px; margin: 0; object-position: right bottom; } }   /* desktop: logo bottom right, collection name bottom left */
   #lightbox.lightbg .panel .plogo { filter: brightness(0); }
+  /* ink that follows what is behind it (set by arrowColors in JS, also when the photo is zoomed over the buttons) */
+  #lightbox button[data-tone="l"] { color: #0b0b0c; } #lightbox button[data-tone="d"] { color: #fff; }
+  #lightbox .lb-tools button[data-tone="l"] { background: rgba(255,255,255,.55); } #lightbox .lb-tools button[data-tone="d"] { background: rgba(0,0,0,.45); }
+  #lightbox .lb-tools button[data-tone]:hover { background: var(--accent); color: #000; }
+  #lightbox .panel[data-tone="l"] { color: #0b0b0c; --text: #0b0b0c; --muted: rgba(11,11,12,.7); --accent-t: color-mix(in srgb, var(--accent) 62%, #000); }
+  #lightbox .panel[data-tone="d"] { color: #f4f1ec; --text: #f4f1ec; --muted: rgba(244,241,236,.7); --accent-t: var(--accent); }
+  #lightbox .panel[data-tone="l"] .tags span { border-color: rgba(0,0,0,.3); } #lightbox .panel[data-tone="d"] .tags span { border-color: rgba(255,255,255,.28); }
+  #lightbox .panel[data-tone="l"] .plogo { filter: brightness(0); } #lightbox .panel[data-tone="d"] .plogo { filter: brightness(0) invert(1); }
   #lightbox .panel .coll { margin-top: auto; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   #lightbox button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.6rem; cursor: pointer; padding: 18px; opacity: .7; z-index: 2; }
   #lightbox button:hover { opacity: 1; color: var(--accent-t); }
@@ -790,7 +798,7 @@ const CONFIG = {
   aboutCamera: false,                               // the 3D Sony a7C II (built from your photos, in the camera/ folder) that floats and turns while you scroll (false = off)
   aboutSpeed: 1,                                   // how far the floating things travel while you scroll (0 = they stay still, 2 = double)
   // ===== end ABOUT =====
-  intro: "Write one or two sentences about you and your work here.",
+  intro: "",                                       // OFF: the small text + "More about me" link above the folder list (type a sentence here to bring it back)
   introLink: "More about me",
   introLinkHref: "mailto:hello@yourname.com",
 
@@ -1247,8 +1255,8 @@ function homeView() {
     ${aboutHTML()}
     <section class="list">
       <div class="row intro-row"><div class="pcar" aria-hidden="true"><div class="pcar-track"></div></div><div class="left"></div>
-        <div class="right"><span class="d">${esc(CONFIG.intro)}</span>
-        <a class="more" href="${CONFIG.introLinkHref}">${esc(CONFIG.introLink)}</a></div></div>
+        ${CONFIG.intro ? `<div class="right"><span class="d">${esc(CONFIG.intro)}</span>
+        <a class="more" href="${CONFIG.introLinkHref}">${esc(CONFIG.introLink)}</a></div>` : ""}</div>
       ${rows}${allRow}
     </section>`;
   setupMarquee();
@@ -2179,20 +2187,24 @@ function arrowColors() {                                        // each arrow tu
     t = thumbCache[im.src] = { W, H, d: x.getImageData(0, 0, W, H).data };
   } catch (e) { t = null; }
   const r = im.getBoundingClientRect(), bgLight = lb.classList.contains("lightbg");
-  ["prev", "next"].forEach(id => {
-    const b = document.getElementById(id), br = b.getBoundingClientRect(), cx = br.left + br.width / 2, cy = br.top + br.height / 2;
-    let light = bgLight;
-    if (t && cx > r.left && cx < r.right && cy > r.top && cy < r.bottom) {
-      const px = Math.floor((cx - r.left) / r.width * t.W), py = Math.floor((cy - r.top) / r.height * t.H), rx = 3, ry = Math.ceil(t.H * .08);
-      let sum = 0, n = 0;
-      for (let y = Math.max(0, py - ry); y <= Math.min(t.H - 1, py + ry); y++) for (let xx = Math.max(0, px - rx); xx <= Math.min(t.W - 1, px + rx); xx++) {
-        const i = (y * t.W + xx) * 4; sum += (0.2126 * t.d[i] + 0.7152 * t.d[i + 1] + 0.0722 * t.d[i + 2]) / 255; n++;
-      }
-      light = sum / n > 0.55;
+  const isLight = el => {                                        // is it bright right behind this element? (the photo, also zoomed in and spilling over the buttons, or else the plain background)
+    const br = el.getBoundingClientRect(); let sum = 0, n = 0;
+    for (let gy = 0; gy < 4; gy++) for (let gx = 0; gx < 5; gx++) {
+      const cx = br.left + br.width * (gx + .5) / 5, cy = br.top + br.height * (gy + .5) / 4;
+      if (t && cx > r.left && cx < r.right && cy > r.top && cy < r.bottom) {
+        const px = Math.min(t.W - 1, Math.floor((cx - r.left) / r.width * t.W)), py = Math.min(t.H - 1, Math.floor((cy - r.top) / r.height * t.H)), i = (py * t.W + px) * 4;
+        sum += (0.2126 * t.d[i] + 0.7152 * t.d[i + 1] + 0.0722 * t.d[i + 2]) / 255;
+      } else sum += bgLight ? 1 : 0;
+      n++;
     }
+    return sum / n > 0.55;
+  };
+  ["prev", "next"].forEach(id => {
+    const b = document.getElementById(id), light = isLight(b);
     b.style.setProperty("--arrow", light ? "#000" : "#fff");
     b.style.setProperty("--arrow-glow", light ? "rgba(255,255,255,.5)" : "rgba(0,0,0,.45)");
   });
+  lb.querySelectorAll(".lb-tools button, #close, .panel").forEach(el => { el.dataset.tone = isLight(el) ? "l" : "d"; });   // text of the buttons and of the info panel: dark on a bright photo, white on a dark one
 }
 addEventListener("resize", () => { if (lb.classList.contains("open")) arrowColors(); });
 const darkCache = {};
@@ -2309,13 +2321,14 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------- photo viewer: pinch / wheel / double-tap to zoom, drag to move the photo around, with a little inertia ---------- */
-let zs = 1, zx = 0, zy = 0, zvs = 0, zvx = 0, zvy = 0, zax = 0, zay = 0, zraf = 0, zlt = 0, zdist = 0, zwt = 0, ztap = 0, ztapAt = [0, 0], zmv = 0, zpinched = false, zgest = false;
+let zTone = 0, zs = 1, zx = 0, zy = 0, zvs = 0, zvx = 0, zvy = 0, zax = 0, zay = 0, zraf = 0, zlt = 0, zdist = 0, zwt = 0, ztap = 0, ztapAt = [0, 0], zmv = 0, zpinched = false, zgest = false;
 const zp = {}, zst = lb.querySelector(".stage"), zim = () => lb.querySelector(".stage img"), zn = () => Object.keys(zp).length;
 function zApply(smooth) {
   const im = zim(); if (!im) return;
   im.style.transition = smooth ? "transform .35s cubic-bezier(.2,.7,.2,1)" : "none";
   im.style.transform = (zs === 1 && !zx && !zy) ? "" : `translate(${zx}px, ${zy}px) scale(${zs})`;
   if (smooth) setTimeout(() => { const i2 = zim(); if (i2 === im) im.style.transition = ""; }, 380);
+  if (!zTone) zTone = requestAnimationFrame(() => { zTone = 0; arrowColors(); });
 }
 function zReset() { zs = 1; zx = zy = zvs = zvx = zvy = 0; const im = zim(); if (im) { im.style.transform = ""; im.style.transition = ""; } }
 function zClamp() {
