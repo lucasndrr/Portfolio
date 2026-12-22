@@ -187,7 +187,7 @@
   .mq-small { font-size: clamp(1rem, 3.4vw, 3.4rem); font-weight: 400; line-height: 1.1; letter-spacing: -.01em; }
 
   /* SECTIONS LIST (intro + collections) */
-  /* ---- About: the text lights up word by word as you scroll, with photos and shapes floating at different speeds ---- */
+  /* ===== ABOUT SECTION: the text lights up word by word as you scroll, with photos and shapes floating at different speeds (text/options: CONFIG.about…, code: setupAbout) ===== */
   .about { position: relative; height: 230vh; }
   .ab-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; justify-content: center; padding: 0 6vw; z-index: 2; }
   .ab-text { margin: 0; max-width: 1180px; text-align: center; font-family: var(--display); font-size: clamp(2.1rem, 6.4vw, 6rem); line-height: 1.1; letter-spacing: -.01em; will-change: transform; }
@@ -204,6 +204,7 @@
   .ab-fl .plus { font-family: var(--font); color: var(--muted); font-size: 2rem; line-height: 1; }
   @media (max-width: 700px) { .about { height: 210vh; } .ab-text { font-size: clamp(1.9rem, 9.4vw, 3rem); } }
   @media (prefers-reduced-motion: reduce) { .ab-text .w { opacity: 1 !important; transform: none !important; } }
+  /* ===== end ABOUT SECTION CSS ===== */
   .list { max-width: none; margin: 0; padding: 0 0 60px; }   /* rows run edge to edge; their own padding keeps the text aligned */
   .row { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; padding: 40px 28px 46px; border-top: 1px solid var(--line);
          position: relative; opacity: 0; transform: translateY(28px); transition: opacity .9s, transform .9s cubic-bezier(.2,.7,.2,1); }
@@ -758,8 +759,11 @@ const CONFIG = {
   heroCutout: "",             // optional override, transparent PNG of the subject
   introStyle: 2,                                   // loading intro: 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
   footerStyle: 1,                                  // footer: 1 = nested-rectangle gradient in the section colour (follows the cursor, animates when you arrive), 2 = the plain coloured footer (previous design)
-  about: "I'm Lucas, from Liège, living in Brussels. Not a photographer, I just love making photos. When the light is right, I try to keep it.",   // the About text under the banner: each word lights up as you scroll ("" = no About section)
-  aboutFloaters: 5,                                // how many small photos float around the About text (0 = none; shapes still float)
+  // ===== ABOUT SECTION (under the banner) =====  everything for it: this block, the "ABOUT SECTION" CSS, aboutHTML() + setupAbout() in the script
+  about: "I'm Lucas, from Liège, living in Brussels. Not a photographer, I just love making photos. When the light is right, I try to keep it.",   // the text: each word lights up as you scroll ("" = no About section at all)
+  aboutFloaters: 5,                                // how many small photos float around the text (0 = none; the shapes still float; max 5)
+  aboutSpeed: 1,                                   // how far the floating things travel while you scroll (0 = they stay still, 2 = double)
+  // ===== end ABOUT =====
   intro: "Write one or two sentences about you and your work here.",
   introLink: "More about me",
   introLinkHref: "mailto:hello@yourname.com",
@@ -1214,7 +1218,7 @@ function homeView() {
       ${cutSrc ? `<img class="hero-img hero-cut" src="${src(cutSrc)}" alt="">` : ""}
       <div class="hero-scroll">Scroll ↓</div>
     </section>
-    ${CONFIG.about ? `<section class="about" id="about" aria-label="About"><div class="ab-fl" aria-hidden="true"></div><div class="ab-stage"><p class="ab-text"></p></div></section>` : ""}
+    ${aboutHTML()}
     <section class="list">
       <div class="row intro-row"><div class="pcar" aria-hidden="true"><div class="pcar-track"></div></div><div class="left"></div>
         <div class="right"><span class="d">${esc(CONFIG.intro)}</span>
@@ -1230,18 +1234,26 @@ function homeView() {
   setupLightbox([]);
 }
 
-/* ---------- About: scroll-driven word-by-word text + floating photos and shapes (parallax) ---------- */
+/* ================= ABOUT SECTION (the only JS for it; styles = "ABOUT SECTION" CSS, options = CONFIG.about…) =================
+   aboutHTML()  -> the markup, placed under the banner in the home page template
+   setupAbout() -> fills the words, builds the floating things, runs the scroll animation
+   To change what floats or where: edit ABOUT_PHOTO_SPOTS / ABOUT_SHAPES just below. Each entry is
+   [left %, top %, size in vw, depth (bigger = moves more while scrolling), tilt in degrees]; shapes start with their type
+   ("ring", "dot", "vf" = viewfinder corners, "plus"). To add a new kind of shape: add a CSS rule ".ab-fl .yourtype" and use "yourtype". */
+const ABOUT_PHOTO_SPOTS = [[4, 10, 15, .9, -6], [78, 22, 12, 1.5, 5], [10, 62, 11, 1.2, 4], [72, 74, 16, .7, -4], [44, 90, 9, 1.8, 7]];
+const ABOUT_SHAPES = [["ring", 86, 8, 7, 1.7, 0], ["ring", 18, 40, 4, 1.1, 0], ["dot", 60, 14, 1.4, 2.1, 0], ["dot", 30, 80, 1.8, 1.6, 0], ["dot", 92, 52, 1.1, 1.3, 0], ["vf", 52, 6, 10, .8, 0], ["vf", 6, 84, 8, 1.4, 12], ["plus", 40, 22, 0, 1.9, 0], ["plus", 66, 58, 0, 1.0, 0], ["plus", 24, 14, 0, 1.4, 0]];
+function aboutHTML() {
+  return CONFIG.about ? `<section class="about" id="about" aria-label="About"><div class="ab-fl" aria-hidden="true"></div><div class="ab-stage"><p class="ab-text"></p></div></section>` : "";
+}
 function setupAbout() {
   const sec = app.querySelector("#about"); if (!sec) return;
   const txt = sec.querySelector(".ab-text"), fl = sec.querySelector(".ab-fl");
   txt.innerHTML = CONFIG.about.split(/\s+/).map(w => `<span class="w">${esc(w)}</span>`).join(" ");
   const ws = [...txt.querySelectorAll(".w")], n = ws.length;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // floating things: [type, left%, top%, size(vw), depth (higher = moves more), rotation]
   const pool = allPhotos.filter(p => !/\/placeholder\.[a-z]+$/i.test(p.path)).slice();
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  const spots = [[4, 10, 15, .9, -6], [78, 22, 12, 1.5, 5], [10, 62, 11, 1.2, 4], [72, 74, 16, .7, -4], [44, 90, 9, 1.8, 7]];
-  const shapes = [["ring", 86, 8, 7, 1.7, 0], ["ring", 18, 40, 4, 1.1, 0], ["dot", 60, 14, 1.4, 2.1, 0], ["dot", 30, 80, 1.8, 1.6, 0], ["dot", 92, 52, 1.1, 1.3, 0], ["vf", 52, 6, 10, .8, 0], ["vf", 6, 84, 8, 1.4, 12], ["plus", 40, 22, 0, 1.9, 0], ["plus", 66, 58, 0, 1.0, 0], ["plus", 24, 14, 0, 1.4, 0]];
+  const spots = ABOUT_PHOTO_SPOTS, shapes = ABOUT_SHAPES;
   const items = [];
   const k = Math.max(0, Math.min(spots.length, CONFIG.aboutFloaters | 0, pool.length));
   for (let i = 0; i < k; i++) { const [l, t, w, d, r] = spots[i]; items.push({ h: `<div class="fl"><img src="${src(pool[i].path)}" alt="" draggable="false" loading="lazy"></div>`, l, t, w, d, r, ar: 1.25 }); }
@@ -1270,7 +1282,7 @@ function setupAbout() {
     });
     if (still) return;
     txt.style.transform = `scale(${(.94 + cur * .06).toFixed(4)})`;
-    const base = (.5 - cp) * vh;
+    const base = (.5 - cp) * vh * (CONFIG.aboutSpeed == null ? 1 : CONFIG.aboutSpeed);
     items.forEach(o => { o.el.style.transform = `translate3d(0,${(base * o.d * .9).toFixed(1)}px,0) rotate(${(o.r + (cp - .5) * o.r * 6).toFixed(1)}deg)`; });
   };
   const tick = () => {
@@ -1283,6 +1295,7 @@ function setupAbout() {
   addEventListener("scroll", measure, { passive: true }); addEventListener("resize", measure);
   measure(); if (!raf) raf = requestAnimationFrame(tick);
 }
+/* ================= end ABOUT SECTION ================= */
 
 /* ---------- photo carousel in the intro: a random set of photos on every load, drifting slowly ---------- */
 function setupCarousel() {
