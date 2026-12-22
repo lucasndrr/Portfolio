@@ -481,18 +481,19 @@
   .gnav button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: var(--text); font-size: 1.7rem; line-height: 1; padding: 0 0 3px; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .25s, color .25s, transform .2s; }
   .gnav button:hover { background: var(--accent); color: #000; } .gnav button:active { transform: scale(.9); }
   .gnav span { min-width: 46px; text-align: center; font: 600 .72rem/1 var(--font); letter-spacing: .1em; color: var(--text); text-shadow: 0 0 6px var(--bg), 0 0 12px var(--bg); }
-  /* zoom hint: a small invitation to zoom, lower left above the +/- buttons; shows 3 s, comes back 5 s later until you zoom (CONFIG.globeHint) */
-  .zhint { position: absolute; left: 14px; bottom: 104px; z-index: 4; display: flex; align-items: center; gap: 10px; pointer-events: none; opacity: 0; transform: translateX(-14px); transition: opacity .5s, transform .6s cubic-bezier(.2,.9,.2,1); }
-  .zhint.on { opacity: 1; transform: none; }
-  .zhint .zi { position: relative; width: 64px; height: 64px; flex: none; }
-  .zhint .zi i { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--accent); transform: translate(-50%, -50%); animation: zRing 1.6s cubic-bezier(.2,.6,.3,1) infinite; }
-  .zhint .zi i:nth-child(2) { animation-delay: .4s; } .zhint .zi i:nth-child(3) { animation-delay: .8s; }
-  .zhint .zi b { position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px rgba(255,255,255,.7); animation: zFinger 1.6s cubic-bezier(.6,0,.2,1) infinite; }
+  /* zoom hint: the pinch animation in the middle of the globe, the text under it at the bottom centre; shows 3 s, comes back 5 s later until you zoom (CONFIG.globeHint) */
+  .zhint { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .5s; }
+  .zhint.on { opacity: 1; }
+  .zhint .zi { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; }
+  .zhint .zi i { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent); transform: translate(-50%, -50%); animation: zRing 1.8s cubic-bezier(.2,.6,.3,1) infinite; }
+  .zhint .zi i:nth-child(2) { animation-delay: .45s; } .zhint .zi i:nth-child(3) { animation-delay: .9s; }
+  .zhint .zi b { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px rgba(255,255,255,.7); animation: zFinger 1.8s cubic-bezier(.6,0,.2,1) infinite; }
   .zhint .zi b + b { animation-name: zFinger2; }
-  .zhint span { font: 600 .7rem/1 var(--font); letter-spacing: .2em; text-transform: uppercase; color: #fff; padding: 10px 14px; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 30px; border: 1px solid rgba(255,255,255,.18); white-space: nowrap; }
-  @keyframes zRing { 0% { transform: translate(-50%, -50%) scale(.3); opacity: .9; } 100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; } }
-  @keyframes zFinger { 0%, 10% { transform: translate(-4px, 4px); opacity: 1; } 65%, 100% { transform: translate(-20px, 20px); opacity: 0; } 55% { opacity: 1; } }
-  @keyframes zFinger2 { 0%, 10% { transform: translate(4px, -4px); opacity: 1; } 65%, 100% { transform: translate(20px, -20px); opacity: 0; } 55% { opacity: 1; } }
+  .zhint span { position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 10px); transition: transform .6s cubic-bezier(.2,.9,.2,1); font: 600 .72rem/1 var(--font); letter-spacing: .2em; text-transform: uppercase; color: #fff; padding: 11px 16px; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 30px; border: 1px solid rgba(255,255,255,.18); white-space: nowrap; }
+  .zhint.on span { transform: translate(-50%, 0); }
+  @keyframes zRing { 0% { transform: translate(-50%, -50%) scale(.3); opacity: .9; } 100% { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
+  @keyframes zFinger { 0%, 10% { transform: translate(-6px, 6px); opacity: 1; } 65%, 100% { transform: translate(-34px, 34px); opacity: 0; } 55% { opacity: 1; } }
+  @keyframes zFinger2 { 0%, 10% { transform: translate(6px, -6px); opacity: 1; } 65%, 100% { transform: translate(34px, -34px); opacity: 0; } 55% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .zhint .zi i, .zhint .zi b { animation: none; } }
   .gz { position: absolute; left: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
   .gz button { width: 38px; height: 38px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font-size: 1.3rem; line-height: 1; cursor: pointer; transition: background .25s, color .25s, transform .2s; }
