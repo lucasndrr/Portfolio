@@ -190,6 +190,9 @@
   @media (max-width: 900px), (hover: none) { .hero-cut { display: none; } }   /* phones/tablets: no depth layer, the banner text stays readable on top of the photo */
   @keyframes settle { to { scale: 1.05; } }
   .hero-scroll { position: absolute; right: 24px; bottom: 24px; z-index: 4; font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: #fff; opacity: 0; animation: fadeUp 1s 1s forwards; }
+  .hero-scroll .hs-arr { display: inline-block; animation: hsBob 1.9s cubic-bezier(.45,0,.2,1) 2.2s infinite; }   /* the arrow drops, fades, and comes back from above, on a loop */
+  @keyframes hsBob { 0% { transform: translateY(-5px); opacity: 0; } 25% { opacity: 1; } 60% { transform: translateY(5px); opacity: 1; } 85%, 100% { transform: translateY(11px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .hero-scroll .hs-arr { animation: none; } }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 
   /* MARQUEE BANNER */
@@ -1522,7 +1525,7 @@ function homeView() {
         <div class="mq-row mq-small"><div class="mq-track"></div></div>
       </div>
       ${cutSrc ? `<img class="hero-img hero-cut" src="${src(cutSrc)}" alt="">` : ""}
-      <div class="hero-scroll">Scroll ↓</div>
+      <div class="hero-scroll">Scroll <span class="hs-arr">↓</span></div>
     </section>
     ${aboutHTML()}
     <section class="list">
