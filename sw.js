@@ -1,6 +1,6 @@
 /* Lets the portfolio open without a connection (shows the "You're offline" screen instead of Safari's error).
    Online, everything always comes fresh from the network first, so updates appear as usual. */
-const CACHE = "lucasndrn-v2";
+const CACHE = "lucasndrn-v3";
 const SHELL = ["./", "index.html", "fonts/Asul-Regular.woff2", "fonts/Asul-Bold.woff2", "fonts/DMSans-Variable.woff2", "grain.png", "logo-ln.png", "emblem.png", "favicon-32.png", "apple-touch-icon.png"];
 const MAX_PHOTOS = 80;                                           // photos kept for offline viewing (the most recently seen)
 
@@ -14,7 +14,7 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     try {
-      const res = await fetch(req);
+      const res = await fetch(req, { cache: "no-cache" });          // always ask the server if the file changed (skips the browser's own 10-minute copy), so a new version shows at once
       if (res.ok) {
         const key = req.mode === "navigate" ? "index.html" : req;
         c.put(key, res.clone()).then(() => trim(c)).catch(() => {});
