@@ -798,6 +798,7 @@ const CONFIG = {
   aboutCamera: false,                               // the 3D Sony a7C II (built from your photos, in the camera/ folder) that floats and turns while you scroll (false = off)
   aboutSpeed: 1,                                   // how far the floating things travel while you scroll (0 = they stay still, 2 = double)
   // ===== end ABOUT =====
+  menuObjects: "all",                              // the 3D dot objects in the menu: "all", "classic" (camera, lens, photo, SD card, medieval) or "space" (rocket, planet, satellite, UFO, astronaut helmet, moon)
   intro: "",                                       // OFF: the small text + "More about me" link above the folder list (type a sentence here to bring it back)
   introLink: "More about me",
   introLinkHref: "mailto:hello@yourname.com",
@@ -2632,8 +2633,28 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     { name: "shield", lines: [[[-9, 12, 0], [9, 12, 0], [9, 2, 0], [7, -5, 0], [3, -11, 0], [0, -14, 0], [-3, -11, 0], [-7, -5, 0], [-9, 2, 0], [-9, 12, 0]], [[-9, 12, 1.6], [9, 12, 1.6], [9, 2, 1.6], [7, -5, 1.6], [3, -11, 1.6], [0, -14, 1.6], [-3, -11, 1.6], [-7, -5, 1.6], [-9, 2, 1.6], [-9, 12, 1.6]], [[-9, 12, 0], [-9, 12, 1.6]], [[9, 12, 0], [9, 12, 1.6]], [[0, -14, 0], [0, -14, 1.6]], [[0, 12, 1.7], [0, -12.5, 1.7]], [[-8.4, 5, 1.7], [8.4, 5, 1.7]], ring(3, 1.7, 0, 5, 14), ring(1.2, 2.4, 0, 5, 10)], yaw: -.7, dyaw: .5, pitch: .2, D: 76 },
     { name: "castle", lines: [...box(14, 22, 14), ...box(3, 3, 3, -5.5, 12.5, -5.5), ...box(3, 3, 3, 5.5, 12.5, -5.5), ...box(3, 3, 3, -5.5, 12.5, 5.5), ...box(3, 3, 3, 5.5, 12.5, 5.5), rect(-2.5, -11, 2.5, -5, 7.1), rect(-1, 3, 1, 7, 7.1), rect(-1, 3, 1, 7, -7.1), [[0, 11, 0], [0, 19, 0]], [[0, 19, 0], [5, 17.5, 0], [0, 16, 0]]], yaw: -.8, dyaw: .5, pitch: .3, D: 84 }
   ];
+  /* ---- space objects (CONFIG.menuObjects = "all" | "classic" | "space") ---- */
+  const sph = (r, nLat = 7, nMer = 10, ox = 0, oy = 0, oz = 0) => { const L = [], ys = [], rs = [];
+    for (let i = 0; i <= nLat + 1; i++) { const ph = -1.5708 + 3.1416 * i / (nLat + 1); ys.push(Math.sin(ph) * r); rs.push(Math.max(.05, Math.cos(ph) * r)); }
+    for (let i = 1; i <= nLat; i++) L.push(ringY(rs[i], ys[i], 18));
+    L.push(...ribs(rs, ys, nMer)); return L.map(l => l.map(q => [q[0] + ox, q[1] + oy, q[2] + oz])); };
+  const tilt = (l, a) => l.map(q => [q[0] * Math.cos(a) - q[1] * Math.sin(a), q[0] * Math.sin(a) + q[1] * Math.cos(a), q[2]]);
+  const profile = (pr, n = 10) => [...pr.map(q => ringY(q[0], q[1], 18)), ...ribs(pr.map(q => q[0]), pr.map(q => q[1]), n)];       // a round thing turned on a lathe: list of [radius, height]
+  const SPACE = [
+    { name: "rocket", space: true, lines: [...profile([[5, -10], [5, 6], [3.8, 10], [2, 13], [.3, 15.8]], 8), ring(1.7, 5, 0, 2, 14), ring(2.4, 5.2, 0, 2, 14),
+        ...[0, 1.5708, 3.1416, 4.7124].map(a => { const c = Math.cos(a), s2 = Math.sin(a); return [[5 * c, -3, 5 * s2], [10 * c, -15, 10 * s2], [5 * c, -10, 5 * s2]]; }),
+        [[-2.6, -10, 0], [-1.2, -15, 0], [0, -11.5, 0], [1.2, -17, 0], [2.6, -10, 0]], [[0, -10, -2.6], [0, -15, -1.2], [0, -11.5, 0], [0, -17, 1.2], [0, -10, 2.6]]], yaw: -.6, dyaw: .6, pitch: .25, D: 80 },
+    { name: "planet", space: true, lines: [...sph(8, 3, 6), ...[15, 17.5, 20].map(R => tilt(ringY(R, 0, 36), .42))], yaw: .4, dyaw: .55, pitch: .35, D: 82 },
+    { name: "satellite", space: true, lines: [...box(8, 8, 8), ...[-1, 1].flatMap(sg => [...box(14, .6, 9, sg * 13, 0, 0), ...[-3, 0, 3].map(x => [[sg * 13 + x * 1.6, 0, -4.5], [sg * 13 + x * 1.6, 0, 4.5]]), [[sg * 6.5, 0, 0], [sg * 6, 0, 0]], [[sg * 4, 0, 0], [sg * 6, 0, 0]]]),
+        ring(4, 4, 0, 0, 14).map(q => [q[0], q[1] + 4, q[2] + 0]), [[0, 4, 0], [0, 8, 0], [0, 11, 0]], ring(2.6, 11, 0, 0, 12)], yaw: -.5, dyaw: .7, pitch: .35, D: 82 },
+    { name: "ufo", space: true, lines: [...profile([[2, -3.5], [7, -2.5], [15, 0], [8, 2.2], [4.5, 5], [1.2, 7]], 12), ringY(11.5, -1.2, 18), [[-5, -3, 0], [-9, -13, 0]], [[5, -3, 0], [9, -13, 0]], [[0, -3, 5], [0, -13, 9]], [[0, -3, -5], [0, -13, -9]]], yaw: .3, dyaw: .5, pitch: .38, D: 74 },
+    { name: "astronaut", space: true, lines: [...sph(10, 3, 6), ...[8.8, 7.6].map((r, i) => tilt(ring(r * .72, 7.2 - i * .1, 0, 1.5, 22), 0)), ringY(10.4, -9.6, 16), ringY(10.8, -12, 16), [[-10.4, -9.6, 0], [-10.8, -12, 0]], [[10.4, -9.6, 0], [10.8, -12, 0]]], yaw: -.5, dyaw: .3, pitch: .15, D: 72 },
+    { name: "moon", space: true, lines: [...sph(11, 3, 6), ring(3.6, 10.4, -2, 3, 16), ring(2.2, 10.9, 5, -2.5, 14), ring(1.5, 10.6, -5.5, -4, 12), ring(1.1, 10.9, 2, 7, 10), ring(2.6, -10.4, 3, 2, 14)], yaw: -.7, dyaw: .45, pitch: .25, D: 76 },
+  ];
+  OBJ.push(...SPACE);
+  const mo = CONFIG.menuObjects || "all", ALLOW = OBJ.map((o, i) => i).filter(i => mo === "all" || (mo === "space") === !!OBJ[i].space);
   let seq = [];                                                  // random order: every object once per round, never the same one twice in a row, a new order each time the menu opens
-  const pick = k => { while (seq.length <= k) { const bag = OBJ.map((_, i) => i).sort(() => Math.random() - .5); if (seq.length && bag[0] === seq[seq.length - 1]) bag.push(bag.shift()); seq.push(...bag); } return seq[k]; };
+  const pick = k => { while (seq.length <= k) { const bag = ALLOW.slice().sort(() => Math.random() - .5); if (seq.length && bag[0] === seq[seq.length - 1]) bag.push(bag.shift()); seq.push(...bag); } return seq[k]; };
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, SEG = 5;
   function frame(now) {
     if (!menuEl.classList.contains("open")) { raf = 0; return; }
