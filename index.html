@@ -497,6 +497,7 @@
   @media (prefers-reduced-motion: reduce) { .zhint .zi i, .zhint .zi b { animation: none; } }
   .gz { position: absolute; left: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
   .gz button { width: 38px; height: 38px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font-size: 1.3rem; line-height: 1; cursor: pointer; transition: background .25s, color .25s, transform .2s; }
+  .gz, .gz button, .gnav, .gnav button { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }   /* quick taps on + / − (and the arrows) never zoom the web page */
   .gz button:hover { background: var(--accent); color: #000; } .gz button:active { transform: scale(.92); }
   #globeFlash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   #globeToast { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 8px); max-width: 84%; text-align: center; font-size: .8rem; letter-spacing: .04em; padding: 9px 14px; background: #f4f1ec; color: #0b0b0c; border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity .35s, transform .45s cubic-bezier(.2,.7,.2,1); }
