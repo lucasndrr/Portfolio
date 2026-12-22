@@ -1278,7 +1278,7 @@ function setupAbout() {
   fl.innerHTML = items.map(o => o.h).join("");
   const els = [...fl.children];
   els.forEach((el, i) => { const o = items[i]; el.style.left = o.l + "%"; el.style.top = o.t + "%"; if (o.w) { el.style.width = o.w + "vw"; el.style.height = (o.w * o.ar) + "vw"; } if (o.h.indexOf('class="fl"') === 5) { el.style.minWidth = "64px"; el.style.minHeight = "78px"; } o.el = el; });
-  let target = 0, cur = 0, tp = 0, cp = 0, raf = 0;
+  let target = 0, cur = 0, tp = 0, cp = 0, raf = 0, mx = 0, my = 0, tmx = 0, tmy = 0;   // mx/my: the cursor, -.5..+.5 across the screen (the photos drift away from it)
   const mix = (a, b, t) => Math.round(a + (b - a) * t);
   const measure = () => {
     if (!sec.isConnected) { removeEventListener("scroll", measure); removeEventListener("resize", measure); return; }   // left the home page
@@ -1300,16 +1300,18 @@ function setupAbout() {
     if (still) return;
     txt.style.transform = `scale(${(.94 + cur * .06).toFixed(4)})`;
     const base = (.5 - cp) * vh * (CONFIG.aboutSpeed == null ? 1 : CONFIG.aboutSpeed);
-    items.forEach(o => { o.el.style.transform = `translate3d(0,${(base * o.d * .9).toFixed(1)}px,0) rotate(${(o.r + (cp - .5) * o.r * 6).toFixed(1)}deg)`; });
+    items.forEach(o => { o.el.style.transform = `translate3d(${(-mx * o.d * 70).toFixed(1)}px,${(base * o.d * .9 - my * o.d * 70).toFixed(1)}px,0) rotate(${(o.r + (cp - .5) * o.r * 6).toFixed(1)}deg)`; });
   };
   const tick = () => {
-    cur += (target - cur) * (still ? 1 : .1); cp += (tp - cp) * (still ? 1 : .12);
+    cur += (target - cur) * (still ? 1 : .1); cp += (tp - cp) * (still ? 1 : .12); mx += (tmx - mx) * .07; my += (tmy - my) * .07;
     if (Math.abs(target - cur) < .0004) cur = target;
     if (Math.abs(tp - cp) < .0004) cp = tp;
+    if (Math.abs(tmx - mx) < .0005 && Math.abs(tmy - my) < .0005) { mx = tmx; my = tmy; }
     paint();
-    raf = (cur === target && cp === tp) ? 0 : requestAnimationFrame(tick);
+    raf = (cur === target && cp === tp && mx === tmx && my === tmy) ? 0 : requestAnimationFrame(tick);
   };
   addEventListener("scroll", measure, { passive: true }); addEventListener("resize", measure);
+  if (!still && matchMedia("(hover: hover)").matches) sec.addEventListener("pointermove", e => { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; if (!raf) raf = requestAnimationFrame(tick); });   // mouse only: the photos float away from the cursor
   measure(); if (!raf) raf = requestAnimationFrame(tick);
 }
 /* ================= end ABOUT SECTION ================= */
@@ -2055,7 +2057,7 @@ if (CONFIG.customCursor && canHover) {
   window.addEventListener("pointermove", e => {
     tx = e.clientX; ty = e.clientY; dot.classList.add("on"); dot2.classList.add("on");
     const hov = !!(e.target.closest && e.target.closest("a, button, figure, .row"));
-    ts = hov ? 3.2 : 1;
+    ts = hov ? 3.2 : (e.target.closest && e.target.closest(".ab-text")) ? 4.6 : 1;      // over the About text the cursor becomes a big reading lens (it inverts the words under it)
   });
   window.addEventListener("pointerdown", () => { ts = Math.max(.6, ts * .75); });
   document.documentElement.addEventListener("mouseleave", () => { dot.classList.remove("on"); dot2.classList.remove("on"); });
