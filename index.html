@@ -4,16 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Portfolio</title>
+<link rel="preload" href="fonts/DMSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Asul-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://api.github.com">
+<link rel="preconnect" href="https://raw.githubusercontent.com">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   /* ---- Asul (SIL Open Font License, free for web use). Files go in the /fonts folder ---- */
-  @font-face { font-family: "DM Sans"; src: url("fonts/DMSans-Variable.ttf") format("truetype"); font-weight: 100 1000; font-style: normal; font-display: swap; }
-  @font-face { font-family: "DM Sans"; src: url("fonts/DMSans-Italic-Variable.ttf") format("truetype"); font-weight: 100 1000; font-style: italic; font-display: swap; }
-  @font-face { font-family: "Asul"; src: url("fonts/Asul-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
-  @font-face { font-family: "Asul"; src: url("fonts/Asul-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: "DM Sans"; src: url("fonts/DMSans-Variable.woff2") format("woff2"), url("fonts/DMSans-Variable.ttf") format("truetype"); font-weight: 100 1000; font-style: normal; font-display: swap; }
+  @font-face { font-family: "DM Sans"; src: url("fonts/DMSans-Italic-Variable.woff2") format("woff2"), url("fonts/DMSans-Italic-Variable.ttf") format("truetype"); font-weight: 100 1000; font-style: italic; font-display: swap; }
+  @font-face { font-family: "Asul"; src: url("fonts/Asul-Regular.woff2") format("woff2"), url("fonts/Asul-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Asul"; src: url("fonts/Asul-Bold.woff2") format("woff2"), url("fonts/Asul-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
 
   :root {
     --bg: #0b0b0c; --text: #f4f1ec; --accent: #1b35ff; --muted: rgba(244,241,236,.6);
@@ -1456,7 +1460,7 @@ function galleryView(key, evKey) {
       <p>${esc(c.desc || sub || (c.photos.length + " photos"))}</p></div>
     ${tiles}
     ${c.photos.length ? `<main class="gallery">${c.photos.map((p, i) => `
-      <figure data-i="${i}"><img src="${src(p.path)}" alt="${esc(p.name)}">
+      <figure data-i="${i}"><img src="${src(p.path)}" alt="${esc(p.name)}"${i < 8 ? "" : ' loading="lazy"'} decoding="async">
       ${CONFIG.showCaptions && (p.name || p.location || p.date) ? `<figcaption><b>${esc(p.name)}</b>${p.location || p.date ? `<span>${[p.location ? ICO.pin + " " + esc(p.location) : "", p.date ? esc(p.date) : ""].filter(Boolean).join("  ·  ")}</span>` : ""}</figcaption>` : ""}</figure>${i % 2 ? '<i class="brk"></i>' : ""}`).join("")}</main>` : ""}`;
   app.querySelectorAll(".gallery img").forEach(img => { const k = arCache[img.getAttribute("src")]; if (k) img.parentElement.style.setProperty("--ar", k); });   // shape remembered from an earlier visit: boxes have the right size before the photo arrives
   app.querySelectorAll(".gallery img").forEach(img => {

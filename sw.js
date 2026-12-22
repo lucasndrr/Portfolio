@@ -1,7 +1,7 @@
 /* Lets the portfolio open without a connection (shows the "You're offline" screen instead of Safari's error).
    Online, everything always comes fresh from the network first, so updates appear as usual. */
-const CACHE = "lucasndrn-v1";
-const SHELL = ["./", "index.html", "fonts/Asul-Regular.ttf", "fonts/Asul-Bold.ttf", "fonts/DMSans-Variable.ttf", "grain.png", "logo-ln.png", "emblem.png", "favicon-32.png", "apple-touch-icon.png"];
+const CACHE = "lucasndrn-v2";
+const SHELL = ["./", "index.html", "fonts/Asul-Regular.woff2", "fonts/Asul-Bold.woff2", "fonts/DMSans-Variable.woff2", "grain.png", "logo-ln.png", "emblem.png", "favicon-32.png", "apple-touch-icon.png"];
 const MAX_PHOTOS = 80;                                           // photos kept for offline viewing (the most recently seen)
 
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
