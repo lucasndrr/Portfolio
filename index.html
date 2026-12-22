@@ -798,7 +798,7 @@ const CONFIG = {
   aboutCamera: false,                               // the 3D Sony a7C II (built from your photos, in the camera/ folder) that floats and turns while you scroll (false = off)
   aboutSpeed: 1,                                   // how far the floating things travel while you scroll (0 = they stay still, 2 = double)
   // ===== end ABOUT =====
-  menuObjects: "all",                              // the 3D dot objects in the menu: "all", "classic" (camera, lens, photo, SD card, medieval) or "space" (rocket, planet, satellite, UFO, astronaut helmet, moon)
+  menuObjects: "all",                              // the 3D dot objects in the menu: "all", "classic" (camera, lens, photo, SD card, medieval, dollar coin) or "space" (rocket, planet, satellite, UFO, astronaut helmet, moon)
   intro: "",                                       // OFF: the small text + "More about me" link above the folder list (type a sentence here to bring it back)
   introLink: "More about me",
   introLinkHref: "mailto:hello@yourname.com",
@@ -2633,6 +2633,9 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     { name: "shield", lines: [[[-9, 12, 0], [9, 12, 0], [9, 2, 0], [7, -5, 0], [3, -11, 0], [0, -14, 0], [-3, -11, 0], [-7, -5, 0], [-9, 2, 0], [-9, 12, 0]], [[-9, 12, 1.6], [9, 12, 1.6], [9, 2, 1.6], [7, -5, 1.6], [3, -11, 1.6], [0, -14, 1.6], [-3, -11, 1.6], [-7, -5, 1.6], [-9, 2, 1.6], [-9, 12, 1.6]], [[-9, 12, 0], [-9, 12, 1.6]], [[9, 12, 0], [9, 12, 1.6]], [[0, -14, 0], [0, -14, 1.6]], [[0, 12, 1.7], [0, -12.5, 1.7]], [[-8.4, 5, 1.7], [8.4, 5, 1.7]], ring(3, 1.7, 0, 5, 14), ring(1.2, 2.4, 0, 5, 10)], yaw: -.7, dyaw: .5, pitch: .2, D: 76 },
     { name: "castle", lines: [...box(14, 22, 14), ...box(3, 3, 3, -5.5, 12.5, -5.5), ...box(3, 3, 3, 5.5, 12.5, -5.5), ...box(3, 3, 3, -5.5, 12.5, 5.5), ...box(3, 3, 3, 5.5, 12.5, 5.5), rect(-2.5, -11, 2.5, -5, 7.1), rect(-1, 3, 1, 7, 7.1), rect(-1, 3, 1, 7, -7.1), [[0, 11, 0], [0, 19, 0]], [[0, 19, 0], [5, 17.5, 0], [0, 16, 0]]], yaw: -.8, dyaw: .5, pitch: .3, D: 84 }
   ];
+  const arc = (cx, cy, r, a0, a1, z, n = 14) => { const a = []; for (let i = 0; i <= n; i++) { const t = (a0 + (a1 - a0) * i / n) * Math.PI / 180; a.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r, z]); } return a; };
+  OBJ.push({ name: "coin", lines: [ring(14, 1.6, 0, 0, 30), ring(14, -1.6, 0, 0, 30), ring(11.4, 1.6, 0, 0, 30), ring(11.4, -1.6, 0, 0, 30), ...rods(14, -1.6, 1.6, 20),      // a dollar coin: thick rim, inner ring and a $ on both faces
+      ...[1.6, -1.6].flatMap(z => [[...arc(0, 4.1, 4.3, 25, 270, z), ...arc(0, -4.1, 4.3, 90, -155, z)], [[-.5, 10, z], [-.5, -10, z]], [[.5, 10, z], [.5, -10, z]]])], yaw: -.7, dyaw: 1.05, pitch: .22, D: 66 });
   /* ---- space objects (CONFIG.menuObjects = "all" | "classic" | "space") ---- */
   const sph = (r, nLat = 7, nMer = 10, ox = 0, oy = 0, oz = 0) => { const L = [], ys = [], rs = [];
     for (let i = 0; i <= nLat + 1; i++) { const ph = -1.5708 + 3.1416 * i / (nLat + 1); ys.push(Math.sin(ph) * r); rs.push(Math.max(.05, Math.cos(ph) * r)); }
