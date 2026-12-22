@@ -1560,8 +1560,8 @@ const enc = encodeURIComponent;
 const GEO_CITIES = "Brussels/Bruxelles/Brussel|50.85|4.35;Antwerp/Antwerpen/Anvers|51.22|4.40;Ghent/Gent|51.05|3.72;Liege/Luik|50.63|5.57;Namur|50.47|4.87;Charleroi|50.41|4.44;Bruges/Brugge|51.21|3.22;Leuven|50.88|4.70;Mons|50.45|3.95;Ostend/Oostende|51.23|2.92;Dour|50.39|3.78;Werchter|50.97|4.70;Paris|48.86|2.35;Lyon|45.76|4.84;Marseille|43.30|5.37;Nice|43.70|7.26;Bordeaux|44.84|-0.58;Toulouse|43.60|1.44;Lille|50.63|3.06;Strasbourg|48.57|7.75;Nantes|47.22|-1.55;London|51.51|-0.13;Manchester|53.48|-2.24;Edinburgh|55.95|-3.19;Glasgow|55.86|-4.25;Dublin|53.35|-6.26;Amsterdam|52.37|4.90;Rotterdam|51.92|4.48;Berlin|52.52|13.40;Hamburg|53.55|9.99;Munich/Munchen|48.14|11.58;Cologne/Koln|50.94|6.96;Frankfurt|50.11|8.68;Zurich|47.38|8.54;Geneva/Geneve|46.20|6.14;Vienna/Wien|48.21|16.37;Prague/Praha|50.08|14.44;Budapest|47.50|19.04;Warsaw|52.23|21.01;Copenhagen|55.68|12.57;Stockholm|59.33|18.07;Oslo|59.91|10.75;Helsinki|60.17|24.94;Reykjavik|64.15|-21.94;Lisbon/Lisboa|38.72|-9.14;Porto|41.15|-8.61;Madrid|40.42|-3.70;Barcelona|41.39|2.17;Valencia|39.47|-0.38;Seville/Sevilla|37.39|-5.98;Rome/Roma|41.90|12.50;Milan/Milano|45.46|9.19;Florence/Firenze|43.77|11.26;Venice/Venezia|45.44|12.32;Naples/Napoli|40.85|14.27;Athens|37.98|23.73;Istanbul|41.01|28.98;Luxembourg City|49.61|6.13;New York|40.71|-74.01;Los Angeles|34.05|-118.24;San Francisco|37.77|-122.42;Chicago|41.88|-87.63;Miami|25.76|-80.19;Las Vegas|36.17|-115.14;Austin|30.27|-97.74;Seattle|47.61|-122.33;Boston|42.36|-71.06;Washington|38.91|-77.04;Montreal|45.50|-73.57;Toronto|43.65|-79.38;Vancouver|49.28|-123.12;Mexico City|19.43|-99.13;Sao Paulo|-23.55|-46.63;Rio de Janeiro|-22.91|-43.17;Buenos Aires|-34.60|-58.38;Bogota|4.71|-74.07;Lima|-12.05|-77.04;Santiago|-33.45|-70.67;Tokyo|35.68|139.69;Kyoto|35.01|135.77;Osaka|34.69|135.50;Seoul|37.57|126.98;Beijing|39.90|116.41;Shanghai|31.23|121.47;Hong Kong|22.32|114.17;Singapore|1.35|103.82;Bangkok|13.76|100.50;Bali|-8.34|115.09;Dubai|25.20|55.27;Mumbai|19.08|72.88;Delhi|28.61|77.21;Sydney|-33.87|151.21;Melbourne|-37.81|144.96;Auckland|-36.85|174.76;Cape Town|-33.92|18.42;Johannesburg|-26.20|28.05;Marrakech/Marrakesh|31.63|-8.01;Casablanca|33.57|-7.59;Cairo|30.04|31.24;Nairobi|-1.29|36.82;Tel Aviv|32.09|34.78", GEO_COUNTRIES = "Belgium/Belgique/Belgie|50.6|4.6;France|46.6|2.4;Netherlands/Holland|52.2|5.3;Germany/Deutschland|51.2|10.4;Spain/Espana|40.2|-3.7;Italy/Italia|42.8|12.5;Portugal|39.6|-8;Switzerland|46.8|8.2;United Kingdom/UK/England/Scotland|54|-2.5;Ireland|53.2|-8.2;Iceland|64.9|-18.6;Norway|61|9;Sweden|62|15;Denmark|56|10;Finland|64|26;Japan|36.5|138;USA/United States/America|39.5|-98.5;Canada|56|-96;Mexico|23.6|-102.5;Brazil|-10|-52;Argentina|-34|-64;Morocco|31.8|-7;Egypt|26.5|30;Thailand|15.5|101;Indonesia|-2.5|118;Australia|-25|134;New Zealand|-41|173;Greece|39|22;Turkey|39|35;Austria|47.5|14.5;Czech Republic/Czechia|49.8|15.5;Poland|52|19;Croatia|45.1|15.2;Luxembourg|49.8|6.1;South Africa|-29|24;India|22|79;China|35|103;South Korea|36.5|128;Vietnam|16|107";
 const geoNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const geoList = (() => {
-  const mk = str => str.split(";").map(r => { const [n, la, lo] = r.split("|"), names = n.split("/"); return { name: names[0], lat: +la, lon: +lo, re: new RegExp("(^|[^a-z])(" + names.map(x => geoNorm(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")([^a-z]|$)") }; });
-  return [...mk(GEO_CITIES), ...mk(GEO_COUNTRIES)];            // towns are tried first, then countries
+  const mk = (str, country) => str.split(";").map(r => { const [n, la, lo] = r.split("|"), names = n.split("/"); return { country, name: names[0], lat: +la, lon: +lo, re: new RegExp("(^|[^a-z])(" + names.map(x => geoNorm(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")([^a-z]|$)") }; });
+  return [...mk(GEO_CITIES, false), ...mk(GEO_COUNTRIES, true)];            // towns are tried first, then countries
 })();
 const geoCache = {};
 function placeOf(loc) {                                         // "Ancienne Belgique, Brussels" -> the Brussels entry (or null)
@@ -1584,7 +1584,7 @@ function globeView() {
   const groups = {};
   allPhotos.filter(p => p.location && !/\/placeholder\.[a-z]+$/i.test(p.path)).forEach(p => {
     const g = placeOf(p.location); if (!g) return;
-    const o = groups[g.name] = groups[g.name] || { name: g.name, lat: g.lat, lon: g.lon, n: 0, cols: {} };
+    const o = groups[g.name] = groups[g.name] || { name: g.name, country: g.country, lat: g.lat, lon: g.lon, n: 0, cols: {} };
     o.n++; o.cols[p.cat] = (o.cols[p.cat] || 0) + 1;
   });
   const pins = Object.values(groups).sort((a, b) => b.n - a.n).map(o => ({ ...o, color: CONFIG.subColors[(Object.keys(o.cols).sort((a, b) => o.cols[b] - o.cols[a])[0] || "").toLowerCase()] || CONFIG.accent }));
@@ -1619,7 +1619,7 @@ function globeView() {
     open = p; const all = mine(p), box = document.getElementById("gpF"), cnt = {};
     all.forEach(x => cnt[x.cat] = (cnt[x.cat] || 0) + 1);
     const cats = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]), colOf = c => CONFIG.subColors[String(c).toLowerCase()] || CONFIG.accent;
-    document.getElementById("gpName").textContent = (p.knight ? "Sir " : "") + p.name;
+    document.getElementById("gpName").textContent = (p.knight ? "Sir " : "") + (p.country ? p.name.toUpperCase() : p.name);
     { const a = document.getElementById("gpAll"); a.href = "#/all/" + enc("loc:" + p.name); a.textContent = "Open " + p.name + " on its own page →"; }
     box.innerHTML = cats.length > 1 ? `<button type="button" data-c="" class="on">All <span>${all.length}</span></button>` + cats.map(c => `<button type="button" data-c="${esc(c)}" style="--c:${colOf(c)}">${esc((collections[c] && collections[c].label) || c)} <span>${cnt[c]}</span></button>`).join("") : "";
     let io = null;
@@ -1703,11 +1703,11 @@ function globeView() {
       const on = p === sel || p === hov, t = ((((now / 1000 + p.lon) % 2) + 2) % 2) / 2, r = 4 + (on ? 3 : 0), al = Math.min(1, q[2] * 3);
       ctx.strokeStyle = p.color; ctx.globalAlpha = (1 - t) * .8 * al; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q[0], q[1], r + t * 16, 0, 6.2832); ctx.stroke();
       ctx.globalAlpha = al; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 6.2832); ctx.fill();
-      if (p === hov && p !== sel) { ctx.fillStyle = txt; ctx.font = "500 12px system-ui,sans-serif"; ctx.fillText((p.knight ? "Sir " : "") + p.name, q[0] + r + 6, q[1] + 4); }
+      if (p === hov && p !== sel) { ctx.fillStyle = txt; ctx.font = "500 12px system-ui,sans-serif"; ctx.fillText((p.knight ? "Sir " : "") + (p.country ? p.name.toUpperCase() : p.name), q[0] + r + 6, q[1] + 4); }
       if (p === sel && v > .02) {
         const k = Math.min(1, v), right = q[0] <= cx, ex = q[0] + (right ? 1 : -1) * 46 * k, ey = q[1] - 44 * k, tx = ex + (right ? 8 : -8);
         ctx.globalAlpha = k; ctx.strokeStyle = p.color; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(ex, ey); ctx.stroke(); ctx.textAlign = right ? "left" : "right";
-        ctx.fillStyle = txt; ctx.font = "400 26px " + CONFIG.displayFont; ctx.fillText((p.knight ? "Sir " : "") + p.name, tx, ey + 2);
+        ctx.fillStyle = txt; ctx.font = "400 26px " + CONFIG.displayFont; ctx.fillText((p.knight ? "Sir " : "") + (p.country ? p.name.toUpperCase() : p.name), tx, ey + 2);
         ctx.font = "500 10px system-ui,sans-serif"; ctx.fillStyle = p.color; ctx.fillText((p.n + " photo" + (p.n > 1 ? "s" : "")).toUpperCase(), tx, ey + 18);
         ctx.textAlign = "left";
       }
