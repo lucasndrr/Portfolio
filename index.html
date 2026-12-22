@@ -2270,7 +2270,16 @@ if (!canHover && window.DeviceOrientationEvent) {
   };
   window.addEventListener("scroll", upd, { passive: true });
   window.addEventListener("hashchange", upd); window.addEventListener("resize", upd); setInterval(upd, 700);   // also catches pages that finish loading after the first paint
-  tt.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+  let glide = 0;                                                                    // back to top: our own eased scroll (starts slowly, speeds up, lands softly), stopped by any touch / wheel / key
+  const stopGlide = () => { if (glide) { cancelAnimationFrame(glide); glide = 0; } };
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(ev => addEventListener(ev, e => { if (e.target !== tt && !tt.contains(e.target)) stopGlide(); }, { passive: true }));
+  tt.addEventListener("click", () => {
+    stopGlide(); const y0 = scrollY; if (y0 < 2) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { scrollTo({ top: 0, behavior: "instant" }); return; }
+    const dur = Math.min(2200, Math.max(900, 700 + Math.sqrt(y0) * 14)), t0 = performance.now(), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;   // cubic in-out
+    const step = now => { const k = Math.min(1, (now - t0) / dur); scrollTo({ top: y0 * (1 - ease(k)), behavior: "instant" }); glide = k < 1 ? requestAnimationFrame(step) : 0; };
+    glide = requestAnimationFrame(step);
+  });
   upd();
 }
 
