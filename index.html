@@ -498,7 +498,8 @@
   #gPanel .gp-all:hover { background: var(--accent); color: #000; }
   #gPanel #gpClose { flex: none; width: 38px; height: 38px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font-size: 1.5rem; line-height: 1; cursor: pointer; transition: background .25s, color .25s; }
   #gPanel #gpClose:hover { background: var(--accent); color: #000; }
-  #gPanel .gallery { --rowh: 175px; padding: 0 0 40px; }
+  #gPanel .gallery { --rowh: 290px; padding: 0 0 40px; }   /* bigger photos in the globe grid (they scroll) */
+  @media (max-width: 759px) { #gPanel .gallery { --rowh: 220px; } }
   @media (max-width: 759px) { #gPanel { position: static; width: auto; margin: 18px 18px 0; overflow: visible; display: none; opacity: 1; transform: none; } #gPanel.on { display: block; scroll-margin-top: 72px; } #gPanel .gp-bar { top: 72px; padding-top: 10px; } #globePage.stuck #gPanel .gp-bar { box-shadow: 0 -72px 0 var(--bg); } }      /* the cover over the header strip only appears once the title bar is pinned, so it never hides the globe's buttons */   /* phones: the title bar stays below the logo / Menu while you scroll the photos */
   .globe-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 18px 0; }
   .globe-chips button { border: 0; cursor: pointer; font: 600 .72rem/1 var(--font); letter-spacing: .1em; text-transform: uppercase; padding: 9px 12px; background: rgba(255,255,255,.1); color: var(--text); border-radius: 2px; transition: background .25s, color .25s; }
@@ -1557,7 +1558,7 @@ function globeView() {
   let DH = null; const dense = () => DH || (DH = (() => { const o = []; for (let lat = -89; lat <= 89; lat += 1.1) { const n = Math.max(1, Math.round(330 * Math.cos(lat * Math.PI / 180))); for (let i = 0; i < n; i++) { const lon = -180 + (i + .5) * 360 / n; if (land(lon, lat)) o.push([lon * Math.PI / 180, lat * Math.PI / 180]); } } return o; })());
   const SECRET = [{ lon: -123.4, lat: -48.9, m: "Point Nemo: the spot farthest from any land. No photos here, only passing satellites." }, { lon: 0, lat: 0, m: "Null Island, 0°N 0°E: zero photos, one weather buoy." }, { lon: 6.86, lat: 45.83, m: "Psst. The best light is always ten minutes before you pack up." }];
   const rad = d => d * Math.PI / 180, txt = getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#f4f1ec";
-  let vy = 0, lt = 0, wt = 0, gest = false, zone = -9e9, zv = 0, pt = 0, zt = 1, zm = 1, burst = -9e9, pinch = 0, ptrs = {}, open = null, kk = 0, wide = true, W = 0, H = 0, R = 0, RB = 0, RO = 0, cx = 0, dpr = 1, l0 = 0, p0 = .35, vl = .12, drag = false, moved = 0, lx = 0, ly = 0, sel = null, hov = null, sec = null, tgt = null, last = performance.now(), mx = -99, my = -99, v = 0, touch = performance.now(), lab = null, clicks = [], star = null, nextStar = performance.now() + 9000, tt = 0;
+  let lastPos = null, vy = 0, lt = 0, wt = 0, gest = false, zone = -9e9, zv = 0, pt = 0, zt = 1, zm = 1, burst = -9e9, pinch = 0, ptrs = {}, open = null, kk = 0, wide = true, W = 0, H = 0, R = 0, RB = 0, RO = 0, cx = 0, dpr = 1, l0 = 0, p0 = .35, vl = .12, drag = false, moved = 0, lx = 0, ly = 0, sel = null, hov = null, sec = null, tgt = null, last = performance.now(), mx = -99, my = -99, v = 0, touch = performance.now(), lab = null, clicks = [], star = null, nextStar = performance.now() + 9000, tt = 0;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const say = s => { toast.textContent = s; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("on"), 3600); };
   const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; RB = innerWidth < 760 ? Math.min(W * .43, H * .42) : Math.min(W * .36, H * .38); RO = Math.min(W * .17, H * .36); wide = innerWidth >= 760; };
@@ -1620,6 +1621,7 @@ function globeView() {
     kk += ((open && wide ? 1 : 0) - kk) * Math.min(1, dt * 5); R = (RB + (RO - RB) * kk) * zm; zm += (zt - zm) * Math.min(1, dt * (pinch || gest ? 14 : 5));
     if (!pinch && !gest && now - wt > 70 && Math.abs(zv) > .03) { const n = zt * Math.exp(zv * dt); zt = Math.min(5, Math.max(1, n)); if (zt !== n) zv = 0; zv *= Math.exp(-dt * 4); } else if (!pinch && !gest && now - wt > 70) zv = 0;     // after a pinch the zoom keeps gliding, then eases to a stop
     cv.dataset.z = zm.toFixed(2); cv.dataset.r = R | 0; cv.dataset.l = l0.toFixed(3); const sn = zm > 1.5 && ring.length > 1; nav.classList.toggle("on", sn); if (sn) { nav.style.left = cx + "px"; const cur = sel || open; pos.textContent = cur ? (ring.indexOf(cur) + 1) + " / " + ring.length : ""; } cx = W * (.5 - .265 * kk);     // panel open: the globe slides to the left
+    if (now - touch < 3900 && !tgt) lastPos = { l: l0, p: p0 };                                    // remembers where the globe was before it started to spin by itself
     if (tgt) { let dl = tgt.l - l0; dl = Math.atan2(Math.sin(dl), Math.cos(dl)); l0 += dl * Math.min(1, dt * 5); p0 += (tgt.p - p0) * Math.min(1, dt * 5); if (Math.abs(dl) < .003 && Math.abs(tgt.p - p0) < .003) tgt = null; }
     else if (!drag) {                                                                              // after a drag the globe keeps turning (momentum), then slows to a stop or into the slow auto-spin
       const idle = !lb.classList.contains("open") && (now - touch > 4000 || (!sel && !open && zt < 1.05));      // 4 seconds untouched (even with the photos open or zoomed in): it spins again
@@ -1707,6 +1709,11 @@ function globeView() {
   cv.addEventListener("pointermove", e => { if (!ptrs[e.pointerId]) return; const m0 = mid(); ptrs[e.pointerId] = [e.clientX, e.clientY]; const d = pd(), m1 = mid(); if (d && pinch) { if (m0 && m1) { l0 -= (m1[0] - m0[0]) / R * .9; p0 = Math.max(-1.1, Math.min(1.1, p0 + (m1[1] - m0[1]) / R * .9)); } const n = performance.now(), f = d / pinch, inst = Math.log(f) / Math.max(.008, (n - pt) / 1000); zv = zv * .6 + Math.max(-6, Math.min(6, inst)) * .4; pt = n; zoomBy(f); pinch = d; moved = 99; zm = zt; } });
   const up = e => { delete ptrs[e.pointerId]; if (pinch && performance.now() - pt > 90) zv = 0; pinch = 0; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", e => { up(e); drag = false; });
   cv.addEventListener("pointerleave", () => { mx = my = -99; });
+  cv.addEventListener("pointerenter", e => {                                                        // mouse comes back onto the globe: it glides back to where you left it (if it has turned on its own meanwhile)
+    if (e.pointerType !== "mouse" || !lastPos || drag) return;
+    let dl = lastPos.l - l0; dl = Math.atan2(Math.sin(dl), Math.cos(dl));
+    if (Math.abs(dl) > .02 || Math.abs(lastPos.p - p0) > .02) { tgt = { l: lastPos.l, p: lastPos.p }; vl = 0; vy = 0; touch = performance.now(); }
+  });
   const key = e => { if (!cv.isConnected) return window.removeEventListener("keydown", key); if (e.key.toLowerCase() === "k" && !e.metaKey && !e.ctrlKey) { say("Knight mode: every place has been knighted."); pins.forEach(p => { p.knight = true; }); if (open) document.getElementById("gpName").textContent = "Sir " + open.name; } };
   window.addEventListener("keydown", key);
   if (pins.length) { const first = pins[0]; setTimeout(() => { if (cv.isConnected && !sel) choose(first); }, 600); }
