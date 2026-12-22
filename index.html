@@ -495,12 +495,12 @@
   /* zoom hint: the pinch animation in the middle of the globe, the text under it at the bottom centre; shows 3 s, comes back 5 s later until you zoom (CONFIG.globeHint) */
   .zhint { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .5s; }
   .zhint.on { opacity: 1; }
-  .zhint .zi { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; }
+  .zhint .zi { position: absolute; left: 50%; top: 58%; width: 120px; height: 120px; margin: -60px 0 0 -60px; transform: scale(.65); }
   .zhint .zi i { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent); transform: translate(-50%, -50%); animation: zRing 1.8s cubic-bezier(.2,.6,.3,1) infinite; }
   .zhint .zi i:nth-child(2) { animation-delay: .45s; } .zhint .zi i:nth-child(3) { animation-delay: .9s; }
   .zhint .zi b { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px rgba(255,255,255,.7); animation: zFinger 1.8s cubic-bezier(.6,0,.2,1) infinite; }
   .zhint .zi b + b { animation-name: zFinger2; }
-  .zhint span { position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 10px); transition: transform .6s cubic-bezier(.2,.9,.2,1); font: 600 .72rem/1 var(--font); letter-spacing: .2em; text-transform: uppercase; color: #fff; padding: 11px 16px; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 30px; border: 1px solid rgba(255,255,255,.18); white-space: nowrap; }
+  .zhint span { position: absolute; left: 50%; bottom: 10px; transform: translate(-50%, 10px); transition: transform .6s cubic-bezier(.2,.9,.2,1); font: 600 .6rem/1 var(--font); letter-spacing: .18em; text-transform: uppercase; color: #fff; padding: 8px 12px; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 30px; border: 1px solid rgba(255,255,255,.18); white-space: nowrap; }
   .zhint.on span { transform: translate(-50%, 0); }
   @keyframes zRing { 0% { transform: translate(-50%, -50%) scale(.3); opacity: .9; } 100% { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
   @keyframes zFinger { 0%, 10% { transform: translate(-6px, 6px); opacity: 1; } 65%, 100% { transform: translate(-34px, 34px); opacity: 0; } 55% { opacity: 1; } }
