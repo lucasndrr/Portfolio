@@ -57,6 +57,7 @@
   .del:hover { background: rgba(255,90,90,.15); }
   .bar input[type=search] { flex: 1 1 260px; font-size: 16px; padding: 11px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); }
   .panel { border: 1px dashed var(--line); padding: 14px; margin: 0 0 18px; display: grid; gap: 10px; max-width: 760px; }
+  .panel [hidden] { display: none !important; }
   .panel > b { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
   .panel label.l { display: grid; gap: 5px; color: var(--muted); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
   .panel .colorrow { display: flex; gap: 10px; align-items: center; }
@@ -113,10 +114,12 @@
 
 <div class="panel" id="fd">
   <b>Add a folder (a new section)</b>
-  <label class="l">Name<input type="text" id="fdName" placeholder="e.g. Travel  or  Concert/Pukkelpop 2027" autocomplete="off"></label>
-  <label class="l">Colour (hover on the home page, footer, pins)<span class="colorrow"><input type="color" id="fdColor" value="#1b35ff"><input type="text" id="fdHex" value="#1b35ff" maxlength="7" autocomplete="off"></span></label>
-  <label class="l">Description (home page)<textarea id="fdDesc" placeholder="One short sentence about this section"></textarea></label>
-  <small>The colour and the description are for a main section. A folder inside another one takes its parent's colour. The folder is empty at first (a small placeholder keeps it on GitHub): then add photos to it below.</small>
+  <label class="l">Is it a main section or a sub-folder?<select id="fdKind"><option value="main">A main section (its own colour, on the home page)</option><option value="sub">A sub-folder inside an existing folder</option></select></label>
+  <label class="l" id="fdParentL" hidden>Inside which folder?<select id="fdParent"></select></label>
+  <label class="l">Name<input type="text" id="fdName" placeholder="e.g. Travel" autocomplete="off"></label>
+  <label class="l" id="fdColL">Colour (hover on the home page, footer, pins)<span class="colorrow"><input type="color" id="fdColor" value="#1b35ff"><input type="text" id="fdHex" value="#1b35ff" maxlength="7" autocomplete="off"></span></label>
+  <label class="l" id="fdDescL">Description (home page)<textarea id="fdDesc" placeholder="One short sentence about this section"></textarea></label>
+  <small id="fdHelp"> The folder is empty at first (a small placeholder keeps it on GitHub): then add photos to it below.</small>
   <button type="button" id="fdGo">Create folder</button>
 </div>
 
@@ -339,7 +342,14 @@ async function delPhoto(rel) {
     status(`Deleted ${rel.split("/").pop()} ✓ Your site updates in about a minute.`);
   } catch (e) { data = bakData; order = bakOrder; status("Couldn't delete (" + e.message + "). Check your key (Contents: Read and write) and try again.", true); }
 }
+function fdKind() {                                                                              // main section vs sub-folder: show only the inputs that apply
+  const sub = $("#fdKind").value === "sub", p = $("#fdParent");
+  p.innerHTML = dirs.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+  $("#fdParentL").hidden = !sub; $("#fdColL").hidden = sub; $("#fdDescL").hidden = sub;
+  $("#fdHelp").textContent = sub ? "A sub-folder takes the colour of the main section it is in. It is empty at first (a small placeholder keeps it on GitHub): then add photos to it below." : "A main section gets its own colour and description on the home page. It is empty at first (a small placeholder keeps it on GitHub): then add photos to it below.";
+}
 function upDirs() {
+  if ($("#fdKind")) fdKind();
   const al = $("#upAlso"), keepA = al.value;
   al.innerHTML = `<option value="">Only its own folder</option>` + dirs.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
   if ([...al.options].some(o => o.value === keepA)) al.value = keepA;
@@ -585,7 +595,7 @@ function setMap(src, key, fn) {                                                 
 }
 const hexOK = h => /^#[0-9a-f]{6}$/i.test(h);
 function linkColor(pick, txt) { pick.addEventListener("input", () => { txt.value = pick.value; }); txt.addEventListener("input", () => { let v = txt.value.trim(); if (v && v[0] !== "#") v = "#" + v; if (hexOK(v)) pick.value = v; }); }
-linkColor($("#fdColor"), $("#fdHex")); linkColor($("#stAccent"), $("#stAccentHex"));
+$("#fdKind").addEventListener("change", fdKind); fdKind(); linkColor($("#fdColor"), $("#fdHex")); linkColor($("#stAccent"), $("#stAccentHex"));
 const gitApi = tok => { const H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "Content-Type": "application/json" }, api = `https://api.github.com/repos/${USER}/${REPO}/git`; return { api, j: async (u, o) => { const r = await fetch(u, Object.assign({ headers: H, cache: "no-store" }, o)); if (!r.ok) throw new Error(r.status); return r.json(); } }; };
 async function commitTree(tok, tree, message) {                                      // one commit with one or several files
   const { api, j } = gitApi(tok), ref = await j(`${api}/ref/heads/${BRANCH}`), head = ref.object.sha, commit = await j(`${api}/commits/${head}`);
@@ -621,7 +631,9 @@ $("#stGo").addEventListener("click", async () => {
 });
 $("#fdGo").addEventListener("click", async () => {
   const tok = $("#token").value.trim(), btn = $("#fdGo"); if (!tok) { status("Creating a folder needs the key at the bottom of the page.", true); return; }
-  const dir = $("#fdName").value.trim().replace(/[\\#?%"<>:*|]+/g, " ").replace(/\s*\/\s*/g, "/").replace(/^\/+|\/+$/g, "").replace(/\s+/g, " ");
+  const sub = $("#fdKind").value === "sub", nm = $("#fdName").value.trim().replace(/\//g, " "), par = $("#fdParent").value;
+  if (sub && !par) { status("Pick the folder it goes inside.", true); return; }
+  const dir = (sub ? par + "/" + nm : nm).replace(/[\\#?%"<>:*|]+/g, " ").replace(/\s*\/\s*/g, "/").replace(/^\/+|\/+$/g, "").replace(/\s+/g, " ");
   if (!dir) { status("Type a name for the folder.", true); return; } if (/^(hero|logos)(\/|$)/i.test(dir)) { status("That name is reserved, pick another.", true); return; }
   if (dirs.some(d => d.toLowerCase() === dir.toLowerCase())) { status("A folder with that name already exists.", true); return; }
   let col = $("#fdHex").value.trim(); if (col[0] !== "#") col = "#" + col; const main = !dir.includes("/"); if (main && !hexOK(col)) { status("The colour must look like #7bff00.", true); return; }
