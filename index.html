@@ -148,6 +148,7 @@
   #toTop:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
   html.sub #toTop:hover { color: #000; }
   html.shield #toTop, html:has(#lightbox.open) #toTop { visibility: hidden; }
+  #lightbox .stage #prev svg, #lightbox .stage #next svg { display: block; filter: drop-shadow(0 0 6px var(--arrow-glow, rgba(0,0,0,.45))); transition: transform .35s cubic-bezier(.2,.8,.2,1); } #lightbox .stage #prev:hover svg { transform: translateX(-3px); } #lightbox .stage #next:hover svg { transform: scaleX(-1) translateX(-3px) !important; }   /* the photo arrows are drawn in dots, like the globe */
   #lightbox .stage #prev, #lightbox .stage #next { color: var(--arrow, #fff); opacity: .9; text-shadow: 0 0 10px var(--arrow-glow, rgba(0,0,0,.45)); transition: color .25s, text-shadow .25s; }
   html.custom-cursor, html.custom-cursor * { cursor: none !important; }
 
@@ -796,7 +797,7 @@
 <div id="lightbox">
   <button id="close">×</button>
   <div class="lb-tools"><button id="lbHome" type="button">Home</button><button id="lbFull" type="button">Full screen</button></div>
-  <div class="stage"><button id="prev">‹</button><img alt=""><button id="next">›</button></div>
+  <div class="stage"><button id="prev" aria-label="Previous photo"><svg viewBox="0 0 20 36" width="15" height="27" fill="currentColor" aria-hidden="true"><circle cx="4" cy="18" r="2.2" opacity="1"/><circle cx="8.2" cy="13.8" r="1.95" opacity="0.85"/><circle cx="12.4" cy="9.6" r="1.7" opacity="0.7"/><circle cx="16.6" cy="5.4" r="1.45" opacity="0.55"/><circle cx="8.2" cy="22.2" r="1.95" opacity="0.85"/><circle cx="12.4" cy="26.4" r="1.7" opacity="0.7"/><circle cx="16.6" cy="30.6" r="1.45" opacity="0.55"/></svg></button><img alt=""><button id="next" aria-label="Next photo"><svg viewBox="0 0 20 36" width="15" height="27" fill="currentColor" aria-hidden="true" style="transform:scaleX(-1)"><circle cx="4" cy="18" r="2.2" opacity="1"/><circle cx="8.2" cy="13.8" r="1.95" opacity="0.85"/><circle cx="12.4" cy="9.6" r="1.7" opacity="0.7"/><circle cx="16.6" cy="5.4" r="1.45" opacity="0.55"/><circle cx="8.2" cy="22.2" r="1.95" opacity="0.85"/><circle cx="12.4" cy="26.4" r="1.7" opacity="0.7"/><circle cx="16.6" cy="30.6" r="1.45" opacity="0.55"/></svg></button></div>
   <aside class="panel">
     <div class="count"></div><h3 class="t"></h3><div class="loc"></div><div class="date"></div><div class="tags"></div><div class="desc"></div><div class="gear"></div><div class="coll"></div><img class="plogo" alt="">
   </aside>
@@ -1069,12 +1070,13 @@ document.getElementById("fWord").textContent = CONFIG.name;
     lcB.style.opacity = "0";                                                                        // the old words fade out first ...
     setTimeout(() => { lcB.textContent = "Done"; cell.style.width = "auto"; const w1 = cell.getBoundingClientRect().width; cell.style.width = w0 + "px"; void cell.offsetWidth; cell.style.width = w1 + "px"; lcB.style.opacity = "1"; }, 300);   // ... then the new word fades in while the box glides (slow start, fast middle, soft landing)
     setTimeout(() => { mode = "out"; tOut = performance.now(); setTimeout(() => { cell.classList.add("bye"); }, 1150); setTimeout(() => { cell.classList.remove("show", "bye", "done", "fit"); cell.style.width = ""; lcB.style.opacity = ""; mode = "idle"; }, 1900); }, 1700); };
+  let hush = root.classList.contains("intro"); window.addEventListener("hashchange", () => { hush = false; });   // the very first load of a visit: the intro screen is the loading, so no cell until you go somewhere else
   let bt = 0, ext = 0;                                                   // ext: the globe panel is driving the cell, not the page loader
   window.loadCell = {                                                   // other parts of the site (the globe panel) can show the same loading cell
-    begin(still) { clearTimeout(bt); if (mode === "idle") { ext = 1; start(); } else if (mode !== "loading" && still) bt = setTimeout(() => { if (still()) window.loadCell.begin(still); }, 500); }, end() { if (mode === "loading") { ext = 0; finish(); } },
+    begin(still) { if (hush) return; clearTimeout(bt); if (mode === "idle") { ext = 1; start(); } else if (mode !== "loading" && still) bt = setTimeout(() => { if (still()) window.loadCell.begin(still); }, 500); }, end() { if (mode === "loading") { ext = 0; finish(); } },
     pct(v) { const lp = document.getElementById("lcPct"); if (lp && mode === "loading") lp.textContent = v + "%"; }, busy: () => mode !== "idle" };
   let skip = 0;                                                          // the very first visit: the intro screen already shows the loading, so the cell stays out of it
-  new MutationObserver(() => { const l = root.classList.contains("loading"); if (!l) skip = 0; if (l && !root.classList.contains("lb-out")) { if (root.classList.contains("intro")) skip = 1; if (!skip) start(); } else if (mode === "loading" && !ext) finish(); }).observe(root, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => { const l = root.classList.contains("loading"); if (!l) skip = 0; if (l && !root.classList.contains("lb-out")) { if (root.classList.contains("intro")) skip = 1; if (!skip && !hush) start(); } else if (mode === "loading" && !ext) finish(); }).observe(root, { attributes: true, attributeFilter: ["class"] });
 })();
 
 /* ---------- loading: counts the photos of the page that have really arrived. It never sits on top of the site, it IS part of it:
