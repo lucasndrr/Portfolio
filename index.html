@@ -418,6 +418,11 @@
   /* globe page */
   #globeBox { position: relative; margin: 6px 18px 0; height: clamp(420px, 74vh, 760px); overflow: hidden; }
   #globeCv { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  .gnav { position: absolute; bottom: 14px; z-index: 3; display: flex; align-items: center; gap: 10px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity .4s, transform .5s cubic-bezier(.2,.7,.2,1); }
+  .gnav.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .gnav button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: var(--text); font-size: 1.7rem; line-height: 1; padding: 0 0 3px; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .25s, color .25s, transform .2s; }
+  .gnav button:hover { background: var(--accent); color: #000; } .gnav button:active { transform: scale(.9); }
+  .gnav span { min-width: 46px; text-align: center; font: 600 .72rem/1 var(--font); letter-spacing: .1em; color: var(--muted); }
   .gz { position: absolute; left: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
   .gz button { width: 38px; height: 38px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font-size: 1.3rem; line-height: 1; cursor: pointer; transition: background .25s, color .25s, transform .2s; }
   .gz button:hover { background: var(--accent); color: #000; } .gz button:active { transform: scale(.92); }
@@ -1365,7 +1370,7 @@ function globeView() {
   const total = pins.reduce((a, p) => a + p.n, 0);
   app.innerHTML = `<div class="gallery-head"><a class="back" href="#/"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"/></svg>Back</a><h2>Globe</h2>
       <p>${pins.length ? pins.length + " place" + (pins.length > 1 ? "s" : "") + " · " + total + " photos" : "No places yet. Add a Location (a city or a country) to your photos in photos/info.txt and they appear here."}</p></div>
-    <div id="globeWrap"><div id="globeBox"><canvas id="globeCv" role="img" aria-label="Spinning globe with a pin for each place where photos were taken"></canvas><div class="gz"><button type="button" id="gzIn" aria-label="Zoom in">+</button><button type="button" id="gzOut" aria-label="Zoom out">−</button></div><div id="globeFlash"></div><div id="globeToast" aria-live="polite"></div></div>
+    <div id="globeWrap"><div id="globeBox"><canvas id="globeCv" role="img" aria-label="Spinning globe with a pin for each place where photos were taken"></canvas><div class="gnav" id="gNav"><button type="button" id="gPrev" aria-label="Previous place">‹</button><span id="gPos"></span><button type="button" id="gNext" aria-label="Next place">›</button></div><div class="gz"><button type="button" id="gzIn" aria-label="Zoom in">+</button><button type="button" id="gzOut" aria-label="Zoom out">−</button></div><div id="globeFlash"></div><div id="globeToast" aria-live="polite"></div></div>
       <aside id="gPanel" aria-label="Photos from this place"><div class="gp-head"><div><h3 id="gpName"></h3><p id="gpCount"></p></div><a id="gpAll" href="#/all">All photos view →</a><button id="gpClose" type="button" aria-label="Close">×</button></div><div class="gallery" id="gpGrid"></div></aside></div>
     <div class="globe-chips" role="list" aria-label="Places">${pins.map((p, i) => `<button type="button" data-pin="${i}">${esc(p.name)} <span>${p.n}</span></button>`).join("")}</div>`;
   const wrap = document.getElementById("globeWrap"), panel = document.getElementById("gPanel"), grid = document.getElementById("gpGrid"), cv = document.getElementById("globeCv"), box = document.getElementById("globeBox"), toast = document.getElementById("globeToast"), fl = document.getElementById("globeFlash"), ctx = cv.getContext("2d");
@@ -1403,7 +1408,7 @@ function globeView() {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     kk += ((open && wide ? 1 : 0) - kk) * Math.min(1, dt * 4.5); R = (RB + (RO - RB) * kk) * zm; zm += (zt - zm) * Math.min(1, dt * 6);
     if (!pinch && Math.abs(zv) > .03) { const n = zt * Math.exp(zv * dt); zt = Math.min(5, Math.max(1, n)); if (zt !== n) zv = 0; zv *= Math.exp(-dt * 4); } else if (!pinch) zv = 0;     // after a pinch the zoom keeps gliding, then eases to a stop
-    cv.dataset.z = zm.toFixed(2); cx = W * (.5 - .235 * kk);     // panel open: the globe slides to the left
+    cv.dataset.z = zm.toFixed(2); const sn = zm > 1.5 && ring.length > 1; nav.classList.toggle("on", sn); if (sn) { nav.style.left = cx + "px"; const cur = sel || open; pos.textContent = cur ? (ring.indexOf(cur) + 1) + " / " + ring.length : ""; } cx = W * (.5 - .235 * kk);     // panel open: the globe slides to the left
     if (tgt) { let dl = tgt.l - l0; dl = Math.atan2(Math.sin(dl), Math.cos(dl)); l0 += dl * Math.min(1, dt * 5); p0 += (tgt.p - p0) * Math.min(1, dt * 5); if (Math.abs(dl) < .003 && Math.abs(tgt.p - p0) < .003) tgt = null; }
     else if (!drag) { const idle = !open && zt < 1.05 && (now - touch > 5000 || !sel); if (idle && !reduce) l0 += vl * dt; vl += ((idle ? .12 : 0) - vl) * Math.min(1, dt * 2); }     // 5 seconds untouched: it spins again
     if (sel && !open && now - touch > 5000 && !tgt) sel = null;
@@ -1454,11 +1459,17 @@ function globeView() {
   });
   const zoomBy = f => { touch = performance.now(); zt = Math.min(5, Math.max(1, zt * f)); };
   cv.addEventListener("wheel", e => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * .0011)); }, { passive: false });
+  const ring = pins.slice().sort((a, b) => a.lon - b.lon || a.lat - b.lat), nav = document.getElementById("gNav"), pos = document.getElementById("gPos");
+  const hop = d => { if (ring.length < 2) return; const i = ring.indexOf(sel || open || ring[0]); const p = ring[(i + d + ring.length) % ring.length]; choose(p, !!open); };      // west to east; the panel follows when it is open
+  document.getElementById("gPrev").onclick = () => hop(-1); document.getElementById("gNext").onclick = () => hop(1);
+  window.addEventListener("keydown", function k2(e) { if (!cv.isConnected) return window.removeEventListener("keydown", k2); if (lb.classList.contains("open") || !(sel || open)) return; if (e.key === "ArrowRight") hop(1); else if (e.key === "ArrowLeft") hop(-1); });
   document.getElementById("gzIn").onclick = () => zoomBy(1.6); document.getElementById("gzOut").onclick = () => zoomBy(1 / 1.6);
-  cv.addEventListener("dblclick", () => zoomBy(1.8));
+  if (matchMedia("(pointer: fine)").matches) cv.addEventListener("dblclick", () => zoomBy(1.8));      // not on touch: quick double taps on pins must not zoom
+  ["gesturestart", "gesturechange"].forEach(t => cv.addEventListener(t, e => e.preventDefault()));
+  const mid = () => { const k = Object.keys(ptrs); return k.length === 2 ? [(ptrs[k[0]][0] + ptrs[k[1]][0]) / 2, (ptrs[k[0]][1] + ptrs[k[1]][1]) / 2] : null; };
   const pd = () => { const k = Object.keys(ptrs); return k.length === 2 ? Math.hypot(ptrs[k[0]][0] - ptrs[k[1]][0], ptrs[k[0]][1] - ptrs[k[1]][1]) : 0; };
-  cv.addEventListener("pointerdown", e => { ptrs[e.pointerId] = [e.clientX, e.clientY]; pinch = pd(); if (pinch) { zv = 0; pt = performance.now(); } });                    // two fingers: pinch to zoom
-  cv.addEventListener("pointermove", e => { if (!ptrs[e.pointerId]) return; ptrs[e.pointerId] = [e.clientX, e.clientY]; const d = pd(); if (d && pinch) { const n = performance.now(), f = d / pinch, inst = Math.log(f) / Math.max(.008, (n - pt) / 1000); zv = zv * .6 + Math.max(-6, Math.min(6, inst)) * .4; pt = n; zoomBy(f); pinch = d; moved = 99; } });
+  cv.addEventListener("pointerdown", e => { ptrs[e.pointerId] = [e.clientX, e.clientY]; pinch = pd(); if (pinch) { zv = 0; vl = 0; tgt = null; pt = performance.now(); } });                    // two fingers: pinch to zoom
+  cv.addEventListener("pointermove", e => { if (!ptrs[e.pointerId]) return; const m0 = mid(); ptrs[e.pointerId] = [e.clientX, e.clientY]; const d = pd(), m1 = mid(); if (d && pinch) { if (m0 && m1) { l0 -= (m1[0] - m0[0]) / R * .9; p0 = Math.max(-1.1, Math.min(1.1, p0 + (m1[1] - m0[1]) / R * .9)); } const n = performance.now(), f = d / pinch, inst = Math.log(f) / Math.max(.008, (n - pt) / 1000); zv = zv * .6 + Math.max(-6, Math.min(6, inst)) * .4; pt = n; zoomBy(f); pinch = d; moved = 99; zm = zt; } });
   const up = e => { delete ptrs[e.pointerId]; if (pinch && performance.now() - pt > 90) zv = 0; pinch = 0; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   cv.addEventListener("pointerleave", () => { mx = my = -99; });
   const key = e => { if (!cv.isConnected) return window.removeEventListener("keydown", key); if (e.key.toLowerCase() === "k" && !e.metaKey && !e.ctrlKey) { say("Knight mode: every place has been knighted."); pins.forEach(p => { p.knight = true; }); if (open) document.getElementById("gpName").textContent = "Sir " + open.name; } };
