@@ -56,6 +56,16 @@
   .del { font: inherit; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding: 7px 10px; border-radius: 6px; border: 1px solid rgba(255,90,90,.45); background: transparent; color: #ff7a7a; cursor: pointer; align-self: flex-start; }
   .del:hover { background: rgba(255,90,90,.15); }
   .bar input[type=search] { flex: 1 1 260px; font-size: 16px; padding: 11px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); }
+  .panel { border: 1px dashed var(--line); padding: 14px; margin: 0 0 18px; display: grid; gap: 10px; max-width: 760px; }
+  .panel > b { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+  .panel label.l { display: grid; gap: 5px; color: var(--muted); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+  .panel .colorrow { display: flex; gap: 10px; align-items: center; }
+  .panel input[type=color] { width: 56px; height: 44px; padding: 2px; background: #0b0b0c; border: 1px solid var(--line); cursor: pointer; flex: none; }
+  .panel .colorrow input[type=text] { max-width: 130px; }
+  .panel select { width: 100%; background: #0b0b0c; border: 1px solid var(--line); color: var(--text); padding: 11px 10px; font: inherit; font-size: 16px; border-radius: 0; }
+  .panel small { color: var(--muted); }
+  .panel label.chk { text-transform: none; letter-spacing: 0; font-size: .95rem; }
+  .panel .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   details.fold { border-top: 1px solid var(--line); }
   details.fold > summary { list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 2px; cursor: pointer; }
   details.fold > summary::-webkit-details-marker { display: none; }
@@ -101,10 +111,32 @@
   <a class="btn ghost" id="tDash" target="_blank" rel="noopener">Open full stats (pages, Instagram…)</a>
 </div>
 
+<div class="panel" id="fd">
+  <b>Add a folder (a new section)</b>
+  <label class="l">Name<input type="text" id="fdName" placeholder="e.g. Travel  or  Concert/Pukkelpop 2027" autocomplete="off"></label>
+  <label class="l">Colour (hover on the home page, footer, pins)<span class="colorrow"><input type="color" id="fdColor" value="#1b35ff"><input type="text" id="fdHex" value="#1b35ff" maxlength="7" autocomplete="off"></span></label>
+  <label class="l">Description (home page)<textarea id="fdDesc" placeholder="One short sentence about this section"></textarea></label>
+  <small>The colour and the description are for a main section. A folder inside another one takes its parent's colour. The folder is empty at first (a small placeholder keeps it on GitHub): then add photos to it below.</small>
+  <button type="button" id="fdGo">Create folder</button>
+</div>
+
+<div class="panel" id="st">
+  <b>Site settings</b>
+  <small id="stNote">Loading the current settings…</small>
+  <label class="l">Main colour (accent)<span class="colorrow"><input type="color" id="stAccent" value="#1b35ff"><input type="text" id="stAccentHex" value="#1b35ff" maxlength="7" autocomplete="off"></span></label>
+  <label class="l">Loading screen<select id="stIntro"><option value="2">Style 2: counter, colour rising, huge name, the site opens like a window</option><option value="1">Style 1: the name fills up and flies into the banner</option></select></label>
+  <label class="l">Footer<select id="stFooter"><option value="1">Design 1: nested rectangles in the section colour, follows the cursor</option><option value="2">Design 2: plain coloured footer</option></select></label>
+  <label class="l">About text (under the banner)<textarea id="stAbout" placeholder="Leave empty to hide the About section"></textarea></label>
+  <div class="two"><label class="l">Floating photos in About<select id="stFloat"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+  <label class="l chk" style="align-self:end"><input type="checkbox" id="stCam"> Floating 3D camera</label></div>
+  <div class="two"><label class="l">Contact email<input type="text" id="stMail" autocomplete="off"></label><label class="l">Instagram link<input type="text" id="stInsta" autocomplete="off"></label></div>
+  <button type="button" id="stGo">Save settings</button>
+  <small>Needs the key at the bottom of the page. Your site updates in about a minute.</small>
+</div>
+
 <div class="up" id="up">
   <b>Add photos</b>
   <select id="upDir"></select>
-  <input type="text" id="upNew" placeholder="New folder name (e.g. Concert/Pukkelpop 2027)" style="display:none">
   <input type="file" id="upFiles" accept="image/jpeg,image/png,image/webp" multiple>
   <div class="meta" id="upMeta">
     <b>Info for these photos (optional, same for all of them)</b>
@@ -313,10 +345,9 @@ function upDirs() {
   if ([...al.options].some(o => o.value === keepA)) al.value = keepA;
   upChips(); logoPicker($("#upLogo"), () => upLogoVal, v => { upLogoVal = v; });
   const sel = $("#upDir"), keep = sel.value;
-  sel.innerHTML = `<option value="">photos (loose)</option>` + dirs.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("") + `<option value="__new">New folder…</option>`;
+  sel.innerHTML = `<option value="">photos (loose)</option>` + dirs.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
 }
-$("#upDir").addEventListener("change", () => { $("#upNew").style.display = $("#upDir").value === "__new" ? "" : "none"; });
 const slugify = t =>   /* spare helper: turns a title into a clean file name (not used right now) */  (t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 60).replace(/-+$/, "");
 const b64 = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(file); });
 $("#upGo").addEventListener("click", async () => {
@@ -324,8 +355,7 @@ $("#upGo").addEventListener("click", async () => {
   if (!files.length) { status("Pick one or more photos first.", true); return; }
   if (!tok) { status("Uploading needs the key at the bottom of the page.", true); return; }
   if (!infoOK) { status("Your photo info didn't load, so saving is disabled to protect it. Reload the page in a few minutes.", true); return; }
-  let dir = $("#upDir").value === "__new" ? $("#upNew").value.trim().replace(/^\/+|\/+$/g, "").replace(/\s*\/\s*/g, "/") : $("#upDir").value;
-  if ($("#upDir").value === "__new" && !dir) { status("Type a name for the new folder.", true); return; }
+  let dir = $("#upDir").value;
   if (/^hero(\/|$)/i.test(dir)) { status("Use GitHub directly for header photos.", true); return; }
   const btn = $("#upGo"); btn.disabled = true; let bakData, bakOrder;
   try {
@@ -356,7 +386,7 @@ $("#upGo").addEventListener("click", async () => {
     added.forEach(([p, sha]) => { shaOf[p] = sha; }); saveDraft();
     if (dir) dir.split("/").forEach((_, i, a) => { const d = a.slice(0, i + 1).join("/"); if (!dirs.includes(d)) dirs.push(d); });
     dirs.sort((a, b) => a.localeCompare(b)); order.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-    $("#upFiles").value = ""; $("#upNew").value = ""; document.querySelectorAll("#upMeta [data-k]").forEach(i => i.value = ""); $("#upAlso").value = ""; $("#upAlso").parentElement.classList.remove("moving"); upLogoVal = ""; upDirs(); $("#upDir").value = dir; $("#upNew").style.display = "none"; render();
+    $("#upFiles").value = ""; document.querySelectorAll("#upMeta [data-k]").forEach(i => i.value = ""); $("#upAlso").value = ""; $("#upAlso").parentElement.classList.remove("moving"); upLogoVal = ""; upDirs(); $("#upDir").value = dir; render();
     const first = [...document.querySelectorAll(".card small")].find(x => FOLDER + "/" + x.textContent === added[0][0]); if (first) first.closest(".card").scrollIntoView({ block: "center" });
     status(`Uploaded ${files.length} photo${files.length > 1 ? "s" : ""} with their info ✓ Your site updates in about a minute.`);
   } catch (e) { if (bakData) { data = bakData; order = bakOrder; } status("Couldn't upload (" + e.message + "). Check your key (Contents: Read and write) and try again.", true); }
@@ -533,6 +563,86 @@ load();
     $("#tAll").textContent = await get(""); $("#tWeek").textContent = await get(`?start=${d(6)}`); $("#tToday").textContent = await get(`?start=${d(0)}`);
   } catch (e) {}
 })();
+
+/* ================= SITE SETTINGS + ADD FOLDER (they edit the CONFIG block of index.html through GitHub; nothing else is touched) =================
+   cfgBlock / setScalar / setMap = small helpers that change one value of CONFIG and check the result is still valid before saving.
+   Add folder    -> photos/<name>/placeholder.jpg + (main sections) a colour in CONFIG.subColors and a text in CONFIG.descriptions.
+   Site settings -> accent colour, loading screen, footer, About text / camera / photos, contact email, Instagram. */
+const PH_JPG = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAgADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD06iiigAooooAKKKKACiiigAooooAKKKKAP//Z";
+const cfgBlock = src => { const a = src.indexOf("const CONFIG = {"), e = src.indexOf("/* ======================================================== */", a); if (a < 0 || e < 0) throw new Error("CONFIG not found"); return [a, e]; };
+const cfgCheck = src => { const [a, e] = cfgBlock(src); const C = new Function("return (" + src.slice(a, e).replace(/^const CONFIG = /, "").replace(/;\s*$/, "") + ")")(); if (!C || !C.subColors || !C.descriptions) throw new Error("CONFIG invalid"); return C; };
+const VAL = String.raw`("(?:[^"\\\n]|\\.)*"|-?\d+(?:\.\d+)?|true|false)`;
+function setScalar(src, key, lit) {                                                 // change one value (text / number / true-false) inside CONFIG
+  const [a, e] = cfgBlock(src), blk = src.slice(a, e), re = new RegExp("^([ \\t]*" + key + ":\\s*)" + VAL, "m");
+  if (!re.test(blk)) throw new Error(key + " not found"); return src.slice(0, a) + blk.replace(re, (m, p) => p + lit) + src.slice(e);
+}
+function getScalar(src, key) { const [a, e] = cfgBlock(src), m = new RegExp("^[ \\t]*" + key + ":\\s*" + VAL, "m").exec(src.slice(a, e)); return m ? JSON.parse(m[1]) : undefined; }
+function setMap(src, key, fn) {                                                     // rebuild a { "name": "value" } list of CONFIG (colours, descriptions) after fn(map) changed it
+  const [a, e] = cfgBlock(src), blk = src.slice(a, e), m = new RegExp("(" + key + ":\\s*\\{)([^\\n]*)\\n([^}]*)\\}").exec(blk); if (!m) throw new Error(key + " not found");
+  const map = {}, rx = /"((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"/g; let q; while ((q = rx.exec(m[3]))) map[JSON.parse('"' + q[1] + '"')] = JSON.parse('"' + q[2] + '"');
+  fn(map); const body = Object.keys(map).map(k => "    " + JSON.stringify(k) + ": " + JSON.stringify(map[k])).join(",\n");
+  return src.slice(0, a) + blk.slice(0, m.index) + m[1] + m[2] + "\n" + body + "\n  }" + blk.slice(m.index + m[0].length) + src.slice(e);
+}
+const hexOK = h => /^#[0-9a-f]{6}$/i.test(h);
+function linkColor(pick, txt) { pick.addEventListener("input", () => { txt.value = pick.value; }); txt.addEventListener("input", () => { let v = txt.value.trim(); if (v && v[0] !== "#") v = "#" + v; if (hexOK(v)) pick.value = v; }); }
+linkColor($("#fdColor"), $("#fdHex")); linkColor($("#stAccent"), $("#stAccentHex"));
+const gitApi = tok => { const H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "Content-Type": "application/json" }, api = `https://api.github.com/repos/${USER}/${REPO}/git`; return { api, j: async (u, o) => { const r = await fetch(u, Object.assign({ headers: H, cache: "no-store" }, o)); if (!r.ok) throw new Error(r.status); return r.json(); } }; };
+async function commitTree(tok, tree, message) {                                      // one commit with one or several files
+  const { api, j } = gitApi(tok), ref = await j(`${api}/ref/heads/${BRANCH}`), head = ref.object.sha, commit = await j(`${api}/commits/${head}`);
+  const nt = await j(`${api}/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
+  const nc = await j(`${api}/commits`, { method: "POST", body: JSON.stringify({ message, tree: nt.sha, parents: [head] }) });
+  await j(`${api}/refs/heads/${BRANCH}`, { method: "PATCH", body: JSON.stringify({ sha: nc.sha }) });
+}
+async function readSite(tok) { const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/index.html?ref=${BRANCH}`, { headers: Object.assign({ Accept: "application/vnd.github.raw" }, tok ? { Authorization: "Bearer " + tok } : {}), cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.text(); }
+async function loadSettings() {
+  try {
+    const src = await readSite(); cfgCheck(src); const g = k => getScalar(src, k);
+    $("#stAccent").value = $("#stAccentHex").value = g("accent") || "#1b35ff"; $("#stIntro").value = String(g("introStyle") || 2); $("#stFooter").value = String(g("footerStyle") || 1);
+    $("#stAbout").value = g("about") || ""; $("#stFloat").value = String(g("aboutFloaters") == null ? 5 : g("aboutFloaters")); $("#stCam").checked = g("aboutCamera") !== false;
+    $("#stMail").value = g("contactEmail") || ""; $("#stInsta").value = g("instagram") || ""; $("#stNote").textContent = "These are the values your site uses right now. Change what you want, then Save settings.";
+  } catch (e) { $("#stNote").textContent = "Couldn't read the current settings (" + e.message + "). You can still save new ones."; }
+}
+$("#stGo").addEventListener("click", async () => {
+  const tok = $("#token").value.trim(), btn = $("#stGo"); if (!tok) { status("Saving settings needs the key at the bottom of the page.", true); return; }
+  let acc = $("#stAccentHex").value.trim(); if (acc[0] !== "#") acc = "#" + acc; if (!hexOK(acc)) { status("The main colour must look like #1b35ff.", true); return; }
+  btn.disabled = true; status("Saving settings…");
+  try {
+    let src = await readSite(tok); const before = src.length; cfgCheck(src);
+    const str = v => JSON.stringify(String(v)), n = v => String(parseInt(v, 10) || 0);
+    src = setScalar(src, "accent", str(acc.toLowerCase())); src = setScalar(src, "introStyle", n($("#stIntro").value)); src = setScalar(src, "footerStyle", n($("#stFooter").value));
+    src = setScalar(src, "about", str($("#stAbout").value.trim().replace(/\s+/g, " "))); src = setScalar(src, "aboutFloaters", n($("#stFloat").value)); src = setScalar(src, "aboutCamera", $("#stCam").checked ? "true" : "false");
+    src = setScalar(src, "contactEmail", str($("#stMail").value.trim())); src = setScalar(src, "instagram", str($("#stInsta").value.trim()));
+    src = src.replace(/(--accent:\s*)#[0-9a-fA-F]{3,8}(;)/, (m, a, b) => a + acc.toLowerCase() + b);                       // the colour used before the script starts
+    cfgCheck(src); if (Math.abs(src.length - before) > 4000) throw new Error("unexpected size change");
+    await commitTree(tok, [{ path: "index.html", mode: "100644", type: "blob", content: src }], "Site settings (helper page)");
+    status("Settings saved ✓ Your site updates in about a minute (hard refresh to see it).");
+  } catch (e) { status("Couldn't save the settings (" + e.message + "). Nothing was changed. Check your key (Contents: Read and write).", true); }
+  btn.disabled = false;
+});
+$("#fdGo").addEventListener("click", async () => {
+  const tok = $("#token").value.trim(), btn = $("#fdGo"); if (!tok) { status("Creating a folder needs the key at the bottom of the page.", true); return; }
+  const dir = $("#fdName").value.trim().replace(/[\\#?%"<>:*|]+/g, " ").replace(/\s*\/\s*/g, "/").replace(/^\/+|\/+$/g, "").replace(/\s+/g, " ");
+  if (!dir) { status("Type a name for the folder.", true); return; } if (/^(hero|logos)(\/|$)/i.test(dir)) { status("That name is reserved, pick another.", true); return; }
+  if (dirs.some(d => d.toLowerCase() === dir.toLowerCase())) { status("A folder with that name already exists.", true); return; }
+  let col = $("#fdHex").value.trim(); if (col[0] !== "#") col = "#" + col; const main = !dir.includes("/"); if (main && !hexOK(col)) { status("The colour must look like #7bff00.", true); return; }
+  btn.disabled = true; status("Creating the folder…");
+  try {
+    const { api, j } = gitApi(tok), blob = await j(`${api}/blobs`, { method: "POST", body: JSON.stringify({ content: PH_JPG, encoding: "base64" }) });
+    const tree = [{ path: `${FOLDER}/${dir}/placeholder.jpg`, mode: "100644", type: "blob", sha: blob.sha }];
+    if (main) {                                                                                 // a main section also gets its colour and description in CONFIG
+      let src = await readSite(tok); const before = src.length; cfgCheck(src); const key = dir.toLowerCase(), desc = $("#fdDesc").value.trim().replace(/\s+/g, " ");
+      src = setMap(src, "subColors", m => { m[key] = col.toLowerCase(); }); if (desc) src = setMap(src, "descriptions", m => { m[key] = desc; });
+      cfgCheck(src); if (Math.abs(src.length - before) > 4000) throw new Error("unexpected size change"); tree.push({ path: "index.html", mode: "100644", type: "blob", content: src });
+    }
+    await commitTree(tok, tree, `Add folder ${dir}`);
+    shaOf[tree[0].path] = blob.sha; dir.split("/").forEach((_, i, a) => { const d = a.slice(0, i + 1).join("/"); if (!dirs.includes(d)) dirs.push(d); }); dirs.sort((a, b) => a.localeCompare(b));
+    upDirs(); $("#upDir").value = dir; $("#fdName").value = ""; $("#fdDesc").value = ""; $("#up").scrollIntoView({ block: "start" });
+    status(`Folder "${dir}" created ✓ It is already selected below: add its photos. Your site updates in about a minute.`);
+  } catch (e) { status("Couldn't create the folder (" + e.message + "). Nothing was changed. Check your key (Contents: Read and write).", true); }
+  btn.disabled = false;
+});
+loadSettings();
+/* ================= end SITE SETTINGS + ADD FOLDER ================= */
 </script>
 </body>
 </html>
