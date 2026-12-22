@@ -530,6 +530,7 @@
   #globeWrap { position: relative; }
   #gPanel { position: absolute; top: 0; right: 18px; bottom: 0; width: calc(47% - 18px); overflow-y: auto; background: var(--bg); scrollbar-width: thin; opacity: 0; transform: translateX(40px); pointer-events: none; transition: opacity .45s, transform .6s cubic-bezier(.2,.7,.2,1); }
   #gPanel.on { opacity: 1; transform: none; pointer-events: auto; }
+  #gpLoad { display: none !important; }   /* the globe panel uses the loading cell now */
   #gPanel .gp-bar { position: sticky; top: 0; z-index: 5; padding: 4px 0 12px; background: var(--bg); }
   #gPanel .gp-head { display: flex; align-items: flex-end; gap: 14px; }
   #gPanel .gp-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
@@ -1047,7 +1048,11 @@ document.getElementById("fWord").textContent = CONFIG.name;
     lcB.style.opacity = "0";                                                                        // the old words fade out first ...
     setTimeout(() => { lcB.textContent = "Done"; cell.style.width = "auto"; const w1 = cell.getBoundingClientRect().width; cell.style.width = w0 + "px"; void cell.offsetWidth; cell.style.width = w1 + "px"; lcB.style.opacity = "1"; }, 300);   // ... then the new word fades in while the box glides (slow start, fast middle, soft landing)
     setTimeout(() => { mode = "out"; tOut = performance.now(); setTimeout(() => { cell.classList.add("bye"); }, 1150); setTimeout(() => { cell.classList.remove("show", "bye", "done", "fit"); cell.style.width = ""; lcB.style.opacity = ""; mode = "idle"; }, 1900); }, 1700); };
-  new MutationObserver(() => { const l = root.classList.contains("loading"); if (l && !root.classList.contains("lb-out")) start(); else if (mode === "loading") finish(); }).observe(root, { attributes: true, attributeFilter: ["class"] });
+  let bt = 0, ext = 0;                                                   // ext: the globe panel is driving the cell, not the page loader
+  window.loadCell = {                                                   // other parts of the site (the globe panel) can show the same loading cell
+    begin(still) { clearTimeout(bt); if (mode === "idle") { ext = 1; start(); } else if (mode !== "loading" && still) bt = setTimeout(() => { if (still()) window.loadCell.begin(still); }, 500); }, end() { if (mode === "loading") { ext = 0; finish(); } },
+    pct(v) { const lp = document.getElementById("lcPct"); if (lp && mode === "loading") lp.textContent = v + "%"; }, busy: () => mode !== "idle" };
+  new MutationObserver(() => { const l = root.classList.contains("loading"); if (l && !root.classList.contains("lb-out")) start(); else if (mode === "loading" && !ext) finish(); }).observe(root, { attributes: true, attributeFilter: ["class"] });
 })();
 
 /* ---------- loading: counts the photos of the page that have really arrived. It never sits on top of the site, it IS part of it:
@@ -1838,7 +1843,10 @@ function globeView() {
       grid.innerHTML = ph.map((x, i) => `<figure data-i="${i}"><img data-src="${src(x.path)}" alt="${esc(x.name)}" decoding="async">${CONFIG.showCaptions && (x.name || x.location) ? `<figcaption><b>${esc(x.name)}</b>${x.location ? `<span>${ICO.pin} ${esc(x.location)}</span>` : ""}</figcaption>` : ""}</figure>`).join("");
       const bar = document.getElementById("gpLoad"), fill = bar.firstChild; let want = 0, got = 0;
       const gb = glideBar(f => { if (fill.isConnected) fill.style.width = (f ? Math.max(4, f * 100) : 0) + "%"; });
-      const prog = () => { const f = want ? got / want : 0; gb.set(Math.max(.04, f)); bar.classList.toggle("done", want > 0 && got >= want); };      // the bar counts the photos that are actually being fetched, so it only disappears when every one of them has arrived
+      let endT = 0;
+      const prog = () => { const f = want ? got / want : 0; gb.set(Math.max(.04, f)); bar.classList.toggle("done", want > 0 && got >= want);      // (the bar is hidden: the loading cell shows this instead)
+        const lc = window.loadCell; if (!lc) return; clearTimeout(endT);
+        if (want > got) { lc.begin(() => want > got); lc.pct(Math.round(f * 100)); } else if (want > 0) { lc.pct(100); endT = setTimeout(() => lc.end(), 450); } };      // the bar counts the photos that are actually being fetched, so it only disappears when every one of them has arrived
       bar.classList.remove("done"); fill.style.transition = "none"; gb.reset();
       const load = im => {                                        // start loading one photo
         if (!im.dataset.src) return; want++; prog();
