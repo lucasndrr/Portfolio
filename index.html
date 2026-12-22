@@ -492,7 +492,7 @@
   /* phones: the globe takes every swipe (touch-action: none, set above), so the page never scrolls while a finger is on the globe */
   .gnav { position: absolute; bottom: 14px; z-index: 3; display: flex; align-items: center; gap: 10px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity .4s, transform .5s cubic-bezier(.2,.7,.2,1); }
   .gnav.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-  .gnav button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: var(--text); font-size: 1.7rem; line-height: 1; padding: 0 0 3px; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .25s, color .25s, transform .2s; }
+  .gnav button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.2); color: var(--text); font-size: 1.7rem; line-height: 1; padding: 0 0 3px; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .25s, color .25s, transform .2s; }
   .gnav button:hover { background: var(--accent); color: #000; } .gnav button:active { transform: scale(.9); }
   .gnav span { min-width: 46px; text-align: center; font: 600 .72rem/1 var(--font); letter-spacing: .1em; color: var(--text); text-shadow: 0 0 6px var(--bg), 0 0 12px var(--bg); }
   /* zoom hint: the pinch animation in the middle of the globe, the text under it at the bottom centre; shows 3 s, comes back 5 s later until you zoom (CONFIG.globeHint) */
@@ -1871,7 +1871,7 @@ function globeView() {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     kk += ((open && wide ? 1 : 0) - kk) * Math.min(1, dt * 5); R = (RB + (RO - RB) * kk) * zm; zm += (zt - zm) * Math.min(1, dt * (pinch || gest ? 14 : 5));
     if (!pinch && !gest && now - wt > 70 && Math.abs(zv) > .03) { const n = zt * Math.exp(zv * dt); zt = Math.min(5, Math.max(1, n)); if (zt !== n) zv = 0; zv *= Math.exp(-dt * 4); } else if (!pinch && !gest && now - wt > 70) zv = 0;     // after a pinch the zoom keeps gliding, then eases to a stop
-    cv.dataset.z = zm.toFixed(2); cv.dataset.r = R | 0; cv.dataset.l = l0.toFixed(3); const sn = zm > 1.5 && ring.length > 1; nav.classList.toggle("on", sn); if (sn) { nav.style.left = cx + "px"; const cur = sel || open; pos.textContent = cur ? (ring.indexOf(cur) + 1) + " / " + ring.length : ""; } cx = W * (.5 - .265 * kk);     // panel open: the globe slides to the left
+    cv.dataset.z = zm.toFixed(2); cv.dataset.r = R | 0; cv.dataset.l = l0.toFixed(3); const sn = ring.length > 1 && (zm > 1.5 || !!(sel || open)); nav.classList.toggle("on", sn); if (sn) { nav.style.left = cx + "px"; const cur = sel || open; pos.textContent = cur ? (ring.indexOf(cur) + 1) + " / " + ring.length : ""; } cx = W * (.5 - .265 * kk);     // panel open: the globe slides to the left. The arrows show as soon as a place is chosen (and when zoomed in).
     if (now - touch < 3900 && !tgt) lastPos = { l: l0, p: p0 };                                    // remembers where the globe was before it started to spin by itself
     if (tgt) { let dl = tgt.l - l0; dl = Math.atan2(Math.sin(dl), Math.cos(dl)); l0 += dl * Math.min(1, dt * 5); p0 += (tgt.p - p0) * Math.min(1, dt * 5); if (Math.abs(dl) < .003 && Math.abs(tgt.p - p0) < .003) tgt = null; }
     else if (!drag) {                                                                              // after a drag the globe keeps turning (momentum), then slows to a stop or into the slow auto-spin
