@@ -432,7 +432,15 @@
   #globeWrap { position: relative; }
   #gPanel { position: absolute; top: 0; right: 18px; bottom: 0; width: calc(47% - 18px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; opacity: 0; transform: translateX(40px); pointer-events: none; transition: opacity .45s, transform .6s cubic-bezier(.2,.7,.2,1); }
   #gPanel.on { opacity: 1; transform: none; pointer-events: auto; }
-  #gPanel .gp-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: flex-end; gap: 14px; padding: 4px 0 14px; background: var(--bg); }
+  #gPanel .gp-bar { position: sticky; top: 0; z-index: 5; padding: 4px 0 12px; background: var(--bg); }
+  #gPanel .gp-head { display: flex; align-items: flex-end; gap: 14px; }
+  #gPanel .gp-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  #gPanel .gp-filters:empty { display: none; }
+  #gPanel .gp-filters button { border: 0; border-radius: 2px; padding: 9px 12px; cursor: pointer; font: 600 .68rem/1 var(--font); letter-spacing: .1em; text-transform: uppercase; background: rgba(255,255,255,.1); color: var(--text); transition: background .25s, color .25s, transform .2s; }
+  #gPanel .gp-filters button span { opacity: .6; margin-left: 3px; }
+  #gPanel .gp-filters button:hover { background: var(--c, var(--accent)); color: #000; }
+  #gPanel .gp-filters button.on { background: var(--c, #f4f1ec); color: #000; }
+  #gPanel .gp-filters button:active { transform: scale(.95); }
   #gPanel .gp-head > div { flex: 1; min-width: 0; }
   #gPanel h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1.05; }
   #gPanel p { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
@@ -441,7 +449,7 @@
   #gPanel #gpClose { flex: none; width: 38px; height: 38px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font-size: 1.5rem; line-height: 1; cursor: pointer; transition: background .25s, color .25s; }
   #gPanel #gpClose:hover { background: var(--accent); color: #000; }
   #gPanel .gallery { --rowh: 170px; padding: 0 0 40px; }
-  @media (max-width: 759px) { #gPanel { position: static; width: auto; margin: 18px 18px 0; overflow: visible; display: none; opacity: 1; transform: none; } #gPanel.on { display: block; scroll-margin-top: 72px; } #gPanel .gp-head { top: 72px; padding-top: 10px; box-shadow: 0 -72px 0 var(--bg); } }   /* phones: the title bar stays below the logo / Menu while you scroll the photos */
+  @media (max-width: 759px) { #gPanel { position: static; width: auto; margin: 18px 18px 0; overflow: visible; display: none; opacity: 1; transform: none; } #gPanel.on { display: block; scroll-margin-top: 72px; } #gPanel .gp-bar { top: 72px; padding-top: 10px; box-shadow: 0 -72px 0 var(--bg); } }   /* phones: the title bar stays below the logo / Menu while you scroll the photos */
   .globe-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 18px 0; }
   .globe-chips button { border: 0; cursor: pointer; font: 600 .72rem/1 var(--font); letter-spacing: .1em; text-transform: uppercase; padding: 9px 12px; background: rgba(255,255,255,.1); color: var(--text); border-radius: 2px; transition: background .25s, color .25s; }
   .globe-chips button:hover { background: var(--accent); color: #000; }
@@ -1371,7 +1379,7 @@ function globeView() {
   app.innerHTML = `<div class="gallery-head"><a class="back" href="#/"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"/></svg>Back</a><h2>Globe</h2>
       <p>${pins.length ? pins.length + " place" + (pins.length > 1 ? "s" : "") + " · " + total + " photos" : "No places yet. Add a Location (a city or a country) to your photos in photos/info.txt and they appear here."}</p></div>
     <div id="globeWrap"><div id="globeBox"><canvas id="globeCv" role="img" aria-label="Spinning globe with a pin for each place where photos were taken"></canvas><div class="gnav" id="gNav"><button type="button" id="gPrev" aria-label="Previous place">‹</button><span id="gPos"></span><button type="button" id="gNext" aria-label="Next place">›</button></div><div class="gz"><button type="button" id="gzIn" aria-label="Zoom in">+</button><button type="button" id="gzOut" aria-label="Zoom out">−</button></div><div id="globeFlash"></div><div id="globeToast" aria-live="polite"></div></div>
-      <aside id="gPanel" aria-label="Photos from this place"><div class="gp-head"><div><h3 id="gpName"></h3><p id="gpCount"></p></div><a id="gpAll" href="#/all">All photos view →</a><button id="gpClose" type="button" aria-label="Close">×</button></div><div class="gallery" id="gpGrid"></div></aside></div>
+      <aside id="gPanel" aria-label="Photos from this place"><div class="gp-bar"><div class="gp-head"><div><h3 id="gpName"></h3><p id="gpCount"></p></div><a id="gpAll" href="#/all">All photos view →</a><button id="gpClose" type="button" aria-label="Close">×</button></div><div class="gp-filters" id="gpF" role="group" aria-label="Filter by section"></div></div><div class="gallery" id="gpGrid"></div></aside></div>
     <div class="globe-chips" role="list" aria-label="Places">${pins.map((p, i) => `<button type="button" data-pin="${i}">${esc(p.name)} <span>${p.n}</span></button>`).join("")}</div>`;
   const wrap = document.getElementById("globeWrap"), panel = document.getElementById("gPanel"), grid = document.getElementById("gpGrid"), cv = document.getElementById("globeCv"), box = document.getElementById("globeBox"), toast = document.getElementById("globeToast"), fl = document.getElementById("globeFlash"), ctx = cv.getContext("2d");
   const MW = 144, MH = 72, bin = atob("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPCf//8HAAAAAAAAAAAAAAAAyPzz//8A4AAAAAADAAAAAACAlAnw//8AAAAAB4AfAAAAAADAAywA/P8AAABgAP4fAAEAAQIAPvYH+H8AAABguP//7x8A4P//K9wc+B8AgH+g1///////z////z98+AMC4L/8////////AP///684+AAB8P7///////9/wP///wMGcAAAfP7//////38fgAf+/wd+AAAAfP7//////wEBAAH4/x9+AABAKP//////f8ABAADw/3//AQCw+P///////8AAAADg////AwDA/////////wAAAADA//8vBwDA/////////wAAAADA//8/AACA/6/v////fwAAAADA//8PAACA1wf3////PwIAAADA//8HAADwYW/P////DwEAAACA//8DAADwQPnP//9/BAEAAACA//8DAAAAD+D/////yAAAAAAA/v8BAADgD8D/////IAAAAAAA+n8AAADwf9f/////AQAAAAAA/IMAAADw///3////AQAAAAAA8IEAAAD8/7/P////AAAAAAAA4AEAAAD8/79/+P9/AQAAAAAAwBEAAAD+/3//8OcHAAAAAAAAwBsYAAD8/39/4MMLAAAAAAAAAB4AAAD+//8e4IEHAQAAAAAAAHAAAAD+//8HwIAPAwAAAAAAAAAUAAD8//8JwIAGAAAAAAAAAID+AAD4//8PAIAABAAAAAAAAAD+AQDw/f8PAAEBAAAAAAAAAAD+DwAA8P8HAIBhAAAAAAAAAAD/DwAA8P8DAABzAAAAAAAAAAD/PwAA8P8BAABzMQAAAAAAAAD//wEA8P8AAAACwQMAAAAAAAD//wMA4P8AAAAEgAcAAAAAAAD//wMA4P8AAACABQEAAAAAAAD+/wEA4P8AAAAAAAAAAAAAAAD+/wAA4P8IAAAAMAAAAAAAAAD4/wAA4P8MAAAAfgIAAAAAAADw/wAA4D8MAAAA/gcAAAAAAADw/wAA4D8GAADA/w8AAAAAAADwPwAAwD8GAADg/w8AAAAAAADwHwAAwB8AAADg/x8AAAAAAAD4DwAAgB8AAADA/x8AAAAAAAD4DwAAgA8AAADA/x8AAAAAAAD4BwAAgAMAAADAwx8AAAAAAAD4AQAAAAAAAAAAAA8AAAAAAAD4AAAAAAAAAAAAAARAAAAAAAA8AAAAAAAAAAAAAAQgAAAAAAA4AAAAAAAAAAAAAAAQAAAAAAAcAAAAAAAAAAAAAAAIAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAMAQAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAABAAAAAAABgAAAiAAAAAAAAAAAgAAAAACD+j////x8AAAAAAAB8AACg////5/////8PAACAgP/9AAD+//////////8HAMD///8PAMD///////////8BgPz///8BcPz///////////8HAPz///8fAP7///////////8AAPj///////////////////8P////////////////////////////////////////////////"), bits = Uint8Array.from(bin, c => c.charCodeAt(0));
@@ -1390,12 +1398,21 @@ function globeView() {
   const pick = () => { hov = near(pins, 16); sec = hov ? null : near(SECRET, 20); cv.style.cursor = drag ? "grabbing" : (hov || sec) ? "pointer" : "grab"; };
   const mine = p => allPhotos.filter(x => x.location && !/\/placeholder\.[a-z]+$/i.test(x.path) && (g => g && g.name === p.name)(placeOf(x.location)));
   const openPanel = p => {                                        // the globe slides left, the place's photos appear on the right
-    open = p; const ph = mine(p), nm = (p.knight ? "Sir " : "") + p.name;
-    document.getElementById("gpName").textContent = nm; document.getElementById("gpCount").textContent = ph.length + " photo" + (ph.length === 1 ? "" : "s");
+    open = p; const all = mine(p), box = document.getElementById("gpF"), cnt = {};
+    all.forEach(x => cnt[x.cat] = (cnt[x.cat] || 0) + 1);
+    const cats = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]), colOf = c => CONFIG.subColors[String(c).toLowerCase()] || CONFIG.accent;
+    document.getElementById("gpName").textContent = (p.knight ? "Sir " : "") + p.name;
     document.getElementById("gpAll").href = "#/all/" + enc("loc:" + p.name);
-    grid.innerHTML = ph.map((x, i) => `<figure data-i="${i}"><img src="${src(x.path)}" alt="${esc(x.name)}"${i < 6 ? "" : ' loading="lazy"'} decoding="async"></figure>`).join("");
-    grid.querySelectorAll("img").forEach(im => { const done = () => { if (im.naturalWidth) im.parentElement.style.setProperty("--ar", (im.naturalWidth / im.naturalHeight).toFixed(4)); im.classList.add("loaded"); }; if (im.complete) done(); else im.onload = done; });
-    setupLightbox(ph); panel.scrollTop = 0; panel.classList.add("on"); wrap.classList.add("open");
+    box.innerHTML = cats.length > 1 ? `<button type="button" data-c="" class="on">All <span>${all.length}</span></button>` + cats.map(c => `<button type="button" data-c="${esc(c)}" style="--c:${colOf(c)}">${esc((collections[c] && collections[c].label) || c)} <span>${cnt[c]}</span></button>`).join("") : "";
+    const draw = c => {                                           // show only the photos of one section (or all of them)
+      const ph = c ? all.filter(x => x.cat === c) : all;
+      document.getElementById("gpCount").textContent = ph.length + " photo" + (ph.length === 1 ? "" : "s");
+      grid.innerHTML = ph.map((x, i) => `<figure data-i="${i}"><img src="${src(x.path)}" alt="${esc(x.name)}"${i < 6 ? "" : ' loading="lazy"'} decoding="async"></figure>`).join("");
+      grid.querySelectorAll("img").forEach(im => { const done = () => { if (im.naturalWidth) im.parentElement.style.setProperty("--ar", (im.naturalWidth / im.naturalHeight).toFixed(4)); im.classList.add("loaded"); }; if (im.complete) done(); else im.onload = done; });
+      setupLightbox(ph); panel.scrollTop = 0;
+    };
+    box.querySelectorAll("button").forEach(b => b.onclick = () => { box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); draw(b.dataset.c); });
+    draw(""); panel.classList.add("on"); wrap.classList.add("open");
     if (!wide) setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   };
   const closePanel = () => { open = null; sel = null; zt = 1; touch = performance.now(); panel.classList.remove("on"); wrap.classList.remove("open"); };
