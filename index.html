@@ -760,7 +760,17 @@ const CONFIG = {
   introStyle: 2,                                   // loading intro: 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
   footerStyle: 1,                                  // footer: 1 = nested-rectangle gradient in the section colour (follows the cursor, animates when you arrive), 2 = the plain coloured footer (previous design)
   // ===== ABOUT SECTION (under the banner) =====  everything for it: this block, the "ABOUT SECTION" CSS, aboutHTML() + setupAbout() in the script
-  about: "I'm Lucas, from Liège, living in Brussels. Not a photographer, I just love making photos. When the light is right, I try to keep it.",   // the text: each word lights up as you scroll ("" = no About section at all)
+  about: "I'm Lucas, from Liège, living in Brussels. Not a photographer, I just love making photos.",   // the text: each word lights up as you scroll ("" = no About section at all)
+  aboutEndings: [                                  // one closing sentence is added to the text, picked at random on every load (never the same twice in a row). One entry = always that one, [] = none
+    "When the light is right, I try to keep it.",
+    "I shoot first, adjust the exposure later, and never delete the blurry ones.",
+    "I'm always chasing golden hour, and I'm always five minutes late.",
+    "Sometimes it's sharp, sometimes it's not, and I still like it.",
+    "I press the shutter a lot. Most are bad, a few are keepers.",
+    "I'm happiest wide open, at f/1.8, with a bit of blur.",
+    "I'm still waiting for the decisive moment. Meanwhile, I take 400 of them.",
+    "My camera battery is always at 2%, right when it gets good."
+  ],
   aboutFloaters: 5,                                // how many small photos float around the text (0 = none; the shapes still float; max 5)
   aboutSpeed: 1,                                   // how far the floating things travel while you scroll (0 = they stay still, 2 = double)
   // ===== end ABOUT =====
@@ -1248,7 +1258,14 @@ function aboutHTML() {
 function setupAbout() {
   const sec = app.querySelector("#about"); if (!sec) return;
   const txt = sec.querySelector(".ab-text"), fl = sec.querySelector(".ab-fl");
-  txt.innerHTML = CONFIG.about.split(/\s+/).map(w => `<span class="w">${esc(w)}</span>`).join(" ");
+  const ends = CONFIG.aboutEndings || []; let end = "";
+  if (ends.length) {                                                                              // a random closing sentence, never the same one twice in a row
+    let last = -1; try { last = +localStorage.getItem("aboutLast"); } catch (e) {}
+    const opts = ends.length > 1 ? ends.map((_, i) => i).filter(i => i !== last) : [0];
+    const i = opts[Math.floor(Math.random() * opts.length)]; end = " " + ends[i];
+    try { localStorage.setItem("aboutLast", i); } catch (e) {}
+  }
+  txt.innerHTML = (CONFIG.about + end).split(/\s+/).map(w => `<span class="w">${esc(w)}</span>`).join(" ");
   const ws = [...txt.querySelectorAll(".w")], n = ws.length;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pool = allPhotos.filter(p => !/\/placeholder\.[a-z]+$/i.test(p.path)).slice();
