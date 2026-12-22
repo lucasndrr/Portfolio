@@ -1434,7 +1434,11 @@ function globeView() {
     draw(""); panel.classList.add("on"); wrap.classList.add("open"); page.classList.add("g-open");
     if (!wide) setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   };
-  const closePanel = () => { open = null; sel = null; zt = 1; touch = performance.now(); panel.classList.remove("on"); wrap.classList.remove("open"); page.classList.remove("g-open"); };
+  const closePanel = () => {                                      // everything eases back together: globe slides to the middle and zooms out, the photos fade away, the title comes back down
+    open = null; zt = 1; touch = performance.now(); wrap.classList.remove("open"); page.classList.remove("g-open");
+    if (wide) panel.classList.remove("on");
+    else { scrollTo({ top: Math.max(0, page.getBoundingClientRect().top + scrollY - 20), behavior: "smooth" }); setTimeout(() => panel.classList.remove("on"), 450); }      // phones: scroll up first, then the list folds away
+  };
   const choose = (p, o) => { touch = performance.now(); sel = p; tgt = { l: rad(p.lon), p: rad(p.lat) * .92 }; burst = performance.now(); if (o) { zt = Math.max(zt, wide ? 2.2 : 1.8); openPanel(p); } };
   document.getElementById("gpClose").onclick = closePanel;
   document.querySelectorAll(".globe-chips button").forEach(b => b.onclick = () => choose(pins[+b.dataset.pin], true));
@@ -1442,9 +1446,9 @@ function globeView() {
   function frame(now) {
     if (!cv.isConnected) return;
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    kk += ((open && wide ? 1 : 0) - kk) * Math.min(1, dt * 4.5); R = (RB + (RO - RB) * kk) * zm; zm += (zt - zm) * Math.min(1, dt * 6);
+    kk += ((open && wide ? 1 : 0) - kk) * Math.min(1, dt * 5); R = (RB + (RO - RB) * kk) * zm; zm += (zt - zm) * Math.min(1, dt * (pinch ? 14 : 5));
     if (!pinch && Math.abs(zv) > .03) { const n = zt * Math.exp(zv * dt); zt = Math.min(5, Math.max(1, n)); if (zt !== n) zv = 0; zv *= Math.exp(-dt * 4); } else if (!pinch) zv = 0;     // after a pinch the zoom keeps gliding, then eases to a stop
-    cv.dataset.z = zm.toFixed(2); const sn = zm > 1.5 && ring.length > 1; nav.classList.toggle("on", sn); if (sn) { nav.style.left = cx + "px"; const cur = sel || open; pos.textContent = cur ? (ring.indexOf(cur) + 1) + " / " + ring.length : ""; } cx = W * (.5 - .235 * kk);     // panel open: the globe slides to the left
+    cv.dataset.z = zm.toFixed(2); cv.dataset.r = R | 0; const sn = zm > 1.5 && ring.length > 1; nav.classList.toggle("on", sn); if (sn) { nav.style.left = cx + "px"; const cur = sel || open; pos.textContent = cur ? (ring.indexOf(cur) + 1) + " / " + ring.length : ""; } cx = W * (.5 - .235 * kk);     // panel open: the globe slides to the left
     if (tgt) { let dl = tgt.l - l0; dl = Math.atan2(Math.sin(dl), Math.cos(dl)); l0 += dl * Math.min(1, dt * 5); p0 += (tgt.p - p0) * Math.min(1, dt * 5); if (Math.abs(dl) < .003 && Math.abs(tgt.p - p0) < .003) tgt = null; }
     else if (!drag) { const idle = !open && zt < 1.05 && (now - touch > 5000 || !sel); if (idle && !reduce) l0 += vl * dt; vl += ((idle ? .12 : 0) - vl) * Math.min(1, dt * 2); }     // 5 seconds untouched: it spins again
     if (sel && !open && now - touch > 5000 && !tgt) sel = null;
