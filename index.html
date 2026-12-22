@@ -50,7 +50,7 @@
   #loadcell canvas { width: 38px; height: 38px; flex: none; }
   #loadcell .lc-t { display: flex; flex-direction: column; gap: 5px; font: 600 .6rem/1 var(--font); letter-spacing: .18em; text-transform: uppercase; color: #f4f1ec; white-space: nowrap; }
   /* shimmer: a white band sweeps across the grey text, like the "Thinking" label in the reference video */
-  #loadcell .lc-t b { font-weight: 600; color: rgba(244,241,236,.38); background: linear-gradient(100deg, transparent 35%, #fff 50%, transparent 65%) 0 0 / 250% 100% no-repeat, rgba(244,241,236,.38); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: lcShine 1.8s linear infinite; }
+  #loadcell .lc-t b { display: inline-block; transition: opacity .28s ease; font-weight: 600; color: rgba(244,241,236,.38); background: linear-gradient(100deg, transparent 35%, #fff 50%, transparent 65%) 0 0 / 250% 100% no-repeat, rgba(244,241,236,.38); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: lcShine 1.8s linear infinite; }
   #loadcell.done .lc-t b { animation: none; -webkit-text-fill-color: #f4f1ec; background: none; animation: none; transition: opacity .28s ease; } 
   @keyframes lcIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
   @keyframes lcShine { from { background-position: 130% 0, 0 0; } to { background-position: -30% 0, 0 0; } }
@@ -1030,11 +1030,20 @@ document.getElementById("fWord").textContent = CONFIG.name;
     raf = requestAnimationFrame(frame);
   };
   const start = () => { if (mode === "loading") return; mode = "loading"; accent(); { let last = -1; try { last = +sessionStorage.getItem("lcLast"); } catch (e) {} do pick = Math.floor(Math.random() * PAT.length); while (pick === last && PAT.length > 1); try { sessionStorage.setItem("lcLast", pick); } catch (e) {} }   // a new pattern on every load (never the same twice in a row)
-    cell.classList.remove("bye", "done", "fit"); cell.style.width = ""; lcB.style.opacity = ""; lcB.textContent = "Pictures loading"; cell.classList.add("show"); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame); };
+    cell.classList.remove("bye", "done", "fit"); cell.style.width = ""; lcB.style.opacity = ""; lcB.textContent = MSG[0]; lcB.style.minWidth = ""; funStop(); cell.classList.add("show"); funStart(); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame); };
   const lcB = cell.querySelector(".lc-t b");
+  const MSG = ["Pictures loading", "Developing the film", "Focusing", "Adjusting the aperture", "Cleaning the lens", "Waiting for the light", "Warming up the flash", "Checking the horizon", "Almost in the frame"];
+  var funT = 0, funI = 0, funW = 0;                                                  // if loading takes a while, the words change now and then (a different one each time)
+  function funStop() { clearTimeout(funT); funT = 0; }
+  function funStart() {
+    funI = 0; if (!funW) { const keep = lcB.textContent; let m = 0; MSG.forEach(x => { lcB.textContent = x; m = Math.max(m, lcB.offsetWidth); }); lcB.textContent = keep; funW = m; }   // the box keeps one width, so it doesn't jump between the words
+    lcB.style.minWidth = funW + "px";
+    const next = () => { if (mode !== "loading") return; lcB.style.opacity = "0"; setTimeout(() => { if (mode !== "loading") return; let k; do k = 1 + Math.floor(Math.random() * (MSG.length - 1)); while (k === funI && MSG.length > 2); funI = k; lcB.textContent = MSG[k]; lcB.style.opacity = "1"; funT = setTimeout(next, 2600); }, 300); };
+    funT = setTimeout(next, 3000);
+  }
   const finish = () => { if (mode !== "loading") return; mode = "done"; tDone = performance.now(); tDone0 = (tDone - t0) / 1000;               // 1) the dots become a green tick and the text says "Done"  2) the soft ripple goes out  3) the cell slides away
-    cell.classList.add("done"); { const lp = document.getElementById("lcPct"); if (lp) lp.textContent = "100%"; }     // the % stays at 100% while the tick plays (the bar behind it resets to 0)
-    const w0 = cell.getBoundingClientRect().width; cell.style.width = w0 + "px"; cell.classList.add("fit");           // 1) freeze the width, 2) change the words (fade), 3) let the box glide to the new width
+    funStop(); cell.classList.add("done"); { const lp = document.getElementById("lcPct"); if (lp) lp.textContent = "100%"; }     // the % stays at 100% while the tick plays (the bar behind it resets to 0)
+    const w0 = cell.getBoundingClientRect().width; cell.style.width = w0 + "px"; lcB.style.minWidth = ""; cell.classList.add("fit");           // 1) freeze the width, 2) change the words (fade), 3) let the box glide to the new width
     lcB.style.opacity = "0";                                                                        // the old words fade out first ...
     setTimeout(() => { lcB.textContent = "Done"; cell.style.width = "auto"; const w1 = cell.getBoundingClientRect().width; cell.style.width = w0 + "px"; void cell.offsetWidth; cell.style.width = w1 + "px"; lcB.style.opacity = "1"; }, 300);   // ... then the new word fades in while the box glides (slow start, fast middle, soft landing)
     setTimeout(() => { mode = "out"; tOut = performance.now(); setTimeout(() => { cell.classList.add("bye"); }, 1150); setTimeout(() => { cell.classList.remove("show", "bye", "done", "fit"); cell.style.width = ""; lcB.style.opacity = ""; mode = "idle"; }, 1900); }, 1700); };
