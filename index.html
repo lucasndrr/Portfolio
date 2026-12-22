@@ -57,6 +57,8 @@
   html.loading:not(.sub) #logo { top: 21px; } html.loading:not(.sub) nav { transform: none; }
   @media (max-width: 520px) { html.loading:not(.sub) #logo { top: 17px; } }
   html.intro #loadbar { visibility: hidden; }
+  html.menu-open #loadbar, html.menu-open #loadpct { visibility: hidden; }   /* nothing of the loading bar over the phone menu */
+  html.menu-open.sub.loading::before { visibility: hidden; }
   html.loading #progress { opacity: 0; }
   html.loading.sub #progress { opacity: 1; }   /* while loading, the reading line waits underneath; the loading bar becomes it */
   #loadbar.fuse { height: 4px; transition: width 1.1s cubic-bezier(.05, .85, .15, 1), height .6s cubic-bezier(.7, 0, .2, 1), opacity .25s 1s; opacity: 0; }   /* section: slides to where the reading line is, then melts into it */
@@ -1890,8 +1892,8 @@ window.addEventListener("resize", fitFooter);
 
 /* ---------- mobile menu ---------- */
 const menu = document.getElementById("menu"), menuBtn = document.getElementById("menuBtn");
-menuBtn.onclick = () => { const o = menu.classList.toggle("open"); menuBtn.textContent = o ? "Close" : "Menu"; };
-menu.addEventListener("click", () => { menu.classList.remove("open"); menuBtn.textContent = "Menu"; });
+menuBtn.onclick = () => { const o = menu.classList.toggle("open"); menuBtn.textContent = o ? "Close" : "Menu"; document.documentElement.classList.toggle("menu-open", o); };
+menu.addEventListener("click", () => { menu.classList.remove("open"); menuBtn.textContent = "Menu"; document.documentElement.classList.remove("menu-open"); });
 document.querySelectorAll(".js-home").forEach(a => a.addEventListener("click", e => {          // "Home" = the landing at the top of the home page
   e.preventDefault();
   if (location.hash && location.hash !== "#/") location.hash = "#/"; else window.scrollTo({ top: 0, behavior: "smooth" });
