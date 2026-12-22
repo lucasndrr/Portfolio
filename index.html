@@ -1413,7 +1413,7 @@ function globeView() {
   let DH = null; const dense = () => DH || (DH = (() => { const o = []; for (let lat = -89; lat <= 89; lat += 1.1) { const n = Math.max(1, Math.round(330 * Math.cos(lat * Math.PI / 180))); for (let i = 0; i < n; i++) { const lon = -180 + (i + .5) * 360 / n; if (land(lon, lat)) o.push([lon * Math.PI / 180, lat * Math.PI / 180]); } } return o; })());
   const SECRET = [{ lon: -123.4, lat: -48.9, m: "Point Nemo: the spot farthest from any land. No photos here, only passing satellites." }, { lon: 0, lat: 0, m: "Null Island, 0°N 0°E: zero photos, one weather buoy." }, { lon: 6.86, lat: 45.83, m: "Psst. The best light is always ten minutes before you pack up." }];
   const rad = d => d * Math.PI / 180, txt = getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#f4f1ec";
-  let wt = 0, gest = false, zone = -9e9, zv = 0, pt = 0, zt = 1, zm = 1, burst = -9e9, pinch = 0, ptrs = {}, open = null, kk = 0, wide = true, W = 0, H = 0, R = 0, RB = 0, RO = 0, cx = 0, dpr = 1, l0 = 0, p0 = .35, vl = .12, drag = false, moved = 0, lx = 0, ly = 0, sel = null, hov = null, sec = null, tgt = null, last = performance.now(), mx = -99, my = -99, v = 0, touch = performance.now(), lab = null, clicks = [], star = null, nextStar = performance.now() + 9000, tt = 0;
+  let vy = 0, lt = 0, wt = 0, gest = false, zone = -9e9, zv = 0, pt = 0, zt = 1, zm = 1, burst = -9e9, pinch = 0, ptrs = {}, open = null, kk = 0, wide = true, W = 0, H = 0, R = 0, RB = 0, RO = 0, cx = 0, dpr = 1, l0 = 0, p0 = .35, vl = .12, drag = false, moved = 0, lx = 0, ly = 0, sel = null, hov = null, sec = null, tgt = null, last = performance.now(), mx = -99, my = -99, v = 0, touch = performance.now(), lab = null, clicks = [], star = null, nextStar = performance.now() + 9000, tt = 0;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const say = s => { toast.textContent = s; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("on"), 3600); };
   const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; RB = Math.min(W * .36, H * .38); RO = Math.min(W * .17, H * .36); wide = innerWidth >= 760; };
@@ -1423,6 +1423,7 @@ function globeView() {
   const pick = () => { hov = near(pins, 16); sec = hov ? null : near(SECRET, 20); cv.style.cursor = drag ? "grabbing" : (hov || sec) ? "pointer" : "grab"; };
   const mine = p => allPhotos.filter(x => x.location && !/\/placeholder\.[a-z]+$/i.test(x.path) && (g => g && g.name === p.name)(placeOf(x.location)));
   const mo = document.getElementById("gpMore"), more = () => mo.classList.toggle("on", wide && panel.scrollHeight - panel.scrollTop - panel.clientHeight > 24);      // the 'Scroll for more' cue shows while there is more to see below
+  ["pointerdown", "wheel", "scroll"].forEach(t => panel.addEventListener(t, () => { touch = performance.now(); }, { passive: true }));      // using the photo list counts as touching
   panel.addEventListener("scroll", more, { passive: true }); window.addEventListener("resize", more);
   const openPanel = p => {                                        // the globe slides left, the place's photos appear on the right
     open = p; const all = mine(p), box = document.getElementById("gpF"), cnt = {};
@@ -1471,10 +1472,14 @@ function globeView() {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     kk += ((open && wide ? 1 : 0) - kk) * Math.min(1, dt * 5); R = (RB + (RO - RB) * kk) * zm; zm += (zt - zm) * Math.min(1, dt * (pinch || gest ? 14 : 5));
     if (!pinch && !gest && now - wt > 70 && Math.abs(zv) > .03) { const n = zt * Math.exp(zv * dt); zt = Math.min(5, Math.max(1, n)); if (zt !== n) zv = 0; zv *= Math.exp(-dt * 4); } else if (!pinch && !gest && now - wt > 70) zv = 0;     // after a pinch the zoom keeps gliding, then eases to a stop
-    cv.dataset.z = zm.toFixed(2); cv.dataset.r = R | 0; const sn = zm > 1.5 && ring.length > 1; nav.classList.toggle("on", sn); if (sn) { nav.style.left = cx + "px"; const cur = sel || open; pos.textContent = cur ? (ring.indexOf(cur) + 1) + " / " + ring.length : ""; } cx = W * (.5 - .265 * kk);     // panel open: the globe slides to the left
+    cv.dataset.z = zm.toFixed(2); cv.dataset.r = R | 0; cv.dataset.l = l0.toFixed(3); const sn = zm > 1.5 && ring.length > 1; nav.classList.toggle("on", sn); if (sn) { nav.style.left = cx + "px"; const cur = sel || open; pos.textContent = cur ? (ring.indexOf(cur) + 1) + " / " + ring.length : ""; } cx = W * (.5 - .265 * kk);     // panel open: the globe slides to the left
     if (tgt) { let dl = tgt.l - l0; dl = Math.atan2(Math.sin(dl), Math.cos(dl)); l0 += dl * Math.min(1, dt * 5); p0 += (tgt.p - p0) * Math.min(1, dt * 5); if (Math.abs(dl) < .003 && Math.abs(tgt.p - p0) < .003) tgt = null; }
-    else if (!drag) { const idle = !open && zt < 1.05 && (now - touch > 5000 || !sel); if (idle && !reduce) l0 += vl * dt; vl += ((idle ? .12 : 0) - vl) * Math.min(1, dt * 2); }     // 5 seconds untouched: it spins again
-    if (sel && !open && now - touch > 5000 && !tgt) sel = null;
+    else if (!drag) {                                                                              // after a drag the globe keeps turning (momentum), then slows to a stop or into the slow auto-spin
+      const idle = !lb.classList.contains("open") && (now - touch > 4000 || (!sel && !open && zt < 1.05));      // 4 seconds untouched (even with the photos open or zoomed in): it spins again
+      l0 += vl * dt; p0 = Math.max(-1.1, Math.min(1.1, p0 + vy * dt)); vy *= Math.exp(-dt * 2.8);
+      vl += (((idle && !reduce) ? .12 / Math.max(1, zm * .8) : 0) - vl) * Math.min(1, dt * (idle ? 1.4 : 2.8));
+    }     // 5 seconds untouched: it spins again
+    if (sel && !open && now - touch > 4000 && !tgt) sel = null;
     v += ((sel ? 1 : 0) - v) * Math.min(1, dt * 4);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.save(); if (kk > .01) { ctx.beginPath(); ctx.rect(0, 0, W - kk * (W * .53 + 30), H); ctx.clip(); }
     if (!star && now > nextStar && !reduce) {                                                  // a shooting star: random edge, direction, speed, length and brightness
@@ -1520,10 +1525,10 @@ function globeView() {
     if (burst > 0 && sel) { const t = (now - burst) / 900; if (t < 1) { const q = proj(rad(sel.lon), rad(sel.lat)); ctx.strokeStyle = sel.color; ctx.globalAlpha = (1 - t) * .7; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], 8 + t * 90, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1; } }
     requestAnimationFrame(frame);
   }
-  cv.addEventListener("pointerdown", e => { touch = performance.now(); drag = true; moved = 0; lx = e.clientX; ly = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (x) {} tgt = null; });
-  cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; if (!drag) return; if (Object.keys(ptrs).length > 1) { lx = e.clientX; ly = e.clientY; return; } touch = performance.now(); const dx = e.clientX - lx, dy = e.clientY - ly; moved += Math.abs(dx) + Math.abs(dy); lx = e.clientX; ly = e.clientY; l0 -= dx / R * .9; p0 = Math.max(-1.1, Math.min(1.1, p0 + dy / R * .9)); vl = -dx / R * .9 * 1.2; });
+  cv.addEventListener("pointerdown", e => { touch = performance.now(); lt = touch; drag = true; moved = 0; vl = 0; vy = 0; lx = e.clientX; ly = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (x) {} tgt = null; });
+  cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; if (!drag) return; if (Object.keys(ptrs).length > 1) { lx = e.clientX; ly = e.clientY; return; } touch = performance.now(); const dx = e.clientX - lx, dy = e.clientY - ly; moved += Math.abs(dx) + Math.abs(dy); lx = e.clientX; ly = e.clientY; l0 -= dx / R * .9; p0 = Math.max(-1.1, Math.min(1.1, p0 + dy / R * .9)); const n = performance.now(), h = Math.max(.008, (n - lt) / 1000); lt = n; vl = vl * .5 + Math.max(-4, Math.min(4, -dx / R * .9 / h)) * .5; vy = vy * .5 + Math.max(-3, Math.min(3, dy / R * .9 / h)) * .5; });
   cv.addEventListener("pointerup", e => {
-    drag = false; if (moved >= 5) return;
+    drag = false; if (performance.now() - lt > 90) { vl = 0; vy = 0; } if (moved >= 5) return;
     const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; pick(); const now = performance.now(); touch = now;
     if (star && Math.hypot(mx - star.x, my - star.y) < 40) { say("Make a wish."); star = null; nextStar = now + 20000; return; }
     if (hov) { choose(hov, true); return; }
