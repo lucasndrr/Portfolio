@@ -45,6 +45,17 @@
   #logo { transition: top .5s cubic-bezier(.2,.7,.2,1); } nav { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
   @media (max-width: 520px) { html.loading #logo { top: 34px; } html.sub.loading #logo { top: 28px; } }
   /* sections: the accent line (scroll line) is already there, full width, from the curtain; the loading bar is a black bar with an accent outline and the percentage in accent colour inside; when done it lifts away */
+  /* LOADING CELL (replaces the old bars): a small dot-matrix loader + "Pictures loading" + the %. Sections: a small rectangle at the bottom. Home: centred in the blur at the bottom. It plays an "out" animation when loading is done. */
+  #loadcell { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 66; display: flex; align-items: center; gap: 11px; padding: 8px 15px 8px 9px; background: #0b0b0c; border: 1px solid rgba(255,255,255,.13); border-radius: 3px; box-shadow: 0 10px 30px rgba(0,0,0,.45); pointer-events: none; opacity: 0; transform: translate(-50%, 160%); transition: opacity .4s, transform .6s cubic-bezier(.7, 0, .2, 1); }
+  #loadcell canvas { width: 38px; height: 38px; flex: none; }
+  #loadcell .lc-t { display: flex; flex-direction: column; gap: 5px; font: 600 .6rem/1 var(--font); letter-spacing: .18em; text-transform: uppercase; color: #f4f1ec; white-space: nowrap; }
+  #loadcell .lc-t b { font-weight: 600; } #loadcell .lc-t i { font-style: normal; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: .12em; }
+  #loadcell.show { opacity: 1; transform: translate(-50%, 0); } #loadcell.bye { opacity: 0; transform: translate(-50%, 160%); } html.intro #loadcell { display: none; }
+  html:not(.sub) #loadcell { bottom: calc(7vh + env(safe-area-inset-bottom)); flex-direction: column; gap: 10px; padding: 0; background: none; border: 0; box-shadow: none; text-align: center; transform: translate(-50%, 24px); }
+  html:not(.sub) #loadcell canvas { width: 52px; height: 52px; } html:not(.sub) #loadcell .lc-t { align-items: center; text-shadow: 0 1px 14px rgba(0,0,0,.8); }
+  html:not(.sub) #loadcell.show { transform: translate(-50%, 0); } html:not(.sub) #loadcell.bye { transform: translate(-50%, -16px) scale(.9); }
+  html.sub:not(.lc-bar) #loadbar, html.sub:not(.lc-bar) #loadbar + #loadpct, html.sub:not(.lc-bar).loading::before { display: none; }
+  html.lc-bar #loadcell { display: none; }   /* CONFIG.loadStyle = "bar": the old loading bar instead of the cell */
   html.sub #loadbar { top: auto; bottom: 0; background: #000; box-shadow: none; border-radius: 0; }
   html.sub #loadpct { top: auto; bottom: 0; color: var(--accent) !important; }
   html.sub.loading::before { top: auto; bottom: 0; height: 18px; background: var(--accent); transform-origin: 0 50%; animation: lbBase .7s cubic-bezier(.7, 0, .2, 1); transition: transform .55s cubic-bezier(.7, 0, .2, 1); }   /* sections: the accent line grows across the bottom edge with the curtain, the black bar fills over it */
@@ -720,6 +731,7 @@
 <div id="topCover" aria-hidden="true"></div>
 <div id="progress" aria-hidden="true"></div>
 <div id="loadblur" aria-hidden="true"></div><div id="loadbar" role="progressbar" aria-label="Loading photos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><div id="loadpct" aria-hidden="true">0%</div>
+<div id="loadcell" aria-hidden="true"><canvas id="loadDots" width="126" height="126"></canvas><div class="lc-t"><b>Pictures loading</b><i id="lcPct">0%</i></div></div>
 <button id="toTop" type="button" aria-label="Back to top">↑</button>
 <div id="peek"><img alt=""></div>
 
@@ -823,6 +835,7 @@ const CONFIG = {
   aboutCamera: false,                               // the 3D Sony a7C II (built from your photos, in the camera/ folder) that floats and turns while you scroll (false = off)
   aboutSpeed: 1,                                   // how far the floating things travel while you scroll (0 = they stay still, 2 = double)
   // ===== end ABOUT =====
+  loadStyle: "cell",                               // while photos load: "cell" (small rectangle with the dot loader, "Pictures loading" and the %) or "bar" (the previous thick bar at the bottom of sections)
   globeHint: true,                                 // the "Pinch / Scroll to zoom" invitation when you arrive on the globe (once per visit)
   menuObjects: "all",                              // the 3D dot objects in the menu: "all", "classic" (camera, lens, photo, SD card, medieval, dollar coin) or "space" (rocket, planet, satellite, UFO, astronaut helmet, moon)
   intro: "",                                       // OFF: the small text + "More about me" link above the folder list (type a sentence here to bring it back)
@@ -887,6 +900,7 @@ const CONFIG = {
 /* ======================================================== */
 
 const rs = document.documentElement.style;
+if (CONFIG.loadStyle === "bar") document.documentElement.classList.add("lc-bar");
 rs.setProperty("--bg", CONFIG.background); rs.setProperty("--text", CONFIG.textColor);
 rs.setProperty("--accent", CONFIG.accent);
 rs.setProperty("--font", CONFIG.font); rs.setProperty("--display", CONFIG.displayFont);
@@ -896,6 +910,46 @@ rs.setProperty("--gap", CONFIG.gap + "px"); rs.setProperty("--radius", CONFIG.ro
 document.title = CONFIG.name + " — Photography";
 { const lg = document.getElementById("logo"); lg.setAttribute("aria-label", CONFIG.name); lg.innerHTML = '<div class="lg"></div>'; }   // LN icon as the logo (swap logo-ln.png for a final logo later)
 document.getElementById("fWord").textContent = CONFIG.name;
+/* ---------- LOADING DOTS: the little dot-matrix loader in the loading cell. A 9x9 grid of small dots with a colour gradient (accent colour, turning white-hot at the peak), a new pattern every ~3 s, and an "out" ripple when the photos are in ---------- */
+(function () {
+  const cv = document.getElementById("loadDots"), cell = document.getElementById("loadcell"), root = document.documentElement; if (!cv || !cell) return;
+  const ctx = cv.getContext("2d"), N = 9, C = 4, P = cv.width / N, TAU = 6.2832, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const spiral = []; { let x = C, y = C, dx = 1, dy = 0, len = 1, k = 0; spiral.push([y, x]); while (spiral.length < N * N) { for (let r = 0; r < 2; r++) { for (let i = 0; i < len && spiral.length < N * N; i++) { x += dx; y += dy; spiral.push([y, x]); } const t = dx; dx = -dy; dy = t; } len++; } }
+  const PAT = [
+    (r, c, t) => { const R = 2.6 + .9 * Math.sin(t * 1.6), dx = c - C, dy = r - C, d = Math.hypot(dx, dy); if (Math.abs(d - R) > .55) return 0; const a = (Math.atan2(dy, dx) + TAU) % TAU, h = (t * 3.2) % TAU; return .25 + .75 * Math.max(0, 1 - ((h - a + TAU) % TAU) / 4); },    // a ring that breathes, with a bright head orbiting it
+    (r, c, t) => { const R = 1 + 3 * (.5 + .5 * Math.sin(t * 2.4)), d = Math.abs(c - C) + Math.abs(r - C); return Math.max(0, 1 - Math.abs(d - R) / .75); },                                                                                        // a diamond that opens and closes
+    (r, c, t) => { const L = 4.4 * (.5 + .5 * Math.sin(t * 2.2 - 1.5)), dx = Math.abs(c - C), dy = Math.abs(r - C); return (dx === 0 || dy === 0) && Math.max(dx, dy) <= L ? 1 - Math.max(dx, dy) / 5.5 : 0; },                                       // a cross that blooms from the centre
+    (r, c, t) => { const k = spiral.findIndex(q => q[0] === r && q[1] === c), h = (t * 22) % (N * N + 14); return Math.max(0, 1 - (h - k) / 14) * (k <= h ? 1 : 0); },                                                                         // a spiral running out from the centre
+    (r, c, t) => { const k = 1 + 3 * (.5 + .5 * Math.sin(t * 2)), a = t * .8, out = []; for (let i = 0; i < 4; i++) { const q = a + i * TAU / 4; out.push([C + Math.round(Math.cos(q) * k), C + Math.round(Math.sin(q) * k)]); } return out.some(q => q[0] === c && q[1] === r) ? 1 : 0; },  // four dots circling in and out
+    (r, c, t) => { const d = Math.hypot(c - C, r - C), w = (t * 3) % 6.5; return Math.max(0, 1 - Math.abs(d - w) / .9) * (1 - w / 8); },                                                                                                            // ripples from a drop
+    (r, c, t) => { const h = 1 + 7 * (.5 + .5 * Math.sin(t * 3.2 + c * .9)) * (.55 + .45 * Math.sin(t * 1.3 + c * 2.1)); return (N - 1 - r) < h - .3 ? .35 + .65 * (1 - (N - 1 - r) / 8) : 0; },                                                    // equaliser bars
+    (r, c, t) => { let v = 0; for (let k = 0; k < 7; k++) { const u = t - k * .07, x = C + 3.6 * Math.sin(u * 2.3), y = C + 3.6 * Math.sin(u * 3.1 + 1); if (Math.round(x) === c && Math.round(y) === r) v = Math.max(v, 1 - k / 7); } return v; }   // a light drawing a looping trace
+  ];
+  let order = PAT.map((_, i) => i).sort(() => Math.random() - .5), raf = 0, t0 = 0, mode = "idle", tOut = 0, hue = 230, sat = 80;
+  const accent = () => { let h = (getComputedStyle(root).getPropertyValue("--accent").trim() || "#1b35ff").replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&"); const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let H = 0; if (d) H = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hue = H * 60; sat = Math.max(55, Math.min(95, d ? d / (1 - Math.abs(mx + mn - 1)) * 100 : 70)); };
+  const draw = (f, t, fade) => {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const v = cl(f(r, c, t)) * fade, x = (c + .5) * P, y = (r + .5) * P, hh = hue + (c - r) * 6;                      // the hue drifts a little across the grid: a small gradient
+      ctx.shadowBlur = v > .5 ? P * 1.1 * v : 0; ctx.shadowColor = `hsl(${hh} ${sat}% 55%)`;
+      ctx.fillStyle = `hsl(${hh} ${sat - 25 * v * v}% ${24 + 34 * v + 38 * v * v * v}%)`;                                // dim = deep accent, bright = light, hottest = nearly white
+      ctx.globalAlpha = .22 + .78 * v; ctx.beginPath(); ctx.arc(x, y, P * (.14 + .2 * v), 0, TAU); ctx.fill();
+    }
+  };
+  const OUT = (r, c, t) => { const d = Math.hypot(c - C, r - C), w = t * 9; return Math.max(0, 1 - Math.abs(d - w) / 1.2) + (d < w ? Math.max(0, .6 - (w - d) * .22) : 0); };   // done: one bright ripple runs out to the edge and the dots fade behind it
+  const frame = now => {
+    raf = 0; const t = (now - t0) / 1000;
+    if (mode === "loading") { const seg = 3.2, k = Math.floor(t / seg), u = t % seg; draw(PAT[order[k % order.length]], t, Math.min(1, u / .35, (seg - u) / .35)); }
+    else if (mode === "out") { const u = (now - tOut) / 1000; draw(OUT, u, Math.max(0, 1 - Math.max(0, u - .8) / .35)); }
+    else return;
+    raf = requestAnimationFrame(frame);
+  };
+  const start = () => { if (mode === "loading") return; mode = "loading"; accent(); cell.classList.remove("bye"); cell.classList.add("show"); t0 = performance.now(); if (!raf) raf = requestAnimationFrame(frame); };
+  const finish = () => { if (mode !== "loading") return; mode = "out"; tOut = performance.now(); setTimeout(() => { cell.classList.add("bye"); }, 950); setTimeout(() => { cell.classList.remove("show", "bye"); mode = "idle"; }, 1650); };
+  new MutationObserver(() => { const l = root.classList.contains("loading"); if (l && !root.classList.contains("lb-out")) start(); else if (mode === "loading") finish(); }).observe(root, { attributes: true, attributeFilter: ["class"] });
+})();
+
 /* ---------- loading: counts the photos of the page that have really arrived. It never sits on top of the site, it IS part of it:
    home (first visit) = the name in the intro fills letter by letter, then flies into the banner; sections = the timeline line fills, then pours into its dot ---------- */
 const loader = (() => {
@@ -908,7 +962,7 @@ const loader = (() => {
   const pct = document.getElementById("loadpct");
   const paint = f => { if (pct && !pct.dataset.c) { const m = (getComputedStyle(bar).backgroundColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number); pct.style.color = (.299 * m[0] + .587 * m[1] + .114 * m[2]) > 150 ? "#000" : "#fff"; }
     document.getElementById("loadblur").style.setProperty("--bl", (Math.pow(1 - f, 1.4) * 26).toFixed(1) + "px");
-    bar.style.width = (f * 100).toFixed(2) + "%"; bar.setAttribute("aria-valuenow", Math.round(f * 100)); if (pct) { pct.textContent = Math.round(f * 100) + "%"; pct.style.left = `max(64px, ${(f * 100).toFixed(2)}%)`; } };
+    bar.style.width = (f * 100).toFixed(2) + "%"; bar.setAttribute("aria-valuenow", Math.round(f * 100)); { const lp = document.getElementById("lcPct"); if (lp) lp.textContent = Math.round(f * 100) + "%"; } if (pct) { pct.textContent = Math.round(f * 100) + "%"; pct.style.left = `max(64px, ${(f * 100).toFixed(2)}%)`; } };
   /* the bar never jumps: what is really loaded sets a target, the bar glides to it every frame, and while it waits for slow photos it creeps forward a little so it never looks frozen */
   let tgt = 0, disp = 0, raf = 0, pl = 0;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
