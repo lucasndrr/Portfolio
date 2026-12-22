@@ -327,7 +327,7 @@
   #lightbox.lightbg .panel .tags span { border-color: rgba(0,0,0,.3); }
   #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 48px 14px 16px; transition: right .55s cubic-bezier(.2,.7,.2,1); }
   #lightbox.open.in .stage { right: var(--panel); }
-  #lightbox .stage img { max-width: 100%; max-height: 100%; flex: none; object-fit: contain; animation: fade .3s; }
+  #lightbox .stage img { max-width: 100%; max-height: 100%; flex: none; object-fit: contain; animation: fade .3s; transform-origin: 50% 50%; will-change: transform; user-select: none; -webkit-user-drag: none; }
   @keyframes fade { from { opacity: 0; transform: scale(.98); } }
   #lightbox .panel { position: absolute; top: 0; right: 0; bottom: 0; width: var(--panel); padding: 90px 44px 40px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; border-left: 3px solid var(--accent-t); transform: translateX(100%); transition: transform .55s cubic-bezier(.2,.7,.2,1); }
   #lightbox.open.in .panel { transform: none; }
@@ -418,6 +418,13 @@
   /* globe page */
   #globeBox { position: relative; margin: 6px 18px 0; height: clamp(420px, 74vh, 760px); overflow: hidden; }
   #globeCv { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  @media (max-width: 759px) {
+    #globeBox { transition: height .6s cubic-bezier(.2,.7,.2,1); }
+    #globePage.g-open #globeBox { height: 40vh; height: 40svh; }                                   /* phones: click a place and the globe shrinks to the top, the photo grid opens right below it */
+    #globePage .gallery-head { transition: padding .6s cubic-bezier(.2,.7,.2,1); }
+    #globePage.g-open .gallery-head { padding-top: 62px; padding-bottom: 0; }
+    #globePage.g-open .gallery-head h2 { font-size: 1.9rem; margin-top: 8px; } #globePage.g-open .gallery-head p { display: none; }
+  }
   @media (max-width: 759px) { #globeCv { touch-action: pan-y; } }   /* phones: a vertical swipe on the globe still scrolls the page */
   .gnav { position: absolute; bottom: 14px; z-index: 3; display: flex; align-items: center; gap: 10px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity .4s, transform .5s cubic-bezier(.2,.7,.2,1); }
   .gnav.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
@@ -1417,7 +1424,7 @@ function globeView() {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const say = s => { toast.textContent = s; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("on"), 3600); };
   const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; RB = Math.min(W * .36, H * .38); RO = Math.min(W * .17, H * .36); wide = innerWidth >= 760; };
-  size(); window.addEventListener("resize", size);
+  size(); window.addEventListener("resize", size); if (window.ResizeObserver) new ResizeObserver(size).observe(cv);      // the globe box changes height on phones when the photos open
   const proj = (lo, la) => { const dl = lo - l0, cp = Math.cos(la), x = cp * Math.sin(dl), y = Math.cos(p0) * Math.sin(la) - Math.sin(p0) * cp * Math.cos(dl), z = Math.sin(p0) * Math.sin(la) + Math.cos(p0) * cp * Math.cos(dl), RR = R * (1 + .04 * v); return [cx + RR * x, H / 2 - RR * y, z]; };
     const near = (arr, rr) => { let b = rr, o = null; arr.forEach(p => { const q = proj(rad(p.lon), rad(p.lat)); if (q[2] > .1) { const d = Math.hypot(q[0] - mx, q[1] - my); if (d < b) { b = d; o = p; } } }); return o; };
   const pick = () => { hov = near(pins, 16); sec = hov ? null : near(SECRET, 20); cv.style.cursor = drag ? "grabbing" : (hov || sec) ? "pointer" : "grab"; };
@@ -1456,14 +1463,14 @@ function globeView() {
     };
     box.querySelectorAll("button").forEach(b => b.onclick = () => { box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); draw(b.dataset.c); });
     draw(""); panel.classList.add("on"); wrap.classList.add("open"); page.classList.add("g-open");
-    if (!wide) setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    if (!wide) setTimeout(() => scrollTo({ top: 0, behavior: "smooth" }), 80);      // phones: the globe shrinks to the top and the photos open right below it
   };
   const closePanel = () => {                                      // everything eases back together: globe slides to the middle and zooms out, the photos fade away, the title comes back down
     open = null; zt = 1; touch = performance.now(); wrap.classList.remove("open"); page.classList.remove("g-open");
     if (wide) panel.classList.remove("on");
     else { scrollTo({ top: Math.max(0, page.getBoundingClientRect().top + scrollY - 20), behavior: "smooth" }); setTimeout(() => panel.classList.remove("on"), 450); }      // phones: scroll up first, then the list folds away
   };
-  const choose = (p, o) => { touch = performance.now(); sel = p; tgt = { l: rad(p.lon), p: rad(p.lat) * .92 }; burst = performance.now(); if (o) { zt = Math.max(zt, wide ? 2.2 : 1.8); openPanel(p); } };
+  const choose = (p, o) => { touch = performance.now(); sel = p; tgt = { l: rad(p.lon), p: rad(p.lat) * .92 }; burst = performance.now(); if (o) { zt = Math.max(zt, wide ? 2.2 : 1.3); openPanel(p); } };
   document.getElementById("gpClose").onclick = closePanel;
   document.querySelectorAll(".globe-chips button").forEach(b => b.onclick = () => choose(pins[+b.dataset.pin], true));
   const flash = () => { fl.style.transition = "none"; fl.style.opacity = ".85"; void fl.offsetWidth; fl.style.transition = "opacity .7s ease-out"; fl.style.opacity = "0"; };
@@ -2008,6 +2015,7 @@ function setupLightbox(photos) {
   app.querySelectorAll(".gallery figure").forEach(f => f.onclick = () => openFrom(f, +f.dataset.i));
 }
 function show(i) {
+  if (typeof zReset === "function") zReset();
   cur = (i + list.length) % list.length;
   if (CONFIG.lastViewedHeader && list[cur]) heroOverride = list[cur].path;     // whatever photo you open (or flip to) becomes the next header
   const p = list[cur], c = collections[p.cat];
@@ -2072,7 +2080,8 @@ document.getElementById("lbHome").onclick = () => {              // Home: close 
   if (location.hash && location.hash !== "#/") location.hash = "#/"; else route();
 };
 let closing = false;
-function hideAnim() {                                          // the photo shrinks back to its place in the grid (or fades away if that place is off screen) while the viewer fades out
+function hideAnim() {
+  zReset();                                          // the photo shrinks back to its place in the grid (or fades away if that place is off screen) while the viewer fades out
   if (closing || !lb.classList.contains("open")) return;
   const im = lb.querySelector(".stage img"), fig = app.querySelector(`.gallery figure[data-i="${cur}"]`), th = fig && fig.querySelector("img");
   const r = im && im.getBoundingClientRect();
@@ -2098,13 +2107,90 @@ lb.onclick = e => {
 };
 document.addEventListener("keydown", e => {
   if (!lb.classList.contains("open")) return;
-  if (e.key === "Escape") hideAnim();
+  if (e.key === "Escape") { if (zs > 1.02) { zs = 1; zx = zy = 0; zApply(true); } else hideAnim(); }
   if (e.key === "ArrowLeft") show(cur - 1);
   if (e.key === "ArrowRight") show(cur + 1);
 });
+
+/* ---------- photo viewer: pinch / wheel / double-tap to zoom, drag to move the photo around, with a little inertia ---------- */
+let zs = 1, zx = 0, zy = 0, zvs = 0, zvx = 0, zvy = 0, zax = 0, zay = 0, zraf = 0, zlt = 0, zdist = 0, zwt = 0, ztap = 0, ztapAt = [0, 0], zmv = 0, zpinched = false, zgest = false;
+const zp = {}, zst = lb.querySelector(".stage"), zim = () => lb.querySelector(".stage img"), zn = () => Object.keys(zp).length;
+function zApply(smooth) {
+  const im = zim(); if (!im) return;
+  im.style.transition = smooth ? "transform .35s cubic-bezier(.2,.7,.2,1)" : "none";
+  im.style.transform = (zs === 1 && !zx && !zy) ? "" : `translate(${zx}px, ${zy}px) scale(${zs})`;
+  if (smooth) setTimeout(() => { const i2 = zim(); if (i2 === im) im.style.transition = ""; }, 380);
+}
+function zReset() { zs = 1; zx = zy = zvs = zvx = zvy = 0; const im = zim(); if (im) { im.style.transform = ""; im.style.transition = ""; } }
+function zClamp() {
+  const im = zim(), r = zst.getBoundingClientRect(), mx = Math.max(0, (im.offsetWidth * zs - r.width) / 2), my = Math.max(0, (im.offsetHeight * zs - r.height) / 2);
+  if (zs <= 1) { zx = zy = 0; return; }
+  zx = Math.max(-mx, Math.min(mx, zx)); zy = Math.max(-my, Math.min(my, zy));
+}
+function zoomAt(f, mx, my) {                                    // zoom around a point of the screen: the bit of photo under your fingers stays under your fingers
+  const im = zim(), rc = im.getBoundingClientRect(), cxs = rc.left + rc.width / 2 - zx, cys = rc.top + rc.height / 2 - zy, s2 = Math.max(.8, Math.min(6, zs * f)), k = s2 / zs;
+  zx = (mx - cxs) - k * (mx - cxs - zx); zy = (my - cys) - k * (my - cys - zy); zs = s2; zax = mx; zay = my;
+}
+function zTick(now) {
+  zraf = 0; const dt = Math.min(.05, (now - zlt) / 1000); zlt = now; let alive = false;
+  if (!zn() && !zgest && now - zwt > 70) {
+    if (Math.abs(zvx) > 8 || Math.abs(zvy) > 8) { zx += zvx * dt; zy += zvy * dt; const k = Math.exp(-dt * 4.2); zvx *= k; zvy *= k; alive = true; } else zvx = zvy = 0;
+    if (Math.abs(zvs) > .03) { zoomAt(Math.exp(zvs * dt), zax, zay); zvs *= Math.exp(-dt * 6); alive = true; } else zvs = 0;
+    if (zs < 1) { zs += (1 - zs) * Math.min(1, dt * 9); if (zs > .999) zs = 1; alive = true; }
+    zClamp(); zApply(false);
+  } else alive = true;
+  if (alive) zraf = requestAnimationFrame(zTick);
+}
+const zKick = () => { if (!zraf) { zlt = performance.now(); zraf = requestAnimationFrame(zTick); } };
+const zdd = () => { const k = Object.keys(zp); return k.length === 2 ? Math.hypot(zp[k[0]][0] - zp[k[1]][0], zp[k[0]][1] - zp[k[1]][1]) : 0; };
+const zmid = () => { const k = Object.keys(zp); return k.length === 2 ? [(zp[k[0]][0] + zp[k[1]][0]) / 2, (zp[k[0]][1] + zp[k[1]][1]) / 2] : null; };
+zst.addEventListener("pointerdown", e => {
+  if (e.target.closest("button")) return;
+  zp[e.pointerId] = [e.clientX, e.clientY]; try { zst.setPointerCapture(e.pointerId); } catch (x) {}
+  zvx = zvy = zvs = 0; zlt = performance.now(); zmv = 0;
+  if (zn() === 2) { zdist = zdd(); zpinched = true; }
+  if (zn() === 1) ztapAt = [e.clientX, e.clientY];
+  zKick();
+});
+zst.addEventListener("pointermove", e => {
+  const o = zp[e.pointerId]; if (!o) return; const m0 = zmid(), n = performance.now(), h = Math.max(.008, (n - zlt) / 1000);
+  zp[e.pointerId] = [e.clientX, e.clientY]; zmv += Math.abs(e.clientX - o[0]) + Math.abs(e.clientY - o[1]);
+  if (zn() === 2) {
+    const d = zdd(), m1 = zmid(); if (!d || !zdist) return; const f = d / zdist;
+    zoomAt(f, m1[0], m1[1]); if (m0) { zx += m1[0] - m0[0]; zy += m1[1] - m0[1]; }
+    zvs = zvs * .5 + Math.max(-6, Math.min(6, Math.log(f) / h)) * .5; zdist = d; zClamp(); zApply(false);
+  } else if (zs > 1.02) {
+    const dx = e.clientX - o[0], dy = e.clientY - o[1]; zx += dx; zy += dy; zvx = zvx * .5 + (dx / h) * .5; zvy = zvy * .5 + (dy / h) * .5; zClamp(); zApply(false);
+  }
+  zlt = n;
+});
+const zUp = e => {
+  if (!zp[e.pointerId]) return; const was = zn(); delete zp[e.pointerId]; const n = performance.now();
+  if (n - zlt > 90) { zvx = zvy = zvs = 0; }
+  if (was === 1 && zmv < 10 && !e.target.closest("button")) {   // double tap / double click: zoom in on that spot, or back out
+    if (n - ztap < 320 && Math.hypot(e.clientX - ztapAt[0], e.clientY - ztapAt[1]) < 30) {
+      ztap = 0; if (zs > 1.05) { zs = 1; zx = zy = 0; } else { zoomAt(2.6, e.clientX, e.clientY); zClamp(); } zApply(true);
+    } else ztap = n;
+  }
+  if (zn() === 1) { zdist = 0; zlt = n; }
+  zKick();
+};
+zst.addEventListener("pointerup", zUp); zst.addEventListener("pointercancel", zUp);
+zst.addEventListener("wheel", e => {                            // mouse wheel / trackpad: zoom around the cursor
+  e.preventDefault(); const f = Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), n = performance.now();
+  zvs = zvs * .5 + Math.max(-5, Math.min(5, Math.log(f) / Math.max(.008, (n - zwt) / 1000))) * .5 * (n - zwt < 120 ? 1 : .3); zwt = n;
+  zoomAt(f, e.clientX, e.clientY); zClamp(); zApply(false); zKick();
+}, { passive: false });
+{ const fine = matchMedia("(pointer: fine)").matches; let gl = 1;   // Safari trackpad pinch
+  zst.addEventListener("gesturestart", e => { e.preventDefault(); if (fine) { zgest = true; gl = 1; zvs = 0; zwt = performance.now(); zKick(); } });
+  zst.addEventListener("gesturechange", e => { e.preventDefault(); if (!fine) return; const n = performance.now(), f = e.scale / gl; gl = e.scale; zvs = zvs * .6 + Math.max(-6, Math.min(6, Math.log(f) / Math.max(.008, (n - zwt) / 1000))) * .4; zwt = n; zoomAt(f, e.clientX || innerWidth / 2, e.clientY || innerHeight / 2); zClamp(); zApply(false); });
+  zst.addEventListener("gestureend", e => { e.preventDefault(); zgest = false; zwt = performance.now() - 60; zKick(); }); }
 let tx0 = 0;
-lb.addEventListener("touchstart", e => tx0 = e.touches[0].clientX);
-lb.addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - tx0; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1)); });
+lb.addEventListener("touchstart", e => { tx0 = e.touches[0].clientX; if (e.touches.length > 1) zpinched = true; });
+lb.addEventListener("touchend", e => {                          // swipe left/right changes photo, but not while zoomed in or after a pinch
+  if (zpinched || zs > 1.02) { if (!e.touches.length) zpinched = false; return; }
+  const d = e.changedTouches[0].clientX - tx0; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1));
+});
 
 /* ---------- footer wordmark: scale the name to the full width ---------- */
 function fitFooter() {
