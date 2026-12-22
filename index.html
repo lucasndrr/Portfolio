@@ -886,7 +886,8 @@ const CONFIG = {
   subColors: {                // a colour per collection (folder name in lowercase)
     "concert":    "#7bff00",    // neon green
     "landscape":  "#ff3cac",    // neon cool pink
-    "daily life": "#ff7a00", "events": "#9400e6"     // orange, electric purple
+    "daily life": "#ff7a00", "events": "#9400e6",    // orange, electric purple
+    "all":        "#ff2a2a"     // the All photos page: red
   },
   darkPhotoLimit: 0.4,        // photo view: photos darker than this (0 = black, 1 = white) get a white background and black text
   hoverGrey: "#9b9b9b",       // grey for anything without its own colour: hover on the home page + accent/footer on the All photos page
@@ -1368,7 +1369,7 @@ function homeView() {
       <div class="right">${d ? `<span class="d">${esc(d)}</span>` : ""}<small>${n} ↗</small></div>
     </a>`;
   }).join("");
-  const allRow = allPhotos.length ? `<a class="row" href="#/all" data-cover="${src(allPhotos[0].path)}" style="--c:${CONFIG.hoverGrey}">
+  const allRow = allPhotos.length ? `<a class="row" href="#/all" data-cover="${src(allPhotos[0].path)}" style="--c:${CONFIG.subColors.all || CONFIG.hoverGrey}">
       <div class="left"><sup>(${cols.length + 1})</sup><h3>${esc(CONFIG.allLabel)}</h3></div>
       <div class="right"><span class="d">${esc(CONFIG.allDesc)}</span><small>${allPhotos.length} photos ↗</small></div>
     </a>` : "";
