@@ -309,6 +309,8 @@
   #lightbox.zooming .stage img { opacity: 0; animation: none; }
   #lightbox.zooming .stage { transition: none; }
   #lightbox.fadein { animation: lbBg .45s ease both; }
+  #lightbox.closing { opacity: 0; pointer-events: none; transition: opacity .42s .08s ease; }   /* closing: the viewer fades out while the photo flies back to its place in the grid */
+  #lightbox.closing .stage img { opacity: 0; }
   #lightbox.fadein .panel > *, #lightbox.fadein .lb-tools, #lightbox.fadein #close, #lightbox.fadein #prev, #lightbox.fadein #next { animation: lbFade .5s .15s ease both; }
   @keyframes lbBg { from { background-color: transparent; } }
   @keyframes lbFade { from { opacity: 0; } }
@@ -1808,18 +1810,34 @@ document.getElementById("lbHome").onclick = () => {              // Home: close 
   document.getElementById("lbFull").textContent = "Full screen";
   if (location.hash && location.hash !== "#/") location.hash = "#/"; else route();
 };
-document.getElementById("close").onclick = hide;
+let closing = false;
+function hideAnim() {                                          // the photo shrinks back to its place in the grid (or fades away if that place is off screen) while the viewer fades out
+  if (closing || !lb.classList.contains("open")) return;
+  const im = lb.querySelector(".stage img"), fig = app.querySelector(`.gallery figure[data-i="${cur}"]`), th = fig && fig.querySelector("img");
+  const r = im && im.getBoundingClientRect();
+  if (reduceMotion || !r || !r.width || lb.classList.contains("zooming")) { hide(); return; }
+  closing = true;
+  const tr = th && th.getBoundingClientRect(), seen = tr && tr.width > 0 && tr.bottom > 40 && tr.top < innerHeight - 40;
+  const c = document.createElement("img"); c.src = im.currentSrc || im.src; c.className = "lb-fly";
+  Object.assign(c.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: "0px", opacity: "1" });
+  document.body.appendChild(c); void c.offsetWidth;
+  lb.classList.add("closing");
+  if (seen) Object.assign(c.style, { left: tr.left + "px", top: tr.top + "px", width: tr.width + "px", height: tr.height + "px", borderRadius: getComputedStyle(fig).borderRadius });
+  else Object.assign(c.style, { left: r.left + r.width * .06 + "px", top: r.top + r.height * .06 + "px", width: r.width * .88 + "px", height: r.height * .88 + "px", opacity: "0", transition: "all .45s cubic-bezier(.4,0,.6,1)" });
+  setTimeout(() => { hide(); lb.classList.remove("closing"); c.remove(); closing = false; }, 520);
+}
+document.getElementById("close").onclick = hideAnim;
 document.getElementById("prev").onclick = () => show(cur - 1);
 document.getElementById("next").onclick = () => show(cur + 1);
 lb.onclick = e => {
   if (e.target !== lb && !e.target.classList.contains("stage")) return;
   const r = lb.querySelector(".stage img").getBoundingClientRect();
   const onPhoto = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-  if (!onPhoto) hide();
+  if (!onPhoto) hideAnim();
 };
 document.addEventListener("keydown", e => {
   if (!lb.classList.contains("open")) return;
-  if (e.key === "Escape") hide();
+  if (e.key === "Escape") hideAnim();
   if (e.key === "ArrowLeft") show(cur - 1);
   if (e.key === "ArrowRight") show(cur + 1);
 });
