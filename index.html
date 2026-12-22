@@ -1647,16 +1647,22 @@ function galleryView(key, evKey) {
       <p>${esc(c.desc || sub || (c.photos.length + " photos"))}</p></div>
     ${tiles}
     ${c.photos.length ? `<main class="gallery">${c.photos.map((p, i) => `
-      <figure data-i="${i}"><img src="${src(p.path)}" alt="${esc(p.name)}"${i < 8 ? "" : ' loading="lazy"'} decoding="async">
+      <figure data-i="${i}"><img ${i < 8 ? "src" : "data-src"}="${src(p.path)}" alt="${esc(p.name)}" decoding="async">
       ${CONFIG.showCaptions && (p.name || p.location || p.date) ? `<figcaption><b>${esc(p.name)}</b>${p.location || p.date ? `<span>${[p.location ? ICO.pin + " " + esc(p.location) : "", p.date ? esc(p.date) : ""].filter(Boolean).join("  ·  ")}</span>` : ""}</figcaption>` : ""}</figure>${i % 2 ? '<i class="brk"></i>' : ""}`).join("")}</main>` : ""}`;
-  app.querySelectorAll(".gallery img").forEach(img => { const k = arCache[img.getAttribute("src")]; if (k) img.parentElement.style.setProperty("--ar", k); });   // shape remembered from an earlier visit: boxes have the right size before the photo arrives
+  app.querySelectorAll(".gallery img").forEach(img => { const k = arCache[img.getAttribute("src") || img.dataset.src]; if (k) img.parentElement.style.setProperty("--ar", k); });   // shape remembered from an earlier visit: boxes have the right size before the photo arrives
   app.querySelectorAll(".gallery img").forEach(img => {
     const done = () => {                                   // each photo tells its row its real shape
       if (img.naturalWidth) { const ar = (img.naturalWidth / img.naturalHeight).toFixed(4); img.parentElement.style.setProperty("--ar", ar); try { arCache[img.getAttribute("src")] = ar; localStorage.setItem("arCache", JSON.stringify(arCache)); } catch (e) {} }
       img.classList.add("loaded");
     };
-    if (img.complete) done(); else img.onload = done;
+    img._done = done; if (img.getAttribute("src")) { if (img.complete) done(); else img.onload = done; }
   });
+  {                                                         // photos load when they are near the screen. The ones in or near view start right now (so the loading bar counts them), the rest as you scroll
+    const wake = img => { if (!img.dataset.src) return; img.onload = img._done; img.src = img.dataset.src; delete img.dataset.src; if (img.complete && img.naturalWidth) img._done(); };
+    const later = [...app.querySelectorAll(".gallery img[data-src]")];
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); wake(en.target.querySelector("img")); } }), { rootMargin: "900px 0px" }) : null;
+    later.forEach(img => { const r = img.getBoundingClientRect(); if (!io || r.top < innerHeight + 900) wake(img); else io.observe(img.parentElement); });
+  }
   setupLightbox(c.photos);
   setupTimeline(c.photos);
 }
