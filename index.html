@@ -418,6 +418,7 @@
   /* globe page */
   #globeBox { position: relative; margin: 6px 18px 0; height: clamp(420px, 74vh, 760px); overflow: hidden; }
   #globeCv { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  @media (max-width: 759px) { #globeCv { touch-action: pan-y; } }   /* phones: a vertical swipe on the globe still scrolls the page */
   .gnav { position: absolute; bottom: 14px; z-index: 3; display: flex; align-items: center; gap: 10px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity .4s, transform .5s cubic-bezier(.2,.7,.2,1); }
   .gnav.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   .gnav button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: var(--text); font-size: 1.7rem; line-height: 1; padding: 0 0 3px; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .25s, color .25s, transform .2s; }
@@ -441,7 +442,7 @@
     #globePage #gPanel { top: 78px; bottom: 18px; right: 22px; width: calc(47% - 22px); padding-left: 14px; }
   }
   #globeWrap { position: relative; }
-  #gPanel { position: absolute; top: 0; right: 18px; bottom: 0; width: calc(47% - 18px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; opacity: 0; transform: translateX(40px); pointer-events: none; transition: opacity .45s, transform .6s cubic-bezier(.2,.7,.2,1); }
+  #gPanel { position: absolute; top: 0; right: 18px; bottom: 0; width: calc(47% - 18px); overflow-y: auto; background: var(--bg); scrollbar-width: thin; opacity: 0; transform: translateX(40px); pointer-events: none; transition: opacity .45s, transform .6s cubic-bezier(.2,.7,.2,1); }
   #gPanel.on { opacity: 1; transform: none; pointer-events: auto; }
   #gPanel .gp-bar { position: sticky; top: 0; z-index: 5; padding: 4px 0 12px; background: var(--bg); }
   #gPanel .gp-head { display: flex; align-items: flex-end; gap: 14px; }
@@ -1404,10 +1405,10 @@ function globeView() {
   let DH = null; const dense = () => DH || (DH = (() => { const o = []; for (let lat = -89; lat <= 89; lat += 1.1) { const n = Math.max(1, Math.round(330 * Math.cos(lat * Math.PI / 180))); for (let i = 0; i < n; i++) { const lon = -180 + (i + .5) * 360 / n; if (land(lon, lat)) o.push([lon * Math.PI / 180, lat * Math.PI / 180]); } } return o; })());
   const SECRET = [{ lon: -123.4, lat: -48.9, m: "Point Nemo: the spot farthest from any land. No photos here, only passing satellites." }, { lon: 0, lat: 0, m: "Null Island, 0°N 0°E: zero photos, one weather buoy." }, { lon: 6.86, lat: 45.83, m: "Psst. The best light is always ten minutes before you pack up." }];
   const rad = d => d * Math.PI / 180, txt = getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#f4f1ec";
-  let zv = 0, pt = 0, zt = 1, zm = 1, burst = -9e9, pinch = 0, ptrs = {}, open = null, kk = 0, wide = true, W = 0, H = 0, R = 0, RB = 0, RO = 0, cx = 0, dpr = 1, l0 = 0, p0 = .35, vl = .12, drag = false, moved = 0, lx = 0, ly = 0, sel = null, hov = null, sec = null, tgt = null, last = performance.now(), mx = -99, my = -99, v = 0, touch = performance.now(), lab = null, clicks = [], star = null, nextStar = performance.now() + 9000, tt = 0;
+  let zone = -9e9, zv = 0, pt = 0, zt = 1, zm = 1, burst = -9e9, pinch = 0, ptrs = {}, open = null, kk = 0, wide = true, W = 0, H = 0, R = 0, RB = 0, RO = 0, cx = 0, dpr = 1, l0 = 0, p0 = .35, vl = .12, drag = false, moved = 0, lx = 0, ly = 0, sel = null, hov = null, sec = null, tgt = null, last = performance.now(), mx = -99, my = -99, v = 0, touch = performance.now(), lab = null, clicks = [], star = null, nextStar = performance.now() + 9000, tt = 0;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const say = s => { toast.textContent = s; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("on"), 3600); };
-  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; RB = Math.min(W * .42, H * .46); RO = Math.min(W * .21, H * .44); wide = innerWidth >= 760; };
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; RB = Math.min(W * .36, H * .38); RO = Math.min(W * .19, H * .36); wide = innerWidth >= 760; };
   size(); window.addEventListener("resize", size);
   const proj = (lo, la) => { const dl = lo - l0, cp = Math.cos(la), x = cp * Math.sin(dl), y = Math.cos(p0) * Math.sin(la) - Math.sin(p0) * cp * Math.cos(dl), z = Math.sin(p0) * Math.sin(la) + Math.cos(p0) * cp * Math.cos(dl), RR = R * (1 + .04 * v); return [cx + RR * x, H / 2 - RR * y, z]; };
     const near = (arr, rr) => { let b = rr, o = null; arr.forEach(p => { const q = proj(rad(p.lon), rad(p.lat)); if (q[2] > .1) { const d = Math.hypot(q[0] - mx, q[1] - my); if (d < b) { b = d; o = p; } } }); return o; };
@@ -1454,8 +1455,18 @@ function globeView() {
     if (sel && !open && now - touch > 5000 && !tgt) sel = null;
     v += ((sel ? 1 : 0) - v) * Math.min(1, dt * 4);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.save(); if (kk > .01) { ctx.beginPath(); ctx.rect(0, 0, W - kk * (W * .47 + 30), H); ctx.clip(); }
-    if (!star && now > nextStar && !reduce) star = { x: -30, y: H * (.1 + Math.random() * .35), vx: 380, vy: 90 + Math.random() * 60 };
-    if (star) { star.x += star.vx * dt; star.y += star.vy * dt; const g = ctx.createLinearGradient(star.x - 70, star.y - star.vy * .18, star.x, star.y); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,255,255,.9)"); ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(star.x - 70, star.y - star.vy * .18); ctx.lineTo(star.x, star.y); ctx.stroke(); if (star.x > W + 40) { star = null; nextStar = now + 16000 + Math.random() * 12000; } }
+    if (!star && now > nextStar && !reduce) {                                                  // a shooting star: random edge, direction, speed, length and brightness
+      const side = Math.random(), sp = 260 + Math.random() * 360, a = (Math.random() - .5) * 1.1;
+      if (side < .4) star = { x: -30, y: H * (.05 + Math.random() * .7), vx: sp * Math.cos(a), vy: sp * Math.sin(a) + 60 };
+      else if (side < .7) star = { x: W + 30, y: H * (.05 + Math.random() * .7), vx: -sp * Math.cos(a), vy: sp * Math.sin(a) + 60 };
+      else star = { x: W * (.1 + Math.random() * .8), y: -30, vx: (Math.random() - .5) * sp, vy: sp * .8 };
+      star.len = 50 + Math.random() * 90; star.al = .55 + Math.random() * .45;
+    }
+    if (star) {
+      star.x += star.vx * dt; star.y += star.vy * dt; const sp = Math.hypot(star.vx, star.vy), tx = star.x - star.vx / sp * star.len, ty = star.y - star.vy / sp * star.len;
+      const g = ctx.createLinearGradient(tx, ty, star.x, star.y); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,255,255," + star.al.toFixed(2) + ")"); ctx.strokeStyle = g; ctx.lineWidth = 1.2 + Math.random() * .8; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(star.x, star.y); ctx.stroke();
+      if (star.x < -150 || star.x > W + 150 || star.y > H + 150 || star.y < -150) { star = null; nextStar = now + 5000 + Math.random() * 20000; }
+    }
     ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, H / 2, R * (1 + .04 * v), 0, 6.2832); ctx.stroke();
     const gz = Math.min(1, Math.max(0, (zm - 1.3) / 1.2));                                        // zoomed in: a fine map grid fades in
     if (gz > .02) { ctx.strokeStyle = "rgba(255,255,255," + (.09 * gz).toFixed(3) + ")"; ctx.lineWidth = 1; ctx.beginPath();
@@ -1499,7 +1510,12 @@ function globeView() {
     if (clicks.length >= 5) { clicks = []; flash(); say("Click. Say cheese."); }
   });
   const zoomBy = f => { touch = performance.now(); zt = Math.min(5, Math.max(1, zt * f)); };
-  cv.addEventListener("wheel", e => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * .0011)); }, { passive: false });
+  cv.addEventListener("wheel", e => {                              // threshold zone: only the middle of the globe zooms with the wheel (or Ctrl / Cmd / trackpad pinch anywhere), so the page keeps scrolling everywhere else
+    const r = cv.getBoundingClientRect(), core = Math.hypot(e.clientX - r.left - cx, e.clientY - r.top - H / 2) < Math.min(W, H) * .17, f = Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0011));
+    if (!(e.ctrlKey || e.metaKey || core)) return;
+    if (!(e.ctrlKey || e.metaKey) && ((e.deltaY > 0 && zt <= 1.001) || (e.deltaY < 0 && zt >= 4.999))) return;      // already fully out / in: let the page take the scroll
+    e.preventDefault(); zoomBy(f); zone = performance.now();
+  }, { passive: false });
   const ring = pins.slice().sort((a, b) => a.lon - b.lon || a.lat - b.lat), nav = document.getElementById("gNav"), pos = document.getElementById("gPos");
   const hop = d => { if (ring.length < 2) return; const i = ring.indexOf(sel || open || ring[0]); const p = ring[(i + d + ring.length) % ring.length]; choose(p, !!open); };      // west to east; the panel follows when it is open
   document.getElementById("gPrev").onclick = () => hop(-1); document.getElementById("gNext").onclick = () => hop(1);
@@ -1511,7 +1527,7 @@ function globeView() {
   const pd = () => { const k = Object.keys(ptrs); return k.length === 2 ? Math.hypot(ptrs[k[0]][0] - ptrs[k[1]][0], ptrs[k[0]][1] - ptrs[k[1]][1]) : 0; };
   cv.addEventListener("pointerdown", e => { ptrs[e.pointerId] = [e.clientX, e.clientY]; pinch = pd(); if (pinch) { zv = 0; vl = 0; tgt = null; pt = performance.now(); } });                    // two fingers: pinch to zoom
   cv.addEventListener("pointermove", e => { if (!ptrs[e.pointerId]) return; const m0 = mid(); ptrs[e.pointerId] = [e.clientX, e.clientY]; const d = pd(), m1 = mid(); if (d && pinch) { if (m0 && m1) { l0 -= (m1[0] - m0[0]) / R * .9; p0 = Math.max(-1.1, Math.min(1.1, p0 + (m1[1] - m0[1]) / R * .9)); } const n = performance.now(), f = d / pinch, inst = Math.log(f) / Math.max(.008, (n - pt) / 1000); zv = zv * .6 + Math.max(-6, Math.min(6, inst)) * .4; pt = n; zoomBy(f); pinch = d; moved = 99; zm = zt; } });
-  const up = e => { delete ptrs[e.pointerId]; if (pinch && performance.now() - pt > 90) zv = 0; pinch = 0; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  const up = e => { delete ptrs[e.pointerId]; if (pinch && performance.now() - pt > 90) zv = 0; pinch = 0; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", e => { up(e); drag = false; });
   cv.addEventListener("pointerleave", () => { mx = my = -99; });
   const key = e => { if (!cv.isConnected) return window.removeEventListener("keydown", key); if (e.key.toLowerCase() === "k" && !e.metaKey && !e.ctrlKey) { say("Knight mode: every place has been knighted."); pins.forEach(p => { p.knight = true; }); if (open) document.getElementById("gpName").textContent = "Sir " + open.name; } };
   window.addEventListener("keydown", key);
