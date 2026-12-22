@@ -1632,7 +1632,7 @@ function globeView() {
   ["pointerdown", "wheel", "scroll"].forEach(t => panel.addEventListener(t, () => { touch = performance.now(); }, { passive: true }));      // using the photo list counts as touching
   panel.addEventListener("scroll", more, { passive: true }); window.addEventListener("resize", more);
   const openPanel = p => {                                        // the globe slides left, the place's photos appear on the right
-    open = p; const all = mine(p), box = document.getElementById("gpF"), cnt = {};
+    open = p; const all = mine(p).map((x, i) => [x, i]).sort((a, b) => (b[0].ts || 0) - (a[0].ts || 0) || a[1] - b[1]).map(a => a[0]), box = document.getElementById("gpF"), cnt = {};
     all.forEach(x => cnt[x.cat] = (cnt[x.cat] || 0) + 1);
     const cats = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]), colOf = c => CONFIG.subColors[String(c).toLowerCase()] || CONFIG.accent;
     document.getElementById("gpName").textContent = (p.knight ? "Sir " : "") + (p.country ? p.name.toUpperCase() : p.name);
