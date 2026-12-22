@@ -437,7 +437,7 @@
   #globeBox { position: relative; margin: 6px 18px 0; height: clamp(420px, 74vh, 760px); overflow: hidden; }
   #globeCv { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
   @media (max-width: 759px) {
-    #globeBox { transition: height .6s cubic-bezier(.2,.7,.2,1); }
+    #globeBox { transition: height .6s cubic-bezier(.2,.7,.2,1); height: min(100vw + 30px, 62vh); height: min(100vw + 30px, 62svh); min-height: 340px; }   /* phones: a shorter box, so the globe sits right under the title instead of far below it */
     #globePage.g-open #globeBox { height: 40vh; height: 40svh; }                                   /* phones: click a place and the globe shrinks to the top, the photo grid opens right below it */
     #globePage .gallery-head { transition: padding .6s cubic-bezier(.2,.7,.2,1); }
     #globePage.g-open .gallery-head { padding-top: 62px; padding-bottom: 0; }
@@ -1558,7 +1558,7 @@ function globeView() {
   let vy = 0, lt = 0, wt = 0, gest = false, zone = -9e9, zv = 0, pt = 0, zt = 1, zm = 1, burst = -9e9, pinch = 0, ptrs = {}, open = null, kk = 0, wide = true, W = 0, H = 0, R = 0, RB = 0, RO = 0, cx = 0, dpr = 1, l0 = 0, p0 = .35, vl = .12, drag = false, moved = 0, lx = 0, ly = 0, sel = null, hov = null, sec = null, tgt = null, last = performance.now(), mx = -99, my = -99, v = 0, touch = performance.now(), lab = null, clicks = [], star = null, nextStar = performance.now() + 9000, tt = 0;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const say = s => { toast.textContent = s; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("on"), 3600); };
-  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; RB = Math.min(W * .36, H * .38); RO = Math.min(W * .17, H * .36); wide = innerWidth >= 760; };
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; RB = innerWidth < 760 ? Math.min(W * .43, H * .42) : Math.min(W * .36, H * .38); RO = Math.min(W * .17, H * .36); wide = innerWidth >= 760; };
   size(); window.addEventListener("resize", size); if (window.ResizeObserver) new ResizeObserver(size).observe(cv);      // the globe box changes height on phones when the photos open
   const proj = (lo, la) => { const dl = lo - l0, cp = Math.cos(la), x = cp * Math.sin(dl), y = Math.cos(p0) * Math.sin(la) - Math.sin(p0) * cp * Math.cos(dl), z = Math.sin(p0) * Math.sin(la) + Math.cos(p0) * cp * Math.cos(dl), RR = R * (1 + .04 * v); return [cx + RR * x, H / 2 - RR * y, z]; };
     const near = (arr, rr) => { let b = rr, o = null; arr.forEach(p => { const q = proj(rad(p.lon), rad(p.lat)); if (q[2] > .1) { const d = Math.hypot(q[0] - mx, q[1] - my); if (d < b) { b = d; o = p; } } }); return o; };
