@@ -187,6 +187,24 @@
   .mq-small { font-size: clamp(1rem, 3.4vw, 3.4rem); font-weight: 400; line-height: 1.1; letter-spacing: -.01em; }
 
   /* SECTIONS LIST (intro + collections) */
+  /* ---- About: the text lights up word by word as you scroll, with photos and shapes floating at different speeds ---- */
+  .about { position: relative; height: 230vh; }
+  .ab-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; justify-content: center; padding: 0 6vw; z-index: 2; }
+  .ab-text { margin: 0; max-width: 1180px; text-align: center; font-family: var(--display); font-size: clamp(2.1rem, 6.4vw, 6rem); line-height: 1.1; letter-spacing: -.01em; will-change: transform; }
+  .ab-text .w { display: inline-block; opacity: .14; will-change: opacity, transform; }
+  .ab-bar { position: absolute; left: 0; top: 0; height: 2px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+  .ab-fl { position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; }
+  .ab-fl .fl { position: absolute; will-change: transform; }
+  .ab-fl .fl img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; filter: brightness(.6); }
+  .ab-fl .ring { border: 1.5px solid var(--accent); border-radius: 50%; }
+  .ab-fl .dot { background: var(--accent); border-radius: 50%; }
+  .ab-fl .vf { border: 0; }
+  .ab-fl .vf::before, .ab-fl .vf::after { content: ""; position: absolute; width: 28%; height: 28%; border: 2px solid var(--muted); }
+  .ab-fl .vf::before { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+  .ab-fl .vf::after { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+  .ab-fl .plus { font-family: var(--font); color: var(--muted); font-size: 2rem; line-height: 1; }
+  @media (max-width: 700px) { .about { height: 210vh; } .ab-text { font-size: clamp(1.9rem, 9.4vw, 3rem); } }
+  @media (prefers-reduced-motion: reduce) { .ab-text .w { opacity: 1 !important; transform: none !important; } }
   .list { max-width: none; margin: 0; padding: 0 0 60px; }   /* rows run edge to edge; their own padding keeps the text aligned */
   .row { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; padding: 40px 28px 46px; border-top: 1px solid var(--line);
          position: relative; opacity: 0; transform: translateY(28px); transition: opacity .9s, transform .9s cubic-bezier(.2,.7,.2,1); }
@@ -741,6 +759,8 @@ const CONFIG = {
   heroCutout: "",             // optional override, transparent PNG of the subject
   introStyle: 2,                                   // loading intro: 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
   footerStyle: 1,                                  // footer: 1 = nested-rectangle gradient in the section colour (follows the cursor, animates when you arrive), 2 = the plain coloured footer (previous design)
+  about: "I'm Lucas, from Liège, living in Brussels. Not a photographer, I just love making photos. When the light is right, I try to keep it.",   // the About text under the banner: each word lights up as you scroll ("" = no About section)
+  aboutFloaters: 5,                                // how many small photos float around the About text (0 = none; shapes still float)
   intro: "Write one or two sentences about you and your work here.",
   introLink: "More about me",
   introLinkHref: "mailto:hello@yourname.com",
@@ -1195,6 +1215,7 @@ function homeView() {
       ${cutSrc ? `<img class="hero-img hero-cut" src="${src(cutSrc)}" alt="">` : ""}
       <div class="hero-scroll">Scroll ↓</div>
     </section>
+    ${CONFIG.about ? `<section class="about" id="about" aria-label="About"><div class="ab-fl" aria-hidden="true"></div><div class="ab-stage"><div class="ab-bar"></div><p class="ab-text"></p></div></section>` : ""}
     <section class="list">
       <div class="row intro-row"><div class="pcar" aria-hidden="true"><div class="pcar-track"></div></div><div class="left"></div>
         <div class="right"><span class="d">${esc(CONFIG.intro)}</span>
@@ -1204,9 +1225,65 @@ function homeView() {
   setupMarquee();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setupMarquee);
   setupCarousel();
+  setupAbout();
   revealRows();
   bindRows();
   setupLightbox([]);
+}
+
+/* ---------- About: scroll-driven word-by-word text + floating photos and shapes (parallax) ---------- */
+function setupAbout() {
+  const sec = app.querySelector("#about"); if (!sec) return;
+  const txt = sec.querySelector(".ab-text"), bar = sec.querySelector(".ab-bar"), fl = sec.querySelector(".ab-fl");
+  txt.innerHTML = CONFIG.about.split(/\s+/).map(w => `<span class="w">${esc(w)}</span>`).join(" ");
+  const ws = [...txt.querySelectorAll(".w")], n = ws.length;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // floating things: [type, left%, top%, size(vw), depth (higher = moves more), rotation]
+  const pool = allPhotos.filter(p => !/\/placeholder\.[a-z]+$/i.test(p.path)).slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const spots = [[4, 10, 15, .9, -6], [78, 22, 12, 1.5, 5], [10, 62, 11, 1.2, 4], [72, 74, 16, .7, -4], [44, 90, 9, 1.8, 7]];
+  const shapes = [["ring", 86, 8, 7, 1.7, 0], ["ring", 18, 40, 4, 1.1, 0], ["dot", 60, 14, 1.4, 2.1, 0], ["dot", 30, 80, 1.8, 1.6, 0], ["dot", 92, 52, 1.1, 1.3, 0], ["vf", 52, 6, 10, .8, 0], ["vf", 6, 84, 8, 1.4, 12], ["plus", 40, 22, 0, 1.9, 0], ["plus", 66, 58, 0, 1.0, 0], ["plus", 24, 14, 0, 1.4, 0]];
+  const items = [];
+  const k = Math.max(0, Math.min(spots.length, CONFIG.aboutFloaters | 0, pool.length));
+  for (let i = 0; i < k; i++) { const [l, t, w, d, r] = spots[i]; items.push({ h: `<div class="fl"><img src="${src(pool[i].path)}" alt="" draggable="false" loading="lazy"></div>`, l, t, w, d, r, ar: 1.25 }); }
+  shapes.forEach(([ty, l, t, w, d, r]) => items.push({ h: `<div class="fl ${ty}">${ty === "plus" ? "+" : ""}</div>`, l, t, w, d, r, ar: 1 }));
+  fl.innerHTML = items.map(o => o.h).join("");
+  const els = [...fl.children];
+  els.forEach((el, i) => { const o = items[i]; el.style.left = o.l + "%"; el.style.top = o.t + "%"; if (o.w) { el.style.width = o.w + "vw"; el.style.height = (o.w * o.ar) + "vw"; } if (o.h.indexOf('class="fl"') === 5) { el.style.minWidth = "64px"; el.style.minHeight = "78px"; } o.el = el; });
+  let target = 0, cur = 0, tp = 0, cp = 0, raf = 0;
+  const mix = (a, b, t) => Math.round(a + (b - a) * t);
+  const measure = () => {
+    if (!sec.isConnected) { removeEventListener("scroll", measure); removeEventListener("resize", measure); return; }   // left the home page
+    const r = sec.getBoundingClientRect(), vh = innerHeight;
+    target = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh) * 1.12 - .02));       // text progress while the stage is pinned
+    tp = (vh - r.top) / (vh + r.height);                                                           // 0..1 while the section crosses the screen
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+  const paint = () => {
+    const f = cur * (n + 2), vh = innerHeight;
+    ws.forEach((w, i) => {
+      const t = Math.max(0, Math.min(1, f - i - .5)), e = t * t * (3 - 2 * t);
+      w.style.opacity = (.14 + .86 * e).toFixed(3);
+      w.style.transform = `translateY(${((1 - e) * .3).toFixed(3)}em)`;
+      const hot = cur > 0 && cur < .995 ? Math.max(0, 1 - Math.abs(f - i - 1) / 1.6) : 0;
+      const a = CONFIG.accent.replace("#", ""), ar = parseInt(a.slice(0, 2), 16), ag = parseInt(a.slice(2, 4), 16), ab = parseInt(a.slice(4, 6), 16);
+      w.style.color = hot > .01 ? `rgb(${mix(244, Math.min(255, ar + 80), hot)},${mix(241, Math.min(255, ag + 90), hot)},${mix(236, 255, hot)})` : "";
+    });
+    bar.style.transform = `scaleX(${cur.toFixed(4)})`;
+    if (still) return;
+    txt.style.transform = `scale(${(.94 + cur * .06).toFixed(4)})`;
+    const base = (.5 - cp) * vh;
+    items.forEach(o => { o.el.style.transform = `translate3d(0,${(base * o.d * .9).toFixed(1)}px,0) rotate(${(o.r + (cp - .5) * o.r * 6).toFixed(1)}deg)`; });
+  };
+  const tick = () => {
+    cur += (target - cur) * (still ? 1 : .1); cp += (tp - cp) * (still ? 1 : .12);
+    if (Math.abs(target - cur) < .0004) cur = target;
+    if (Math.abs(tp - cp) < .0004) cp = tp;
+    paint();
+    raf = (cur === target && cp === tp) ? 0 : requestAnimationFrame(tick);
+  };
+  addEventListener("scroll", measure, { passive: true }); addEventListener("resize", measure);
+  measure(); if (!raf) raf = requestAnimationFrame(tick);
 }
 
 /* ---------- photo carousel in the intro: a random set of photos on every load, drifting slowly ---------- */
