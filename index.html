@@ -1536,7 +1536,13 @@ function soonPlay(box) {
     list.sort(() => Math.random() - .5);
     const desk = matchMedia("(min-width: 901px) and (hover: hover)").matches, N = desk ? Math.max(5, Math.min(8, Math.floor(innerWidth / 230))) : 3;   // computer: more and bigger prints
     try { sessionStorage.setItem("lastPrints", JSON.stringify(list.slice(0, N))); } catch (e) {}
-    for (let i = 0; i < N; i++) { const d = document.createElement("i"); d.className = "pr"; if (list[i]) { const im = new Image(); im.src = src(list[i]); im.alt = ""; im.onerror = () => im.remove(); d.appendChild(im); } line.appendChild(d); }
+    pool = list.slice(N);                                       // spare photos: a print whose photo can't load offline tries the next one, so no print stays blank
+    for (let i = 0; i < N; i++) { const d = document.createElement("i"); d.className = "pr"; line.appendChild(d); fillPrint(d, list[i]); }
+  };
+  let pool = [];
+  const fillPrint = (d, p) => {                                 // puts a photo on a print; if it fails to load, tries a spare one (gives up when there are none)
+    if (!p) return false;
+    const im = new Image(); im.alt = ""; im.onerror = () => { im.remove(); fillPrint(d, pool.shift()); }; im.src = src(p); d.appendChild(im); return true;
   };
   const h2 = ov.querySelector("h2"), pp = ov.querySelector(".ob p"), H2 = h2.textContent, PP = pp.textContent;
   const swapText = (el, txt) => { el.classList.add("swap"); setTimeout(() => { el.textContent = txt; el.classList.remove("swap"); }, 260); };   // old words blur out, new ones blur in
@@ -1546,6 +1552,7 @@ function soonPlay(box) {
     lock = true; ov.classList.add("done"); hint.textContent = "Signal found. For real this time!"; found.textContent = "";
     swapText(ov.querySelector("h2"), "You're back online"); swapText(ov.querySelector(".ob p"), "Lights on. Developing the prints, then back to the photos…");
     bars.forEach((b, i) => setTimeout(() => { b.classList.add("lit"); }, 120 * i));
+    ov.querySelectorAll(".line .pr").forEach(d => { if (!d.querySelector("img")) fillPrint(d, pool.shift()); });   // back online: a print that stayed blank gets a photo now, so it develops too
     setTimeout(() => ov.classList.add("lights"), 900);
     setTimeout(() => ov.classList.add("lift"), 4600);
     setTimeout(() => { ov.classList.remove("show", "on", "done", "lights", "lift"); lock = false; document.documentElement.style.overflow = ""; }, 5400);
