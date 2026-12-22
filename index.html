@@ -1856,7 +1856,7 @@ window.addEventListener("resize", fitFooter);
   }
   const lut = t => { t -= Math.floor(t); const x = t * (pal.length - 1), i = Math.floor(x), f = x - i, a = pal[i], b = pal[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
   const ease = x => 1 - Math.pow(1 - x, 4);
-  let W = 0, H = 0, im = null, cx = 0, cy = 0, tx = 0, ty = 0, heat = 0, hs = 0, t0 = performance.now() - (reduce ? 3000 : 0), seen = false, raf = 0;
+  let W = 0, H = 0, im = null, t0 = performance.now() - (reduce ? 3000 : 0), seen = false, raf = 0;
   function size() {
     const w = innerWidth < 700 ? 150 : 240, r = ft.clientHeight / Math.max(1, ft.clientWidth), h = Math.max(2, Math.round(w * r));
     if (w !== W || h !== H) { W = w; H = h; cv.width = W; cv.height = H; im = ctx.createImageData(W, H); }
@@ -1865,19 +1865,16 @@ window.addEventListener("resize", fitFooter);
     raf = 0; if (!seen) return;
     palette(); if (!pal) return; size();
     const k = Math.max(0, Math.min(1, (now - t0) / 2200)), e0 = ease(k), rv = .06 + .94 * e0, ph = reduce ? .1 : now / 11000 + (1 - e0) * .9;
-    cx += (tx - cx) * .07; cy += (ty - cy) * .07; hs += (heat - hs) * .06;
-    const d = im.data, asp = ft.clientWidth / Math.max(1, ft.clientHeight);
+        const d = im.data;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const nx = (x + .5) / W * 2 - 1, ny = (y + .5) / H * 2 - 1, dd = Math.max(Math.abs(nx - cx) / .62, Math.abs(ny - cy) / .55) / rv, e = Math.max(0, dd - .5);
-      const q = (nx - tx) * (nx - tx) * asp * asp + (ny - ty) * (ny - ty), c = lut(ph - e * .55 + .2 * hs * Math.exp(-q / .35)), o = (y * W + x) * 4;
+      const nx = (x + .5) / W * 2 - 1, ny = (y + .5) / H * 2 - 1, dd = Math.max(Math.abs(nx) / .62, Math.abs(ny) / .55) / rv, e = Math.max(0, dd - .5);
+      const c = lut(ph - e * .55), o = (y * W + x) * 4;
       d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
     }
     ctx.putImageData(im, 0, 0);
     if (!reduce || k < 1) raf = requestAnimationFrame(draw);
   }
   const kick = () => { if (!raf && seen) raf = requestAnimationFrame(draw); };
-  ft.addEventListener("pointermove", e => { const r = ft.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width * 2 - 1) * .8; ty = ((e.clientY - r.top) / r.height * 2 - 1) * .8; heat = 1; kick(); });
-  ft.addEventListener("pointerleave", () => { tx = 0; ty = 0; heat = 0; });
   if (!("IntersectionObserver" in window)) { seen = true; ft.classList.add("go"); kick(); return; }
   new IntersectionObserver(es => es.forEach(en => {
     seen = en.isIntersecting; if (seen) kick();
