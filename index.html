@@ -2098,10 +2098,10 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
 })();
 
 
-/* ---------- hover roll on the text of the Menu button, the menu links and the footer links (mouse only; the plain text is put back afterwards) ---------- */
+/* ---------- hover roll on the text of the Menu button and the footer links (mouse only; the plain text is put back afterwards) ---------- */
 (function () {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const SEL = "#menuBtn, #menu > a, footer .f-cols a, nav .links a";
+  const SEL = "#menuBtn, footer .f-cols a, nav .links a";
   const esc = c => c === " " ? "&nbsp;" : c.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   function roll(el) {
     if (el._rolling || el.childElementCount) return;
