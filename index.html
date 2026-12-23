@@ -752,6 +752,11 @@
   .i3pc { position: absolute; left: clamp(16px, 3vw, 44px); bottom: calc(26px + env(safe-area-inset-bottom)); font-family: var(--display); font-size: clamp(2.6rem, 9vw, 4.4rem); line-height: .9; font-variant-numeric: tabular-nums; }
   .i3pc b { font-weight: 700; display: inline-block; min-width: 1.1em; }
   .i3pc span { font: 400 .9rem var(--font); opacity: .5; margin-left: .15em; }
+  /* ---- loading intro, style 4 (CONFIG.introStyle = 4): the name in outline behind a stone cathedral window; the photos develop inside while the % counts, then you fall into the picture ---- */
+  #intro .i4 { display: none; }
+  html.intro-4 #intro { display: block; background: #0b0b0c !important; animation: none !important; clip-path: none !important; }
+  html.intro-4 #intro .w, html.intro-4 #intro small, html.intro-4 #intro .i2bg, html.intro-4 #intro .i2w, html.intro-4 #intro .i2n, html.intro-4 #intro .i3 { display: none !important; }
+  html.intro-4 #intro canvas.i4 { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
   /* intro loading: the name is the loading bar. Each letter fills with white as the photos arrive (dim until then) */
   @property --f { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
   #intro .w span { background: linear-gradient(90deg, #fff var(--f), rgba(255,255,255,.3) var(--f)); -webkit-background-clip: text; background-clip: text; color: transparent; transition: --f .45s ease-out; }
@@ -860,7 +865,7 @@ const CONFIG = {
   lastViewedHeader: true,     // the Home button in the photo viewer puts the photo you were looking at in the header (false = off)
   heroImage: "",              // optional override, e.g. "photos/concert/01-crowd.jpg"
   heroCutout: "",             // optional override, transparent PNG of the subject
-  introStyle: 3,                                   // loading intro: 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
+  introStyle: 4,                                   // loading intro: 4 = the name in outline behind a stone cathedral window, photos develop inside while the % counts, 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
   footerStyle: 1,                                  // footer: 1 = nested-rectangle gradient in the section colour (follows the cursor, animates when you arrive), 2 = the plain coloured footer (previous design)
   // ===== ABOUT SECTION (under the banner) =====  everything for it: this block, the "ABOUT SECTION" CSS, aboutHTML() + setupAbout() in the script
   about: "I'm Lucas, from Belgium, living in Liège. I do not pretend to be a photographer, I just love making photos.",   // the text: each word lights up as you scroll ("" = no About section at all)
@@ -1300,6 +1305,92 @@ const introDone = (() => {
   if (!document.documentElement.classList.contains("intro")) return () => {};
   const root = document.documentElement, box = document.querySelector("#intro .w"), el = document.getElementById("intro");
   const DESK = matchMedia("(min-width: 901px) and (hover: hover)").matches;
+  if (CONFIG.introStyle === 4) {                              // ---- style 4: cathedral window ----
+    root.classList.add("intro-4");
+    const cv = document.createElement("canvas"); cv.className = "i4"; el.appendChild(cv); const c = cv.getContext("2d");
+    const FR = new Image(); FR.src = "intro/window.png";
+    const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+    const OUT = x => 1 - Math.pow(1 - cl(x), 3), EX = x => { x = cl(x); return (Math.pow(2, 10 * x) - 1) / 1023; };
+    const BONE = "#cdb88e", INK = "#0b0b0c", AS = '"Asul", Georgia, serif', DM = '"DM Sans", "Helvetica Neue", Arial, sans-serif';
+    const NAME = String(CONFIG.name || "Lucasndrn").toUpperCase(), cut = Math.ceil(NAME.length / 2), L1 = NAME.slice(0, cut), L2 = NAME.slice(cut);
+    const abs = u => { try { return new URL(u, location.href).href; } catch (e) { return u; } };
+    const urls = [], seen = new Set(), pre = {}, imgs = {};
+    const add = u => { u = abs(u); if (u && !seen.has(u) && urls.length < 14) { seen.add(u); urls.push(u); const im = new Image(); im.src = u; imgs[u] = im; } };
+    const scan = () => {
+      try { heroPool.forEach(h => { const u = abs(src(h.img)); if (!pre[u]) { pre[u] = 1; const im = new Image(); im.onload = () => add(u); im.src = u; } }); } catch (e) {}
+      document.querySelectorAll("#app img:not(.hero-cut)").forEach(im => { if (im.complete && im.naturalWidth && im.currentSrc) add(im.currentSrc); });
+    };
+    const recent = [], seq = [];
+    const pick = ex => { const n = urls.length; if (!n) return ""; const keep = Math.max(0, Math.min(recent.length, Math.floor(n * .7)));
+      let cc = urls.filter(u => u !== ex && !recent.slice(recent.length - keep).includes(u)); if (!cc.length) cc = urls.filter(u => u !== ex); if (!cc.length) cc = urls;
+      const u = cc[Math.floor(Math.random() * cc.length)]; recent.push(u); if (recent.length > 20) recent.shift(); return u; };
+    const okI = im => im && im.complete && im.naturalWidth;
+    const cover = (img, x, y, w, h, z = 1) => { const r = Math.max(w / img.naturalWidth, h / img.naturalHeight) * z, iw = img.naturalWidth * r, ih = img.naturalHeight * r; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); c.restore(); };
+    // the pointed (lancet) arch: two circles, jambs straight below the spring line
+    const archG = (w, s) => { const a = w * s / 2, R = 1.8143 * a, q = Math.sqrt(R * R - (R - a) * (R - a)); return { a, R, q }; };
+    const arch = (cx, cy, w, h, s) => { const { a, R, q } = archG(w, s), y0 = cy - h * s / 2, y1 = cy + h * s / 2, ys = y0 + q, cxL = cx - a + R, cxR = cx + a - R, th = Math.atan2(-q, a - R); c.beginPath(); c.moveTo(cx - a, y1); c.lineTo(cx - a, ys); c.arc(cxL, ys, R, Math.PI, th + 2 * Math.PI, false); c.arc(cxR, ys, R, Math.atan2(-q, R - a), 0, false); c.lineTo(cx + a, y1); c.closePath(); };
+    let W = 0, H = 0, dpr = 1, phone = false, u = 1, aw = 0, ah = 0, cx = 0, cy = 0, SS = 1;
+    const layout = () => {
+      dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      phone = W / H < .9; u = Math.min(1.8, (phone ? W / 390 : W / 1440) * 1.3);
+      aw = phone ? W * .6 : H * .64 * 845 / 1300; ah = aw * 1300 / 845; cx = W / 2; cy = H / 2 - (phone ? H * .01 : H * .02);
+      let k = 1; const ok = k => { const { a, R, q } = archG(aw, k), ys = cy - ah * k / 2 + q, cxL = cx - a + R, cxR = cx + a - R; return [[0, 0], [W, 0], [0, H], [W, H]].every(([px, py]) => Math.abs(px - cx) <= a && py <= cy + ah * k / 2 && (py >= ys || (Math.hypot(px - cxL, py - ys) <= R && Math.hypot(px - cxR, py - ys) <= R))); };
+      while (k < 500 && !ok(k)) k *= 1.03; SS = k * 1.06;
+    };
+    layout(); addEventListener("resize", layout);
+    const small = (txt, x, y, al, align, sz) => { c.save(); c.globalAlpha = al; c.fillStyle = BONE; c.font = `600 ${sz * u}px ${DM}`; try { c.letterSpacing = (2.2 * u) + "px"; } catch (e) {} c.textAlign = align; c.fillText(txt, x, y); c.restore(); };
+    let heroI = null;
+    const draw = (t, p, fin, x) => {
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = INK; c.fillRect(0, 0, W, H);
+      const e = EX(x), s = Math.exp(Math.log(SS) * e);
+      // the name, outlined, letters rising one by one; a glow runs along it as the % climbs
+      { c.save(); c.font = `700 100px ${AS}`; const wl = Math.max(c.measureText(L1).width, c.measureText(L2).width), fs = Math.min(100 * W * .96 / wl, H * (phone ? .4 : .5)), al = 1 - sm(0, .5, x * 1.6);
+        c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .01 : H * .02), edge = W * .14, front = -edge + p * (W + 2 * edge); let gi = 0;
+        for (const [ln, yy] of [[L1, cy0 - lh / 2], [L2, cy0 + lh / 2]]) { const ws = [...ln].map(ch => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0); let px = W / 2 - tot / 2; c.save(); c.beginPath(); c.rect(0, yy - lh * .56, W, lh * 1.12); c.clip();
+          [...ln].forEach((ch, k) => { const r = OUT((t - .12 - gi * .085) / .75), cx0 = px + ws[k] / 2, f = cl((front - cx0) / edge), gl = Math.exp(-Math.pow((cx0 - front) / (edge * .7), 2)), ox = (cx0 - W / 2) * e * .7, oy = (1 - r) * fs * .5 - e * fs * .15;
+            c.save(); c.lineWidth = 1.3 * u; c.strokeStyle = BONE; c.globalAlpha = al * r * (.3 + .6 * gl); c.strokeText(ch, px + ox, yy + oy); c.globalAlpha = al * r * .2 * f; c.fillStyle = BONE; c.fillText(ch, px + ox, yy + oy); c.restore(); px += ws[k]; gi++; });
+          c.restore(); }
+        c.restore(); }
+      // the stone frame
+      { const k = ah / 1300, fa = (1 - sm(0, .25, x)) * sm(0, .8, t); if (fa > 0 && okI(FR)) { c.save(); c.globalAlpha = fa; c.imageSmoothingQuality = "high"; c.drawImage(FR, cx - 500 * k * s * 1.5, cy - 577 * k * s * 1.5, 1000 * k * s * 1.5, 1124 * k * s * 1.5); c.restore(); } }
+      // inside the window
+      c.save(); arch(cx, cy, aw, ah, s); c.clip(); c.fillStyle = "#161312"; c.fillRect(0, 0, W, H);
+      const kk = t * 1.5, i = Math.floor(kk), ph = kk - i, zi = 1.12 + .06 * ph, w = aw * s, h = ah * s;
+      if (!x) { while (seq.length <= i + 1) { const q = pick(seq[seq.length - 1] || ""); if (!q) break; seq.push(q); }
+        const A = imgs[seq[i - 1]] || imgs[seq[i]], B = imgs[seq[i]];
+        if (okI(A)) cover(A, cx - w / 2, cy - h / 2, w, h, 1.18); if (okI(B)) { c.save(); c.globalAlpha = OUT(ph * 2); cover(B, cx - w / 2, cy - h / 2, w, h, zi); c.restore(); } }
+      else if (okI(imgs[seq[Math.max(0, i)]])) cover(imgs[seq[Math.max(0, i)]], cx - w / 2, cy - h / 2, w, h, 1.18);
+      if (fin > 0 && okI(heroI)) { c.save(); c.globalAlpha = fin; cover(heroI, cx - w / 2, cy - h / 2, w, h, 1.1 - .1 * e); c.restore(); }
+      c.restore();
+      const a = 1 - sm(0, .3, x), ta = a * sm(.4, 1, t);
+      small(phone ? "EVERY PICTURE" : "EVERY PICTURE HAS", phone ? W * .5 : W * .12, H * .55, ta, phone ? "center" : "left", phone ? 10 : 12); small(phone ? "HAS A SIDE" : "TWO SIDES", phone ? W * .5 : W * .12, H * .55 + (phone ? 14 : 18) * u, ta, phone ? "center" : "left", phone ? 10 : 12);
+      if (!phone) { small("NO FILTERS.", W * .88, H * .55, ta, "right", 12); small("NO SURPRISES.", W * .88, H * .55 + 18 * u, ta, "right", 12); }
+      c.save(); c.globalAlpha = a; c.fillStyle = BONE; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.font = `700 ${(phone ? 60 : 70) * u}px ${AS}`; const pc = String(Math.round(p * 100)); c.fillText(pc, 24 * u, H - 22 * u); const nw = c.measureText(pc).width; c.font = `700 ${(phone ? 22 : 26) * u}px ${AS}`; c.fillText("%", 24 * u + nw + 4 * u, H - 22 * u); c.restore();
+      c.save(); c.globalAlpha = a * .6; c.strokeStyle = BONE; c.lineWidth = 1.3 * u; const m = 20 * u, L = 18 * u; for (const [px, py, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [W - m, H - m, -1, -1]]) { c.beginPath(); c.moveTo(px + sx * L, py); c.lineTo(px, py); c.lineTo(px, py + sy * L); c.stroke(); } c.restore();
+    };
+    const t0 = performance.now(), MIN = 1900; let real = 0, shown = 0, ended = false, queued = false, qt = 0, opening = 0, tO = 0, rect = null;
+    loader.onProgress(f => { real = Math.max(real, f); });
+    const frame = now => {
+      const tm = (now - t0) / 1000;
+      const target = Math.min(real, 1 - Math.pow(1 - Math.min(1, (now - t0) / MIN), 2)); shown += (target - shown) * .1; if (target >= 1 && shown > .993) shown = 1;
+      if (!opening) {
+        scan();
+        if (!queued && ended && shown >= .97) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"), hu = hi ? abs(hi.currentSrc || hi.src) : (urls[0] || ""); heroI = new Image(); heroI.src = hu; queued = true; qt = now; }
+        const fin = queued && okI(heroI) ? sm(0, .4, (now - qt) / 1000) : 0;
+        draw(tm, shown, fin, 0);
+        if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; }
+      } else {
+        const x = cl((now - tO) / 880); draw(tm, 1, 1, x > 0 ? x : 0);
+        const ap = document.getElementById("app"); if (ap && x > 0) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"); ap.style.transformOrigin = "50% " + Math.round((hi ? hi.getBoundingClientRect().top + hi.getBoundingClientRect().height / 2 : innerHeight / 2) + scrollY) + "px"; ap.style.transform = `scale(${lerp(1.22, 1, EX(x)).toFixed(4)})`; }
+        if (x >= 1) { if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.transition = "opacity .3s"; el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    const finish = () => { ended = true; };
+    setTimeout(finish, 16000);
+    return finish;
+  }
   if (CONFIG.introStyle === 3) {                              // ---- style 3: flicker ----
     root.classList.add("intro-3");
     const q = x => el.querySelector(x), thumb = q(".i3t"), ia = q(".i3t .a"), ib = q(".i3t .b"), num = q(".i3pc b"), cnt = q(".i3c"), nm = q(".i3n"), tp = q(".i3p"), pcw = q(".i3pc");
