@@ -917,6 +917,7 @@ const CONFIG = {
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
   footerLook: "Dots 1",                            // footer: "Dots 1" = the glow made of many small dots | "Gradient 1" = the smooth nested-rectangle gradient | "Plain 1" = the plain coloured footer. (Typing only the start, like "Dots", picks the first of that name)
   rowHover: "Outline 1",                           // folder rows on the home page when the cursor is over them: "Outline 1" = a coloured outline draws itself around the row and the name turns that colour | "Fill 1" = the row fills with its colour
+  homeAnim: "Curtain 1",                             // going back to the home page (Home links, the logo): "Curtain 1" = a colour curtain closes with your name on it, the page changes behind it, then it opens | "None 1" = no animation
   footerDots: { cell: 3, size: 1.15 },             // "Dots" footer: distance between dots and dot radius, in pixels (smaller cell = more dots; the gaps show the footer's own colour)
   logoLook: "Combined 1",                          // header logo: "Combined 1" = temporary logo (combined): the crisp LN turns into the globe with dots, the globe is solid, and the old liquid-metal melt plays when the cursor comes near | "Morph 1" = LN and the globe turn into each other with dots every few seconds and the dots avoid the cursor | "LN 1" = the plain LN logo
   logoMorphEvery: 5,                               // "Morph" logo: seconds between the changes
@@ -3364,8 +3365,9 @@ menuBtn.onclick = () => { const o = menu.classList.toggle("open"); menuBtn.textC
 menu.addEventListener("click", () => { menu.classList.remove("open"); menuBtn.textContent = "Menu"; document.documentElement.classList.remove("menu-open"); });
 document.querySelectorAll(".js-home").forEach(a => a.addEventListener("click", e => {          // "Home" = the landing at the top of the home page
   e.preventDefault();
-  if (location.hash && location.hash !== "#/") location.hash = "#/"; else window.scrollTo({ top: 0, behavior: "smooth" });
+  if (location.hash && location.hash !== "#/") { if (!(window.homeWipe && window.homeWipe())) location.hash = "#/"; } else window.scrollTo({ top: 0, behavior: "smooth" });
 }));
+document.getElementById("logo").addEventListener("click", e => { if (location.hash && location.hash !== "#/" && window.homeWipe && window.homeWipe()) e.preventDefault(); });      // the logo goes home with the same curtain
 document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click", e => {      // "Folders" = the list of collections on the home page
   e.preventDefault();
   const changed = location.hash && location.hash !== "#/"; if (changed) location.hash = "#/";
@@ -3417,6 +3419,35 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     await wait(580);
     wipe.className = ""; pxIcon.stop(); busy = false;                           // the page's own progress bar is already full width underneath
   });
+}
+
+/* ---------- going back home: the same colour curtain, with your name on it (CONFIG.homeAnim) ---------- */
+{
+  const wipe = document.getElementById("wipe"), label = wipe.querySelector("span"), wait = ms => new Promise(r => setTimeout(r, ms)); let busy = false;
+  window.homeWipe = () => {
+    if (pickName(CONFIG.homeAnim, ["Curtain 1", "None 1"]) !== "Curtain 1" || reduceMotion || busy || wipe.classList.contains("on")) return false;
+    busy = true;
+    (async () => {
+      label.textContent = CONFIG.name; wipe.querySelector(".ic").innerHTML = "";
+      wipe.style.setProperty("--wc", getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || CONFIG.hoverGrey);
+      wipe.style.setProperty("--cy", "50%");
+      wipe.className = "on"; void wipe.offsetWidth;
+      wipe.classList.add("in");                                  // the colour closes from the middle to the top and bottom
+      await wait(400); wipe.classList.add("name");
+      await wait(300);
+      location.hash = "#/"; scrollTo({ top: 0, behavior: "instant" });      // the home page appears behind the colour, at the top
+      await wait(120);
+      wipe.classList.remove("name");
+      await wait(180);
+      const tp = wipe.querySelector("i.t"), max = document.documentElement.scrollHeight - innerHeight;
+      wipe.style.setProperty("--k", (4 / Math.max(8, tp.offsetHeight)).toFixed(4));
+      wipe.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
+      wipe.classList.remove("in"); wipe.classList.add("out");
+      await wait(580);
+      wipe.className = ""; busy = false;
+    })();
+    return true;
+  };
 }
 
 /* logo: white on dark backgrounds, black on light ones (looks at what is under it, picks one of the two versions, no blending) */
