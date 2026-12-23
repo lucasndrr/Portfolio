@@ -405,12 +405,13 @@
   .lbghost { position: fixed; z-index: 6; margin: 0; max-width: none; max-height: none; pointer-events: none; transform-origin: 50% 50%; }
   .lbghost.gh-n { animation: ghN .55s cubic-bezier(.3, .6, .3, 1) both; } .lbghost.gh-p { animation: ghP .55s cubic-bezier(.3, .6, .3, 1) both; }
   @keyframes ghN { to { opacity: 0; transform: translate3d(-4%, 0, 0); } } @keyframes ghP { to { opacity: 0; transform: translate3d(4%, 0, 0); } }
-  @keyframes slN { from { opacity: 0; transform: translate3d(4%, 0, 0); } }
-  @keyframes slP { from { opacity: 0; transform: translate3d(-4%, 0, 0); } }
+  @keyframes slN { from { transform: translate3d(2.5%, 0, 0); } }   /* the new photo stays fully solid and only drifts; the old one (the ghost, on top) is what fades out: two see-through photos at once let the pale background flash through in the middle */
+  @keyframes slP { from { transform: translate3d(-2.5%, 0, 0); } }
   @keyframes outN { to { opacity: 0; transform: translate3d(-6%, 0, 0); } }
   @keyframes outP { to { opacity: 0; transform: translate3d(6%, 0, 0); } }
   #lightbox .stage img.sl-n { animation: slN .55s cubic-bezier(.3, .6, .3, 1) both; } #lightbox .stage img.sl-p { animation: slP .55s cubic-bezier(.3, .6, .3, 1) both; }
   #lightbox .stage img.out-n { animation: outN .14s ease-in both; } #lightbox .stage img.out-p { animation: outP .14s ease-in both; }
+  #lightbox .stage img.fin { animation: fade .3s; }   /* only when the viewer opens: before, the plain fade restarted every time another animation class (slide, develop) was removed, which flashed the photo a second time */
   #lightbox .stage img.dev { animation: develop 1.6s cubic-bezier(.3, .6, .3, 1) backwards; }
   /* dark photo -> white viewer with black text (set in show() from the photo's brightness) */
   #lightbox { transition: background .35s, color .35s; }
@@ -421,7 +422,7 @@
   #lightbox.lightbg .panel .tags span { border-color: rgba(0,0,0,.3); }
   #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 48px 14px 16px; overflow: hidden; transition: right .55s cubic-bezier(.2,.7,.2,1); }   /* a zoomed photo stays inside its own area, never over the info bar */
   #lightbox.open.in .stage { right: var(--panel); }
-  #lightbox .stage img { max-width: 100%; max-height: 100%; flex: none; object-fit: contain; animation: fade .3s; transform-origin: 50% 50%; will-change: transform; user-select: none; -webkit-user-drag: none; }
+  #lightbox .stage img { max-width: 100%; max-height: 100%; flex: none; object-fit: contain; transform-origin: 50% 50%; will-change: transform; user-select: none; -webkit-user-drag: none; }
   @keyframes fade { from { opacity: 0; transform: scale(.98); } }
   #lightbox .panel { position: absolute; top: 0; right: 0; bottom: 0; width: var(--panel); padding: 90px 44px 40px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; border-left: 3px solid var(--accent-t); transform: translateX(100%); transition: transform .55s cubic-bezier(.2,.7,.2,1); }
   #lightbox.open.in .panel { transform: none; }
@@ -3056,7 +3057,7 @@ function show(i, dir) {
   const wasOpen = lb.classList.contains("open");
   lb.classList.add("open");
   barColor(); fitPanel();
-  if (!wasOpen) { void lb.offsetWidth; requestAnimationFrame(() => lb.classList.add("in")); }
+  if (!wasOpen) { im.classList.add("fin"); setTimeout(() => im.classList.remove("fin"), 400); void lb.offsetWidth; requestAnimationFrame(() => lb.classList.add("in")); }
 }
 function openFrom(fig, i) {                                    // the photo you tap grows from its place in the grid to its place in the viewer; the rest fades in
   const th = fig.querySelector("img");
