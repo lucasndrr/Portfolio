@@ -868,6 +868,8 @@ const CONFIG = {
   heroImage: "",              // optional override, e.g. "photos/concert/01-crowd.jpg"
   heroCutout: "",             // optional override, transparent PNG of the subject
   introStyle: 4,                                   // loading intro: 4 = the name in outline behind a stone cathedral window, photos develop inside while the % counts, 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
+  introNameFill: true,                             // style 4: the big outlined name fills up like a vessel while the % climbs (false = just the outline)
+  introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
   footerStyle: 1,                                  // footer: 1 = nested-rectangle gradient in the section colour (follows the cursor, animates when you arrive), 2 = the plain coloured footer (previous design)
   // ===== ABOUT SECTION (under the banner) =====  everything for it: this block, the "ABOUT SECTION" CSS, aboutHTML() + setupAbout() in the script
   about: "I'm Lucas, from Belgium, living in Liège. I do not pretend to be a photographer, I just love making photos.",   // the text: each word lights up as you scroll ("" = no About section at all)
@@ -1327,6 +1329,9 @@ const introDone = (() => {
     root.classList.add("intro-4");
     const cv = document.createElement("canvas"); cv.className = "i4"; el.appendChild(cv); const c = cv.getContext("2d");
     const FR = new Image(); FR.src = "intro/window.png";
+    const FW = 1219, FH = 1226, OCX = 602.9, OCY = 588.9, OWp = 750, OHp = 956.6;   // the window photo: size, and where its opening (750 wide, 956.6 tall) is centred
+    const GT = document.createElement("canvas"); GT.width = GT.height = 200; { const g = GT.getContext("2d"), d = g.createImageData(200, 200); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
+    let GP = null; const TC = document.createElement("canvas"), tc = TC.getContext("2d");
     const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); };
     const OUT = x => 1 - Math.pow(1 - cl(x), 3), EX = x => { x = cl(x); return (Math.pow(2, 10 * x) - 1) / 1023; };
     const BONE = "#cdb88e", INK = "#0b0b0c", AS = '"Asul", Georgia, serif', DM = '"DM Sans", "Helvetica Neue", Arial, sans-serif';
@@ -1351,7 +1356,7 @@ const introDone = (() => {
     const layout = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       phone = W / H < .9; u = Math.min(1.8, (phone ? W / 390 : W / 1440) * 1.3);
-      aw = phone ? W * .6 : H * .64 * 750 / 1125; ah = aw * 1125 / 750; cx = W / 2; cy = H / 2 - (phone ? H * .01 : H * .02);
+      aw = phone ? W * .7 : H * .64 * OWp / OHp; ah = aw * OHp / OWp; cx = W / 2; cy = H / 2 - (phone ? H * .01 : H * .02);
       let k = 1; const ok = k => { const { a, R, q } = archG(aw, k), ys = cy - ah * k / 2 + q, cxL = cx - a + R, cxR = cx + a - R; return [[0, 0], [W, 0], [0, H], [W, H]].every(([px, py]) => Math.abs(px - cx) <= a && py <= cy + ah * k / 2 && (py >= ys || (Math.hypot(px - cxL, py - ys) <= R && Math.hypot(px - cxR, py - ys) <= R))); };
       while (k < 500 && !ok(k)) k *= 1.03; SS = k * 1.06;
     };
@@ -1361,16 +1366,24 @@ const introDone = (() => {
     const draw = (t, p, fin, x) => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = INK; c.fillRect(0, 0, W, H);
       const e = EX(x), s = Math.exp(Math.log(SS) * e);
-      // the name, outlined, letters rising one by one; a glow runs along it as the % climbs
+      // the name: outlined letters rise one by one, then fill up like a vessel as the % climbs (a rippling surface, the two lines drift slowly in opposite directions)
       { c.save(); c.font = `700 100px ${AS}`; const wl = Math.max(c.measureText(L1).width, c.measureText(L2).width), fs = Math.min(100 * W * .96 / wl, H * (phone ? .4 : .5)), al = 1 - sm(0, .5, x * 1.6);
-        c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .01 : H * .02), edge = W * .14, front = -edge + p * (W + 2 * edge); let gi = 0;
-        for (const [ln, yy] of [[L1, cy0 - lh / 2], [L2, cy0 + lh / 2]]) { const ws = [...ln].map(ch => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0); let px = W / 2 - tot / 2; c.save(); c.beginPath(); c.rect(0, yy - lh * .56, W, lh * 1.12); c.clip();
-          [...ln].forEach((ch, k) => { const r = OUT((t - .12 - gi * .085) / .75), cx0 = px + ws[k] / 2, f = cl((front - cx0) / edge), gl = Math.exp(-Math.pow((cx0 - front) / (edge * .7), 2)), ox = (cx0 - W / 2) * e * .7, oy = (1 - r) * fs * .5 - e * fs * .15;
-            c.save(); c.lineWidth = 1.3 * u; c.strokeStyle = BONE; c.globalAlpha = al * r * (.3 + .6 * gl); c.strokeText(ch, px + ox, yy + oy); c.globalAlpha = al * r * .2 * f; c.fillStyle = BONE; c.fillText(ch, px + ox, yy + oy); c.restore(); px += ws[k]; gi++; });
-          c.restore(); }
+        c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .01 : H * .02); let gi = 0; const LET = [], BAND = [];
+        [[L1, cy0 - lh / 2, 1], [L2, cy0 + lh / 2, -1]].forEach(([ln, yy, dir]) => { const ws = [...ln].map(ch => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0); let px = W / 2 - tot / 2 + dir * Math.sin(t * .45 + (dir > 0 ? 0 : 2)) * W * .012 * (1 - e); BAND.push(yy);
+          [...ln].forEach((ch, k) => { const r = OUT((t - .12 - gi * .085) / .75), ox = (px + ws[k] / 2 - W / 2) * e * .7, oy = (1 - r) * fs * .5 - e * fs * .15, X = px + ox, Y = yy + oy;
+            const surf = yy + fs * .37 - Math.min(1, p) * fs * .76, near = Math.exp(-Math.pow((Y - surf) / (fs * .22), 2));
+            c.save(); c.beginPath(); c.rect(0, yy - lh * .56 + (oy < 0 ? oy : 0), W, lh * 1.12 + Math.abs(oy)); c.clip(); c.lineWidth = 1.3 * u; c.strokeStyle = BONE; c.globalAlpha = al * r * (.3 + .35 * near + .2 * p); c.strokeText(ch, X, Y); c.restore();
+            LET.push({ ch, X, Y, a: al * r, li: BAND.length - 1 }); px += ws[k]; gi++; }); });
+        // the fill: letters drawn into an offscreen layer, then kept only below a wavy surface
+        if (CONFIG.introNameFill !== false) { const w2 = Math.round(W * dpr), h2 = Math.round(H * dpr); if (TC.width !== w2 || TC.height !== h2) { TC.width = w2; TC.height = h2; }
+          BAND.forEach((yy, li) => { tc.setTransform(dpr, 0, 0, dpr, 0, 0); tc.globalCompositeOperation = "source-over"; tc.clearRect(0, 0, W, H); tc.font = c.font; tc.textAlign = "left"; tc.textBaseline = "middle"; tc.fillStyle = "#fff"; LET.forEach(l => { if (l.li !== li) return; tc.globalAlpha = l.a; tc.fillText(l.ch, l.X, l.Y); });
+            tc.globalAlpha = 1; tc.globalCompositeOperation = "source-in";
+            const bot = yy + fs * .5, lvl = Math.min(1, p), sy = yy + fs * .37 - lvl * fs * .78, amp = fs * .016 * (1 - Math.pow(lvl, 6)); tc.beginPath(); for (let xx = 0; xx <= W; xx += 6) { const yv = sy + amp * Math.sin(xx * .011 + t * 2.6) + amp * .6 * Math.sin(xx * .027 - t * 1.7); xx ? tc.lineTo(xx, yv) : tc.moveTo(xx, yv); } tc.lineTo(W, bot); tc.lineTo(0, bot); tc.closePath();
+            const g = tc.createLinearGradient(0, sy - amp, 0, bot); g.addColorStop(0, "rgba(255,244,214,.95)"); g.addColorStop(.04, "rgba(205,184,142,.4)"); g.addColorStop(1, "rgba(205,184,142,.15)"); tc.fillStyle = g; tc.fill();
+            c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(TC, 0, 0); c.restore(); }); tc.globalCompositeOperation = "source-over"; }
         c.restore(); }
       // the stone frame
-      { const k = ah / 1125, fa = (1 - sm(0, .25, x)) * sm(0, .8, t); if (fa > 0 && okI(FR)) { c.save(); c.globalAlpha = fa; c.imageSmoothingQuality = "high"; c.drawImage(FR, cx - 600 * k * s, cy - 810 * k * s, 1200 * k * s, 1500 * k * s); c.restore(); } }   // the window picture: 1200x1500, its opening (750 wide, 1125 tall) centred at 600, 810
+      { const k = ah / OHp, fa = (1 - sm(0, .25, x)) * sm(0, .8, t); if (fa > 0 && okI(FR)) { c.save(); c.globalAlpha = fa; c.imageSmoothingQuality = "high"; c.drawImage(FR, cx - OCX * k * s, cy - OCY * k * s, FW * k * s, FH * k * s); c.restore(); } }   // the window picture: 1200x1500, its opening (750 wide, 1125 tall) centred at 600, 810
       // inside the window
       c.save(); arch(cx, cy, aw, ah, s); c.clip(); c.fillStyle = "#161312"; c.fillRect(0, 0, W, H);
       const kk = t * 1.5, i = Math.floor(kk), ph = kk - i, zi = 1.12 + .06 * ph, w = aw * s, h = ah * s;
@@ -1385,6 +1398,8 @@ const introDone = (() => {
       if (!phone) { small("NO FILTERS.", W * .88, H * .55, ta, "right", 12); small("NO SURPRISES.", W * .88, H * .55 + 18 * u, ta, "right", 12); }
       c.save(); c.globalAlpha = a; c.fillStyle = BONE; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.font = `700 ${(phone ? 60 : 70) * u}px ${AS}`; const pc = String(Math.round(p * 100)); c.fillText(pc, 24 * u, H - 22 * u); const nw = c.measureText(pc).width; c.font = `700 ${(phone ? 22 : 26) * u}px ${AS}`; c.fillText("%", 24 * u + nw + 4 * u, H - 22 * u); c.restore();
       c.save(); c.globalAlpha = a * .6; c.strokeStyle = BONE; c.lineWidth = 1.3 * u; const m = 20 * u, L = 18 * u; for (const [px, py, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [W - m, H - m, -1, -1]]) { c.beginPath(); c.moveTo(px + sx * L, py); c.lineTo(px, py); c.lineTo(px, py + sy * L); c.stroke(); } c.restore();
+      // a fine film grain over everything (changes every frame)
+      const gr = CONFIG.introGrain == null ? 1 : +CONFIG.introGrain; if (gr > 0) { if (!GP) GP = c.createPattern(GT, "repeat"); c.save(); c.setTransform(1, 0, 0, 1, Math.floor(Math.random() * 200), Math.floor(Math.random() * 200)); c.fillStyle = GP; c.globalCompositeOperation = "overlay"; c.globalAlpha = Math.min(1, .2 * gr); c.fillRect(-200, -200, cv.width + 200, cv.height + 200); c.globalCompositeOperation = "screen"; c.globalAlpha = Math.min(1, .022 * gr); c.fillRect(-200, -200, cv.width + 200, cv.height + 200); c.restore(); }
     };
     const t0 = performance.now(), MIN = 1900; let real = 0, shown = 0, ended = false, queued = false, qt = 0, opening = 0, tO = 0, rect = null;
     loader.onProgress(f => { real = Math.max(real, f); });
