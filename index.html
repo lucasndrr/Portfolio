@@ -385,7 +385,7 @@
   @keyframes lbBg { from { background-color: transparent; } }
   @keyframes lbFade { from { opacity: 0; } }
   /* skeleton photo: the same unexposed frame as the grid photos (film grain, drifting light, breathing corner marks), and the photo "develops" into focus when it arrives */
-  #lightbox .stage::before, #lightbox .stage::after { content: ""; position: absolute; left: 50%; top: calc(50% + 16px); width: min(72%, 110vh); max-height: 70%; aspect-ratio: 3 / 2; transform: translate(-50%, -50%); border-radius: var(--radius, 0); opacity: 0; pointer-events: none; transition: opacity .35s; box-sizing: border-box; }
+  #lightbox .stage::before, #lightbox .stage::after { content: ""; position: absolute; left: 50%; top: calc(50% + 16px); width: var(--skw, min(72%, 110vh)); height: var(--skh, auto); max-height: var(--skh, 70%); aspect-ratio: var(--ska, 3 / 2); transform: translate(-50%, -50%); border-radius: var(--radius, 0); opacity: 0; pointer-events: none; transition: opacity .35s; box-sizing: border-box; }
   #lightbox .stage::before { background: var(--grain) 0 0 / 200px 200px,
       radial-gradient(ellipse 50% 45% at 50% 50%, rgba(255,255,255,.12), transparent 70%) 0% 20% / 190% 190% no-repeat,
       radial-gradient(ellipse 45% 50% at 50% 50%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%) 100% 0% / 170% 170% no-repeat,
@@ -2744,7 +2744,15 @@ const ICO = {
 };
 let list = [], cur = 0;
 const phoneLb = matchMedia("(max-width: 760px)");
-function fitImg() {                                             // the photo always fills the space it has (minus the small padding), whatever its pixel size
+function skFit() {                                             // while a photo loads, the skeleton gets the exact shape and size the photo will have (its shape is known from the grid)
+  const st = lb.querySelector(".stage"), ar = st._ar; if (!ar) { st.style.removeProperty("--skw"); st.style.removeProperty("--skh"); st.style.removeProperty("--ska"); return; }
+  const cs = getComputedStyle(st), W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (W <= 0 || H <= 0) return;
+  const w = Math.floor(Math.min(W, H * ar)), h = Math.floor(w / ar);
+  st.style.setProperty("--skw", w + "px"); st.style.setProperty("--skh", h + "px"); st.style.setProperty("--ska", ar.toFixed(4));
+}
+function fitImg() {
+  skFit();                                             // the photo always fills the space it has (minus the small padding), whatever its pixel size
   const im = lb.querySelector(".stage img"), st = lb.querySelector(".stage"); if (!im || !im.naturalWidth) return;
   const cs = getComputedStyle(st), W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   if (W <= 0 || H <= 0) return;
@@ -2823,6 +2831,7 @@ function show(i) {
   im.onerror = () => { skOff(); lbEnd(); }; im.onload = () => { skOff(); lbEnd(); fitImg(); const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
   if (im.getAttribute("src") !== src(p.path)) { im.style.width = ""; im.style.height = ""; im.style.animation = ""; }
   im.src = src(p.path);
+  { const fg0 = app.querySelector(`.gallery figure[data-i="${cur}"]`), fg = fg0 && fg0.querySelector("img") && fg0.querySelector("img").alt === p.name ? fg0 : null, a = fg && parseFloat(fg.style.getPropertyValue("--ar")) || +(arCache[p.path] || arCache[src(p.path)] || 0); stg._ar = a > 0 ? a : 0; skFit(); }
   if (im.complete && im.naturalWidth) im.onload(); else { stg.classList.add("sk"); lbStart(im); }
   lb.querySelector(".count").textContent = String(cur + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
   lb.querySelector(".t").textContent = p.name;
