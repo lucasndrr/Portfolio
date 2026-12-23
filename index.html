@@ -1566,7 +1566,7 @@ const introDone = (() => {
     let heroI = null, heroC = null, EXZ = 0, FLASH = 0;   /* EXZ: extra zoom of the photo during the last rush; FLASH: a brief bright pulse at the moment of arrival */ const heroOff = [0, 0];
     const draw = (t, p, fin, x) => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = INK; c.fillRect(0, 0, W, H);
-      const gx = .15 * x + .35 * x * x + .5 * x * x * x, s = Math.exp(Math.log(SS) * gx), e = SS > 1 ? (s - 1) / (SS - 1) : x;   /* s: the window's size grows exponentially in time; e: how far along it is (0 to 1) */
+      const gx = .1 * x + .25 * x * x + .65 * x * x * x, s = Math.exp(Math.log(SS) * gx), e = SS > 1 ? (s - 1) / (SS - 1) : x;   /* s: the window's size grows exponentially in time; e: how far along it is (0 to 1) */
       // the name behind the window (CONFIG.introNameAnim): "photo" = the letters are windows onto your photos, "shine" = a bright band sweeps along the outline, "marquee" = both lines scroll slowly in opposite directions, "fill" = the letters fill like a glass with the %, "outline" = plain
       { c.save(); c.font = `700 100px ${AS}`; const wl = Math.max(c.measureText(L1).width, c.measureText(L2).width), fs = Math.min(100 * W * .96 / wl, H * (phone ? .4 : .5)) * (phone ? 1.12 * FSK : 1), al = 1 - sm(0, .5, x * 1.6);
         c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .045 : H * .02), LS = lh * .5, MODE = CONFIG.introNameAnim || "marquee"; let gi = 0; const LET = [], BAND = [];
@@ -1629,7 +1629,7 @@ const introDone = (() => {
         draw(tm, shown, fin, 0);
         if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; root.classList.add("intro-open"); }
       } else {
-        const GT = 2300, PT = 1200, x = cl((now - tO) / GT), post = cl((now - tO - GT) / PT);   /* rush (2.3 s): the photo flies in faster and faster, over-zooming at the very end; then it settles back softly (1.2 s) while the loading screen fades onto the identical header */
+        const GT = 1500, PT = 900, x = cl((now - tO) / GT), post = cl((now - tO - GT) / PT);   /* rush (2.3 s): the photo flies in faster and faster, over-zooming at the very end; then it settles back softly (1.2 s) while the loading screen fades onto the identical header */
         if (x >= 1 && !settled) { settled = true; EXZ = 0; const rest = (el2, extra) => { try { const sv = parseFloat(getComputedStyle(el2).scale) || 1.05; el2.animate([{ scale: sv + extra }, { scale: sv }], { duration: 1100, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "none" }); } catch (e6) {} }; document.querySelectorAll("#app .hero-img").forEach(h => rest(h, .3)); }
         if (!settled) { EXZ = .3 * x * x * x; FLASH = .22 * sm(.82, 1, x); } else { EXZ = 0; FLASH = .22 * (1 - sm(0, .3, post)); }
         draw(tm, 1, 1, x > 0 ? x : 0);
