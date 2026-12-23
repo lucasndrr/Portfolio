@@ -401,11 +401,14 @@
     background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; background-size: 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px; }
   @keyframes skelMarksL { from { opacity: .25; } to { opacity: .6; } }
   #lightbox .stage.sk::before { opacity: 1; } #lightbox .stage.sk::after { opacity: 1; animation: skelMarksL 1.8s ease-in-out infinite alternate; }   /* the breathing corner marks only run while the photo is loading (an animation would otherwise keep them visible forever) */
-  @keyframes slN { from { opacity: 0; transform: translate3d(6%, 0, 0); } }
-  @keyframes slP { from { opacity: 0; transform: translate3d(-6%, 0, 0); } }
+  .lbghost { position: fixed; z-index: 6; margin: 0; max-width: none; max-height: none; pointer-events: none; transform-origin: 50% 50%; }
+  .lbghost.gh-n { animation: ghN .55s cubic-bezier(.3, .6, .3, 1) both; } .lbghost.gh-p { animation: ghP .55s cubic-bezier(.3, .6, .3, 1) both; }
+  @keyframes ghN { to { opacity: 0; transform: translate3d(-4%, 0, 0); } } @keyframes ghP { to { opacity: 0; transform: translate3d(4%, 0, 0); } }
+  @keyframes slN { from { opacity: 0; transform: translate3d(4%, 0, 0); } }
+  @keyframes slP { from { opacity: 0; transform: translate3d(-4%, 0, 0); } }
   @keyframes outN { to { opacity: 0; transform: translate3d(-6%, 0, 0); } }
   @keyframes outP { to { opacity: 0; transform: translate3d(6%, 0, 0); } }
-  #lightbox .stage img.sl-n { animation: slN .4s cubic-bezier(.2, .7, .2, 1) both; } #lightbox .stage img.sl-p { animation: slP .4s cubic-bezier(.2, .7, .2, 1) both; }
+  #lightbox .stage img.sl-n { animation: slN .55s cubic-bezier(.3, .6, .3, 1) both; } #lightbox .stage img.sl-p { animation: slP .55s cubic-bezier(.3, .6, .3, 1) both; }
   #lightbox .stage img.out-n { animation: outN .14s ease-in both; } #lightbox .stage img.out-p { animation: outP .14s ease-in both; }
   #lightbox .stage img.dev { animation: develop 1.6s cubic-bezier(.3, .6, .3, 1) backwards; }
   /* dark photo -> white viewer with black text (set in show() from the photo's brightness) */
@@ -2916,7 +2919,7 @@ function show(i, dir) {
   const p = list[cur], c = collections[p.cat];
   const im = lb.querySelector("img");
   const stg = lb.querySelector(".stage"), skOff = () => { if (stg.classList.contains("sk") && !im._inDir) { im.classList.remove("dev"); void im.offsetWidth; im.classList.add("dev"); setTimeout(() => im.classList.remove("dev"), 1700); } stg.classList.remove("sk"); };
-  im.onerror = () => { im._inDir = 0; im.style.opacity = ""; skOff(); lbEnd(); }; im.onload = () => { skOff(); lbEnd(); fitImg(); if (im._inDir) { const d = im._inDir; im._inDir = 0; im.style.opacity = ""; im.classList.remove("dev", "sl-n", "sl-p"); void im.offsetWidth; im.classList.add(d > 0 ? "sl-n" : "sl-p"); clearTimeout(im._sl); im._sl = setTimeout(() => im.classList.remove("sl-n", "sl-p"), 520); } else im.style.opacity = ""; const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
+  im.onerror = () => { im._inDir = 0; im.style.opacity = ""; skOff(); lbEnd(); }; im.onload = () => { skOff(); lbEnd(); fitImg(); if (im._inDir) { const d = im._inDir; im._inDir = 0; im.style.opacity = ""; im.classList.remove("dev", "sl-n", "sl-p"); void im.offsetWidth; im.classList.add(d > 0 ? "sl-n" : "sl-p"); clearTimeout(im._sl); im._sl = setTimeout(() => im.classList.remove("sl-n", "sl-p"), 640); } else im.style.opacity = ""; const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
   if (im.getAttribute("src") !== src(p.path)) { im.style.width = ""; im.style.height = ""; im.style.animation = ""; }
   im.src = src(p.path);
   { const fg0 = app.querySelector(`.gallery figure[data-i="${cur}"]`), fg = fg0 && fg0.querySelector("img") && fg0.querySelector("img").alt === p.name ? fg0 : null, a = fg && parseFloat(fg.style.getPropertyValue("--ar")) || +(arCache[p.path] || arCache[src(p.path)] || 0); stg._ar = a > 0 ? a : 0; skFit(); }
@@ -2994,14 +2997,23 @@ function hideAnim() {
   setTimeout(() => { hide(); lb.classList.remove("closing"); c.remove(); closing = false; }, 520);
 }
 document.getElementById("close").onclick = hideAnim;
-let lbGoT = 0, lbGoN = 0, lbGoD = 0;
-function lbGo(step) {                                           // arrows / keys / swipe: the photo slides out, then the next one slides in once it is ready (rapid clicks are added up)
+let lbGoT = 0, lbGoN = 0, lbGoD = 0, lbBusy = 0;
+const lbPre = u => new Promise(res => { const i = new Image(); const done = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(res); i.onload = done; i.onerror = res; i.src = u; });
+function lbGo(step) {                                           // arrows / keys / swipe: the next photo is loaded first while the current one stays on screen, then the two cross-fade together (the old one drifts away, the new one drifts in); rapid clicks are added up
   const im = lb.querySelector(".stage img");
   if (reduceMotion || !im || !lb.classList.contains("open")) { show(cur + step); return; }
-  lbGoN += step; lbGoD = step;
-  if (lbGoT) return;
-  im.classList.remove("sl-n", "sl-p"); im.classList.add(step > 0 ? "out-n" : "out-p");
-  lbGoT = setTimeout(() => { lbGoT = 0; const n = lbGoN, d = lbGoD; lbGoN = 0; im.classList.remove("out-n", "out-p"); im.style.opacity = "0"; im._inDir = d; show(cur + n); }, 140);
+  lbGoN += step; lbGoD = step; clearTimeout(lbGoT);
+  lbGoT = setTimeout(() => {
+    const n = lbGoN, d = lbGoD; lbGoN = 0; lbGoT = 0; if (!n) return;
+    const idx = ((cur + n) % list.length + list.length) % list.length, tok = ++lbBusy, p = list[idx];
+    Promise.race([lbPre(src(p.path)), new Promise(r => setTimeout(r, 1100))]).then(() => {
+      if (tok !== lbBusy) return;                                // a newer click took over
+      const r = im.getBoundingClientRect(), gh = im.cloneNode(false);
+      gh.className = "lbghost " + (d > 0 ? "gh-n" : "gh-p"); gh.removeAttribute("id"); gh.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;`;
+      if (im.naturalWidth) { lb.appendChild(gh); setTimeout(() => gh.remove(), 700); }
+      im.classList.remove("out-n", "out-p", "sl-n", "sl-p"); im._inDir = d; show(idx); if (!(im.complete && im.naturalWidth)) im.style.opacity = "0";
+    });
+  }, 90);
 }
 document.getElementById("prev").onclick = () => lbGo(-1);
 document.getElementById("next").onclick = () => lbGo(1);
