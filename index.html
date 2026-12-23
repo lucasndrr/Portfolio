@@ -1627,15 +1627,15 @@ const introDone = (() => {
       if (!opening) {
         if (now - lastScan > 250) { lastScan = now; scan(); }
         if (!queued && ended && shown >= .97) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"), hu = hi ? abs(hi.currentSrc || hi.src) : (urls[0] || ""); heroI = new Image(); heroI.src = hu; decd(heroI); const hcq = document.querySelector("#app .hero-cut"); if (hcq && getComputedStyle(hcq).display !== "none") { heroC = new Image(); heroC.src = abs(hcq.currentSrc || hcq.src); decd(heroC); } queued = true; qt = now; try { const mm = new DOMMatrix(getComputedStyle(hi).transform); heroOff[0] = mm.e; heroOff[1] = mm.f; } catch (e3) {} }
-        const fin = queued && okI(heroI) ? sm(0, .4, (now - qt) / 1000) : 0;
+        const fin = queued && okI(heroI) ? sm(0, .25, (now - qt) / 1000) : 0;
         draw(tm, shown, fin, 0);
         if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; root.classList.add("intro-open"); }
       } else {
-        const GT = 800, PT = 450, x = cl((now - tO) / GT), post = cl((now - tO - GT) / PT);   /* rush (2.3 s): the photo flies in faster and faster, over-zooming at the very end; then it settles back softly (1.2 s) while the loading screen fades onto the identical header */
-        if (x >= 1 && !settled) { settled = true; EXZ = 0; const rest = (el2, extra) => { try { const sv = parseFloat(getComputedStyle(el2).scale) || 1.05; el2.animate([{ scale: sv + extra }, { scale: sv }], { duration: 1100, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "none" }); } catch (e6) {} }; document.querySelectorAll("#app .hero-img").forEach(h => rest(h, .3)); }
+        const GT = 600, PT = 350, x = cl((now - tO) / GT), post = cl((now - tO - GT) / PT);   /* rush (2.3 s): the photo flies in faster and faster, over-zooming at the very end; then it settles back softly (1.2 s) while the loading screen fades onto the identical header */
+        if (x >= 1 && !settled) { settled = true; EXZ = 0; const rest = (el2, extra) => { try { const sv = parseFloat(getComputedStyle(el2).scale) || 1.05; el2.animate([{ scale: sv + extra }, { scale: sv }], { duration: 800, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "none" }); } catch (e6) {} }; document.querySelectorAll("#app .hero-img").forEach(h => rest(h, .3)); }
         if (!settled) { EXZ = .3 * x * x * x; FLASH = .22 * sm(.82, 1, x); } else { EXZ = 0; FLASH = .22 * (1 - sm(0, .3, post)); }
         draw(tm, 1, 1, x > 0 ? x : 0);
-        if (post > 0 && post < 1) el.style.opacity = String(1 - sm(.12, .62, post));
+        if (post > 0 && post < 1) el.style.opacity = String(1 - sm(.04, .7, post));
         if (post >= 1) { const ap = document.getElementById("app"); if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
       }
       requestAnimationFrame(frame);
