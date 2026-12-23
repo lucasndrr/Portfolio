@@ -423,7 +423,7 @@
   #lightbox.lightbg .lb-tools button { background: rgba(0,0,0,.08); }
   #lightbox.lightbg .lb-tools button:hover { color: #fff; background: #0b0b0c; }
   #lightbox.lightbg .panel .tags span { border-color: rgba(0,0,0,.3); }
-  #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 48px 14px 16px; overflow: hidden; transition: right .55s cubic-bezier(.2,.7,.2,1); }   /* a zoomed photo stays inside its own area, never over the info bar */
+  #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: calc(48px + env(safe-area-inset-top)) 14px 16px; overflow: hidden; transition: right .55s cubic-bezier(.2,.7,.2,1); }   /* a zoomed photo stays inside its own area, never over the info bar */
   #lightbox.open.in .stage { right: var(--panel); }
   #lightbox .stage img { max-width: 100%; max-height: 100%; flex: none; object-fit: contain; transform-origin: 50% 50%; will-change: transform; user-select: none; -webkit-user-drag: none; }
   @keyframes fade { from { opacity: 0; transform: scale(.98); } }
@@ -456,7 +456,7 @@
   #lightbox .panel .coll { margin-top: auto; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   #lightbox button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.6rem; cursor: pointer; padding: 18px; opacity: .7; z-index: 2; }
   #lightbox button:hover { opacity: 1; color: var(--accent-t); }
-  #lightbox .lb-tools { position: absolute; top: 0; left: 0; z-index: 3; display: flex; gap: 6px; padding: 14px; }
+  #lightbox .lb-tools { position: absolute; top: 0; left: 0; z-index: 3; display: flex; gap: 6px; padding: calc(14px + env(safe-area-inset-top)) 14px 14px; }   /* on iPhone the bar sits below the status bar / Dynamic Island, so it can be tapped */
   #lightbox .lb-tools button { position: static; font: 600 .72rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; padding: 10px 14px; opacity: 1; background: rgba(255,255,255,.1); border-radius: 2px; transition: background .2s, color .2s; }
   #lightbox .lb-tools button:hover { background: var(--accent); color: var(--on-accent, #000); }
   #lightbox .lb-tools button[hidden] { display: none; }
@@ -466,10 +466,10 @@
   #lightbox.full #prev, #lightbox.full #next { opacity: .35; }
   .hero-img.swap { animation: settle 2.4s cubic-bezier(.2,.7,.2,1) forwards, heroIn 1.1s cubic-bezier(.2,.7,.2,1); }
   @keyframes heroIn { from { opacity: 0; clip-path: inset(10% 10% 10% 10%); } }
-  #lightbox .stage #prev { left: 0; } #lightbox .stage #next { right: 0; } #lightbox #close { top: 14px; right: 6px; height: 32px; padding: 0 12px; display: flex; align-items: center; justify-content: center; line-height: 1; font-size: 2rem; }   /* level with Home / Full screen */
+  #lightbox .stage #prev { left: 0; } #lightbox .stage #next { right: 0; } #lightbox #close { top: calc(14px + env(safe-area-inset-top)); right: 6px; height: 32px; padding: 0 12px; display: flex; align-items: center; justify-content: center; line-height: 1; font-size: 2rem; }   /* level with Home / Full screen */
   @media (max-width: 760px) {
     #lightbox { --panel: 36vh; }
-    #lightbox .stage { padding: 50px 10px 4px; }
+    #lightbox .stage { padding: calc(50px + env(safe-area-inset-top)) 10px 4px; }
     #lightbox.open.in .stage { right: 0; bottom: var(--panel); }
     #lightbox .stage { transition: bottom .55s cubic-bezier(.2,.7,.2,1); }
     #lightbox .panel { top: auto; width: auto; left: 0; height: var(--panel); padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); border-left: 0; border-top: 3px solid var(--accent-t); transform: translateY(100%); gap: 10px; }
@@ -896,7 +896,7 @@ const CONFIG = {
   heroCutout: "",             // optional override, transparent PNG of the subject
   introStyle: 4,                                   // loading intro: 4 = the name in outline behind a stone cathedral window, photos develop inside while the % counts, 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
   pullReload: true,                               // phones: pull the page down to reload it (the header comes with it, a dot-matrix animation plays); false = off
-  introKnightDots: true,                          // style 4: the knight's dots pulse in slow waves running across it (false = steady dots)
+  introKnightDots: true,                          // style 4: the knight's dots pulse in slow waves running across it (false = steady dots). They light up in steps of different brightness, like the loading matrix
   introKnightMotion: true,                        // style 4: the knight moves a little (breathes, sways, its glow pulses) (false = still picture)
   introKnight: true,                              // style 4: a faint medieval knight on a horse made of dots in the black background (false = off)
   introColors: "Gold 1",                          // style 4: colours of the loading screen. "Gold 1" = black with gold | "Accent 1" = your accent colour as the background, black elements. Just the start of the name ("Accent") works too
@@ -1141,7 +1141,13 @@ return LogoDots;
     lg.classList.add(comb ? "comb" : "morph"); if (comb) lg.classList.add("ln");
     const cv = lg.querySelector("canvas"), dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = 160 * dpr; cv.height = 100 * dpr;
     const L = LogoDots(cv, { every: CONFIG.logoMorphEvery || 5, still, solid: comb }); let last = performance.now();
-    const loop = now => { const dt = Math.min(.033, (now - last) / 1000); last = now; if (!document.hidden) { L.step(dt); if (comb) lg.classList.toggle("ln", L.ln); L.draw(getComputedStyle(lg).getPropertyValue("--lg").trim() || "#fff"); } requestAnimationFrame(loop); };
+    let lcol = "#fff", lct = 0, wasLN = false;
+    const loop = now => { const dt = Math.min(.033, (now - last) / 1000); last = now;
+      if (!document.hidden && !document.documentElement.classList.contains("intro")) {         // nothing is drawn while the loading screen is up, or while the plain LN is showing
+        L.step(dt); if (comb) lg.classList.toggle("ln", L.ln);
+        if (now - lct > 600) { lct = now; lcol = getComputedStyle(lg).getPropertyValue("--lg").trim() || "#fff"; }
+        if (!(comb && L.ln && wasLN)) L.draw(lcol); wasLN = comb && L.ln; }
+      requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
     if (!comb) {       // "Morph 1": the dots run away from the cursor ("Combined 1" uses the liquid melt below instead)
       addEventListener("pointermove", e => { const r = lg.getBoundingClientRect(); L.setPointer(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); }, { passive: true });
@@ -1505,7 +1511,7 @@ const introDone = (() => {
     const arch = (cx, cy, w, h, s) => { const { a, R, q } = archG(w, s), y0 = cy - h * s / 2, y1 = cy + h * s / 2, ys = y0 + q, cxL = cx - a + R, cxR = cx + a - R, th = Math.atan2(-q, a - R); c.beginPath(); c.moveTo(cx - a, y1); c.lineTo(cx - a, ys); c.arc(cxL, ys, R, Math.PI, th + 2 * Math.PI, false); c.arc(cxR, ys, R, Math.atan2(-q, R - a), 0, false); c.lineTo(cx + a, y1); c.closePath(); };
     let FSK = 1, FTOP = 0, FBOT = 0, W = 0, H = 0, dpr = 1, phone = false, u = 1, aw = 0, ah = 0, cx = 0, cy = 0, SS = 1;
     const layout = () => {
-      dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      dpr = Math.min(1.5, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr);   /* 1.5 is plenty for this soft, dim animation and means far fewer dots to paint on a 3x iPhone screen */ cv.height = Math.round(H * dpr);
       phone = W / H < .9; u = Math.min(1.8, (phone ? W / 390 : W / 1440) * 1.3);
       aw = (phone ? W * .5 : H * .575 * OWp / OHp) * (ARCHLOOK ? 1.28 : 1); ah = aw * OHp / OWp; cx = W / 2; cy = phone ? H / 2 - (ARCHLOOK ? 0 : 17 * (ah / OHp)) - H * .035 : H / 2 - H * .02;   // phone: the whole stone frame (not just its opening) sits exactly in the middle
       FSK = 1; if (phone) { try { c.save(); c.font = `700 100px ${AS}`; const wl = Math.max(c.measureText(L1).width, c.measureText(L2).width), fs0 = Math.min(100 * W * .96 / wl, H * .4) * 1.12; c.restore();
@@ -1532,26 +1538,27 @@ const introDone = (() => {
     const ROWS = {}, rowSprites = (ln, ws, cyc, fs, lh) => { const PAD = 6, w = Math.ceil(cyc) + PAD * 2, h = Math.ceil(lh * 1.12 + fs * .2), mkS = f => { const cv2 = document.createElement("canvas"); cv2.width = Math.ceil(w * dpr); cv2.height = Math.ceil(h * dpr); const g2 = cv2.getContext("2d"); g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.font = c.font; g2.textAlign = "left"; g2.textBaseline = "middle"; g2.lineWidth = 1.3 * u; g2.strokeStyle = g2.fillStyle = BONE; let px = PAD; [...ln].forEach((ch, k) => { f(g2, ch, px, lh * .56 + fs * .2); px += ws[k]; }); return cv2; };
       return { w, h, PAD, fill: mkS((g2, ch, x, y) => g2.fillText(ch, x, y)), stroke: mkS((g2, ch, x, y) => g2.strokeText(ch, x, y)) }; };
     // faint dot-matrix knight helmets in the black (CONFIG.introKnight): the picture is turned into a grid of dots (bigger dot = brighter part), drawn very dim, with a soft light that slowly sweeps over it
-    const HM = new Image(); HM.src = "intro/knight.jpg"; const KD = 1; let KL = null, KG = null, KB = null, KT = null, KW = 0, KH = 0, KS = 0;
+    const HM = new Image(); HM.src = "intro/knight.jpg"; const KD = 1; let KL = null, KG = null, KB = null, KT = null, KW = 0, KH = 0, KS = 0, KTK = -1;
     const knightBuild = (w, h, cs) => {
       const gw = Math.max(8, Math.round(w / cs)), gh = Math.max(8, Math.round(h / cs)), g = document.createElement("canvas"); g.width = gw; g.height = gh;
       const gx = g.getContext("2d", { willReadFrequently: true }); gx.fillStyle = "#000"; gx.fillRect(0, 0, gw, gh); gx.drawImage(HM, 0, 0, gw, gh); const d = gx.getImageData(0, 0, gw, gh).data;
       const L = document.createElement("canvas"); L.width = Math.round(w * KD); L.height = Math.round(h * KD); const lx = L.getContext("2d"); lx.scale(KD, KD); lx.fillStyle = KDOT;
-      const GN = 6, GC = [], GX = []; for (let k = 0; k < GN; k++) { const gc = document.createElement("canvas"); gc.width = L.width; gc.height = L.height; const x2 = gc.getContext("2d"); x2.scale(KD, KD); x2.fillStyle = KDOT; GC.push(gc); GX.push(x2); }   // the dots sorted into 6 diagonal stripes, so a pulse can run across the knight
-      for (let r = 0; r < gh; r++) for (let q = 0; q < gw; q++) { const l0 = d[(r * gw + q) * 4] / 255, lum = Math.min(1, Math.max(0, (l0 - .06) * 2.6)), rad = cs * .5 * Math.pow(lum, .75); if (rad > .35) { const ax = (q + .5) * cs * (w / (gw * cs)), ay = (r + .5) * cs * (h / (gh * cs)), gk = GX[(((q * .6 + r) / 5) | 0) % GN]; lx.beginPath(); lx.arc(ax, ay, rad, 0, 6.2832); lx.fill(); gk.beginPath(); gk.arc(ax, ay, rad, 0, 6.2832); gk.fill(); } }
-      KL = L; KG = GC; KW = w; KH = h; KS = cs; KB = document.createElement("canvas"); KB.width = L.width; KB.height = L.height; KT = KB.getContext("2d");
+      const GN = 8, GC = [], GX = []; for (let k = 0; k < GN; k++) { const gc = document.createElement("canvas"); gc.width = L.width; gc.height = L.height; const x2 = gc.getContext("2d"); x2.scale(KD, KD); x2.fillStyle = KDOT; GC.push(gc); GX.push(x2); }   // the dots are sorted at random into 8 groups; each group gets its own brightness level over time (like the loading matrix)
+      for (let r = 0; r < gh; r++) for (let q = 0; q < gw; q++) { const l0 = d[(r * gw + q) * 4] / 255, lum = Math.min(1, Math.max(0, (l0 - .06) * 2.6)), rad = cs * .5 * Math.pow(lum, .75); if (rad > .35) { const ax = (q + .5) * cs * (w / (gw * cs)), ay = (r + .5) * cs * (h / (gh * cs)), gk = GX[(Math.imul(r * 73856093 ^ q * 19349663, 2654435761) >>> 0) % GN]; lx.beginPath(); lx.arc(ax, ay, rad, 0, 6.2832); lx.fill(); gk.beginPath(); gk.arc(ax, ay, rad, 0, 6.2832); gk.fill(); } }
+      KL = L; KG = GC; KW = w; KH = h; KS = cs; KB = document.createElement("canvas"); KB.width = L.width; KB.height = L.height; KT = KB.getContext("2d"); KTK = -1;
     };
     const knight = (t, al, flip, x0, y0, w, h) => {
       if (!okI(HM) || al <= 0) return; const cs = phone ? 5 : 6;
       if (!KL || Math.abs(KW - w) > 1 || Math.abs(KH - h) > 1) knightBuild(w, h, cs);
-      const mo = CONFIG.introKnightMotion !== false, br = mo ? Math.sin(t * 1.15) : 0, sw = mo ? Math.sin(t * .62 + 1) : 0;   // subtle life: it breathes (tiny rise and fall), sways a hair, and the dim glow pulses slowly
-      c.save(); c.translate(x0 + (flip ? w : 0), y0); if (flip) c.scale(-1, 1);
-      if (mo) { c.translate(w / 2, h * .92); c.rotate(sw * .0045); c.scale(1 + br * .004, 1 + br * .007); c.translate(-w / 2, -h * .92 + br * h * .0035); }
-      if (CONFIG.introKnightDots !== false) { for (let k = 0; k < KG.length; k++) { c.globalAlpha = al * (.2 + .46 * (.5 + .5 * Math.sin(t * 1.7 - k * 1.05))); c.drawImage(KG[k], 0, 0, w, h); } }   // the dots pulse in waves that run diagonally across the knight
-      else { c.globalAlpha = al * (.42 + (mo ? .06 * Math.sin(t * .9) : 0)); c.drawImage(KL, 0, 0, w, h); }          // very dim base
-      const bx = ((t * .22) % 1.6 - .3) * w; KT.globalCompositeOperation = "copy"; KT.drawImage(KL, 0, 0); KT.globalCompositeOperation = "destination-in";
-      const gr = KT.createLinearGradient(bx * KD - w * KD * .25, 0, bx * KD + w * KD * .25, h * KD * .35); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(.5, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); KT.fillStyle = gr; KT.fillRect(0, 0, KB.width, KB.height);
-      c.globalAlpha = al * .6; c.drawImage(KB, 0, 0, w, h); c.restore();                                                                          // the sweeping light
+      const mo = CONFIG.introKnightMotion !== false, br = mo ? Math.sin(t * 1.15) : 0;   // subtle life: it breathes (a tiny rise and fall)
+      c.save(); c.translate(x0 + (flip ? w : 0), y0); if (flip) c.scale(-1, 1); if (mo) c.translate(0, br * h * .004);
+      if (CONFIG.introKnightDots !== false) {
+        // the dots light up in steps of different brightness, like the loading matrix; the picture is put together 8 times a second only (cheap) and then just drawn
+        const tk = Math.floor(t * 8); if (tk !== KTK) { KTK = tk; KT.globalCompositeOperation = "source-over"; KT.clearRect(0, 0, KB.width, KB.height);
+          for (let k = 0; k < KG.length; k++) { const lv = Math.floor((.5 + .5 * Math.sin(t * 1.6 + k * 2.4 + (k % 3) * 1.1)) * 4.999) / 4; KT.globalAlpha = .08 + .62 * lv; KT.drawImage(KG[k], 0, 0); } KT.globalAlpha = 1; }
+        c.globalAlpha = al; c.drawImage(KB, 0, 0, w, h);
+      } else { c.globalAlpha = al * .42; c.drawImage(KL, 0, 0, w, h); }          // steady very dim dots
+      c.restore();
     };
     let heroI = null; const heroOff = [0, 0];
     const draw = (t, p, fin, x) => {
@@ -3033,8 +3040,9 @@ function setupLightbox(photos) {
   app.querySelectorAll(".gallery figure").forEach(f => f.onclick = () => openFrom(f, +f.dataset.i));
 }
 let lbT = 0, lbP = 0;                                           // the photo viewer shows the same loading cell while a photo is on its way
-const lbStart = im => { const lc = window.loadCell; if (!lc) return; clearInterval(lbT); lbP = 0; lc.begin(() => !(im.complete && im.naturalWidth)); lc.pct(0); lbT = setInterval(() => { lbP += (92 - lbP) * .07; lc.pct(Math.round(lbP)); }, 120); };
-const lbEnd = () => { if (!lbT) return; clearInterval(lbT); lbT = 0; const lc = window.loadCell; if (lc) { lc.pct(100); setTimeout(() => lc.end(), 350); } };
+const lbStart = im => { const lc = window.loadCell; if (!lc) return; clearInterval(lbT); lbP = 0; lc.begin(() => !(im.complete && im.naturalWidth)); lc.pct(0); clearTimeout(lbW); lbW = setTimeout(() => { clearInterval(lbT); lbT = 0; if (im.complete && im.naturalWidth && lc.busy()) lc.end(); }, 6000);   /* safety: if the photo is already there the cell never stays stuck */ lbT = setInterval(() => { lbP += (92 - lbP) * .07; lc.pct(Math.round(lbP)); }, 120); };
+let lbW = 0;
+const lbEnd = () => { clearTimeout(lbW); if (!lbT) return; clearInterval(lbT); lbT = 0; const lc = window.loadCell; if (lc) { lc.pct(100); setTimeout(() => lc.end(), 350); } };
 function show(i, dir) {
   if (typeof zReset === "function") zReset();
   cur = (i + list.length) % list.length;
