@@ -104,7 +104,7 @@
   html.ptr-on.ptr-back #app, html.ptr-on.ptr-back #logo, html.ptr-on.ptr-back nav, html.ptr-on.ptr-back #timeline, html.ptr-on.ptr-back #progress, html.ptr-on.ptr-back #loadbar { transition: translate .38s cubic-bezier(.2,.8,.2,1); }
   html { scroll-behavior: smooth; background-color: var(--bg); transition: background-color .3s; }
   html.at-end { background-color: var(--footer-bg); }   /* at the very bottom the whole screen (incl. under Safari's toolbar / overscroll) takes the footer colour */
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; overflow-x: hidden; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; overflow-x: hidden; overflow-x: clip; }
   a { color: inherit; text-decoration: none; }
 
   /* PHOTO PROTECTION (deterrents: see CONFIG.protectPhotos) */
@@ -760,7 +760,8 @@
   html.intro-2 #intro small { z-index: 3; top: calc(26px + env(safe-area-inset-top)); bottom: auto; left: clamp(16px, 3vw, 44px); right: auto; text-align: left; }
   @keyframes i2up { to { opacity: 1; transform: none; } }
   @media (min-width: 901px) { html.intro-2 #intro .i2w { font-size: 21.5vw; } }
-  html.intro body { overflow: hidden; }
+  @media (hover: hover) { html.intro body { overflow: hidden; } }   /* desktop only: on iPhone Safari, switching the page's overflow while loading left the page pushed down by the status bar (black bar at the top) */
+  html.intro #intro { touch-action: none; overscroll-behavior: none; }   /* phones: the loading screen blocks scrolling without touching the page's overflow */
   /* ---- loading intro, style 3 (CONFIG.introStyle = 3): a small photo flickers through your pictures while the number counts, then it grows into the header photo ---- */
   #intro .i3 { display: none; }
   html.intro-3 #intro { display: block; background: #0b0b0c !important; animation: none !important; clip-path: none !important; }
