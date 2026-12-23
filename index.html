@@ -1808,11 +1808,11 @@ function homeView() {
       <div class="right"><span class="d">${esc(CONFIG.allDesc)}</span><small>${allPhotos.length} photos ↗</small></div>
     </a>` : "";
   let pick = heroPick;
-  if (!pick && !CONFIG.heroImage && heroPool.length) {                       // random header, never the same one twice in a row
-    let last = -1; try { last = +localStorage.getItem("heroLast"); } catch (e) {}
-    const opts = heroPool.length > 1 ? heroPool.map((_, i) => i).filter(i => i !== last) : [0];
-    const i = opts[Math.floor(Math.random() * opts.length)];
-    pick = heroPick = heroPool[i]; try { localStorage.setItem("heroLast", i); } catch (e) {}
+  if (!pick && !CONFIG.heroImage && (heroPool.length || allPhotos.length)) {                       // random header from every photo of the site (the ones in photos/hero/ keep their cut-out), never the same one twice in a row
+    const pool = heroPool.slice(); allPhotos.forEach(ph => { if (ph && ph.path && !pool.some(h => h.img === ph.path)) pool.push({ img: ph.path, cut: "" }); });
+    let last = ""; try { last = localStorage.getItem("heroLastSrc") || ""; } catch (e) {}
+    const opts = pool.length > 1 ? pool.filter(h => h.img !== last) : pool;
+    pick = heroPick = opts[Math.floor(Math.random() * opts.length)]; try { localStorage.setItem("heroLastSrc", pick.img); } catch (e) {}
   }
   const swapped = CONFIG.lastViewedHeader && heroOverride;
   const heroSrc = swapped || CONFIG.heroImage || (pick && pick.img) || (allPhotos[0] && allPhotos[0].path) || "";
