@@ -1502,9 +1502,10 @@ const introDone = (() => {
       document.querySelectorAll("#app img:not(.hero-cut)").forEach(im => { if (im.complete && im.naturalWidth && im.currentSrc) add(im.currentSrc); });
     };
     const recent = [], seq = [];
-    const pick = ex => { const n = urls.length; if (!n) return ""; const keep = Math.max(0, Math.min(recent.length, Math.floor(n * .7)));
-      let cc = urls.filter(u => u !== ex && !recent.slice(recent.length - keep).includes(u)); if (!cc.length) cc = urls.filter(u => u !== ex); if (!cc.length) cc = urls;
-      const u = cc[Math.floor(Math.random() * cc.length)]; recent.push(u); if (recent.length > 20) recent.shift(); return u; };
+    const shownU = new Set(); let lastU = "";
+    const pick = ex => { const n = urls.length; if (!n) return "";                      /* never the same photo twice: only photos not shown yet are chosen (new ones that arrive later first); the list starts over only after every photo has been shown once */
+      let cc = urls.filter(u => !shownU.has(u) && u !== ex && okI(imgs[u])); if (!cc.length) cc = urls.filter(u => !shownU.has(u) && u !== ex); if (!cc.length) { shownU.clear(); cc = urls.filter(u => u !== ex && u !== lastU); } if (!cc.length) cc = urls.filter(u => u !== ex); if (!cc.length) cc = urls;
+      const u = cc[Math.floor(Math.random() * cc.length)]; shownU.add(u); lastU = u; return u; };
     const okI = im => im && im.complete && im.naturalWidth && im._d !== 0;                    // (_d = 0 while a photo is still being decoded in the background)
     const decd = im => { im._d = 0; (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { im._d = 1; }); };
     const ARR = new WeakMap(), arr = im => { let t = ARR.get(im); if (t == null) { t = performance.now(); ARR.set(im, t); } const k = Math.min(1, (performance.now() - t) / 1300); return k * k * k * (k * (k * 6 - 15) + 10); };   // a photo that arrives late fades in and slowly grows into the window (smootherstep, 1.3 s) instead of popping
