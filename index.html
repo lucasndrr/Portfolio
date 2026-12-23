@@ -166,6 +166,7 @@
   #logo { --lg: #fff; will-change: transform; } #logo.dark { --lg: #000; }
   #logo .lg { width: 100%; height: 100%; background: var(--lg); transition: background .25s;   /* plain white logo, or the black version on light backgrounds (chosen by the script below) */
               -webkit-mask: url(logo-ln.png) center / contain no-repeat; mask: url(logo-ln.png) center / contain no-repeat; }
+  #logo.morph canvas { position: absolute; left: 50%; top: 50%; width: 160px; height: 100px; margin: -50px 0 0 -80px; pointer-events: none; }   /* dot version of the logo: a bigger canvas so the dots can fly out around the logo */
   @media (max-width: 520px) { #logo { top: 17px; left: 14px; } }
   nav .links { display: flex; gap: 6px; }
   nav .links a, #menuBtn { background: rgba(10,10,12,.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff;
@@ -897,7 +898,10 @@ const CONFIG = {
   introNameAnim: "marquee",                        // style 4: big name behind the window: "marquee" | "photo" | "shine" | "fill" | "outline"
   introNameFill: true,                             // style 4: the big outlined name fills up like a vessel while the % climbs (false = just the outline)
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
-  footerStyle: 1,                                  // footer: 1 = nested-rectangle gradient in the section colour (follows the cursor, animates when you arrive), 2 = the plain coloured footer (previous design)
+  footerLook: "Dots 1",                            // footer: "Dots 1" = the glow made of many small dots | "Gradient 1" = the smooth nested-rectangle gradient | "Plain 1" = the plain coloured footer. (Typing only the start, like "Dots", picks the first of that name)
+  footerDots: { cell: 3, size: 1.15 },             // "Dots" footer: distance between dots and dot radius, in pixels (smaller cell = more dots)
+  logoLook: "Morph 1",                             // header logo: "Morph 1" = LN and the globe turn into each other with dots every few seconds and the dots avoid the cursor | "LN 1" = the plain LN logo
+  logoMorphEvery: 5,                               // "Morph" logo: seconds between the changes
   // ===== ABOUT SECTION (under the banner) =====  everything for it: this block, the "ABOUT SECTION" CSS, aboutHTML() + setupAbout() in the script
   about: "I'm Lucas, from Belgium, living in Liège. I do not pretend to be a photographer, I just love making photos.",   // the text: each word lights up as you scroll ("" = no About section at all)
   aboutEndings: [                                  // one closing sentence is added to the text, picked at random on every load (never the same twice in a row). One entry = always that one, [] = none
@@ -1032,7 +1036,99 @@ const pxIcon = (() => {
     stop() { cv = null; t0 = 0; }
   };
 })();
-{ const lg = document.getElementById("logo"); lg.setAttribute("aria-label", CONFIG.name); lg.innerHTML = '<div class="lg"></div>'; }   // LN icon as the logo (swap logo-ln.png for a final logo later)
+const pickName = (v, list) => { const w = String(v || "").toLowerCase(); return list.find(x => x.toLowerCase() === w) || list.find(x => x.toLowerCase().startsWith(w)) || list[0]; };   // "Dots" = first name starting with it
+const LOGO_LOOK = pickName(CONFIG.logoLook, ["Morph 1", "LN 1"]), FOOT_LOOK = pickName(CONFIG.footerLook, ["Dots 1", "Gradient 1", "Plain 1"]);
+/* ---------- header logo: LN and the globe turn into each other (dots), the dots move away from the cursor ---------- */
+/* LN <-> globe particle logo: dots morph between the two shapes every 5 s and are pushed away by the pointer */
+const LogoDots=(function(){
+const CFG={every:5,morph:1.5,gap:6,dot:.42,globeR:16.5,repelR:30,repelF:900,spring:70,damp:11,still:false};
+function LogoDots(canvas,opt){
+  Object.assign(CFG,opt||{});
+  const dpr=Math.min(3,window.devicePixelRatio||1),CW=canvas.width/dpr,CH=canvas.height/dpr,ctx=canvas.getContext('2d');
+  let N=0,LX,LY,GC,GU,GV,GRANK,hash,ox,oy,vx,vy,ready=false;
+  const img=new Image();img.src='logo-ln.png';
+  // globe geometry (unit circle): ring + 3 turning meridians + 2 parallels, same as the spinning video
+  const pitch=-28*Math.PI/180,roll=-22*Math.PI/180,cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
+  const RING=.14,LW=.12,Rs=1-RING/2,LAT=24*Math.PI/180;
+  function view(x,y,z){const y1=y*cp-z*sp,z1=y*sp+z*cp;return[x*cr-y1*sr,x*sr+y1*cr,z1];}
+  function curvePt(c,u,th){ // returns [x,y,z,width]
+    if(c===0)return[Rs*Math.cos(u*6.2832),Rs*Math.sin(u*6.2832),1,RING];
+    if(c<=3){const lam=th+(c-1)*Math.PI/3,t=u*6.2832,p=view(Math.cos(t)*Math.cos(lam),Math.sin(t),Math.cos(t)*Math.sin(lam));return[Rs*p[0],Rs*p[1],p[2],LW];}
+    const lat=(c===4?1:-1)*LAT,l=u*6.2832,p=view(Math.cos(lat)*Math.cos(l),Math.sin(lat),Math.cos(lat)*Math.sin(l));return[Rs*p[0],Rs*p[1],p[2],LW];
+  }
+  const W8=[.82,.70,.70,.70,.65,.65];
+  img.onload=()=>{
+    const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const c=cv.getContext('2d');c.drawImage(img,0,0);
+    const d=c.getImageData(0,0,cv.width,cv.height).data,k=46/img.width,pts=[];
+    for(let y=CFG.gap/2;y<cv.height;y+=CFG.gap)for(let x=CFG.gap/2;x<cv.width;x+=CFG.gap)if(d[((y|0)*cv.width+(x|0))*4+3]>128)pts.push([(x-cv.width/2)*k,(y-cv.height/2)*k]);
+    N=pts.length;
+    // globe particles per curve (proportional to area), each with a position along the line (u) and across it (v)
+    const tot=W8.reduce((a,b)=>a+b),gp=[];let used=0;
+    W8.forEach((w,c)=>{const n=c===5?N-used:Math.round(N*w/tot);used+=n;const Lc=c===0?5.84:5.2,wd=c===0?RING:LW,sp=Math.sqrt(Lc*wd/n),cols=Math.max(1,Math.round(wd/sp));for(let i=0;i<n;i++)gp.push({c,u:((i/cols|0)+.5)/Math.ceil(n/cols),v:((i%cols)+.5)/cols-.5});});
+    // pair them: left-to-right order of both shapes, so the morph sweeps across
+    const ref=gp.map((g,i)=>{const p=curvePt(g.c,g.u,0);return{i,x:p[0]};}).sort((a,b)=>a.x-b.x);
+    const lp=pts.map((p,i)=>({i,x:p[0]+Math.random()*0})).sort((a,b)=>a.x-b.x);
+    LX=new Float32Array(N);LY=new Float32Array(N);GC=new Uint8Array(N);GU=new Float32Array(N);GV=new Float32Array(N);GRANK=new Float32Array(N);hash=new Float32Array(N);
+    for(let r=0;r<N;r++){const g=gp[ref[r].i],p=pts[lp[r].i];LX[r]=p[0];LY[r]=p[1];GC[r]=g.c;GU[r]=g.u;GV[r]=g.v;GRANK[r]=r/N;hash[r]=((r*2654435761)>>>0)/4294967296;}
+    ox=new Float32Array(N);oy=new Float32Array(N);vx=new Float32Array(N);vy=new Float32Array(N);ready=true;
+  };
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+  let time=0,mx=1e4,my=1e4;
+  function step(dt){
+    if(!CFG.still)time+=dt;if(!ready)return;
+    const th=time*.8;
+    const k=Math.floor(time/CFG.every),local=time-k*CFG.every;
+    // state: even periods show LN (k even), odd show globe
+    const showGlobe=(k%2)===1,p=k===0?1:Math.min(1,local/CFG.morph); // progress of the morph that started at the beginning of this period
+    const ST=.45;
+    for(let i=0;i<N;i++){
+      const g=curvePt(GC[i],GU[i],th),w=g[3]*CFG.globeR,g2=curvePt(GC[i],GU[i]+.002,th);
+      const sx=g[0]*CFG.globeR,sy=-g[1]*CFG.globeR,tx=g2[0]*CFG.globeR-sx,ty=-g2[1]*CFG.globeR-sy,tl=Math.hypot(tx,ty)||1;
+      const GX=sx+(-ty/tl)*GV[i]*w,GY=sy+(tx/tl)*GV[i]*w;
+      const ga=g[2]>=0?1:.3;
+      // blend A->B
+      let q=Math.max(0,Math.min(1,(p*(1+ST)-GRANK[i]*ST)));q=ease(q);
+      const f=showGlobe?q:1-q;           // 0 = LN, 1 = globe
+      const dx=GX-LX[i],dy=GY-LY[i],dl=Math.hypot(dx,dy)||1,sw=Math.sin(Math.PI*q)*(hash[i]<.5?-1:1)*dl*.22;
+      const tx2=LX[i]+dx*f+(-dy/dl)*sw,ty2=LY[i]+dy*f+(dx/dl)*sw;
+      // pointer: push away, spring back
+      const px=tx2+ox[i],py=ty2+oy[i];let fx=-CFG.spring*ox[i]-CFG.damp*vx[i],fy=-CFG.spring*oy[i]-CFG.damp*vy[i];
+      const rx=px-mx,ry=py-my,rd=Math.hypot(rx,ry);
+      if(rd<CFG.repelR){const s=Math.pow(1-rd/CFG.repelR,2)*CFG.repelF/(rd+1);fx+=rx*s;fy+=ry*s;}
+      vx[i]+=fx*dt;vy[i]+=fy*dt;ox[i]+=vx[i]*dt;oy[i]+=vy[i]*dt;
+      TX[i]=tx2;TY[i]=ty2;AL[i]=1+(ga-1)*f;
+    }
+  }
+  let TX,TY,AL;
+  img.addEventListener('load',()=>{});
+  const _ol=img.onload;img.onload=()=>{_ol();TX=new Float32Array(N);TY=new Float32Array(N);AL=new Float32Array(N);};
+  function draw(color){
+    ctx.setTransform(dpr,0,0,dpr,CW/2*dpr,CH/2*dpr);ctx.clearRect(-CW/2,-CH/2,CW,CH);
+    if(!ready||!TX)return;
+    ctx.fillStyle=color||'#fff';
+    for(let a=0;a<2;a++){ // faint (back) first, solid after
+      for(let i=0;i<N;i++){const al=AL[i];if((a===0)===(al<.98)){ctx.globalAlpha=al;ctx.beginPath();ctx.arc(TX[i]+ox[i],TY[i]+oy[i],CFG.dot,0,6.2832);ctx.fill();}}
+    }
+    ctx.globalAlpha=1;
+  }
+  return{step,draw,setPointer(x,y){mx=x;my=y;},get time(){return time;},get ready(){return ready&&!!TX;}};
+}
+return LogoDots;
+})();
+
+{ const lg = document.getElementById("logo"); lg.setAttribute("aria-label", CONFIG.name);
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (LOGO_LOOK === "Morph 1") {
+    lg.classList.add("morph"); lg.innerHTML = '<canvas></canvas>';
+    const cv = lg.firstChild, dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = 160 * dpr; cv.height = 100 * dpr;
+    const L = LogoDots(cv, { every: CONFIG.logoMorphEvery || 5, still }); let last = performance.now();
+    const loop = now => { const dt = Math.min(.033, (now - last) / 1000); last = now; if (!document.hidden) { L.step(dt); L.draw(getComputedStyle(lg).getPropertyValue("--lg").trim() || "#fff"); } requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    addEventListener("pointermove", e => { const r = lg.getBoundingClientRect(); L.setPointer(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); }, { passive: true });
+    document.documentElement.addEventListener("mouseleave", () => L.setPointer(1e4, 1e4));
+    addEventListener("pointerup", e => { if (e.pointerType !== "mouse") L.setPointer(1e4, 1e4); }, { passive: true });
+  } else lg.innerHTML = '<div class="lg"></div>';   // LN icon as the logo (swap logo-ln.png for a final logo later)
+}
 document.getElementById("fWord").textContent = CONFIG.name;
 /* ---------- LOADING DOTS: the little dot-matrix loader in the loading cell. A 9x9 grid of small dots with a colour gradient (accent colour, turning white-hot at the peak), a new pattern every ~3 s, and an "out" ripple when the photos are in ---------- */
 (function () {
@@ -3139,9 +3235,10 @@ fitFooter();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFooter);
 window.addEventListener("resize", fitFooter);
 
-/* ---------- footer design 1: nested-rectangle gradient (CONFIG.footerStyle = 1) ---------- */
+/* ---------- footer: smooth gradient or dots (CONFIG.footerLook) ---------- */
 (function () {
-  if (CONFIG.footerStyle !== 1) return;
+  if (FOOT_LOOK === "Plain 1") return;
+  const DOTS = FOOT_LOOK === "Dots 1";
   const root = document.documentElement, ft = document.querySelector("footer"), cv = document.getElementById("fTunnel"); if (!ft || !cv) return;
   root.classList.add("ft1");
   const fw = document.getElementById("fWord");
@@ -3163,9 +3260,19 @@ window.addEventListener("resize", fitFooter);
   const lut = t => { t -= Math.floor(t); const x = t * (pal.length - 1), i = Math.floor(x), f = x - i, a = pal[i], b = pal[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
   const ease = x => 1 - Math.pow(1 - x, 4);
   let W = 0, H = 0, im = null, t0 = performance.now() - (reduce ? 3000 : 0), seen = false, raf = 0;
+  const DOT = { cell: (CONFIG.footerDots && CONFIG.footerDots.cell) || 3, r: (CONFIG.footerDots && CONFIG.footerDots.size) || 1.15 };                  // dots: grid spacing and radius in css px
+  const lo = DOTS ? document.createElement("canvas") : cv, lctx = lo.getContext("2d"), tmp = document.createElement("canvas"), tctx = tmp.getContext("2d");
+  let pat = null, DP = 2, cw = 0, ch = 0;
   function size() {
     const w = innerWidth < 700 ? 150 : 240, r = ft.clientHeight / Math.max(1, ft.clientWidth), h = Math.max(2, Math.round(w * r));
-    if (w !== W || h !== H) { W = w; H = h; cv.width = W; cv.height = H; im = ctx.createImageData(W, H); }
+    if (w !== W || h !== H) { W = w; H = h; lo.width = W; lo.height = H; im = lctx.createImageData(W, H); }
+    if (!DOTS) return;
+    const dp = Math.min(3, window.devicePixelRatio || 1), nw = Math.round(ft.clientWidth * dp), nh = Math.round(ft.clientHeight * dp);
+    if (nw !== cw || nh !== ch || dp !== DP) {
+      DP = dp; cw = nw; ch = nh; cv.width = tmp.width = cw; cv.height = tmp.height = ch;
+      const t = document.createElement("canvas"), c = Math.round(DOT.cell * DP); t.width = t.height = c; const x = t.getContext("2d");
+      x.fillStyle = "#000"; x.beginPath(); x.arc(c / 2, c / 2, DOT.r * DP, 0, 6.2832); x.fill(); pat = tctx.createPattern(t, "repeat");
+    }
   }
   function draw(now) {
     raf = 0; if (!seen) return;
@@ -3176,7 +3283,13 @@ window.addEventListener("resize", fitFooter);
       const c = lut(ph - e * .55), o = (y * W + x) * 4;
       d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
     }
-    ctx.putImageData(im, 0, 0);
+    lctx.putImageData(im, 0, 0);
+    if (!DOTS) { if (!reduce) raf = requestAnimationFrame(draw); return; }
+    tctx.globalCompositeOperation = "source-over"; tctx.clearRect(0, 0, cw, ch); tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = "high";
+    tctx.drawImage(lo, 0, 0, cw, ch);                                   // the smooth gradient...
+    tctx.globalCompositeOperation = "destination-in"; tctx.fillStyle = pat; tctx.fillRect(0, 0, cw, ch);   // ...cut into a field of small dots
+    const dk = pal[0]; ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = `rgb(${dk[0] * .42 | 0},${dk[1] * .42 | 0},${dk[2] * .42 | 0})`; ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(tmp, 0, 0);
     if (!reduce) raf = requestAnimationFrame(draw);
   }
   const kick = () => { if (!raf && seen) raf = requestAnimationFrame(draw); };
@@ -3267,7 +3380,7 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
 
 /* logo: magnetic, it drifts towards the cursor when you come near and springs back when you leave */
 (function () {
-  const logo = document.getElementById("logo"); if (!logo || !matchMedia("(hover: hover) and (pointer: fine)").matches || reduceMotion) return;
+  const logo = document.getElementById("logo"); if (!logo || LOGO_LOOK !== "LN 1" || !matchMedia("(hover: hover) and (pointer: fine)").matches || reduceMotion) return;
   let tx = 0, ty = 0, ts = 1, x = 0, y = 0, sc = 1, run = false;
   const loop = () => {
     x += (tx - x) * .16; y += (ty - y) * .16; sc += (ts - sc) * .16;
