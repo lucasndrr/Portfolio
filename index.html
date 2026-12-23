@@ -907,7 +907,7 @@ const CONFIG = {
   introNameFill: true,                             // style 4: the big outlined name fills up like a vessel while the % climbs (false = just the outline)
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
   footerLook: "Dots 1",                            // footer: "Dots 1" = the glow made of many small dots | "Gradient 1" = the smooth nested-rectangle gradient | "Plain 1" = the plain coloured footer. (Typing only the start, like "Dots", picks the first of that name)
-  footerDots: { cell: 3, size: 1.15, calm: .78 },             // "Dots" footer: distance between dots, dot radius (pixels) and calm (0.3 = strong dots, 1 = no visible dots: the higher, the easier the text is to read)
+  footerDots: { cell: 3, size: 1.15 },             // "Dots" footer: distance between dots and dot radius, in pixels (smaller cell = more dots; the gaps show the footer's own colour)
   logoLook: "Combined 1",                          // header logo: "Combined 1" = temporary logo (combined): the crisp LN turns into the globe with dots, the globe is solid, and the old liquid-metal melt plays when the cursor comes near | "Morph 1" = LN and the globe turn into each other with dots every few seconds and the dots avoid the cursor | "LN 1" = the plain LN logo
   logoMorphEvery: 5,                               // "Morph" logo: seconds between the changes
   // ===== ABOUT SECTION (under the banner) =====  everything for it: this block, the "ABOUT SECTION" CSS, aboutHTML() + setupAbout() in the script
@@ -1083,10 +1083,11 @@ function LogoDots(canvas,opt){
   const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
   let time=0,mx=1e4,my=1e4;
   let mv=false,onLN=true;
-  function step(dt){
+  function step(dt,light){
     if(!CFG.still)time+=dt;if(!ready)return;
     const th=time*.8;
     const k=Math.floor(time/CFG.every),local=time-k*CFG.every;mv=k>0&&local<CFG.morph+.05;onLN=(k%2)===0&&!mv;
+    if(light&&onLN)return;                       // plain LN showing: nothing to move
     // state: even periods show LN (k even), odd show globe
     const showGlobe=(k%2)===1,p=k===0?1:Math.min(1,local/CFG.morph); // progress of the morph that started at the beginning of this period
     const ST=.45;
@@ -1141,12 +1142,14 @@ return LogoDots;
     lg.classList.add(comb ? "comb" : "morph"); if (comb) lg.classList.add("ln");
     const cv = lg.querySelector("canvas"), dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = 160 * dpr; cv.height = 100 * dpr;
     const L = LogoDots(cv, { every: CONFIG.logoMorphEvery || 5, still, solid: comb }); let last = performance.now();
-    let lcol = "#fff", lct = 0, wasLN = false;
-    const loop = now => { const dt = Math.min(.033, (now - last) / 1000); last = now;
-      if (!document.hidden && !document.documentElement.classList.contains("intro")) {         // nothing is drawn while the loading screen is up, or while the plain LN is showing
-        L.step(dt); if (comb) lg.classList.toggle("ln", L.ln);
-        if (now - lct > 600) { lct = now; lcol = getComputedStyle(lg).getPropertyValue("--lg").trim() || "#fff"; }
-        if (!(comb && L.ln && wasLN)) L.draw(lcol); wasLN = comb && L.ln; }
+    let lcol = "#fff", lct = 0, wasLN = false, acc = 0, fc = 0;
+    const loop = now => { const dt = Math.min(.033, (now - last) / 1000); last = now; acc += dt;
+      if (!document.hidden && !document.documentElement.classList.contains("intro")) {         // nothing is drawn while the loading screen is up, or while the plain LN is showing; the turning globe is drawn at 30 pictures a second
+        const idle = comb && L.ln; fc++;
+        if (!comb || idle || !(fc & 1)) {
+          L.step(acc, idle); acc = 0; if (comb) lg.classList.toggle("ln", L.ln);
+          if (now - lct > 600) { lct = now; lcol = getComputedStyle(lg).getPropertyValue("--lg").trim() || "#fff"; }
+          if (!(comb && L.ln && wasLN)) L.draw(lcol); wasLN = comb && L.ln; } }
       requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
     if (!comb) {       // "Morph 1": the dots run away from the cursor ("Combined 1" uses the liquid melt below instead)
@@ -3301,21 +3304,23 @@ window.addEventListener("resize", fitFooter);
   const ease = x => 1 - Math.pow(1 - x, 4);
   let W = 0, H = 0, im = null, t0 = performance.now() - (reduce ? 3000 : 0), seen = false, raf = 0;
   const DOT = { cell: (CONFIG.footerDots && CONFIG.footerDots.cell) || 3, r: (CONFIG.footerDots && CONFIG.footerDots.size) || 1.15 };                  // dots: grid spacing and radius in css px
-  const lo = DOTS ? document.createElement("canvas") : cv, lctx = lo.getContext("2d"), tmp = document.createElement("canvas"), tctx = tmp.getContext("2d");
+  const lo = DOTS ? document.createElement("canvas") : cv, lctx = lo.getContext("2d"), tmp = cv, tctx = ctx;
   let pat = null, DP = 2, cw = 0, ch = 0;
   function size() {
     const w = innerWidth < 700 ? 150 : 240, r = ft.clientHeight / Math.max(1, ft.clientWidth), h = Math.max(2, Math.round(w * r));
     if (w !== W || h !== H) { W = w; H = h; lo.width = W; lo.height = H; im = lctx.createImageData(W, H); }
     if (!DOTS) return;
-    const dp = Math.min(3, window.devicePixelRatio || 1), nw = Math.round(ft.clientWidth * dp), nh = Math.round(ft.clientHeight * dp);
+    const dp = Math.min(2, window.devicePixelRatio || 1), nw = Math.round(ft.clientWidth * dp), nh = Math.round(ft.clientHeight * dp);
     if (nw !== cw || nh !== ch || dp !== DP) {
       DP = dp; cw = nw; ch = nh; cv.width = tmp.width = cw; cv.height = tmp.height = ch;
       const t = document.createElement("canvas"), c = Math.round(DOT.cell * DP); t.width = t.height = c; const x = t.getContext("2d");
       x.fillStyle = "#000"; x.beginPath(); x.arc(c / 2, c / 2, DOT.r * DP, 0, 6.2832); x.fill(); pat = tctx.createPattern(t, "repeat");
     }
   }
+  let lastF = 0;
   function draw(now) {
     raf = 0; if (!seen) return;
+    if (!reduce && now - lastF < 32) { raf = requestAnimationFrame(draw); return; } lastF = now;   // 30 pictures a second is plenty for a slow glow
     palette(); if (!pal) return; size();
     const rv = 1, ph = reduce ? .1 : now / 11000, d = im.data;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -3325,11 +3330,9 @@ window.addEventListener("resize", fitFooter);
     }
     lctx.putImageData(im, 0, 0);
     if (!DOTS) { if (!reduce) raf = requestAnimationFrame(draw); return; }
-    tctx.globalCompositeOperation = "source-over"; tctx.clearRect(0, 0, cw, ch); tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = "high";
+    tctx.globalCompositeOperation = "source-over"; tctx.clearRect(0, 0, cw, ch); tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = "low";
     tctx.drawImage(lo, 0, 0, cw, ch);                                   // the smooth gradient...
     tctx.globalCompositeOperation = "destination-in"; tctx.fillStyle = pat; tctx.fillRect(0, 0, cw, ch);   // ...cut into a field of small dots
-    const dk = pal[0]; ctx.globalCompositeOperation = "source-over"; const cm = (CONFIG.footerDots && CONFIG.footerDots.calm) || .78; ctx.fillStyle = `rgb(${dk[0] * cm | 0},${dk[1] * cm | 0},${dk[2] * cm | 0})`;   // the gaps between the dots are only a little darker than the dots, so the text on top stays readable ctx.fillRect(0, 0, cw, ch);
-    ctx.drawImage(tmp, 0, 0);
     if (!reduce) raf = requestAnimationFrame(draw);
   }
   const kick = () => { if (!raf && seen) raf = requestAnimationFrame(draw); };
