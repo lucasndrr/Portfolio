@@ -1648,11 +1648,11 @@ const introDone = (() => {
         draw(tm, shown, fin, 0);
         if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; root.classList.add("intro-open"); }
       } else {
-        const GT = 850, PT = 350, x = cl((now - tO) / GT), post = cl((now - tO - GT) / PT);   /* the photo flies in: slow start, fast middle, then it slows down smoothly and lands exactly on the real header (no overshoot, no bounce); the loading screen then fades onto the identical header */
+        const GT = 850, PT = 480, x = cl((now - tO) / GT), post = cl((now - tO - GT) / PT);   /* the photo flies in: slow start, fast middle, then it slows down smoothly and lands exactly on the real header (no overshoot, no bounce); the loading screen then fades onto the identical header */
         if (x >= 1 && !settled) { settled = true; EXZ = 0; }
-        if (!settled) { EXZ = 0; FLASH = .22 * sm(.82, 1, x); } else { EXZ = 0; FLASH = .22 * (1 - sm(0, .3, post)); }
+        EXZ = 0; FLASH = 0;      // no overshoot and no bright pulse: the photo just lands and the real header fades in
         draw(tm, 1, 1, x > 0 ? x : 0);
-        if (post > 0 && post < 1) el.style.opacity = String(1 - sm(.04, .7, post));
+        if (post > 0 && post < 1) el.style.opacity = String(1 - sm(0, 1, post));
         if (post >= 1) { const ap = document.getElementById("app"); if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
       }
       requestAnimationFrame(frame);
