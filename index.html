@@ -1149,6 +1149,22 @@ document.getElementById("fWord").textContent = CONFIG.name;
   PAT.push((r,c,t)=>{const T=7,u=(t%T)/T,idx=r*9+(r&1?8-c:c),p=u<.5?u*2*81:81+(u-.5)*2*81,on=u<.5?idx<p:idx>=p-81;const head=Math.abs(idx-(u<.5?p:p-81))<1.2;return on?(head?1:.7):.08});   // a snake fills the whole board in one path, then empties (kept, S19)
   PAT.push((mk((t,g)=>{for(let q=0;q<3;q++)for(let j=0;j<46;j++){const u=t*1.1-j*.035;splat(g,4+3.8*Math.sin((2+q)*u+q),4+3.8*Math.sin((3+q*2)*u+t*.2),Math.pow(1-j/46,1.6))}})));   // three lissajous curves with long trails (kept from the experimental batch, T21)
   PAT.push((r,c,t)=>{const d=Math.hypot(c-C,r-C),a=Math.atan2(r-C,c-C);if(d>5.4)return 0;const s=(((t*8-a)%Math.PI)+Math.PI)%Math.PI;return Math.pow(1-s/Math.PI,3)*.98+.04});   // a two-armed radar sweep spinning fast (kept from the fast batch, W02)
+  // Face ID style: rings tumble like a gyroscope, settle into one circle, then a little face is drawn dot by dot (loops every 6 s)
+  PAT.push((() => {
+    const sm3 = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+    const rotF = (x, y, z, ax, ay, az) => { let c1 = Math.cos(ax), s1 = Math.sin(ax); let y1 = y * c1 - z * s1, z1 = y * s1 + z * c1; y = y1; z = z1; c1 = Math.cos(ay); s1 = Math.sin(ay); let x1 = x * c1 + z * s1; z1 = -x * s1 + z * c1; x = x1; z = z1; c1 = Math.cos(az); s1 = Math.sin(az); x1 = x * c1 - y * s1; y1 = x * s1 + y * c1; return [x1, y1, z1]; };
+    const cellF = (g, x, y, v) => { const cx = Math.round(x), cy = Math.round(y); if (cx >= 0 && cx < 9 && cy >= 0 && cy < 9) g[cy * 9 + cx] = Math.max(g[cy * 9 + cx], v); };
+    const ringG = (g, d0, d1, fn) => { for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) { const d = Math.hypot(c - C, r - C); if (d < d0 || d > d1) continue; g[r * 9 + c] = fn(((Math.atan2(r - C, c - C) + Math.PI / 2) / TAU + 1) % 1, d); } };
+    const FACE = [[[3, 3], [5, 3]], [[4, 4]], [[4, 5]], [[2, 6]], [[3, 7]], [[4, 7]], [[5, 7]], [[6, 6]]];
+    const faceF = (g, k) => { const n = FACE.length; for (let i = 0; i < n; i++) { const v = cl(k * n * .9 - i * .9); if (v > 0) for (const [x, y] of FACE[i]) g[y * 9 + x] = Math.max(g[y * 9 + x], .55 + .45 * v); } };
+    return mk((t, g) => { const T = 6, tt = t % T, spread = 1 - sm3(2.3, 3.2, tt), NN = 36;
+      if (tt < 3.3) for (let f = 3; f >= 0; f--) { const tf = tt - f * .045, w = Math.pow(.42, f);
+        for (let r = 0; r < 2; r++) { const ax = (1.0 + r * 1.1) * spread, ay = tf * (2.8 + r * 1.1) * spread, az = (r * 1.4 + tf * .6) * spread;
+          for (let i = 0; i < NN; i++) { const a = i / NN * TAU; const [x, y, z] = rotF(Math.cos(a) * 3.9, Math.sin(a) * 3.9, 0, ax, ay, az); cellF(g, C + x, C + y, (.4 + .6 * cl((z + 3.9) / 7.8)) * w); } } }
+      if (tt > 2.6) ringG(g, 3.5, 4.4, () => sm3(2.6, 3.4, tt) * .95);
+      if (tt > 3.5) faceF(g, cl((tt - 3.5) / 1.3));
+      if (tt > 5.3) { const o = 1 - cl((tt - 5.3) / .6); for (let i = 0; i < 81; i++) g[i] *= o; } });
+  })());   // Face ID "done" animation, version 2 (two rings)
   let pick = 0, raf = 0, t0 = 0, mode = "idle", tOut = 0, tDone = 0, tDone0 = 0, hue = 230, sat = 80;
   const accent = () => { let h = (getComputedStyle(root).getPropertyValue("--accent").trim() || "#1b35ff").replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&"); const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
     let H = 0; if (d) H = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hue = H * 60; sat = Math.max(55, Math.min(95, d ? d / (1 - Math.abs(mx + mn - 1)) * 100 : 70)); };
