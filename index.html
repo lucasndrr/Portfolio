@@ -249,6 +249,8 @@
   .pcar a.ok { min-width: 0; }
   .pcar img { position: relative; z-index: 1; opacity: 0; transition: opacity .6s; }
   .pcar a.ok img { opacity: 1; }
+  .pcar a { transition: opacity .55s ease, transform .7s cubic-bezier(.2,.7,.2,1); } .pcar img { transition: opacity .6s, transform .9s cubic-bezier(.2,.7,.2,1); }
+  @media (hover: hover) { .pcar-track.dw a { opacity: .36; } .pcar-track.dw a.hv { opacity: 1; transform: scale(1.04); z-index: 3; } .pcar a.hv img { transform: scale(1.07); } }   /* resting the cursor on a photo: the strip glides to a stop, the photo lifts and pushes in, the others dim */
   .pcar img { display: block; height: clamp(170px, 26vw, 340px); width: auto; border-radius: var(--radius); user-select: none; -webkit-user-drag: none; }
   @media (max-width: 760px) { .pcar { margin: 0 -16px 18px; } .pcar img { height: 52vw; } }
   a.row { cursor: pointer; isolation: isolate; }
@@ -1881,14 +1883,18 @@ function setupCarousel() {
   const go = () => {                                             // moves on its own at a steady speed, a little faster while you scroll
     if (started) return; started = true; tr.classList.add("run");
     const w = (tr.scrollWidth + 10) / 2;                         /* one copy + one gap */
-    let x = 0, last = performance.now(), lastY = scrollY, boost = 0;
+    let x = 0, last = performance.now(), lastY = scrollY, boost = 0, spd = 1, spdT = 1, dw = null, dwT = 0;
+    if (matchMedia("(hover: hover)").matches) {                    // the cursor rests on one photo for a moment: the strip eases to a stop and that photo comes forward
+      tr.addEventListener("mouseover", e => { const a = e.target.closest && e.target.closest("a"); if (!a || a === dw) return; clearTimeout(dwT); dwT = setTimeout(() => { if (dw) dw.classList.remove("hv"); dw = a; a.classList.add("hv"); tr.classList.add("dw"); spdT = 0; }, 380); });
+      tr.addEventListener("mouseout", e => { const a = e.target.closest && e.target.closest("a"); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return; clearTimeout(dwT); if (dw) { dw.classList.remove("hv"); dw = null; } tr.classList.remove("dw"); spdT = 1; });
+    }
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const step = t => {
       if (!tr.isConnected) return;                               // left the home page
       const dt = Math.min(.1, (t - last) / 1000); last = t;
       const dy = Math.abs(scrollY - lastY); lastY = scrollY;
       boost = Math.max(boost * Math.pow(.04, dt), Math.min(CONFIG.carouselScrollBoost, dy / Math.max(dt, .001) * .12));   // scrolling adds speed, which fades out smoothly
-      if (!still) { x -= (CONFIG.carouselSpeed + boost) * dt; if (x <= -w) x += w; tr.style.transform = `translate3d(${x}px,0,0)`; }
+      spd += (spdT - spd) * Math.min(1, dt * 5); if (!still) { x -= (CONFIG.carouselSpeed + boost) * spd * dt; if (x <= -w) x += w; tr.style.transform = `translate3d(${x}px,0,0)`; }
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -2157,11 +2163,15 @@ function globeView() {
       grid.innerHTML = ph.map((x, i) => `<figure data-i="${i}"><img data-src="${src(x.path)}" alt="${esc(x.name)}" decoding="async">${CONFIG.showCaptions && (x.name || x.location) ? `<figcaption><b>${esc(x.name)}</b>${x.location ? `<span>${ICO.pin} ${esc(x.location)}</span>` : ""}</figcaption>` : ""}</figure>`).join("");
       const bar = document.getElementById("gpLoad"), fill = bar.firstChild; let want = 0, got = 0;
       const gb = glideBar(f => { if (fill.isConnected) fill.style.width = (f ? Math.max(4, f * 100) : 0) + "%"; });
-      let endT = 0;
+      let endT = 0, lcOn = 0; const lcT0 = performance.now();
       const prog = () => { const f = want ? got / want : 0; gb.set(Math.max(.04, f)); bar.classList.toggle("done", want > 0 && got >= want);      // (the bar is hidden: the loading cell shows this instead)
-        const lc = window.loadCell; if (!lc) return; clearTimeout(endT);
+        const lc = window.loadCell; if (!lc || lcOn) return; clearTimeout(endT);
         if (want > got) { lc.begin(() => want > got); lc.pct(Math.round(f * 100)); } else if (want > 0) { lc.pct(100); endT = setTimeout(() => lc.end(), 450); } };      // the bar counts the photos that are actually being fetched, so it only disappears when every one of them has arrived
       bar.classList.remove("done"); fill.style.transition = "none"; gb.reset();
+      { const lc = window.loadCell; clearInterval(window.__gpT);      // the loading cell always shows for a moment when a place opens, even when the photos arrive at once (cached or fast connection): it counts up for about a second
+        if (lc && ph.length) { lcOn = 1; lc.begin(() => true); lc.pct(0);
+          window.__gpT = setInterval(() => { const f = want ? got / want : 0, el = (performance.now() - lcT0) / 1000, v = (want > 0 && got >= want && el >= 1.05) ? 100 : Math.min(99, Math.round(Math.max(f * 96, Math.min(96, el * 92))));
+            lc.pct(v); if (v >= 100) { clearInterval(window.__gpT); setTimeout(() => { lcOn = 0; lc.end(); }, 500); } }, 60); } }
       const load = im => {                                        // start loading one photo
         if (!im.dataset.src) return; want++; prog();
         let c = 0; const done = () => { if (c) return; c = 1; if (im.naturalWidth) im.parentElement.style.setProperty("--ar", (im.naturalWidth / im.naturalHeight).toFixed(4)); im.classList.add("loaded"); got++; if (grid.contains(im)) { prog(); more(); } };
