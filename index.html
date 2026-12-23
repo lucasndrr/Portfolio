@@ -3128,10 +3128,16 @@ function lbGo(step) {                                           // arrows / keys
     const idx = ((cur + n) % list.length + list.length) % list.length, tok = ++lbBusy, p = list[idx];
     Promise.race([lbPre(src(p.path)), new Promise(r => setTimeout(r, 1100))]).then(() => {
       if (tok !== lbBusy) return;                                // a newer click took over
-      const r = im.getBoundingClientRect(), gh = im.cloneNode(false);
-      gh.className = "lbghost " + (d > 0 ? "gh-n" : "gh-p"); gh.removeAttribute("id"); gh.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;`;
-      if (im.naturalWidth) { lb.appendChild(gh); setTimeout(() => gh.remove(), 700); }
+      const r = im.getBoundingClientRect(), gh = document.createElement("canvas");   // the old photo is copied into a canvas right now (a cloned <img> has to be decoded again, and Safari showed nothing for a few frames = the flash)
+      gh.className = "lbghost"; gh.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;`;
+      if (im.naturalWidth && r.width > 1 && r.height > 1) {
+        const dp = Math.min(2, window.devicePixelRatio || 1), k = Math.min(r.width / im.naturalWidth, r.height / im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+        gh.width = Math.round(r.width * dp); gh.height = Math.round(r.height * dp);
+        try { gh.getContext("2d").drawImage(im, (r.width - dw) / 2 * dp, (r.height - dh) / 2 * dp, dw * dp, dh * dp); lb.appendChild(gh); } catch (e) {}
+      }
       im.classList.remove("out-n", "out-p", "sl-n", "sl-p"); im._inDir = d; show(idx); if (!(im.complete && im.naturalWidth)) im.style.opacity = "0";
+      if (gh.isConnected) { let went = 0; const go = () => { if (went) return; went = 1; gh.classList.add(d > 0 ? "gh-n" : "gh-p"); setTimeout(() => gh.remove(), 700); };   // the old photo only starts to fade once the new one is really there (no grey loading box showing through)
+        if (im.complete && im.naturalWidth) go(); else { im.addEventListener("load", go, { once: true }); setTimeout(go, 3000); } }
     });
   }, 90);
 }
