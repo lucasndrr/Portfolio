@@ -1369,6 +1369,7 @@ const introDone = (() => {
       let cc = urls.filter(u => u !== ex && !recent.slice(recent.length - keep).includes(u)); if (!cc.length) cc = urls.filter(u => u !== ex); if (!cc.length) cc = urls;
       const u = cc[Math.floor(Math.random() * cc.length)]; recent.push(u); if (recent.length > 20) recent.shift(); return u; };
     const okI = im => im && im.complete && im.naturalWidth;
+    const ARR = new WeakMap(), arr = im => { let t = ARR.get(im); if (t == null) { t = performance.now(); ARR.set(im, t); } return OUT((performance.now() - t) / 650); };   // a photo that arrives late fades and eases (a slow zoom-out) into the window instead of popping
     const cover = (img, x, y, w, h, z = 1) => { const r = Math.max(w / img.naturalWidth, h / img.naturalHeight) * z, iw = img.naturalWidth * r, ih = img.naturalHeight * r; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); c.restore(); };
     // the pointed (lancet) arch: two circles, jambs straight below the spring line
     const archG = (w, s) => { const a = w * s / 2, R = 1.3 * a, q = Math.sqrt(R * R - (R - a) * (R - a)); return { a, R, q }; };
@@ -1433,7 +1434,7 @@ const introDone = (() => {
       const kk = t * 1.5, i = Math.floor(kk), ph = kk - i, zi = 1.12 + .06 * ph, w = aw * s, h = ah * s;
       if (!x) { while (seq.length <= i + 1) { const q = pick(seq[seq.length - 1] || ""); if (!q) break; seq.push(q); }
         const A = imgs[seq[i - 1]] || imgs[seq[i]], B = imgs[seq[i]];
-        if (okI(A)) cover(A, cx - w / 2, cy - h / 2, w, h, 1.18); if (okI(B)) { c.save(); c.globalAlpha = OUT(ph * 2); cover(B, cx - w / 2, cy - h / 2, w, h, zi); c.restore(); } }
+        if (okI(A)) { const fa = arr(A); c.save(); c.globalAlpha = fa; cover(A, cx - w / 2, cy - h / 2, w, h, 1.18 + .16 * (1 - fa)); c.restore(); } if (okI(B)) { const fb = arr(B); c.save(); c.globalAlpha = OUT(ph * 2) * fb; cover(B, cx - w / 2, cy - h / 2, w, h, zi + .16 * (1 - fb)); c.restore(); } }
       else if (okI(imgs[seq[Math.max(0, i)]])) cover(imgs[seq[Math.max(0, i)]], cx - w / 2, cy - h / 2, w, h, 1.18);
       if (fin > 0 && okI(heroI)) { c.save(); c.globalAlpha = fin; const m = x > 0 ? e : 0, bx = lerp(cx - w / 2, 0, m), by = lerp(cy - h / 2, 0, m), bw = lerp(w, W, m), bh = lerp(h, H, m);   // while opening, the picture's box slides from the window to the whole screen: it ends framed exactly like the header photo (cover, 1.05 zoom, its small resting shift, a little darker)
         const z = lerp(1.1, 1.05, m), r = Math.max(bw / heroI.naturalWidth, bh / heroI.naturalHeight) * z, iw = heroI.naturalWidth * r, ih = heroI.naturalHeight * r;
@@ -1812,7 +1813,8 @@ function homeView() {
     const pool = heroPool.slice(); allPhotos.forEach(ph => { if (ph && ph.path && !pool.some(h => h.img === ph.path)) pool.push({ img: ph.path, cut: "" }); });
     let last = ""; try { last = localStorage.getItem("heroLastSrc") || ""; } catch (e) {}
     const opts = pool.length > 1 ? pool.filter(h => h.img !== last) : pool;
-    pick = heroPick = opts[Math.floor(Math.random() * opts.length)]; try { localStorage.setItem("heroLastSrc", pick.img); } catch (e) {}
+    const cutOnes = opts.filter(h => h.cut);   // half of the time a photo that has a cut-out is chosen, so the subject-in-front-of-the-text effect shows often
+    const src2 = (cutOnes.length && Math.random() < .5) ? cutOnes : opts; pick = heroPick = src2[Math.floor(Math.random() * src2.length)]; try { localStorage.setItem("heroLastSrc", pick.img); } catch (e) {}
   }
   const swapped = CONFIG.lastViewedHeader && heroOverride;
   const heroSrc = swapped || CONFIG.heroImage || (pick && pick.img) || (allPhotos[0] && allPhotos[0].path) || "";
