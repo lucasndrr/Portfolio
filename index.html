@@ -168,6 +168,7 @@
   nav .links a, #menuBtn { background: rgba(10,10,12,.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff;
                            padding: 5px 10px; font-size: .74rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; border-radius: 2px; transition: background .25s; }
   nav .links a:hover, nav .links a.active { background: var(--accent); }
+  #menuBtn:hover, #menuBtn:active, #menuBtn:focus-visible, html.menu-open #menuBtn { background: var(--accent); color: var(--on-accent, #fff); }   /* the blue accent shows when you point at / press the Menu button, and while the menu is open */
   #menuBtn { display: none; border: 0; font-family: inherit; cursor: pointer; }
   #menu { position: fixed; inset: 0; z-index: 14; background: var(--bg); display: flex; flex-direction: column; justify-content: center; padding: 0 28px 34vh;
           transform: translateY(-100%); visibility: hidden; transition: transform .7s cubic-bezier(.7,0,.2,1), visibility 0s .7s; }
@@ -880,7 +881,7 @@ const CONFIG = {
   heroImage: "",              // optional override, e.g. "photos/concert/01-crowd.jpg"
   heroCutout: "",             // optional override, transparent PNG of the subject
   introStyle: 4,                                   // loading intro: 4 = the name in outline behind a stone cathedral window, photos develop inside while the % counts, 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
-  introFrame: true,                                // style 4: the stone window frame around the photos (false = the photos show in the arch shape with no frame)
+  introLook: "window",                             // style 4 look: "window" = the photos inside the stone window frame | "arch" = the same photos in a bare arch with no frame, a bit bigger (called "Arch")
   introDots: "corners",                                   // style 4: "" = corner marks | "corners" = three tiny 3x3 dot animations replace the corner marks
   introNameAnim: "marquee",                        // style 4: big name behind the window: "marquee" | "photo" | "shine" | "fill" | "outline"
   introNameFill: true,                             // style 4: the big outlined name fills up like a vessel while the % climbs (false = just the outline)
@@ -1104,7 +1105,12 @@ document.getElementById("fWord").textContent = CONFIG.name;
   /* space, medieval and fun */
   const NEW = [
     mk((t, g) => { splat(g, C, C, .9); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; splat(g, C + 3.4 * Math.cos(a), C + 3.4 * Math.sin(a), .1); } const a = t * 1.8, px = C + 3.4 * Math.cos(a), py = C + 3.4 * Math.sin(a), b = -t * 5.2; splat(g, px, py, 1); splat(g, px + 1.1 * Math.cos(b), py + 1.1 * Math.sin(b), .6); }),   // space: a planet and its moon circling the sun
-    mk((t, g) => { const u = (t % 2.6) / 2.6, y = 8.6 - 11.5 * Math.pow(u, 1.7); for (let i = 0; i < 7; i++) splat(g, 1 + hs(i, 3) * 7, ((hs(i, 4) * 9 + t * (2 + hs(i, 5) * 3)) % 10) - .5, .22); splat(g, C, y, 1); splat(g, C, y + 1, .8); splat(g, C - 1, y + 1.7, .5); splat(g, C + 1, y + 1.7, .5); const f = .6 + .4 * Math.sin(t * 38); splat(g, C, y + 2.3, .75 * f); splat(g, C, y + 3.3, .35 * f); }),   // space: a rocket lifts off, stars rush past
+    mk((t, g) => {                                                                                       // space: three rockets lift off one after another (a big one in the middle), stars rush past
+      for (let i = 0; i < 7; i++) splat(g, 1 + hs(i, 3) * 7, ((hs(i, 4) * 9 + t * (2 + hs(i, 5) * 3)) % 10) - .5, .22);
+      const rocket = (cx, y, big, fl) => { splat(g, cx, y, 1); splat(g, cx, y + 1, 1); splat(g, cx - .8, y + 1.2, .6); splat(g, cx + .8, y + 1.2, .6); if (big) { splat(g, cx, y + 2, .95); splat(g, cx - .9, y + 2, .85); splat(g, cx + .9, y + 2, .85); splat(g, cx - 1.8, y + 3, .6); splat(g, cx + 1.8, y + 3, .6); splat(g, cx, y + 3, .8); } splat(g, cx, y + (big ? 4 : 2.6), .8 * fl); splat(g, cx, y + (big ? 5.1 : 3.6), .35 * fl); };
+      const fl = .6 + .4 * Math.sin(t * 38);
+      for (const [cx, off, big] of [[C, 0, 1], [1.6, 1.0, 0], [N - 2.6, 1.8, 0]]) { const u = (((t + off) % 2.8) / 2.8), y = 8.8 - 13 * Math.pow(u, 1.6); rocket(cx, y, big, fl); }
+    }),
     mk((t, g) => { for (let i = 0; i < 16; i++) splat(g, hs(i, 1) * 8, hs(i, 2) * 8, .1 + .22 * (.5 + .5 * Math.sin(t * 3 + i * 2.1))); for (const off of [0, 1.25]) { const L = 2.5, tt = t + off, idx = Math.floor(tt / L), u = (tt % L) / L; if (u < .6) { const k = u / .6, x0 = 3 + hs(idx, off + 4) * 7, y0 = -2 + hs(idx, off + 6) * 3; for (let j = 0; j < 7; j++) { const kk = k - j * .05; if (kk < 0) continue; splat(g, x0 - kk * 10, y0 + kk * 9, 1 - j * .15); } } } }),   // space: shooting stars over a twinkling sky
     mk((t, g) => { const u = (t % 2.6) / 2.6, k = 1 - Math.pow(1 - Math.min(1, u / .38), 3); for (const sg of [1, -1]) { const x0 = C - 3.9 * sg, y0 = .6, x1 = C + 3.9 * sg, y1 = 8.4; seg(g, x0, y0, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, .7); seg(g, x0 - .8 * sg * .7, y0 + .8 * .7, x0 + .8 * sg * .7, y0 - .8 * .7, .95); } if (u > .38) { const v = (u - .38) / .62, a = Math.exp(-v * 3.2); splat(g, C, C, a); for (let i = 0; i < 8; i++) { const q = i * TAU / 8 + .4, r = v * 4.4; splat(g, C + Math.cos(q) * r, C + Math.sin(q) * r, a * .9); } } }),   // medieval: two swords cross and clash, sparks fly
     mk((t, g) => { const u = (t % 2.3) / 2.3, sw = Math.min(1, u / .42), e = sw * sw * (3 - 2 * sw), a = -2.1 + 2.0 * e, px = 2, py = 7.4; for (let j = 0; j < 8; j++) { const aa = a - j * .1 * (sw < 1 ? 1 : 0); seg(g, px, py, px + 6.6 * Math.cos(aa), py + 6.6 * Math.sin(aa), j ? Math.max(.05, .5 - j * .06) : 1); } seg(g, px - .7 * Math.sin(a), py + .7 * Math.cos(a), px + .7 * Math.sin(a), py - .7 * Math.cos(a), .9); splat(g, px - .9 * Math.cos(a), py - .9 * Math.sin(a), .7); if (u > .4) { const k = Math.exp(-(u - .4) * 3.5), tx = px + 6.6 * Math.cos(a), ty = py + 6.6 * Math.sin(a); splat(g, tx, ty, k); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) splat(g, tx + dx, ty + dy, k * .6); } }),   // medieval: a sword swings in an arc, a glint on the tip
@@ -1345,6 +1351,7 @@ const introDone = (() => {
     root.classList.add("intro-4");
     const cv = document.createElement("canvas"); cv.className = "i4"; el.appendChild(cv); const c = cv.getContext("2d");
     const FR = new Image(); FR.src = "intro/window.png";
+    const ARCHLOOK = CONFIG.introLook === "arch";   // the "Arch" look: no stone frame, bigger opening
     const FW = 1219, FH = 1226, OCX = 602.9, OCY = 588.9, OWp = 750, OHp = 956.6;   // the window photo: size, and where its opening (750 wide, 956.6 tall) is centred
     const GT = document.createElement("canvas"); GT.width = GT.height = 200; { const g = GT.getContext("2d"), d = g.createImageData(200, 200); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
     let GP = null; const TC = document.createElement("canvas"), tc = TC.getContext("2d");
@@ -1372,7 +1379,7 @@ const introDone = (() => {
     const layout = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       phone = W / H < .9; u = Math.min(1.8, (phone ? W / 390 : W / 1440) * 1.3);
-      aw = phone ? W * .5 : H * .575 * OWp / OHp; ah = aw * OHp / OWp; cx = W / 2; cy = phone ? H / 2 - 17 * (ah / OHp) - H * .035 : H / 2 - H * .02;   // phone: the whole stone frame (not just its opening) sits exactly in the middle
+      aw = (phone ? W * .5 : H * .575 * OWp / OHp) * (ARCHLOOK ? 1.28 : 1); ah = aw * OHp / OWp; cx = W / 2; cy = phone ? H / 2 - (ARCHLOOK ? 0 : 17 * (ah / OHp)) - H * .035 : H / 2 - H * .02;   // phone: the whole stone frame (not just its opening) sits exactly in the middle
       let k = 1; const ok = k => { const { a, R, q } = archG(aw, k), ys = cy - ah * k / 2 + q, cxL = cx - a + R, cxR = cx + a - R; return [[0, 0], [W, 0], [0, H], [W, H]].every(([px, py]) => Math.abs(px - cx) <= a && py <= cy + ah * k / 2 && (py >= ys || (Math.hypot(px - cxL, py - ys) <= R && Math.hypot(px - cxR, py - ys) <= R))); };
       while (k < 500 && !ok(k)) k *= 1.03; SS = k * 1.06;
     };
@@ -1397,7 +1404,7 @@ const introDone = (() => {
     const dmPulse3 = (r, q, t) => { const m = (Math.sin(t * 4.2) + 1) / 2; return (r === 1 && q === 1) ? .25 + .75 * m : (r === 1 || q === 1) ? (1 - m) * .85 : m * .5; };
     const dmWave3 = (r, q, t) => .5 + .5 * Math.sin(t * 4.4 - (r + q) * 1.25);
     const small = (txt, x, y, al, align, sz) => { c.save(); c.globalAlpha = al; c.fillStyle = BONE; c.font = `600 ${sz * u}px ${DM}`; try { c.letterSpacing = (2.2 * u) + "px"; } catch (e) {} c.textAlign = align; c.fillText(txt, x, y); c.restore(); };
-    const FRAME = CONFIG.introFrame !== false;
+    const FRAME = !ARCHLOOK;
     let heroI = null;
     const draw = (t, p, fin, x) => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = INK; c.fillRect(0, 0, W, H);
