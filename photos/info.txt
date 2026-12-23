@@ -47,6 +47,7 @@ Concert/605A374A-1E99-4A16-B413-3C0D7231DE1B copy.jpg | Tyler, The Creator - Don
 Concert/766DB869-AC70-4EA9-9DB3-4BFE4451733B.jpg | Fontaine D.C - Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/1591C783-A2EF-4779-8878-46F1E5CFB678.jpg | Tyler jump - Twenty One Pilots - Clancy Tour | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Concert/3904DD82-430D-4CD6-B5FA-4E532ED7AF6F copy.png | Asap Rocky - Don’t Be Dumb Tour | ING Arena - Brussels, Belgium | date: 25 August 2026
+Concert/3940D385-1930-425D-847F-F7F561F39104.jpg | WOR$T GIRL IN AMERICA Tour | Paradise - Amsterdam, Nederlands | date: 19 October 2026
 Concert/5341FC32-CA66-407E-8B6B-8A9B5921E4D0.jpg | Fontaine D.C Dopamine Chamber Tour | AFAS Dome - Antwerp, Belgium | date: 12 November 2026 | logo: logos/MagicEraser_261221_002135-2.png
 Concert/6093F915-835D-4535-B972-F8F095B50C84.jpg | Josh Dun - Twenty One Pilots - Clancy Tour | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
 Concert/6481AF1D-8CC1-4B6E-B6FE-3F5810A5E358 copy.png | Drum Show - Twenty One Pilots | Rock Werchter, Leuven, Belgium | date: 4 July 2026 | also: Concert/Rock Werchter
@@ -144,6 +145,7 @@ Concert/sc 2026-07-11 at 8.23.40 PM copy_SnapseedCopy.jpg | Globe - Kanye West
 Concert/sc 2026-07-11 at 8.54.13 PM.jpg | Kanye West - Bully Tour | GelreDome - Arnhem, Nederlands | date: 6 June 2026
 Concert/zbf ljza vzhjv efvlje eljv elnv elvn.png | Tyler, the Creator - CMIYGL Tour | Les Ardentes - Liege, Belgium | date: 8 July 2022
 Daily life/3C375DE2-3723-4C45-A0F1-BBE912A5BE2B_SnapseedCopy_SnapseedCopy.jpg | Weapons - Belgium National Day | Brussels, Belgium | date: 21 July 2026
+Daily life/75B1E0A0-8A9C-4D5C-B01D-6DAC5024DB8C.jpg | Belgian Soldier - American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
 Daily life/7848BEFC-0F97-40D9-A3DC-E43C80DD9063.jpg | Cortège - Belgian National Day | Place des Palais - Brussels, Belgium | date: 21 July 2026
 Daily life/30076819-04CD-45F3-91FB-3EED373B9055 (8).jpg | Police - Manifesting Brussels | Brussels, Belgium | date: 12 October 2026
 Daily life/DSC00230_SnapseedCopy.jpg | American Ardenne Cemetary | Neupre, Belgium | date: 16 Marche 2026
@@ -173,7 +175,6 @@ Events/5D86C881-120A-42CF-9B53-AB137B7B42FF.jpg | Playing Over the 3rd Rope - Sq
 Events/7C297987-9E0C-41E0-B9C3-86B52B8707EC.jpg | Délicieux - David Catsello-Lopez | Forum - Liege, Belgium | date: 17 December 2026
 Events/20C2A31D-25F1-4070-8CDA-750190450921.jpg | Playboi Carti - Red Tour | Les Ardentes - Liege, Belgium | date: 8 July 2023 | also: Concert/Les Ardentes 2023
 Events/34BA865F-C383-4E59-AB93-B3462E812086.jpg | Maxime Biaggi - Wrestling Night - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 October 2026
-Daily life/75B1E0A0-8A9C-4D5C-B01D-6DAC5024DB8C.jpg | Belgian Soldier - American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
 Events/92F168FF-8B43-4CA1-B958-44F661761062.jpg | Squeezie Show - GP Explorer 3 | Circuit Buggati - Le Mans, France | date: 4 Octobre 2025
 Events/2163C277-E6B7-465A-93CE-33DB9D98069B.jpg | Amine - Wrestling Night - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 October 2026
 Events/Amine Close Up.jpg | Amine - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
