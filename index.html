@@ -922,7 +922,7 @@ const CONFIG = {
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
   footerLook: "Dots 1",                            // footer: "Dots 1" = the glow made of many small dots | "Gradient 1" = the smooth nested-rectangle gradient | "Plain 1" = the plain coloured footer. (Typing only the start, like "Dots", picks the first of that name)
   rowHover: "Outline 1",                           // folder rows on the home page when the cursor is over them: "Outline 1" = a coloured outline draws itself around the row and the name turns that colour | "Fill 1" = the row fills with its colour
-  homeAnim: "Card 1",                                // going back to the home page (Home links, the logo, Back buttons): "Card 1" = the page shrinks to a card and flies up, the home page is waiting behind it | "Curtain 1" = a colour curtain closes with your name on it, then opens | "None 1" = no animation
+  homeAnim: "Slide 1",                                // going back to the home page (Home links, the logo, Back buttons): "Slide 1" = the page fades and slides away in place and the home page rises into the same spot (the logo never moves, no overlay) | "Card 1" = the page shrinks to a card and flies up, the home page is waiting behind it | "Curtain 1" = a colour curtain closes with your name on it, then opens | "None 1" = no animation
   footerDots: { cell: 3, size: 1.15 },             // "Dots" footer: distance between dots and dot radius, in pixels (smaller cell = more dots; the gaps show the footer's own colour)
   logoLook: "Combined 1",                          // header logo: "Combined 1" = temporary logo (combined): the crisp LN turns into the globe with dots, the globe is solid, and the old liquid-metal melt plays when the cursor comes near | "Morph 1" = LN and the globe turn into each other with dots every few seconds and the dots avoid the cursor | "LN 1" = the plain LN logo
   logoMorphEvery: 5,                               // "Morph" logo: seconds between the changes
@@ -3439,9 +3439,21 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
 {
   const wipe = document.getElementById("wipe"), label = wipe.querySelector("span"), wait = ms => new Promise(r => setTimeout(r, ms)); let busy = false;
   window.homeWipe = after => {
-    const mode = pickName(CONFIG.homeAnim, ["Card 1", "Curtain 1", "None 1"]);
+    const mode = pickName(CONFIG.homeAnim, ["Slide 1", "Card 1", "Curtain 1", "None 1"]);
     if (mode === "None 1" || reduceMotion || busy || wipe.classList.contains("on")) return false;
     busy = true;
+    if (mode === "Slide 1") {                                      // one body: the page eases out in place, the home page eases in from the same spot (the logo stays)
+      (async () => {
+        const app = document.getElementById("app");
+        app.style.willChange = "opacity, transform"; app.style.transition = "opacity .24s cubic-bezier(.4,0,1,1), transform .3s cubic-bezier(.4,0,1,1)"; app.style.opacity = "0"; app.style.transform = "translateY(22px)";
+        await wait(300);
+        window.__hwInt = 1; location.hash = "#/"; scrollTo({ top: 0, behavior: "instant" }); if (after) after();
+        await wait(60); app.style.transition = "none"; app.style.transform = "translateY(-26px)"; void app.offsetWidth;
+        app.style.transition = "opacity .55s cubic-bezier(.22,1,.36,1), transform .75s cubic-bezier(.22,1,.36,1)"; app.style.opacity = "1"; app.style.transform = "translateY(0)";
+        await wait(780); app.style.transition = app.style.transform = app.style.opacity = app.style.willChange = ""; window.__hwInt = 0; busy = false;
+      })();
+      return true;
+    }
     if (mode === "Card 1") {
       (async () => {
         const app = document.getElementById("app"), card = document.createElement("div"), inner = document.createElement("div"), dim = document.createElement("div");
@@ -3487,8 +3499,13 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
   let prev = location.hash || "#/";                                // the browser's back / forward button: the page has already changed, so the curtain only opens (it starts closed)
   window.addEventListener("hashchange", () => {
     const now = location.hash || "#/", was = prev; prev = now;
-    if (now !== "#/" || was === "#/" || window.__hwInt || busy || reduceMotion || wipe.classList.contains("on") || pickName(CONFIG.homeAnim, ["Card 1", "Curtain 1", "None 1"]) === "None 1") return;
-    if (pickName(CONFIG.homeAnim, ["Card 1", "Curtain 1", "None 1"]) === "Card 1") {      // the browser's back button: the page has already changed, so the home page just brightens from dim
+    if (now !== "#/" || was === "#/" || window.__hwInt || busy || reduceMotion || wipe.classList.contains("on") || pickName(CONFIG.homeAnim, ["Slide 1", "Card 1", "Curtain 1", "None 1"]) === "None 1") return;
+    if (pickName(CONFIG.homeAnim, ["Slide 1", "Card 1", "Curtain 1", "None 1"]) === "Slide 1") {      // the browser's back button: the home page eases in from the same spot
+      const app = document.getElementById("app"); busy = true; app.style.transition = "none"; app.style.opacity = "0"; app.style.transform = "translateY(-26px)"; void app.offsetWidth;
+      app.style.transition = "opacity .5s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1)"; app.style.opacity = "1"; app.style.transform = "translateY(0)";
+      setTimeout(() => { app.style.transition = app.style.transform = app.style.opacity = ""; busy = false; }, 760); return;
+    }
+    if (pickName(CONFIG.homeAnim, ["Slide 1", "Card 1", "Curtain 1", "None 1"]) === "Card 1") {      // the browser's back button: the page has already changed, so the home page just brightens from dim
       const dim = document.createElement("div"); dim.id = "backDim"; dim.style.transition = "opacity .55s ease"; document.body.append(dim); busy = true;
       requestAnimationFrame(() => requestAnimationFrame(() => { dim.style.opacity = "0"; })); setTimeout(() => { dim.remove(); busy = false; }, 650); return;
     }
