@@ -99,6 +99,10 @@
   #timeline .tk { transition: background .3s, width .3s; } #timeline .tl { transition: color .3s; }
   #timeline .tk.lit { background: var(--accent); width: 11px; } #timeline .tl.lit { color: var(--text); }
   @media (prefers-reduced-motion: reduce) { #loadbar::before { animation: none; } #loadbar, #loadbar.fuse, #loadbar.home { transition: opacity .3s; } #progress.pulse, #timeline .th.pop { animation: none; } #timeline .tf, #timeline .tp, #timeline.thin .tf { transition: opacity .3s; } }
+  /* pull down to reload (touch screens): the page and the header move down together, a dot-matrix animation shows in the gap */
+  #ptr { position: fixed; left: 50%; top: 0; width: 56px; height: 56px; margin-left: -28px; z-index: 70; pointer-events: none; opacity: 0; }
+  html.ptr-on #app, html.ptr-on #logo, html.ptr-on nav, html.ptr-on #timeline, html.ptr-on #progress, html.ptr-on #loadbar { translate: 0 var(--pull, 0px); }
+  html.ptr-on.ptr-back #app, html.ptr-on.ptr-back #logo, html.ptr-on.ptr-back nav, html.ptr-on.ptr-back #timeline, html.ptr-on.ptr-back #progress, html.ptr-on.ptr-back #loadbar { transition: translate .38s cubic-bezier(.2,.8,.2,1); }
   html { scroll-behavior: smooth; background-color: var(--bg); transition: background-color .3s; }
   html.at-end { background-color: var(--footer-bg); }   /* at the very bottom the whole screen (incl. under Safari's toolbar / overscroll) takes the footer colour */
   body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; overflow-x: hidden; }
@@ -881,6 +885,7 @@ const CONFIG = {
   heroImage: "",              // optional override, e.g. "photos/concert/01-crowd.jpg"
   heroCutout: "",             // optional override, transparent PNG of the subject
   introStyle: 4,                                   // loading intro: 4 = the name in outline behind a stone cathedral window, photos develop inside while the % counts, 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
+  pullReload: true,                               // phones: pull the page down to reload it (the header comes with it, a dot-matrix animation plays); false = off
   introKnight: true,                              // style 4: a faint medieval knight on a horse made of dots in the black background (false = off)
   introTone: "#cdb88e",                            // style 4: colour of the name, the %, the dots and the small texts: "#cdb88e" = the soft gold | "accent" = your accent colour | any #rrggbb (try a flashy one)
   introLook: "arch",                               // style 4 look: "window" = the photos inside the stone window frame | "arch" = the same photos in a bare arch with no frame, a bit bigger (called "Arch")
@@ -3444,6 +3449,31 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
 
 loader.whenDone(() => (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(introDone));   // the intro lifts only when everything on the page has loaded
 init();
+
+// pull down to reload (CONFIG.pullReload, touch screens only): page + header slide down together, a dot-matrix ring fills as you pull, spins once released, then the page reloads
+(() => {
+  if (CONFIG.pullReload === false || !matchMedia("(hover: none)").matches) return;
+  const root = document.documentElement, cv = document.createElement("canvas"), dpr = Math.min(2, devicePixelRatio || 1), TH = 84, MAX = 170;
+  cv.id = "ptr"; cv.width = cv.height = 56 * dpr; document.body.appendChild(cv); const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const RING = []; for (let i = 0; i < 7; i++) RING.push([0, i]); for (let i = 1; i < 7; i++) RING.push([i, 6]); for (let i = 5; i >= 0; i--) RING.push([6, i]); for (let i = 5; i >= 1; i--) RING.push([i, 0]);   // the 24 outer dots of a 7x7 grid, clockwise
+  let y0 = 0, pull = 0, on = false, spin = false, raf = 0, ts = 0;
+  let offT = 0; const setPull = v => { pull = v; clearTimeout(offT); if (v > 0) root.classList.add("ptr-on"); else offT = setTimeout(() => root.classList.remove("ptr-on", "ptr-back"), 450); root.style.setProperty("--pull", v + "px"); cv.style.opacity = Math.min(1, v / 40); cv.style.top = Math.max(6, v / 2 - 28) + "px"; };
+  const blocked = () => { const it = document.getElementById("intro"); return root.classList.contains("menu-open") || !!document.querySelector("#lightbox.open") || (it && getComputedStyle(it).display !== "none"); };
+  const paint = now => {
+    g.clearRect(0, 0, 56, 56); const k = Math.min(1, pull / TH), cs = 7.4, o = 56 / 2 - 3 * cs - cs / 2, lit = k * RING.length, head = ((now - ts) / 55) % RING.length;
+    RING.forEach(([r, q], i) => { let v; if (spin) { let d = (head - i + RING.length) % RING.length; v = Math.max(.14, 1 - d / 10); } else v = i < lit ? .35 + .65 * Math.min(1, lit - i) : .14; if (k >= 1 && !spin) v = .7 + .3 * Math.sin(now / 90);
+      g.globalAlpha = v; g.fillStyle = "#f4f1ec"; g.beginPath(); g.arc(o + q * cs + cs / 2, o + r * cs + cs / 2, 1.5 + 1.3 * v, 0, 6.2832); g.fill(); });
+    const m = spin ? .5 + .5 * Math.sin(now / 160) : k; g.globalAlpha = .25 + .75 * m; g.fillStyle = "#f4f1ec"; g.beginPath(); g.arc(28, 28, .8 + 2.2 * m, 0, 6.2832); g.fill(); g.globalAlpha = 1;
+    if (on || spin || pull > 0.5) raf = requestAnimationFrame(paint); else raf = 0;
+  };
+  const kick = () => { if (!raf) { ts = performance.now(); raf = requestAnimationFrame(paint); } };
+  addEventListener("touchstart", e => { if (e.touches.length !== 1 || spin || blocked() || scrollY > 0) { on = false; return; } y0 = e.touches[0].clientY; on = true; root.classList.remove("ptr-back"); }, { passive: true });
+  addEventListener("touchmove", e => { if (!on) return; const dy = e.touches[0].clientY - y0; if (dy <= 0 && pull <= 0) return; if (scrollY > 0) { on = false; setPull(0); return; }
+    if (e.cancelable) e.preventDefault(); setPull(MAX * (1 - Math.exp(-Math.max(0, dy) / 230))); kick(); }, { passive: false });
+  const end = () => { if (!on) return; on = false; root.classList.add("ptr-back");
+    if (pull >= TH * .9) { spin = true; setPull(70); kick(); setTimeout(() => location.reload(), 900); } else setPull(0); };
+  addEventListener("touchend", end, { passive: true }); addEventListener("touchcancel", end, { passive: true });
+})();
 </script>
 </body>
 </html>
