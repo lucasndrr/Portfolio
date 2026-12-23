@@ -1631,7 +1631,7 @@ const introDone = (() => {
         draw(tm, shown, fin, 0);
         if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; root.classList.add("intro-open"); }
       } else {
-        const GT = 1200, PT = 700, x = cl((now - tO) / GT), post = cl((now - tO - GT) / PT);   /* rush (2.3 s): the photo flies in faster and faster, over-zooming at the very end; then it settles back softly (1.2 s) while the loading screen fades onto the identical header */
+        const GT = 800, PT = 450, x = cl((now - tO) / GT), post = cl((now - tO - GT) / PT);   /* rush (2.3 s): the photo flies in faster and faster, over-zooming at the very end; then it settles back softly (1.2 s) while the loading screen fades onto the identical header */
         if (x >= 1 && !settled) { settled = true; EXZ = 0; const rest = (el2, extra) => { try { const sv = parseFloat(getComputedStyle(el2).scale) || 1.05; el2.animate([{ scale: sv + extra }, { scale: sv }], { duration: 1100, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "none" }); } catch (e6) {} }; document.querySelectorAll("#app .hero-img").forEach(h => rest(h, .3)); }
         if (!settled) { EXZ = .3 * x * x * x; FLASH = .22 * sm(.82, 1, x); } else { EXZ = 0; FLASH = .22 * (1 - sm(0, .3, post)); }
         draw(tm, 1, 1, x > 0 ? x : 0);
