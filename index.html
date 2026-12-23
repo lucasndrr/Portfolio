@@ -55,7 +55,7 @@
   #loadcell.done .lc-t b { animation: none; -webkit-text-fill-color: #f4f1ec; background: none; animation: none; transition: opacity .28s ease; } 
   @keyframes lcIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
   @keyframes lcShine { from { background-position: 130% 0, 0 0; } to { background-position: -30% 0, 0 0; } }
-  @media (prefers-reduced-motion: reduce) { #loadcell .lc-t b { animation: none; -webkit-text-fill-color: #f4f1ec; } } #loadcell .lc-t i { font-style: normal; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: .12em; }
+  @media (prefers-reduced-motion: reduce) { #loadcell .lc-t b { animation: none; -webkit-text-fill-color: #f4f1ec; } } #loadcell .lc-t i { font-style: normal; color: #f4f1ec; font-variant-numeric: tabular-nums; letter-spacing: .12em; }
   #loadcell.fit { transition: opacity .4s, transform .6s cubic-bezier(.7, 0, .2, 1), width .95s cubic-bezier(.8, 0, .2, 1); overflow: hidden; }   /* the box glides to the width of "Done" instead of snapping */
   #loadcell.show { opacity: 1; transform: translate(-50%, 0); } #loadcell.bye { opacity: 0; transform: translate(-50%, 160%); } html.intro #loadcell { display: none; }
   html.sub:not(.lc-bar) #loadbar, html.sub:not(.lc-bar) #loadbar + #loadpct, html.sub:not(.lc-bar).loading::before { display: none; }
@@ -396,9 +396,12 @@
     background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; background-size: 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px; }
   @keyframes skelMarksL { from { opacity: .25; } to { opacity: .6; } }
   #lightbox .stage.sk::before { opacity: 1; } #lightbox .stage.sk::after { opacity: 1; animation: skelMarksL 1.8s ease-in-out infinite alternate; }   /* the breathing corner marks only run while the photo is loading (an animation would otherwise keep them visible forever) */
-  @keyframes slN { from { opacity: 0; transform: translateX(7%) scale(.97); filter: blur(5px); } }
-  @keyframes slP { from { opacity: 0; transform: translateX(-7%) scale(.97); filter: blur(5px); } }
-  #lightbox .stage img.sl-n { animation: slN .48s cubic-bezier(.2, .7, .2, 1) both; } #lightbox .stage img.sl-p { animation: slP .48s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes slN { from { opacity: 0; transform: translate3d(6%, 0, 0); } }
+  @keyframes slP { from { opacity: 0; transform: translate3d(-6%, 0, 0); } }
+  @keyframes outN { to { opacity: 0; transform: translate3d(-6%, 0, 0); } }
+  @keyframes outP { to { opacity: 0; transform: translate3d(6%, 0, 0); } }
+  #lightbox .stage img.sl-n { animation: slN .4s cubic-bezier(.2, .7, .2, 1) both; } #lightbox .stage img.sl-p { animation: slP .4s cubic-bezier(.2, .7, .2, 1) both; }
+  #lightbox .stage img.out-n { animation: outN .14s ease-in both; } #lightbox .stage img.out-p { animation: outP .14s ease-in both; }
   #lightbox .stage img.dev { animation: develop 1.6s cubic-bezier(.3, .6, .3, 1) backwards; }
   /* dark photo -> white viewer with black text (set in show() from the photo's brightness) */
   #lightbox { transition: background .35s, color .35s; }
@@ -2875,11 +2878,10 @@ function show(i, dir) {
   if (CONFIG.lastViewedHeader && list[cur]) heroOverride = list[cur].path;     // whatever photo you open (or flip to) becomes the next header
   const p = list[cur], c = collections[p.cat];
   const im = lb.querySelector("img");
-  const stg = lb.querySelector(".stage"), skOff = () => { if (stg.classList.contains("sk")) { im.classList.remove("dev"); void im.offsetWidth; im.classList.add("dev"); setTimeout(() => im.classList.remove("dev"), 1700); } stg.classList.remove("sk"); };
-  im.onerror = () => { skOff(); lbEnd(); }; im.onload = () => { skOff(); lbEnd(); fitImg(); const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
+  const stg = lb.querySelector(".stage"), skOff = () => { if (stg.classList.contains("sk") && !im._inDir) { im.classList.remove("dev"); void im.offsetWidth; im.classList.add("dev"); setTimeout(() => im.classList.remove("dev"), 1700); } stg.classList.remove("sk"); };
+  im.onerror = () => { im._inDir = 0; im.style.opacity = ""; skOff(); lbEnd(); }; im.onload = () => { skOff(); lbEnd(); fitImg(); if (im._inDir) { const d = im._inDir; im._inDir = 0; im.style.opacity = ""; im.classList.remove("dev", "sl-n", "sl-p"); void im.offsetWidth; im.classList.add(d > 0 ? "sl-n" : "sl-p"); clearTimeout(im._sl); im._sl = setTimeout(() => im.classList.remove("sl-n", "sl-p"), 520); } else im.style.opacity = ""; const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
   if (im.getAttribute("src") !== src(p.path)) { im.style.width = ""; im.style.height = ""; im.style.animation = ""; }
   im.src = src(p.path);
-  if (dir && !reduceMotion) { im.classList.remove("sl-n", "sl-p"); void im.offsetWidth; im.classList.add(dir > 0 ? "sl-n" : "sl-p"); clearTimeout(im._sl); im._sl = setTimeout(() => im.classList.remove("sl-n", "sl-p"), 560); }   // the new photo slides in from the side you pressed
   { const fg0 = app.querySelector(`.gallery figure[data-i="${cur}"]`), fg = fg0 && fg0.querySelector("img") && fg0.querySelector("img").alt === p.name ? fg0 : null, a = fg && parseFloat(fg.style.getPropertyValue("--ar")) || +(arCache[p.path] || arCache[src(p.path)] || 0); stg._ar = a > 0 ? a : 0; skFit(); }
   if (im.complete && im.naturalWidth) im.onload(); else { stg.classList.add("sk"); lbStart(im); }
   lb.querySelector(".count").textContent = String(cur + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
@@ -2955,8 +2957,17 @@ function hideAnim() {
   setTimeout(() => { hide(); lb.classList.remove("closing"); c.remove(); closing = false; }, 520);
 }
 document.getElementById("close").onclick = hideAnim;
-document.getElementById("prev").onclick = () => show(cur - 1, -1);
-document.getElementById("next").onclick = () => show(cur + 1, 1);
+let lbGoT = 0, lbGoN = 0, lbGoD = 0;
+function lbGo(step) {                                           // arrows / keys / swipe: the photo slides out, then the next one slides in once it is ready (rapid clicks are added up)
+  const im = lb.querySelector(".stage img");
+  if (reduceMotion || !im || !lb.classList.contains("open")) { show(cur + step); return; }
+  lbGoN += step; lbGoD = step;
+  if (lbGoT) return;
+  im.classList.remove("sl-n", "sl-p"); im.classList.add(step > 0 ? "out-n" : "out-p");
+  lbGoT = setTimeout(() => { lbGoT = 0; const n = lbGoN, d = lbGoD; lbGoN = 0; im.classList.remove("out-n", "out-p"); im.style.opacity = "0"; im._inDir = d; show(cur + n); }, 140);
+}
+document.getElementById("prev").onclick = () => lbGo(-1);
+document.getElementById("next").onclick = () => lbGo(1);
 lb.onclick = e => {
   if (e.target !== lb && !e.target.classList.contains("stage")) return;
   const r = lb.querySelector(".stage img").getBoundingClientRect();
@@ -2966,8 +2977,8 @@ lb.onclick = e => {
 document.addEventListener("keydown", e => {
   if (!lb.classList.contains("open")) return;
   if (e.key === "Escape") { if (zs > 1.02) { zs = 1; zx = zy = 0; zApply(true); } else hideAnim(); }
-  if (e.key === "ArrowLeft") show(cur - 1, -1);
-  if (e.key === "ArrowRight") show(cur + 1, 1);
+  if (e.key === "ArrowLeft") lbGo(-1);
+  if (e.key === "ArrowRight") lbGo(1);
 });
 
 /* ---------- photo viewer: pinch / wheel / double-tap to zoom, drag to move the photo around, with a little inertia ---------- */
@@ -3056,7 +3067,7 @@ let tx0 = 0;
 lb.addEventListener("touchstart", e => { tx0 = e.touches[0].clientX; if (e.touches.length > 1) zpinched = true; });
 lb.addEventListener("touchend", e => {                          // swipe left/right changes photo, but not while zoomed in or after a pinch
   if (zpinched || zs > 1.02) { if (!e.touches.length) zpinched = false; return; }
-  const d = e.changedTouches[0].clientX - tx0; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1), d < 0 ? 1 : -1);
+  const d = e.changedTouches[0].clientX - tx0; if (Math.abs(d) > 50) lbGo(d < 0 ? 1 : -1);
 });
 
 /* ---------- footer wordmark: scale the name to the full width ---------- */
