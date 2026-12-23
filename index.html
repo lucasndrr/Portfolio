@@ -3127,7 +3127,7 @@ document.getElementById("lbHome").onclick = () => {              // Home: close 
   if (CONFIG.lastViewedHeader && list[cur]) heroOverride = list[cur].path;
   hide();
   document.getElementById("lbFull").textContent = "Full screen";
-  if (location.hash && location.hash !== "#/") location.hash = "#/"; else route();
+  if (location.hash && location.hash !== "#/") { if (!(window.homeWipe && window.homeWipe())) location.hash = "#/"; } else route();
 };
 let closing = false;
 function hideAnim() {
@@ -3370,7 +3370,10 @@ document.querySelectorAll(".js-home").forEach(a => a.addEventListener("click", e
 document.getElementById("logo").addEventListener("click", e => { if (location.hash && location.hash !== "#/" && window.homeWipe && window.homeWipe()) e.preventDefault(); });      // the logo goes home with the same curtain
 document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click", e => {      // "Folders" = the list of collections on the home page
   e.preventDefault();
-  const changed = location.hash && location.hash !== "#/"; if (changed) location.hash = "#/";
+  const changed = location.hash && location.hash !== "#/";
+  const jump = () => { const r = document.querySelector(".list a.row"); if (r) scrollTo({ top: Math.max(0, r.getBoundingClientRect().top + scrollY - 76), behavior: "instant" }); };
+  if (changed && window.homeWipe && window.homeWipe(() => { jump(); setTimeout(jump, 120); setTimeout(jump, 300); })) return;      // from another page: the curtain, and the list is already in place when it opens
+  if (changed) location.hash = "#/";
   /* our own eased scroll that re-measures the list on every frame, so it lands exactly right even if the page above is still changing size (that was why the first click used to stop too high, under the header) */
   setTimeout(() => {
     const y0 = scrollY, t0 = performance.now(), want = () => { const r = document.querySelector(".list a.row"); return r ? Math.max(0, r.getBoundingClientRect().top + scrollY - 76) : y0; };
@@ -3424,7 +3427,7 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
 /* ---------- going back home: the same colour curtain, with your name on it (CONFIG.homeAnim) ---------- */
 {
   const wipe = document.getElementById("wipe"), label = wipe.querySelector("span"), wait = ms => new Promise(r => setTimeout(r, ms)); let busy = false;
-  window.homeWipe = () => {
+  window.homeWipe = after => {
     if (pickName(CONFIG.homeAnim, ["Curtain 1", "None 1"]) !== "Curtain 1" || reduceMotion || busy || wipe.classList.contains("on")) return false;
     busy = true;
     (async () => {
@@ -3435,8 +3438,8 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
       wipe.classList.add("in");                                  // the colour closes from the middle to the top and bottom
       await wait(400); wipe.classList.add("name");
       await wait(300);
-      location.hash = "#/"; scrollTo({ top: 0, behavior: "instant" });      // the home page appears behind the colour, at the top
-      await wait(120);
+      window.__hwInt = 1; location.hash = "#/"; scrollTo({ top: 0, behavior: "instant" });      // the home page appears behind the colour, at the top
+      await wait(120); if (after) after(); setTimeout(() => { window.__hwInt = 0; }, 50);
       wipe.classList.remove("name");
       await wait(180);
       const tp = wipe.querySelector("i.t"), max = document.documentElement.scrollHeight - innerHeight;
@@ -3448,6 +3451,25 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
     })();
     return true;
   };
+  document.addEventListener("click", e => {                        // every other link that leads home (the "Back" buttons...) gets the same curtain
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href="#/"]'); if (!a || !location.hash || location.hash === "#/") return;
+    if (window.homeWipe()) e.preventDefault();
+  });
+  let prev = location.hash || "#/";                                // the browser's back / forward button: the page has already changed, so the curtain only opens (it starts closed)
+  window.addEventListener("hashchange", () => {
+    const now = location.hash || "#/", was = prev; prev = now;
+    if (now !== "#/" || was === "#/" || window.__hwInt || busy || reduceMotion || wipe.classList.contains("on") || pickName(CONFIG.homeAnim, ["Curtain 1", "None 1"]) !== "Curtain 1") return;
+    busy = true; (async () => {
+      label.textContent = CONFIG.name; wipe.querySelector(".ic").innerHTML = "";
+      wipe.style.setProperty("--wc", getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || CONFIG.hoverGrey); wipe.style.setProperty("--cy", "50%");
+      wipe.className = "on"; wipe.querySelectorAll("i").forEach(i => { i.style.transition = "none"; }); wipe.classList.add("in", "name"); void wipe.offsetWidth; wipe.querySelectorAll("i").forEach(i => { i.style.transition = ""; });
+      await wait(260); wipe.classList.remove("name"); await wait(160);
+      const tp = wipe.querySelector("i.t"), max = document.documentElement.scrollHeight - innerHeight;
+      wipe.style.setProperty("--k", (4 / Math.max(8, tp.offsetHeight)).toFixed(4)); wipe.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
+      wipe.classList.remove("in"); wipe.classList.add("out"); await wait(580); wipe.className = ""; busy = false;
+    })();
+  });
 }
 
 /* logo: white on dark backgrounds, black on light ones (looks at what is under it, picks one of the two versions, no blending) */
