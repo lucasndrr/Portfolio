@@ -899,7 +899,7 @@ const CONFIG = {
   introNameFill: true,                             // style 4: the big outlined name fills up like a vessel while the % climbs (false = just the outline)
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
   footerLook: "Dots 1",                            // footer: "Dots 1" = the glow made of many small dots | "Gradient 1" = the smooth nested-rectangle gradient | "Plain 1" = the plain coloured footer. (Typing only the start, like "Dots", picks the first of that name)
-  footerDots: { cell: 3, size: 1.15 },             // "Dots" footer: distance between dots and dot radius, in pixels (smaller cell = more dots)
+  footerDots: { cell: 3, size: 1.15, calm: .78 },             // "Dots" footer: distance between dots, dot radius (pixels) and calm (0.3 = strong dots, 1 = no visible dots: the higher, the easier the text is to read)
   logoLook: "Morph 1",                             // header logo: "Morph 1" = LN and the globe turn into each other with dots every few seconds and the dots avoid the cursor | "LN 1" = the plain LN logo
   logoMorphEvery: 5,                               // "Morph" logo: seconds between the changes
   // ===== ABOUT SECTION (under the banner) =====  everything for it: this block, the "ABOUT SECTION" CSS, aboutHTML() + setupAbout() in the script
@@ -3288,7 +3288,7 @@ window.addEventListener("resize", fitFooter);
     tctx.globalCompositeOperation = "source-over"; tctx.clearRect(0, 0, cw, ch); tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = "high";
     tctx.drawImage(lo, 0, 0, cw, ch);                                   // the smooth gradient...
     tctx.globalCompositeOperation = "destination-in"; tctx.fillStyle = pat; tctx.fillRect(0, 0, cw, ch);   // ...cut into a field of small dots
-    const dk = pal[0]; ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = `rgb(${dk[0] * .42 | 0},${dk[1] * .42 | 0},${dk[2] * .42 | 0})`; ctx.fillRect(0, 0, cw, ch);
+    const dk = pal[0]; ctx.globalCompositeOperation = "source-over"; const cm = (CONFIG.footerDots && CONFIG.footerDots.calm) || .78; ctx.fillStyle = `rgb(${dk[0] * cm | 0},${dk[1] * cm | 0},${dk[2] * cm | 0})`;   // the gaps between the dots are only a little darker than the dots, so the text on top stays readable ctx.fillRect(0, 0, cw, ch);
     ctx.drawImage(tmp, 0, 0);
     if (!reduce) raf = requestAnimationFrame(draw);
   }
