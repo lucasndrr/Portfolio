@@ -388,9 +388,9 @@
       radial-gradient(ellipse 55% 40% at 50% 50%, rgba(255,255,255,.08), transparent 70%) 30% 100% / 200% 200% no-repeat, #141416; animation: skel 7s ease-in-out infinite alternate; }
   #lightbox .stage::after { padding: 12px; --m: rgba(255,255,255,.4); background-origin: content-box; background-clip: content-box; background-repeat: no-repeat;
     background-image: linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m));
-    background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; background-size: 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px; animation: skelMarksL 1.8s ease-in-out infinite alternate; }
+    background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; background-size: 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px; }
   @keyframes skelMarksL { from { opacity: .25; } to { opacity: .6; } }
-  #lightbox .stage.sk::before { opacity: 1; } #lightbox .stage.sk::after { opacity: 1; }
+  #lightbox .stage.sk::before { opacity: 1; } #lightbox .stage.sk::after { opacity: 1; animation: skelMarksL 1.8s ease-in-out infinite alternate; }   /* the breathing corner marks only run while the photo is loading (an animation would otherwise keep them visible forever) */
   #lightbox .stage img.dev { animation: develop 1.6s cubic-bezier(.3, .6, .3, 1) backwards; }
   /* dark photo -> white viewer with black text (set in show() from the photo's brightness) */
   #lightbox { transition: background .35s, color .35s; }
@@ -541,7 +541,7 @@
   .gz, .gz button, .gnav, .gnav button { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }   /* quick taps on + / − (and the arrows) never zoom the web page */
   .gz button:hover { background: var(--accent); color: var(--on-accent, #000); } .gz button:active { transform: scale(.92); }
   #globeFlash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
-  #globeToast { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 8px); max-width: 84%; text-align: center; font-size: .8rem; letter-spacing: .04em; padding: 9px 14px; background: #f4f1ec; color: #0b0b0c; border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity .35s, transform .45s cubic-bezier(.2,.7,.2,1); }
+  #globeToast { position: fixed; z-index: 80; left: 50%; top: calc(16px + env(safe-area-inset-top)); bottom: auto; transform: translate(-50%, -14px); max-width: 84%; text-align: center; font-size: .8rem; letter-spacing: .04em; padding: 9px 14px; background: #f4f1ec; color: #0b0b0c; border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity .35s, transform .45s cubic-bezier(.2,.7,.2,1); }
   #globeToast.on { opacity: 1; transform: translate(-50%, 0); }
   #globePage { position: relative; }
   @media (min-width: 760px) {                                     /* wide screens: the globe is centred in the window, the title sits on top of it */
