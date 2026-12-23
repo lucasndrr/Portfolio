@@ -169,7 +169,7 @@
   #logo { --lg: #fff; will-change: transform; } #logo.dark { --lg: #000; }
   #logo .lg { width: 100%; height: 100%; background: var(--lg); transition: background .25s;   /* plain white logo, or the black version on light backgrounds (chosen by the script below) */
               -webkit-mask: url(logo-ln.png) center / contain no-repeat; mask: url(logo-ln.png) center / contain no-repeat; }
-  #logo.comb .lg { opacity: 0; transition: opacity .16s, background .25s; } #logo.comb.ln .lg { opacity: 1; } #logo.comb canvas { transition: opacity .16s; } #logo.comb.ln canvas { opacity: 0; }   /* crisp LN at rest, dots only while it turns into the globe */
+  #logo.comb .lg { opacity: 0; transition: opacity 0s, background .25s; } #logo.comb.ln .lg { opacity: 1; transition: opacity 0s, background .25s; } #logo.comb canvas { opacity: 1; transition: opacity 0s; } #logo.comb.ln canvas { opacity: 0; transition: opacity 0s; }   /* crisp LN at rest, dots only while it turns into the globe; the layer that appears is solid at once and only the one leaving fades, so the logo never dips (that dip was the flicker) */
   #logo.morph canvas, #logo.comb canvas { position: absolute; left: 50%; top: 50%; width: 160px; height: 100px; margin: -50px 0 0 -80px; pointer-events: none; }   /* dot version of the logo: a bigger canvas so the dots can fly out around the logo */
   @media (max-width: 520px) { #logo { top: 17px; left: 14px; } }
   nav .links { display: flex; gap: 6px; }
