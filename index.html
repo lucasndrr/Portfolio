@@ -443,6 +443,7 @@
   #lightbox .lb-tools { position: absolute; top: 0; left: 0; z-index: 3; display: flex; gap: 6px; padding: 14px; }
   #lightbox .lb-tools button { position: static; font: 600 .72rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; padding: 10px 14px; opacity: 1; background: rgba(255,255,255,.1); border-radius: 2px; transition: background .2s, color .2s; }
   #lightbox .lb-tools button:hover { background: var(--accent); color: var(--on-accent, #000); }
+  #lightbox .lb-tools button[hidden] { display: none; }
   #lightbox .lb-tools #lbPlus, #lightbox .lb-tools #lbMinus { font-size: 1rem; line-height: 1; padding: 9px 13px; letter-spacing: 0; }
   #lightbox.open.in.full .panel { transform: translateX(100%); visibility: hidden; opacity: 0; }
   #lightbox.open.in.full .stage { right: 0; bottom: 0; padding: 0; }
@@ -829,7 +830,7 @@
 
 <div id="lightbox">
   <button id="close">×</button>
-  <div class="lb-tools"><button id="lbHome" type="button">Home</button><button id="lbFull" type="button">Full screen</button><button id="lbMinus" type="button" aria-label="Zoom out">&minus;</button><button id="lbPlus" type="button" aria-label="Zoom in">+</button></div>
+  <div class="lb-tools"><button id="lbHome" type="button">Home</button><button id="lbFull" type="button">Full screen</button><button id="lbMinus" type="button" aria-label="Zoom out">&minus;</button><button id="lbPlus" type="button" aria-label="Zoom in">+</button><button id="lbReset" type="button" aria-label="Reset zoom" hidden>Reset</button></div>
   <div class="stage"><button id="prev" aria-label="Previous photo"><svg viewBox="0 0 22 22" width="22" height="22" fill="currentColor" aria-hidden="true" style="transform:scaleX(-1)"><circle cx="3" cy="11" r="1.6" opacity="0.45"/><circle cx="7" cy="11" r="1.6" opacity="0.65"/><circle cx="11" cy="11" r="1.6" opacity="0.85"/><circle cx="15" cy="11" r="1.6" opacity="1"/><circle cx="19" cy="11" r="1.6" opacity="1"/><circle cx="15" cy="7" r="1.6" opacity="1"/><circle cx="15" cy="15" r="1.6" opacity="1"/></svg></button><img alt=""><button id="next" aria-label="Next photo"><svg viewBox="0 0 22 22" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="3" cy="11" r="1.6" opacity="0.45"/><circle cx="7" cy="11" r="1.6" opacity="0.65"/><circle cx="11" cy="11" r="1.6" opacity="0.85"/><circle cx="15" cy="11" r="1.6" opacity="1"/><circle cx="19" cy="11" r="1.6" opacity="1"/><circle cx="15" cy="7" r="1.6" opacity="1"/><circle cx="15" cy="15" r="1.6" opacity="1"/></svg></button></div>
   <aside class="panel">
     <div class="count"></div><h3 class="t"></h3><div class="loc"></div><div class="date"></div><div class="tags"></div><div class="desc"></div><div class="gear"></div><div class="coll"></div><img class="plogo" alt="">
@@ -1368,7 +1369,7 @@ const introDone = (() => {
     const layout = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       phone = W / H < .9; u = Math.min(1.8, (phone ? W / 390 : W / 1440) * 1.3);
-      aw = phone ? W * .5 : H * .575 * OWp / OHp; ah = aw * OHp / OWp; cx = W / 2; cy = phone ? H / 2 - 17 * (ah / OHp) : H / 2 - H * .02;   // phone: the whole stone frame (not just its opening) sits exactly in the middle
+      aw = phone ? W * .5 : H * .575 * OWp / OHp; ah = aw * OHp / OWp; cx = W / 2; cy = phone ? H / 2 - 17 * (ah / OHp) - H * .035 : H / 2 - H * .02;   // phone: the whole stone frame (not just its opening) sits exactly in the middle
       let k = 1; const ok = k => { const { a, R, q } = archG(aw, k), ys = cy - ah * k / 2 + q, cxL = cx - a + R, cxR = cx + a - R; return [[0, 0], [W, 0], [0, H], [W, H]].every(([px, py]) => Math.abs(px - cx) <= a && py <= cy + ah * k / 2 && (py >= ys || (Math.hypot(px - cxL, py - ys) <= R && Math.hypot(px - cxR, py - ys) <= R))); };
       while (k < 500 && !ok(k)) k *= 1.03; SS = k * 1.06;
     };
@@ -1400,7 +1401,7 @@ const introDone = (() => {
       const e = EX(x), s = Math.exp(Math.log(SS) * e);
       // the name behind the window (CONFIG.introNameAnim): "photo" = the letters are windows onto your photos, "shine" = a bright band sweeps along the outline, "marquee" = both lines scroll slowly in opposite directions, "fill" = the letters fill like a glass with the %, "outline" = plain
       { c.save(); c.font = `700 100px ${AS}`; const wl = Math.max(c.measureText(L1).width, c.measureText(L2).width), fs = Math.min(100 * W * .96 / wl, H * (phone ? .4 : .5)), al = 1 - sm(0, .5, x * 1.6);
-        c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .01 : H * .02), LS = phone ? Math.max(lh * .5, H * .26) : lh * .5, MODE = CONFIG.introNameAnim || "marquee"; let gi = 0; const LET = [], BAND = [];
+        c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .045 : H * .02), LS = phone ? Math.max(lh * .5, H * .26) : lh * .5, MODE = CONFIG.introNameAnim || "marquee"; let gi = 0; const LET = [], BAND = [];
         [[L1, cy0 - LS, 1], [L2, cy0 + LS, -1]].forEach(([ln, yy, dir]) => { const ws = [...ln].map(ch => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0), cyc = tot + fs * .6; BAND.push(yy);
           const base = W / 2 - tot / 2, sc = MODE === "marquee" ? (((dir * t * fs * .16) % cyc) + cyc) % cyc : dir * Math.sin(t * .45 + (dir > 0 ? 0 : 2)) * W * .012 * (1 - e);
           c.save(); c.beginPath(); c.rect(0, yy - lh * .56 - fs * .2, W, lh * 1.12 + fs * .2); c.clip(); c.lineWidth = 1.3 * u; c.strokeStyle = BONE; c.fillStyle = BONE; const fillA = Math.min(1, p) * .62;
@@ -1429,7 +1430,7 @@ const introDone = (() => {
         cover(heroI, bx, by, bw, bh, lerp(1.1, 1.05, m)); if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(bx, by, bw, bh); } c.restore(); }
       c.restore();
       const a = 1 - sm(0, .3, x), ta = a * sm(.4, 1, t);
-      small(phone ? "EVERY PICTURE" : "EVERY PICTURE HAS", phone ? W * .5 : W * .12, H * .55, ta, phone ? "center" : "left", phone ? 10 : 12); small(phone ? "HAS A SIDE" : "TWO SIDES", phone ? W * .5 : W * .12, H * .55 + (phone ? 14 : 18) * u, ta, phone ? "center" : "left", phone ? 10 : 12);
+      if (!phone) { small("EVERY PICTURE HAS", W * .12, H * .55, ta, "left", 12); small("TWO SIDES", W * .12, H * .55 + 18 * u, ta, "left", 12); }
       if (!phone) { small("NO FILTERS.", W * .88, H * .55, ta, "right", 12); small("NO SURPRISES.", W * .88, H * .55 + 18 * u, ta, "right", 12); }
       if (DOTS === "pct") { dmText(String(Math.round(p * 100)) + "%", 24 * u, H - 22 * u - 7 * (phone ? 6 : 7.5) * u, (phone ? 6 : 7.5) * u, a, t); } else {
       c.save(); c.globalAlpha = a; c.fillStyle = BONE; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.font = `700 ${(phone ? 60 : 70) * u}px ${AS}`; const pc = String(Math.round(p * 100)); c.fillText(pc, 24 * u, H - 22 * u); const nw = c.measureText(pc).width; c.font = `700 ${(phone ? 22 : 26) * u}px ${AS}`; c.fillText("%", 24 * u + nw + 4 * u, H - 22 * u); c.restore(); }
@@ -2972,14 +2973,15 @@ document.addEventListener("keydown", e => {
 /* ---------- photo viewer: pinch / wheel / double-tap to zoom, drag to move the photo around, with a little inertia ---------- */
 let zTone = 0, zs = 1, zx = 0, zy = 0, zvs = 0, zvx = 0, zvy = 0, zax = 0, zay = 0, zraf = 0, zlt = 0, zdist = 0, zwt = 0, ztap = 0, ztapAt = [0, 0], zmv = 0, zpinched = false, zgest = false;
 const zp = {}, zst = lb.querySelector(".stage"), zim = () => lb.querySelector(".stage img"), zn = () => Object.keys(zp).length;
+function zShowReset() { const b = document.getElementById("lbReset"); if (b) b.hidden = !(zs > 1.02 || zs < .98 || Math.abs(zx) > 1 || Math.abs(zy) > 1); }   // the Reset button only shows while the photo is zoomed or moved
 function zApply(smooth) {
-  const im = zim(); if (!im) return;
+  const im = zim(); if (!im) return; zShowReset();
   im.style.transition = smooth ? "transform .35s cubic-bezier(.2,.7,.2,1)" : "none";
   im.style.transform = (zs === 1 && !zx && !zy) ? "" : `translate(${zx}px, ${zy}px) scale(${zs})`;
   if (smooth) setTimeout(() => { const i2 = zim(); if (i2 === im) im.style.transition = ""; }, 380);
   if (!zTone) zTone = requestAnimationFrame(() => { zTone = 0; arrowColors(); });
 }
-function zReset() { zs = 1; zx = zy = zvs = zvx = zvy = 0; const im = zim(); if (im) { im.style.transform = ""; im.style.transition = ""; } }
+function zReset() { zs = 1; zx = zy = zvs = zvx = zvy = 0; zShowReset(); const im = zim(); if (im) { im.style.transform = ""; im.style.transition = ""; } }
 function zClamp() {
   const im = zim(), r = zst.getBoundingClientRect(), mx = Math.max(0, (im.offsetWidth * zs - r.width) / 2), my = Math.max(0, (im.offsetHeight * zs - r.height) / 2);
   if (zs <= 1) { zx = zy = 0; return; }
@@ -3039,6 +3041,7 @@ const zStep = f => {                                            // the + / - but
   if (zs < 1.05) { zs = 1; zx = zy = 0; } zClamp(); zApply(true);
 };
 document.getElementById("lbPlus").addEventListener("click", () => zStep(1.6));
+document.getElementById("lbReset").addEventListener("click", () => { zs = 1; zx = zy = zvs = zvx = zvy = 0; zApply(true); });
 document.getElementById("lbMinus").addEventListener("click", () => zStep(1 / 1.6));
 zst.addEventListener("wheel", e => {                            // mouse wheel / trackpad: zoom around the cursor
   e.preventDefault(); const f = Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), n = performance.now();
