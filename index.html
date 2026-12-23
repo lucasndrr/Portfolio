@@ -807,7 +807,7 @@
   html.intro-fly.intro-out #intro .w span { transform: none !important; transition: none; }   /* the name doesn't drop away: its copy flies into the banner */
   #introFly { position: fixed; z-index: 95; margin: 0; padding: 0; white-space: nowrap; color: #fff; font-family: var(--banner); pointer-events: none; transform-origin: 50% 50%; will-change: transform; transition: opacity .35s; text-align: left; }
 </style>
-<script>try { if (!sessionStorage.getItem("introSeen") && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro"); } catch (e) {}</script>
+<script>try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro"); } catch (e) {}</script>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><div class="i3"><div class="i3n"></div><div class="i3p">Photography</div><div class="i3t"><img class="a" alt=""><img class="b" alt=""></div><div class="i3pc"><b>0</b><span>%</span></div><div class="i3c"></div></div><div class="i2bg"><i class="i2g"></i><i class="i2d"></i></div><div class="i2w"></div><div class="i2n">00</div><div class="w"></div><small>Photography <em class="pc"></em></small></div>
