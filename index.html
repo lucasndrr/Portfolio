@@ -775,6 +775,7 @@
   .i3pc span { font: 400 .9rem var(--font); opacity: .5; margin-left: .15em; }
   /* ---- loading intro, style 4 (CONFIG.introStyle = 4): the name in outline behind a stone cathedral window; the photos develop inside while the % counts, then you fall into the picture ---- */
   #intro .i4 { display: none; }
+  html.intro-4:not(.intro-open) #app { visibility: hidden; }   /* the page behind the loading screen is not painted until the opening starts (much smoother loader) */
   html.intro-4 #intro { display: block; background: #0b0b0c !important; animation: none !important; clip-path: none !important; }
   html.intro-4 #intro .w, html.intro-4 #intro small, html.intro-4 #intro .i2bg, html.intro-4 #intro .i2w, html.intro-4 #intro .i2n, html.intro-4 #intro .i3 { display: none !important; }
   html.intro-4 #intro canvas.i4 { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1369,7 +1370,7 @@ const introDone = (() => {
     const NAME = String(CONFIG.name || "Lucasndrn").toUpperCase(), cut = Math.ceil(NAME.length / 2), L1 = NAME.slice(0, cut), L2 = NAME.slice(cut);
     const abs = u => { try { return new URL(u, location.href).href; } catch (e) { return u; } };
     const urls = [], seen = new Set(), pre = {}, imgs = {};
-    const add = u => { u = abs(u); if (u && !seen.has(u) && urls.length < 14) { seen.add(u); urls.push(u); const im = new Image(); im.src = u; imgs[u] = im; } };
+    const add = u => { u = abs(u); if (u && !seen.has(u) && urls.length < 14) { seen.add(u); urls.push(u); const im = new Image(); im.src = u; decd(im); imgs[u] = im; } };
     const scan = () => {
       try { heroPool.forEach(h => { const u = abs(src(h.img)); if (!pre[u]) { pre[u] = 1; const im = new Image(); im.onload = () => add(u); im.src = u; } }); } catch (e) {}
       document.querySelectorAll("#app img:not(.hero-cut)").forEach(im => { if (im.complete && im.naturalWidth && im.currentSrc) add(im.currentSrc); });
@@ -1378,7 +1379,8 @@ const introDone = (() => {
     const pick = ex => { const n = urls.length; if (!n) return ""; const keep = Math.max(0, Math.min(recent.length, Math.floor(n * .7)));
       let cc = urls.filter(u => u !== ex && !recent.slice(recent.length - keep).includes(u)); if (!cc.length) cc = urls.filter(u => u !== ex); if (!cc.length) cc = urls;
       const u = cc[Math.floor(Math.random() * cc.length)]; recent.push(u); if (recent.length > 20) recent.shift(); return u; };
-    const okI = im => im && im.complete && im.naturalWidth;
+    const okI = im => im && im.complete && im.naturalWidth && im._d !== 0;                    // (_d = 0 while a photo is still being decoded in the background)
+    const decd = im => { im._d = 0; (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { im._d = 1; }); };
     const ARR = new WeakMap(), arr = im => { let t = ARR.get(im); if (t == null) { t = performance.now(); ARR.set(im, t); } const k = Math.min(1, (performance.now() - t) / 1300); return k * k * k * (k * (k * 6 - 15) + 10); };   // a photo that arrives late fades in and slowly grows into the window (smootherstep, 1.3 s) instead of popping
     const cover = (img, x, y, w, h, z = 1) => { const r = Math.max(w / img.naturalWidth, h / img.naturalHeight) * z, iw = img.naturalWidth * r, ih = img.naturalHeight * r; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); c.restore(); };
     // the pointed (lancet) arch: two circles, jambs straight below the spring line
@@ -1409,12 +1411,15 @@ const introDone = (() => {
     const dmWave3 = (r, q, t) => .5 + .5 * Math.sin(t * 4.4 - (r + q) * 1.25);
     const small = (txt, x, y, al, align, sz) => { c.save(); c.globalAlpha = al; c.fillStyle = BONE; c.font = `600 ${sz * u}px ${DM}`; try { c.letterSpacing = (2.2 * u) + "px"; } catch (e) {} c.textAlign = align; c.fillText(txt, x, y); c.restore(); };
     const FRAME = !ARCHLOOK;
+    // the two scrolling name rows are drawn once into small pictures (outline + fill) and then only slid sideways: much lighter than re-drawing the big letters every frame
+    const ROWS = {}, rowSprites = (ln, ws, cyc, fs, lh) => { const PAD = 6, w = Math.ceil(cyc) + PAD * 2, h = Math.ceil(lh * 1.12 + fs * .2), mkS = f => { const cv2 = document.createElement("canvas"); cv2.width = Math.ceil(w * dpr); cv2.height = Math.ceil(h * dpr); const g2 = cv2.getContext("2d"); g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.font = c.font; g2.textAlign = "left"; g2.textBaseline = "middle"; g2.lineWidth = 1.3 * u; g2.strokeStyle = g2.fillStyle = BONE; let px = PAD; [...ln].forEach((ch, k) => { f(g2, ch, px, lh * .56 + fs * .2); px += ws[k]; }); return cv2; };
+      return { w, h, PAD, fill: mkS((g2, ch, x, y) => g2.fillText(ch, x, y)), stroke: mkS((g2, ch, x, y) => g2.strokeText(ch, x, y)) }; };
     // faint dot-matrix knight helmets in the black (CONFIG.introKnight): the picture is turned into a grid of dots (bigger dot = brighter part), drawn very dim, with a soft light that slowly sweeps over it
-    const HM = new Image(); HM.src = "intro/knight.jpg"; let KL = null, KB = null, KT = null, KW = 0, KH = 0, KS = 0;
+    const HM = new Image(); HM.src = "intro/knight.jpg"; const KD = 1; let KL = null, KB = null, KT = null, KW = 0, KH = 0, KS = 0;
     const knightBuild = (w, h, cs) => {
       const gw = Math.max(8, Math.round(w / cs)), gh = Math.max(8, Math.round(h / cs)), g = document.createElement("canvas"); g.width = gw; g.height = gh;
       const gx = g.getContext("2d", { willReadFrequently: true }); gx.fillStyle = "#000"; gx.fillRect(0, 0, gw, gh); gx.drawImage(HM, 0, 0, gw, gh); const d = gx.getImageData(0, 0, gw, gh).data;
-      const L = document.createElement("canvas"); L.width = Math.round(w * dpr); L.height = Math.round(h * dpr); const lx = L.getContext("2d"); lx.scale(dpr, dpr); lx.fillStyle = KDOT;
+      const L = document.createElement("canvas"); L.width = Math.round(w * KD); L.height = Math.round(h * KD); const lx = L.getContext("2d"); lx.scale(KD, KD); lx.fillStyle = KDOT;
       for (let r = 0; r < gh; r++) for (let q = 0; q < gw; q++) { const l0 = d[(r * gw + q) * 4] / 255, lum = Math.min(1, Math.max(0, (l0 - .06) * 2.6)), rad = cs * .5 * Math.pow(lum, .75); if (rad > .35) { lx.beginPath(); lx.arc((q + .5) * cs * (w / (gw * cs)), (r + .5) * cs * (h / (gh * cs)), rad, 0, 6.2832); lx.fill(); } }
       KL = L; KW = w; KH = h; KS = cs; KB = document.createElement("canvas"); KB.width = L.width; KB.height = L.height; KT = KB.getContext("2d");
     };
@@ -1423,7 +1428,7 @@ const introDone = (() => {
       if (!KL || Math.abs(KW - w) > 1 || Math.abs(KH - h) > 1) knightBuild(w, h, cs);
       c.save(); c.translate(x0 + (flip ? w : 0), y0); if (flip) c.scale(-1, 1); c.globalAlpha = al * .42; c.drawImage(KL, 0, 0, w, h);          // very dim base
       const bx = ((t * .22) % 1.6 - .3) * w; KT.globalCompositeOperation = "copy"; KT.drawImage(KL, 0, 0); KT.globalCompositeOperation = "destination-in";
-      const gr = KT.createLinearGradient(bx * dpr - w * dpr * .25, 0, bx * dpr + w * dpr * .25, h * dpr * .35); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(.5, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); KT.fillStyle = gr; KT.fillRect(0, 0, KB.width, KB.height);
+      const gr = KT.createLinearGradient(bx * KD - w * KD * .25, 0, bx * KD + w * KD * .25, h * KD * .35); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(.5, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); KT.fillStyle = gr; KT.fillRect(0, 0, KB.width, KB.height);
       c.globalAlpha = al * .6; c.drawImage(KB, 0, 0, w, h); c.restore();                                                                          // the sweeping light
     };
     let heroI = null; const heroOff = [0, 0];
@@ -1435,6 +1440,10 @@ const introDone = (() => {
         c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .045 : H * .02), LS = lh * .5, MODE = CONFIG.introNameAnim || "marquee"; let gi = 0; const LET = [], BAND = [];
         [[L1, phone ? FTOP - H * .012 - fs * .42 : cy0 - LS, 1], [L2, phone ? FBOT + H * .055 + fs * .42 : cy0 + LS, -1]].forEach(([ln, yy, dir]) => { const ws = [...ln].map(ch => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0), cyc = tot + fs * .6; BAND.push(yy);
           const base = W / 2 - tot / 2, sc = MODE === "marquee" ? (((dir * t * fs * .16) % cyc) + cyc) % cyc : dir * Math.sin(t * .45 + (dir > 0 ? 0 : 2)) * W * .012 * (1 - e);
+          if (MODE === "marquee" && x === 0 && t > 1.8) {                                      // after the letters have arrived: slide the ready-made rows
+            const key = ln + "|" + fs.toFixed(1) + "|" + dpr + "|" + BONE + "|" + u, S = ROWS[key] || (ROWS[key] = rowSprites(ln, ws, cyc, fs, lh)), top = yy - lh * .56 - fs * .2, fa0 = al * Math.min(1, p) * (SCH.fa || .62);
+            c.save(); for (const rp of [-2, -1, 0, 1, 2]) { const X0 = base + rp * cyc + sc - S.PAD; if (X0 + S.w < 0 || X0 > W) continue; if (fa0 > .01) { c.globalAlpha = fa0; c.drawImage(S.fill, X0, top, S.w, S.h); } c.globalAlpha = al * .42; c.drawImage(S.stroke, X0, top, S.w, S.h); } c.restore(); return;
+          }
           c.save(); c.beginPath(); c.rect(0, yy - lh * .56 - fs * .2, W, lh * 1.12 + fs * .2); c.clip(); c.lineWidth = 1.3 * u; c.strokeStyle = BONE; c.fillStyle = BONE; const fillA = Math.min(1, p) * (SCH.fa || .62);   // (the letters fill with the same colour as the %, fully in the coloured schemes)
           for (const rp of (MODE === "marquee" ? [-2, -1, 0, 1, 2] : [0])) { let px = base + rp * cyc + sc;
             [...ln].forEach((ch, k) => { const r = OUT((t - .12 - gi * .085) / .75) , ox = (px + ws[k] / 2 - W / 2) * e * .7, oy = (1 - r) * fs * .5 - e * fs * .15, X = px + ox, Y = yy + oy;
@@ -1482,10 +1491,10 @@ const introDone = (() => {
       const target = Math.min(real, 1 - Math.pow(1 - Math.min(1, (now - t0) / MIN), 2)); shown += (target - shown) * (1 - Math.pow(.9, dt / 16.67)); if (target >= 1 && shown > .993) shown = 1;
       if (!opening) {
         if (now - lastScan > 250) { lastScan = now; scan(); }
-        if (!queued && ended && shown >= .97) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"), hu = hi ? abs(hi.currentSrc || hi.src) : (urls[0] || ""); heroI = new Image(); heroI.src = hu; queued = true; qt = now; try { const mm = new DOMMatrix(getComputedStyle(hi).transform); heroOff[0] = mm.e; heroOff[1] = mm.f; } catch (e3) {} }
+        if (!queued && ended && shown >= .97) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"), hu = hi ? abs(hi.currentSrc || hi.src) : (urls[0] || ""); heroI = new Image(); heroI.src = hu; decd(heroI); queued = true; qt = now; try { const mm = new DOMMatrix(getComputedStyle(hi).transform); heroOff[0] = mm.e; heroOff[1] = mm.f; } catch (e3) {} }
         const fin = queued && okI(heroI) ? sm(0, .4, (now - qt) / 1000) : 0;
         draw(tm, shown, fin, 0);
-        if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; }
+        if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; root.classList.add("intro-open"); }
       } else {
         const x = cl((now - tO) / 1800); draw(tm, 1, 1, x > 0 ? x : 0);
         const ap = document.getElementById("app"); if (ap && x > 0) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"); ap.style.transformOrigin = "50% " + Math.round((hi ? hi.getBoundingClientRect().top + hi.getBoundingClientRect().height / 2 : innerHeight / 2) + scrollY) + "px"; ap.style.transform = `scale(${lerp(1.22, 1, EX(x)).toFixed(4)})`; }
