@@ -892,6 +892,7 @@ const CONFIG = {
   heroCutout: "",             // optional override, transparent PNG of the subject
   introStyle: 4,                                   // loading intro: 4 = the name in outline behind a stone cathedral window, photos develop inside while the % counts, 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
   pullReload: true,                               // phones: pull the page down to reload it (the header comes with it, a dot-matrix animation plays); false = off
+  introKnightDots: true,                          // style 4: the knight's dots pulse in slow waves running across it (false = steady dots)
   introKnightMotion: true,                        // style 4: the knight moves a little (breathes, sways, its glow pulses) (false = still picture)
   introKnight: true,                              // style 4: a faint medieval knight on a horse made of dots in the black background (false = off)
   introColors: "Gold 1",                          // style 4: colours of the loading screen. "Gold 1" = black with gold | "Accent 1" = your accent colour as the background, black elements. Just the start of the name ("Accent") works too
@@ -1527,13 +1528,14 @@ const introDone = (() => {
     const ROWS = {}, rowSprites = (ln, ws, cyc, fs, lh) => { const PAD = 6, w = Math.ceil(cyc) + PAD * 2, h = Math.ceil(lh * 1.12 + fs * .2), mkS = f => { const cv2 = document.createElement("canvas"); cv2.width = Math.ceil(w * dpr); cv2.height = Math.ceil(h * dpr); const g2 = cv2.getContext("2d"); g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.font = c.font; g2.textAlign = "left"; g2.textBaseline = "middle"; g2.lineWidth = 1.3 * u; g2.strokeStyle = g2.fillStyle = BONE; let px = PAD; [...ln].forEach((ch, k) => { f(g2, ch, px, lh * .56 + fs * .2); px += ws[k]; }); return cv2; };
       return { w, h, PAD, fill: mkS((g2, ch, x, y) => g2.fillText(ch, x, y)), stroke: mkS((g2, ch, x, y) => g2.strokeText(ch, x, y)) }; };
     // faint dot-matrix knight helmets in the black (CONFIG.introKnight): the picture is turned into a grid of dots (bigger dot = brighter part), drawn very dim, with a soft light that slowly sweeps over it
-    const HM = new Image(); HM.src = "intro/knight.jpg"; const KD = 1; let KL = null, KB = null, KT = null, KW = 0, KH = 0, KS = 0;
+    const HM = new Image(); HM.src = "intro/knight.jpg"; const KD = 1; let KL = null, KG = null, KB = null, KT = null, KW = 0, KH = 0, KS = 0;
     const knightBuild = (w, h, cs) => {
       const gw = Math.max(8, Math.round(w / cs)), gh = Math.max(8, Math.round(h / cs)), g = document.createElement("canvas"); g.width = gw; g.height = gh;
       const gx = g.getContext("2d", { willReadFrequently: true }); gx.fillStyle = "#000"; gx.fillRect(0, 0, gw, gh); gx.drawImage(HM, 0, 0, gw, gh); const d = gx.getImageData(0, 0, gw, gh).data;
       const L = document.createElement("canvas"); L.width = Math.round(w * KD); L.height = Math.round(h * KD); const lx = L.getContext("2d"); lx.scale(KD, KD); lx.fillStyle = KDOT;
-      for (let r = 0; r < gh; r++) for (let q = 0; q < gw; q++) { const l0 = d[(r * gw + q) * 4] / 255, lum = Math.min(1, Math.max(0, (l0 - .06) * 2.6)), rad = cs * .5 * Math.pow(lum, .75); if (rad > .35) { lx.beginPath(); lx.arc((q + .5) * cs * (w / (gw * cs)), (r + .5) * cs * (h / (gh * cs)), rad, 0, 6.2832); lx.fill(); } }
-      KL = L; KW = w; KH = h; KS = cs; KB = document.createElement("canvas"); KB.width = L.width; KB.height = L.height; KT = KB.getContext("2d");
+      const GN = 6, GC = [], GX = []; for (let k = 0; k < GN; k++) { const gc = document.createElement("canvas"); gc.width = L.width; gc.height = L.height; const x2 = gc.getContext("2d"); x2.scale(KD, KD); x2.fillStyle = KDOT; GC.push(gc); GX.push(x2); }   // the dots sorted into 6 diagonal stripes, so a pulse can run across the knight
+      for (let r = 0; r < gh; r++) for (let q = 0; q < gw; q++) { const l0 = d[(r * gw + q) * 4] / 255, lum = Math.min(1, Math.max(0, (l0 - .06) * 2.6)), rad = cs * .5 * Math.pow(lum, .75); if (rad > .35) { const ax = (q + .5) * cs * (w / (gw * cs)), ay = (r + .5) * cs * (h / (gh * cs)), gk = GX[(((q * .6 + r) / 5) | 0) % GN]; lx.beginPath(); lx.arc(ax, ay, rad, 0, 6.2832); lx.fill(); gk.beginPath(); gk.arc(ax, ay, rad, 0, 6.2832); gk.fill(); } }
+      KL = L; KG = GC; KW = w; KH = h; KS = cs; KB = document.createElement("canvas"); KB.width = L.width; KB.height = L.height; KT = KB.getContext("2d");
     };
     const knight = (t, al, flip, x0, y0, w, h) => {
       if (!okI(HM) || al <= 0) return; const cs = phone ? 5 : 6;
@@ -1541,7 +1543,8 @@ const introDone = (() => {
       const mo = CONFIG.introKnightMotion !== false, br = mo ? Math.sin(t * 1.15) : 0, sw = mo ? Math.sin(t * .62 + 1) : 0;   // subtle life: it breathes (tiny rise and fall), sways a hair, and the dim glow pulses slowly
       c.save(); c.translate(x0 + (flip ? w : 0), y0); if (flip) c.scale(-1, 1);
       if (mo) { c.translate(w / 2, h * .92); c.rotate(sw * .0045); c.scale(1 + br * .004, 1 + br * .007); c.translate(-w / 2, -h * .92 + br * h * .0035); }
-      c.globalAlpha = al * (.42 + (mo ? .06 * Math.sin(t * .9) : 0)); c.drawImage(KL, 0, 0, w, h);          // very dim base
+      if (CONFIG.introKnightDots !== false) { for (let k = 0; k < KG.length; k++) { c.globalAlpha = al * (.2 + .46 * (.5 + .5 * Math.sin(t * 1.7 - k * 1.05))); c.drawImage(KG[k], 0, 0, w, h); } }   // the dots pulse in waves that run diagonally across the knight
+      else { c.globalAlpha = al * (.42 + (mo ? .06 * Math.sin(t * .9) : 0)); c.drawImage(KL, 0, 0, w, h); }          // very dim base
       const bx = ((t * .22) % 1.6 - .3) * w; KT.globalCompositeOperation = "copy"; KT.drawImage(KL, 0, 0); KT.globalCompositeOperation = "destination-in";
       const gr = KT.createLinearGradient(bx * KD - w * KD * .25, 0, bx * KD + w * KD * .25, h * KD * .35); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(.5, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); KT.fillStyle = gr; KT.fillRect(0, 0, KB.width, KB.height);
       c.globalAlpha = al * .6; c.drawImage(KB, 0, 0, w, h); c.restore();                                                                          // the sweeping light
