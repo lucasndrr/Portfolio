@@ -890,6 +890,7 @@ const CONFIG = {
   ],
   aboutFloaters: 5,                                // how many small photos float around the text (0 = none; the shapes still float; max 5)
   aboutCamera: false,                               // the 3D Sony a7C II (built from your photos, in the camera/ folder) that floats and turns while you scroll (false = off)
+  aboutFx: { light: "glow", golden: "glow", blur: "blur", blurry: "blur" },   // words that react while you scroll: "glow" = shines once lit, "blur" = goes out of focus while you scroll and sharpens when you stop
   aboutSpeed: 1,                                   // how far the floating things travel while you scroll (0 = they stay still, 2 = double)
   // ===== end ABOUT =====
   loadStyle: "cell",                               // while photos load: "cell" (small rectangle with the dot loader, "Pictures loading" and the %) or "bar" (the previous thick bar at the bottom of sections)
@@ -1844,6 +1845,7 @@ function setupAbout() {
     return `<span class="w" data-num="${m[2]}">${esc(m[1])}<span class="odo" aria-label="${m[2]}">${cols}</span>${esc(m[3])}</span>`;
   }).join(" ");
   const ws = [...txt.querySelectorAll(".w")], n = ws.length;
+  const FXM = CONFIG.aboutFx || {}, fx = ws.map(w => FXM[(w.textContent || "").toLowerCase().replace(/[^a-z]/g, "")] || "");
   const nums = ws.map((w, i) => w.dataset.num ? { i, el: w, v: +w.dataset.num, cols: [...w.querySelectorAll(".odo i u")] } : null).filter(Boolean);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pool = allPhotos.filter(p => !/\/placeholder\.[a-z]+$/i.test(p.path)).slice();
@@ -1887,6 +1889,10 @@ function setupAbout() {
       w.style.transform = `translateY(${((1 - e) * .3).toFixed(3)}em)`;
       const hot = cur > 0 && cur < .995 ? Math.max(0, 1 - Math.abs(f - i - 1) / 1.6) : 0;
       const a = CONFIG.accent.replace("#", ""), ar = parseInt(a.slice(0, 2), 16), ag = parseInt(a.slice(2, 4), 16), ab = parseInt(a.slice(4, 6), 16);
+      if (fx[i] && !still) {
+        if (fx[i] === "glow") { const g = e * (.55 + .45 * hot); w.style.textShadow = g > .02 ? `0 0 ${(.1 + .25 * g).toFixed(3)}em rgba(255,244,214,${(.9 * g).toFixed(2)}), 0 0 ${(.35 + .5 * g).toFixed(3)}em rgba(255,200,110,${(.75 * g).toFixed(2)}), 0 0 ${(.9 + 1.1 * g).toFixed(3)}em rgba(255,170,60,${(.45 * g).toFixed(2)})` : ""; }
+        else { const b = (1 - e) * 10 + Math.min(14, Math.abs(target - cur) * 900); w.style.filter = b > .15 ? `blur(${b.toFixed(2)}px)` : ""; }
+      }
       w.style.color = hot > .01 ? `rgb(${mix(244, Math.min(255, ar + 80), hot)},${mix(241, Math.min(255, ag + 90), hot)},${mix(236, 255, hot)})` : "";
     });
     nums.forEach(o => {                                                                            // roll the digits: 0 -> the real number between this word appearing and the end of the text
