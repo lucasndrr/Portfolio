@@ -1335,7 +1335,7 @@ const introDone = (() => {
     const layout = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       phone = W / H < .9; u = Math.min(1.8, (phone ? W / 390 : W / 1440) * 1.3);
-      aw = phone ? W * .6 : H * .64 * 845 / 1300; ah = aw * 1300 / 845; cx = W / 2; cy = H / 2 - (phone ? H * .01 : H * .02);
+      aw = phone ? W * .6 : H * .64 * 750 / 1125; ah = aw * 1125 / 750; cx = W / 2; cy = H / 2 - (phone ? H * .01 : H * .02);
       let k = 1; const ok = k => { const { a, R, q } = archG(aw, k), ys = cy - ah * k / 2 + q, cxL = cx - a + R, cxR = cx + a - R; return [[0, 0], [W, 0], [0, H], [W, H]].every(([px, py]) => Math.abs(px - cx) <= a && py <= cy + ah * k / 2 && (py >= ys || (Math.hypot(px - cxL, py - ys) <= R && Math.hypot(px - cxR, py - ys) <= R))); };
       while (k < 500 && !ok(k)) k *= 1.03; SS = k * 1.06;
     };
@@ -1354,7 +1354,7 @@ const introDone = (() => {
           c.restore(); }
         c.restore(); }
       // the stone frame
-      { const k = ah / 1300, fa = (1 - sm(0, .25, x)) * sm(0, .8, t); if (fa > 0 && okI(FR)) { c.save(); c.globalAlpha = fa; c.imageSmoothingQuality = "high"; c.drawImage(FR, cx - 500 * k * s * 1.5, cy - 577 * k * s * 1.5, 1000 * k * s * 1.5, 1124 * k * s * 1.5); c.restore(); } }
+      { const k = ah / 1125, fa = (1 - sm(0, .25, x)) * sm(0, .8, t); if (fa > 0 && okI(FR)) { c.save(); c.globalAlpha = fa; c.imageSmoothingQuality = "high"; c.drawImage(FR, cx - 600 * k * s, cy - 810 * k * s, 1200 * k * s, 1500 * k * s); c.restore(); } }   // the window picture: 1200x1500, its opening (750 wide, 1125 tall) centred at 600, 810
       // inside the window
       c.save(); arch(cx, cy, aw, ah, s); c.clip(); c.fillStyle = "#161312"; c.fillRect(0, 0, W, H);
       const kk = t * 1.5, i = Math.floor(kk), ph = kk - i, zi = 1.12 + .06 * ph, w = aw * s, h = ah * s;
