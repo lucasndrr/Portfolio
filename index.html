@@ -1380,11 +1380,15 @@ const introDone = (() => {
     // the pointed (lancet) arch: two circles, jambs straight below the spring line
     const archG = (w, s) => { const a = w * s / 2, R = 1.3 * a, q = Math.sqrt(R * R - (R - a) * (R - a)); return { a, R, q }; };
     const arch = (cx, cy, w, h, s) => { const { a, R, q } = archG(w, s), y0 = cy - h * s / 2, y1 = cy + h * s / 2, ys = y0 + q, cxL = cx - a + R, cxR = cx + a - R, th = Math.atan2(-q, a - R); c.beginPath(); c.moveTo(cx - a, y1); c.lineTo(cx - a, ys); c.arc(cxL, ys, R, Math.PI, th + 2 * Math.PI, false); c.arc(cxR, ys, R, Math.atan2(-q, R - a), 0, false); c.lineTo(cx + a, y1); c.closePath(); };
-    let FTOP = 0, FBOT = 0, W = 0, H = 0, dpr = 1, phone = false, u = 1, aw = 0, ah = 0, cx = 0, cy = 0, SS = 1;
+    let FSK = 1, FTOP = 0, FBOT = 0, W = 0, H = 0, dpr = 1, phone = false, u = 1, aw = 0, ah = 0, cx = 0, cy = 0, SS = 1;
     const layout = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       phone = W / H < .9; u = Math.min(1.8, (phone ? W / 390 : W / 1440) * 1.3);
       aw = (phone ? W * .5 : H * .575 * OWp / OHp) * (ARCHLOOK ? 1.28 : 1); ah = aw * OHp / OWp; cx = W / 2; cy = phone ? H / 2 - (ARCHLOOK ? 0 : 17 * (ah / OHp)) - H * .035 : H / 2 - H * .02;   // phone: the whole stone frame (not just its opening) sits exactly in the middle
+      FSK = 1; if (phone) { try { c.save(); c.font = `700 100px ${AS}`; const wl = Math.max(c.measureText(L1).width, c.measureText(L2).width), fs0 = Math.min(100 * W * .96 / wl, H * .4) * 1.12; c.restore();
+        const pctTop = H - 22 * u - 78 * u * .74 - 10 * u; let k2 = 1, cy2 = cy;
+        for (; k2 >= .68; k2 -= .03) { const fs = fs0 * k2, ov = (cy + ah / 2 + H * .055 + fs * .42 + fs * .38) - pctTop; cy2 = cy - Math.max(0, ov); if (cy2 - ah / 2 - H * .012 - fs * .42 - fs * .38 >= 44 * u) break; }
+        FSK = Math.max(.68, k2); cy = cy2; } catch (e2) {} }   // phone: the name never runs into the % or the top corners: the middle piece moves up and, if the screen is short, the name gets a little smaller
       { const kF = ah / OHp; FTOP = ARCHLOOK ? cy - ah / 2 : cy - OCY * kF; FBOT = ARCHLOOK ? cy + ah / 2 : cy + (1212 - OCY) * kF; }   // top and bottom of what is drawn in the middle (the whole stone frame, or just the arch)
       let k = 1; const ok = k => { const { a, R, q } = archG(aw, k), ys = cy - ah * k / 2 + q, cxL = cx - a + R, cxR = cx + a - R; return [[0, 0], [W, 0], [0, H], [W, H]].every(([px, py]) => Math.abs(px - cx) <= a && py <= cy + ah * k / 2 && (py >= ys || (Math.hypot(px - cxL, py - ys) <= R && Math.hypot(px - cxR, py - ys) <= R))); };
       while (k < 500 && !ok(k)) k *= 1.03; SS = k * 1.06;
@@ -1433,7 +1437,7 @@ const introDone = (() => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = INK; c.fillRect(0, 0, W, H);
       const e = EX(x), s = Math.exp(Math.log(SS) * e);
       // the name behind the window (CONFIG.introNameAnim): "photo" = the letters are windows onto your photos, "shine" = a bright band sweeps along the outline, "marquee" = both lines scroll slowly in opposite directions, "fill" = the letters fill like a glass with the %, "outline" = plain
-      { c.save(); c.font = `700 100px ${AS}`; const wl = Math.max(c.measureText(L1).width, c.measureText(L2).width), fs = Math.min(100 * W * .96 / wl, H * (phone ? .4 : .5)) * (phone ? 1.12 : 1), al = 1 - sm(0, .5, x * 1.6);
+      { c.save(); c.font = `700 100px ${AS}`; const wl = Math.max(c.measureText(L1).width, c.measureText(L2).width), fs = Math.min(100 * W * .96 / wl, H * (phone ? .4 : .5)) * (phone ? 1.12 * FSK : 1), al = 1 - sm(0, .5, x * 1.6);
         c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .045 : H * .02), LS = lh * .5, MODE = CONFIG.introNameAnim || "marquee"; let gi = 0; const LET = [], BAND = [];
         [[L1, phone ? FTOP - H * .012 - fs * .42 : cy0 - LS, 1], [L2, phone ? FBOT + H * .055 + fs * .42 : cy0 + LS, -1]].forEach(([ln, yy, dir]) => { const ws = [...ln].map(ch => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0), cyc = tot + fs * .6; BAND.push(yy);
           const base = W / 2 - tot / 2, sc = MODE === "marquee" ? (((dir * t * fs * .16) % cyc) + cyc) % cyc : dir * Math.sin(t * .45 + (dir > 0 ? 0 : 2)) * W * .012 * (1 - e);
@@ -1460,7 +1464,7 @@ const introDone = (() => {
         const A = imgs[seq[i - 1]] || imgs[seq[i]], B = imgs[seq[i]];
         if (okI(A)) { const fa = arr(A); c.save(); c.globalAlpha = fa; cover(A, cx - w / 2, cy - h / 2, w, h, 1.18 * (.9 + .1 * fa)); c.restore(); } if (okI(B)) { const fb = arr(B); c.save(); c.globalAlpha = OUT(ph * 2) * fb; cover(B, cx - w / 2, cy - h / 2, w, h, zi * (.9 + .1 * fb)); c.restore(); } }
       else if (okI(imgs[seq[Math.max(0, i)]])) cover(imgs[seq[Math.max(0, i)]], cx - w / 2, cy - h / 2, w, h, 1.18);
-      if (fin > 0 && okI(heroI)) { c.save(); c.globalAlpha = fin; const m = x > 0 ? e : 0, bx = lerp(cx - w / 2, 0, m), by = lerp(cy - h / 2, 0, m), bw = lerp(w, W, m), bh = lerp(h, H, m);   // while opening, the picture's box slides from the window to the whole screen: it ends framed exactly like the header photo (cover, 1.05 zoom, its small resting shift, a little darker)
+      if (fin > 0 && okI(heroI)) { c.save(); c.globalAlpha = fin; const heroEl = document.querySelector("#app .hero"), HHt = Math.max(H, heroEl ? heroEl.offsetHeight : H), m = x > 0 ? e : 0, bx = lerp(cx - w / 2, 0, m), by = lerp(cy - h / 2, 0, m), bw = lerp(w, W, m), bh = lerp(h, HHt, m);   // while opening, the picture's box slides from the window to the whole screen: it ends framed exactly like the header photo (cover, 1.05 zoom, its small resting shift, a little darker)
         const z = lerp(1.1, 1.05, m), r = Math.max(bw / heroI.naturalWidth, bh / heroI.naturalHeight) * z, iw = heroI.naturalWidth * r, ih = heroI.naturalHeight * r;
         c.drawImage(heroI, bx + bw / 2 - iw / 2 + heroOff[0] * m, by + bh / 2 - ih / 2 + heroOff[1] * m, iw, ih); if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); } c.restore(); }
       c.restore();
