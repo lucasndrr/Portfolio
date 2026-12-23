@@ -1563,10 +1563,10 @@ const introDone = (() => {
       } else { c.globalAlpha = al * .42; c.drawImage(KL, 0, 0, w, h); }          // steady very dim dots
       c.restore();
     };
-    let heroI = null; const heroOff = [0, 0];
+    let heroI = null, heroC = null; const heroOff = [0, 0];
     const draw = (t, p, fin, x) => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = INK; c.fillRect(0, 0, W, H);
-      const e = EX(x), s = Math.exp(Math.log(SS) * e);
+      const s = Math.exp(Math.log(SS) * x), e = SS > 1 ? (s - 1) / (SS - 1) : x;   /* s: the window's size grows exponentially in time; e: how far along it is (0 to 1) */
       // the name behind the window (CONFIG.introNameAnim): "photo" = the letters are windows onto your photos, "shine" = a bright band sweeps along the outline, "marquee" = both lines scroll slowly in opposite directions, "fill" = the letters fill like a glass with the %, "outline" = plain
       { c.save(); c.font = `700 100px ${AS}`; const wl = Math.max(c.measureText(L1).width, c.measureText(L2).width), fs = Math.min(100 * W * .96 / wl, H * (phone ? .4 : .5)) * (phone ? 1.12 * FSK : 1), al = 1 - sm(0, .5, x * 1.6);
         c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .045 : H * .02), LS = lh * .5, MODE = CONFIG.introNameAnim || "marquee"; let gi = 0; const LET = [], BAND = [];
@@ -1602,7 +1602,10 @@ const introDone = (() => {
       if (fin > 0 && okI(heroI)) { c.save(); c.globalAlpha = fin; const heroEl = document.querySelector("#app .hero"), HHt = Math.max(H, heroEl ? heroEl.offsetHeight : H), m = x > 0 ? e : 0, bx = lerp(cx - w / 2, 0, m), by = lerp(cy - h / 2, 0, m), bw = lerp(w, W, m), bh = lerp(h, HHt, m);   // while opening, the picture's box slides from the window to the whole screen: it ends framed exactly like the header photo (cover, 1.05 zoom, its small resting shift, a little darker)
         let hz = 1.05, hox = heroOff[0], hoy = heroOff[1]; if (m > 0) { const hiL = document.querySelector("#app .hero-img:not(.hero-cut)"); if (hiL) { try { const cs2 = getComputedStyle(hiL), sv = parseFloat(cs2.scale); if (sv > 0) hz = sv; const mm2 = new DOMMatrix(cs2.transform); hox = mm2.e * hz; hoy = mm2.f * hz; } catch (e4) {} } }   // the header photo as it is RIGHT NOW (its slow settle zoom and its small drift, which on a phone follows the tilt), so the landing never jumps
         const z = lerp(1.1, hz, m), r = Math.max(bw / heroI.naturalWidth, bh / heroI.naturalHeight) * z, iw = heroI.naturalWidth * r, ih = heroI.naturalHeight * r;
-        c.drawImage(heroI, bx + bw / 2 - iw / 2 + hox * m, by + bh / 2 - ih / 2 + hoy * m, iw, ih); if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); } c.restore(); }
+        c.drawImage(heroI, bx + bw / 2 - iw / 2 + hox * m, by + bh / 2 - ih / 2 + hoy * m, iw, ih);
+        if (m > 0 && heroC && okI(heroC)) { const hcE = document.querySelector("#app .hero-cut"); if (hcE) { let cz = hz, cox = 0, coy = 0; try { const cs3 = getComputedStyle(hcE), sv3 = parseFloat(cs3.scale); if (sv3 > 0) cz = sv3; const mm3 = new DOMMatrix(cs3.transform); cox = mm3.e * cz; coy = mm3.f * cz; } catch (e5) {}
+          const zc = lerp(1.1, cz, m), rc = Math.max(bw / heroC.naturalWidth, bh / heroC.naturalHeight) * zc, icw = heroC.naturalWidth * rc, ich = heroC.naturalHeight * rc; c.globalAlpha = fin * m * m; c.drawImage(heroC, bx + bw / 2 - icw / 2 + cox * m, by + bh / 2 - ich / 2 + coy * m, icw, ich); c.globalAlpha = fin; } }   /* the cut-out subject that stands in front of the banner text on computers is drawn too, so the photo lands exactly like the real header */
+        if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); } c.restore(); }
       c.restore();
       const a = 1 - sm(0, .3, x), ta = a * sm(.4, 1, t);
       if (DOTS === "pct") { dmText(String(Math.round(p * 100)) + "%", 24 * u, H - 22 * u - 7 * (phone ? 6 : 7.5) * u, (phone ? 6 : 7.5) * u, a, t); } else {
@@ -1621,15 +1624,14 @@ const introDone = (() => {
       const target = Math.min(real, 1 - Math.pow(1 - Math.min(1, (now - t0) / MIN), 2)); shown += (target - shown) * (1 - Math.pow(.9, dt / 16.67)); if (target >= 1 && shown > .993) shown = 1;
       if (!opening) {
         if (now - lastScan > 250) { lastScan = now; scan(); }
-        if (!queued && ended && shown >= .97) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"), hu = hi ? abs(hi.currentSrc || hi.src) : (urls[0] || ""); heroI = new Image(); heroI.src = hu; decd(heroI); queued = true; qt = now; try { const mm = new DOMMatrix(getComputedStyle(hi).transform); heroOff[0] = mm.e; heroOff[1] = mm.f; } catch (e3) {} }
+        if (!queued && ended && shown >= .97) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"), hu = hi ? abs(hi.currentSrc || hi.src) : (urls[0] || ""); heroI = new Image(); heroI.src = hu; decd(heroI); const hcq = document.querySelector("#app .hero-cut"); if (hcq && getComputedStyle(hcq).display !== "none") { heroC = new Image(); heroC.src = abs(hcq.currentSrc || hcq.src); decd(heroC); } queued = true; qt = now; try { const mm = new DOMMatrix(getComputedStyle(hi).transform); heroOff[0] = mm.e; heroOff[1] = mm.f; } catch (e3) {} }
         const fin = queued && okI(heroI) ? sm(0, .4, (now - qt) / 1000) : 0;
         draw(tm, shown, fin, 0);
         if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; root.classList.add("intro-open"); }
       } else {
-        const x = cl((now - tO) / 2600); draw(tm, 1, 1, x > 0 ? x : 0);
-        const ap = document.getElementById("app"); if (ap && x > 0) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"); ap.style.transformOrigin = "50% " + Math.round((hi ? hi.getBoundingClientRect().top + hi.getBoundingClientRect().height / 2 : innerHeight / 2) + scrollY) + "px"; ap.style.transform = `scale(${lerp(1.22, 1, PG(x)).toFixed(4)})`; }
-        if (x > .8 && x < 1) el.style.opacity = String(1 - sm(.8, 1, x));                         // the last part: the canvas dissolves into the real header underneath (same photo, same framing)
-        if (x >= 1) { if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
+        const GT = 2300, FT = 420, x = cl((now - tO) / GT); draw(tm, 1, 1, x > 0 ? x : 0);   /* the window grows with a true exponential (2.3 s): slow at first, always faster, until the photo fills the screen exactly like the header photo; then the canvas fades (0.42 s) over the identical header */
+        const fp = cl((now - tO - GT) / FT); if (fp > 0 && fp < 1) el.style.opacity = String(1 - fp * fp * (3 - 2 * fp));
+        if (fp >= 1) { const ap = document.getElementById("app"); if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
       }
       requestAnimationFrame(frame);
     };
@@ -3618,7 +3620,15 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
   setInterval(req, 500); req();
 })();
 
-loader.whenDone(() => (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(introDone));   // the intro lifts only when everything on the page has loaded
+/* the loading screen also gets everything ready behind it, so the site is smooth the moment it opens: every font file, every photo already decoded (no pop-in or stutter on the first scroll), and a couple of painted frames; never longer than 7 s */
+const warmUp = () => {
+  const jobs = [];
+  try { if (document.fonts) { jobs.push(document.fonts.ready); document.fonts.forEach(ff => { if (ff.status === "unloaded") jobs.push(ff.load().catch(() => 0)); }); } } catch (e) {}
+  try { [...document.querySelectorAll("#app img")].filter(im => im.complete && im.naturalWidth && im.decode).slice(0, 80).forEach(im => jobs.push(im.decode().catch(() => 0))); } catch (e) {}
+  const frames = new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60))));
+  return Promise.race([Promise.all(jobs).then(() => frames), new Promise(r => setTimeout(r, 7000))]);
+};
+loader.whenDone(() => warmUp().then(introDone));   // the intro lifts only when everything on the page has loaded, decoded and been painted once
 init();
 
 // pull down to reload (CONFIG.pullReload, touch screens only): page + header slide down together; the whole gap at the top fills with a wide dot matrix that lights up from the middle outwards as you pull, ripples when you can let go, and sweeps across while the page reloads
