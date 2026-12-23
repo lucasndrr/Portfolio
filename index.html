@@ -892,6 +892,7 @@ const CONFIG = {
   heroCutout: "",             // optional override, transparent PNG of the subject
   introStyle: 4,                                   // loading intro: 4 = the name in outline behind a stone cathedral window, photos develop inside while the % counts, 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
   pullReload: true,                               // phones: pull the page down to reload it (the header comes with it, a dot-matrix animation plays); false = off
+  introKnightMotion: true,                        // style 4: the knight moves a little (breathes, sways, its glow pulses) (false = still picture)
   introKnight: true,                              // style 4: a faint medieval knight on a horse made of dots in the black background (false = off)
   introColors: "Gold 1",                          // style 4: colours of the loading screen. "Gold 1" = black with gold | "Accent 1" = your accent colour as the background, black elements. Just the start of the name ("Accent") works too
   introTone: "#cdb88e",                            // style 4: colour of the name, the %, the dots and the small texts: "#cdb88e" = the soft gold | "accent" = your accent colour | any #rrggbb (try a flashy one)
@@ -1537,7 +1538,10 @@ const introDone = (() => {
     const knight = (t, al, flip, x0, y0, w, h) => {
       if (!okI(HM) || al <= 0) return; const cs = phone ? 5 : 6;
       if (!KL || Math.abs(KW - w) > 1 || Math.abs(KH - h) > 1) knightBuild(w, h, cs);
-      c.save(); c.translate(x0 + (flip ? w : 0), y0); if (flip) c.scale(-1, 1); c.globalAlpha = al * .42; c.drawImage(KL, 0, 0, w, h);          // very dim base
+      const mo = CONFIG.introKnightMotion !== false, br = mo ? Math.sin(t * 1.15) : 0, sw = mo ? Math.sin(t * .62 + 1) : 0;   // subtle life: it breathes (tiny rise and fall), sways a hair, and the dim glow pulses slowly
+      c.save(); c.translate(x0 + (flip ? w : 0), y0); if (flip) c.scale(-1, 1);
+      if (mo) { c.translate(w / 2, h * .92); c.rotate(sw * .0045); c.scale(1 + br * .004, 1 + br * .007); c.translate(-w / 2, -h * .92 + br * h * .0035); }
+      c.globalAlpha = al * (.42 + (mo ? .06 * Math.sin(t * .9) : 0)); c.drawImage(KL, 0, 0, w, h);          // very dim base
       const bx = ((t * .22) % 1.6 - .3) * w; KT.globalCompositeOperation = "copy"; KT.drawImage(KL, 0, 0); KT.globalCompositeOperation = "destination-in";
       const gr = KT.createLinearGradient(bx * KD - w * KD * .25, 0, bx * KD + w * KD * .25, h * KD * .35); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(.5, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); KT.fillStyle = gr; KT.fillRect(0, 0, KB.width, KB.height);
       c.globalAlpha = al * .6; c.drawImage(KB, 0, 0, w, h); c.restore();                                                                          // the sweeping light
