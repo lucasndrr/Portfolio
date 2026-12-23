@@ -3383,8 +3383,7 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
   e.preventDefault();
   const changed = location.hash && location.hash !== "#/";
   const jump = () => { const r = document.querySelector(".list a.row"); if (r) scrollTo({ top: Math.max(0, r.getBoundingClientRect().top + scrollY - 76), behavior: "instant" }); };
-  if (changed && window.homeWipe && window.homeWipe(() => { jump(); setTimeout(jump, 120); setTimeout(jump, 300); })) return;      // from another page: the curtain, and the list is already in place when it opens
-  if (changed) location.hash = "#/";
+  if (changed) { const de = document.documentElement; window.__hwInt = 1; de.style.scrollBehavior = "auto"; location.hash = "#/"; [0, 40, 120, 300, 550].forEach(d => setTimeout(jump, d)); setTimeout(() => { window.__hwInt = 0; de.style.scrollBehavior = ""; }, 700); return; }      // from another page: it opens straight on the list, no transition
   /* our own eased scroll that re-measures the list on every frame, so it lands exactly right even if the page above is still changing size (that was why the first click used to stop too high, under the header) */
   setTimeout(() => {
     const y0 = scrollY, t0 = performance.now(), want = () => { const r = document.querySelector(".list a.row"); return r ? Math.max(0, r.getBoundingClientRect().top + scrollY - 76) : y0; };
