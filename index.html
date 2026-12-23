@@ -1905,7 +1905,7 @@ function setupAbout() {
     });
     sec.addEventListener("pointerleave", back);
   }
-  let target = 0, cur = 0, tp = 0, cp = 0, xp = 0, raf = 0, mx = 0, my = 0, tmx = 0, tmy = 0;   // mx/my: the cursor, -.5..+.5 across the screen (the photos drift away from it)
+  let rolling = false, target = 0, cur = 0, tp = 0, cp = 0, xp = 0, raf = 0, mx = 0, my = 0, tmx = 0, tmy = 0;   // mx/my: the cursor, -.5..+.5 across the screen (the photos drift away from it)
   const mix = (a, b, t) => Math.round(a + (b - a) * t);
   const measure = () => {
     if (!sec.isConnected) { removeEventListener("scroll", measure); removeEventListener("resize", measure); return; }   // left the home page
@@ -1928,13 +1928,17 @@ function setupAbout() {
       }
       w.style.color = hot > .01 ? `rgb(${mix(244, Math.min(255, ar + 80), hot)},${mix(241, Math.min(255, ag + 90), hot)},${mix(236, 255, hot)})` : "";
     });
+    rolling = false; const sm3 = k => k * k * (3 - 2 * k);
     nums.forEach(o => {                                                                            // slow rolling counter: starts when its word appears and only reaches the real number when the section has scrolled out of sight
       const q = still ? 1 : Math.max(0, Math.min(1, .55 * Math.max(0, Math.min(1, (f - o.i) / Math.max(1, n + 2 - o.i - 1.2))) + .45 * xp)), e = 1 - Math.pow(1 - q, 1.6);
       if (o.max == null) { o.max = 0; o.rnd = null; }
       if (q >= o.max - .0005) { o.max = Math.max(o.max, q); o.rnd = null; }
       else if (o.rnd == null) o.rnd = o.v * (.3 + .6 * Math.random()) * (1 - Math.pow(1 - o.max, 1.6));   // scrolled back up before it finished: it stops on a random number
-      const v = o.rnd != null ? o.rnd : o.v * e, L = o.cols.length, done = q >= 1 && o.rnd == null;
-      o.cols.forEach((b, k) => { const p = done ? (Math.floor(o.v / Math.pow(10, L - 1 - k)) % 10) : ((v / Math.pow(10, L - 1 - k)) % 10); b.style.transform = `translateY(${(-p * 1.1).toFixed(3)}em)`; });
+      const L = o.cols.length, done = q >= 1 && o.rnd == null, tgt = done ? o.v : Math.round(o.rnd != null ? o.rnd : o.v * e);
+      if (o.d == null) o.d = 0;
+      if (still) o.d = tgt; else { o.d += (tgt - o.d) * .16; if (Math.abs(tgt - o.d) < .02) o.d = tgt; }
+      if (o.d !== tgt) rolling = true;
+      o.cols.forEach((b, k) => { const x = o.d / Math.pow(10, L - 1 - k), fl = Math.floor(x), fr = x - fl, p = (k === L - 1) ? (o.d % 10) : (fl % 10 + sm3(Math.max(0, Math.min(1, (fr - .9) / .1)))); b.style.transform = `translateY(${(-p * 1.1).toFixed(3)}em)`; });   // each digit always settles exactly on a number; higher digits only turn when the one after them wraps
     });
     if (still) { if (c3) { const sc = (innerWidth < 700 ? .62 : .33) * innerWidth / 1002; cam.style.perspective = Math.round(2600 * sc) + "px"; c3.style.transform = `scale3d(${sc},${sc},${sc}) rotateX(-20deg) rotateY(-40deg)`; } return; }      // reduced motion: the camera stands still
     txt.style.transform = `scale(${(.94 + cur * .06).toFixed(4)})`;
@@ -1952,7 +1956,7 @@ function setupAbout() {
     if (Math.abs(tp - cp) < .0004) cp = tp;
     if (Math.abs(tmx - mx) < .0005 && Math.abs(tmy - my) < .0005) { mx = tmx; my = tmy; }
     paint();
-    raf = (cur === target && cp === tp && mx === tmx && my === tmy) ? 0 : requestAnimationFrame(tick);
+    raf = (cur === target && cp === tp && mx === tmx && my === tmy && !rolling) ? 0 : requestAnimationFrame(tick);
   };
   addEventListener("scroll", measure, { passive: true }); addEventListener("resize", measure);
   if (!still && matchMedia("(hover: hover)").matches) sec.addEventListener("pointermove", e => { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; if (!raf) raf = requestAnimationFrame(tick); });   // mouse only: the photos float away from the cursor
