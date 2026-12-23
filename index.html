@@ -1563,10 +1563,10 @@ const introDone = (() => {
       } else { c.globalAlpha = al * .42; c.drawImage(KL, 0, 0, w, h); }          // steady very dim dots
       c.restore();
     };
-    let heroI = null, heroC = null; const heroOff = [0, 0];
+    let heroI = null, heroC = null, EXZ = 0, FLASH = 0;   /* EXZ: extra zoom of the photo during the last rush; FLASH: a brief bright pulse at the moment of arrival */ const heroOff = [0, 0];
     const draw = (t, p, fin, x) => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = INK; c.fillRect(0, 0, W, H);
-      const gx = .3 * x + .7 * x * x, s = Math.exp(Math.log(SS) * gx), e = SS > 1 ? (s - 1) / (SS - 1) : x;   /* s: the window's size grows exponentially in time; e: how far along it is (0 to 1) */
+      const gx = .15 * x + .35 * x * x + .5 * x * x * x, s = Math.exp(Math.log(SS) * gx), e = SS > 1 ? (s - 1) / (SS - 1) : x;   /* s: the window's size grows exponentially in time; e: how far along it is (0 to 1) */
       // the name behind the window (CONFIG.introNameAnim): "photo" = the letters are windows onto your photos, "shine" = a bright band sweeps along the outline, "marquee" = both lines scroll slowly in opposite directions, "fill" = the letters fill like a glass with the %, "outline" = plain
       { c.save(); c.font = `700 100px ${AS}`; const wl = Math.max(c.measureText(L1).width, c.measureText(L2).width), fs = Math.min(100 * W * .96 / wl, H * (phone ? .4 : .5)) * (phone ? 1.12 * FSK : 1), al = 1 - sm(0, .5, x * 1.6);
         c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .045 : H * .02), LS = lh * .5, MODE = CONFIG.introNameAnim || "marquee"; let gi = 0; const LET = [], BAND = [];
@@ -1601,11 +1601,11 @@ const introDone = (() => {
       else if (okI(imgs[seq[Math.max(0, i)]])) cover(imgs[seq[Math.max(0, i)]], cx - w / 2, cy - h / 2, w, h, 1.18);
       if (fin > 0 && okI(heroI)) { c.save(); c.globalAlpha = fin; const heroEl = document.querySelector("#app .hero"), HHt = Math.max(H, heroEl ? heroEl.offsetHeight : H), m = x > 0 ? e : 0, bx = lerp(cx - w / 2, 0, m), by = lerp(cy - h / 2, 0, m), bw = lerp(w, W, m), bh = lerp(h, HHt, m);   // while opening, the picture's box slides from the window to the whole screen: it ends framed exactly like the header photo (cover, 1.05 zoom, its small resting shift, a little darker)
         let hz = 1.05, hox = heroOff[0], hoy = heroOff[1]; if (m > 0) { const hiL = document.querySelector("#app .hero-img:not(.hero-cut)"); if (hiL) { try { const cs2 = getComputedStyle(hiL), sv = parseFloat(cs2.scale); if (sv > 0) hz = sv; const mm2 = new DOMMatrix(cs2.transform); hox = mm2.e * hz; hoy = mm2.f * hz; } catch (e4) {} } }   // the header photo as it is RIGHT NOW (its slow settle zoom and its small drift, which on a phone follows the tilt), so the landing never jumps
-        const z = lerp(1.1, hz, m), r = Math.max(bw / heroI.naturalWidth, bh / heroI.naturalHeight) * z, iw = heroI.naturalWidth * r, ih = heroI.naturalHeight * r;
+        const z = lerp(1.1, hz, m) + EXZ, r = Math.max(bw / heroI.naturalWidth, bh / heroI.naturalHeight) * z, iw = heroI.naturalWidth * r, ih = heroI.naturalHeight * r;
         c.drawImage(heroI, bx + bw / 2 - iw / 2 + hox * m, by + bh / 2 - ih / 2 + hoy * m, iw, ih);
         if (m > 0 && heroC && okI(heroC)) { const hcE = document.querySelector("#app .hero-cut"); if (hcE) { let cz = hz, cox = 0, coy = 0; try { const cs3 = getComputedStyle(hcE), sv3 = parseFloat(cs3.scale); if (sv3 > 0) cz = sv3; const mm3 = new DOMMatrix(cs3.transform); cox = mm3.e * cz; coy = mm3.f * cz; } catch (e5) {}
-          const zc = lerp(1.1, cz, m), rc = Math.max(bw / heroC.naturalWidth, bh / heroC.naturalHeight) * zc, icw = heroC.naturalWidth * rc, ich = heroC.naturalHeight * rc; c.globalAlpha = fin * m * m; c.drawImage(heroC, bx + bw / 2 - icw / 2 + cox * m, by + bh / 2 - ich / 2 + coy * m, icw, ich); c.globalAlpha = fin; } }   /* the cut-out subject that stands in front of the banner text on computers is drawn too, so the photo lands exactly like the real header */
-        if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); } c.restore(); }
+          const zc = lerp(1.1, cz, m) + EXZ, rc = Math.max(bw / heroC.naturalWidth, bh / heroC.naturalHeight) * zc, icw = heroC.naturalWidth * rc, ich = heroC.naturalHeight * rc; c.globalAlpha = fin * m * m; c.drawImage(heroC, bx + bw / 2 - icw / 2 + cox * m, by + bh / 2 - ich / 2 + coy * m, icw, ich); c.globalAlpha = fin; } }   /* the cut-out subject that stands in front of the banner text on computers is drawn too, so the photo lands exactly like the real header */
+        if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); } if (FLASH > .004) { c.globalAlpha = FLASH; c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); } c.restore(); }
       c.restore();
       const a = 1 - sm(0, .3, x), ta = a * sm(.4, 1, t);
       if (DOTS === "pct") { dmText(String(Math.round(p * 100)) + "%", 24 * u, H - 22 * u - 7 * (phone ? 6 : 7.5) * u, (phone ? 6 : 7.5) * u, a, t); } else {
@@ -1615,7 +1615,7 @@ const introDone = (() => {
       // a fine film grain over everything (changes every frame)
       const gr = CONFIG.introGrain == null ? 1 : +CONFIG.introGrain; if (gr > 0) { if (!GP) GP = c.createPattern(GT, "repeat"); c.save(); c.setTransform(1, 0, 0, 1, Math.floor(Math.random() * 200), Math.floor(Math.random() * 200)); c.fillStyle = GP; c.globalCompositeOperation = "overlay"; c.globalAlpha = Math.min(1, .2 * gr) * (1 - sm(.4, .85, x)); c.fillRect(-200, -200, cv.width + 200, cv.height + 200); c.globalCompositeOperation = "screen"; c.globalAlpha = Math.min(1, .022 * gr * (1 - sm(.4, .85, x))); c.fillRect(-200, -200, cv.width + 200, cv.height + 200); c.restore(); }
     };
-    let t0 = performance.now(), lastN = t0, lastScan = 0; const MIN = 1900, T00 = t0; let real = 0, shown = 0, ended = false, queued = false, qt = 0, opening = 0, tO = 0, rect = null;
+    let t0 = performance.now(), lastN = t0, lastScan = 0; const MIN = 1900, T00 = t0; let real = 0, shown = 0, ended = false, queued = false, qt = 0, opening = 0, tO = 0, rect = null, settled = false;
     loader.onProgress(f => { real = Math.max(real, f); });
     const frame = now => {
       if (FRAME && !okI(FR) && !opening && now - T00 < 3000) t0 = now;                // wait for the stone frame (up to 3 s) so it is always there from the first image
@@ -1629,9 +1629,12 @@ const introDone = (() => {
         draw(tm, shown, fin, 0);
         if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; root.classList.add("intro-open"); }
       } else {
-        const GT = 2300, FT = 420, x = cl((now - tO) / GT); draw(tm, 1, 1, x > 0 ? x : 0);   /* the window grows with a true exponential (2.3 s): slow at first, always faster, until the photo fills the screen exactly like the header photo; then the canvas fades (0.42 s) over the identical header */
-        const fp = cl((now - tO - GT) / FT); if (fp > 0 && fp < 1) el.style.opacity = String(1 - fp * fp * (3 - 2 * fp));
-        if (fp >= 1) { const ap = document.getElementById("app"); if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
+        const GT = 2300, PT = 1200, x = cl((now - tO) / GT), post = cl((now - tO - GT) / PT);   /* rush (2.3 s): the photo flies in faster and faster, over-zooming at the very end; then it settles back softly (1.2 s) while the loading screen fades onto the identical header */
+        if (x >= 1 && !settled) { settled = true; EXZ = 0; const rest = (el2, extra) => { try { const sv = parseFloat(getComputedStyle(el2).scale) || 1.05; el2.animate([{ scale: sv + extra }, { scale: sv }], { duration: 1100, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "none" }); } catch (e6) {} }; document.querySelectorAll("#app .hero-img").forEach(h => rest(h, .3)); }
+        if (!settled) { EXZ = .3 * x * x * x; FLASH = .22 * sm(.82, 1, x); } else { EXZ = 0; FLASH = .22 * (1 - sm(0, .3, post)); }
+        draw(tm, 1, 1, x > 0 ? x : 0);
+        if (post > 0 && post < 1) el.style.opacity = String(1 - sm(.12, .62, post));
+        if (post >= 1) { const ap = document.getElementById("app"); if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
       }
       requestAnimationFrame(frame);
     };
