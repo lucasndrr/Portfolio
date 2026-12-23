@@ -1356,7 +1356,7 @@ const introDone = (() => {
     const GT = document.createElement("canvas"); GT.width = GT.height = 200; { const g = GT.getContext("2d"), d = g.createImageData(200, 200); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
     let GP = null; const TC = document.createElement("canvas"), tc = TC.getContext("2d");
     const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); };
-    const OUT = x => 1 - Math.pow(1 - cl(x), 3), EX = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };   // the opening: slow start, fast middle, slow arrival
+    const OUT = x => 1 - Math.pow(1 - cl(x), 3), EX = x => { x = cl(x); return x < .5 ? 16 * Math.pow(x, 5) : 1 - Math.pow(-2 * x + 2, 5) / 2; };   // the opening: slow start, fast middle, slow arrival
     const BONE = "#cdb88e", INK = "#0b0b0c", AS = '"Asul", Georgia, serif', DM = '"DM Sans", "Helvetica Neue", Arial, sans-serif';
     const NAME = String(CONFIG.name || "Lucasndrn").toUpperCase(), cut = Math.ceil(NAME.length / 2), L1 = NAME.slice(0, cut), L2 = NAME.slice(cut);
     const abs = u => { try { return new URL(u, location.href).href; } catch (e) { return u; } };
@@ -1405,7 +1405,7 @@ const introDone = (() => {
     const dmWave3 = (r, q, t) => .5 + .5 * Math.sin(t * 4.4 - (r + q) * 1.25);
     const small = (txt, x, y, al, align, sz) => { c.save(); c.globalAlpha = al; c.fillStyle = BONE; c.font = `600 ${sz * u}px ${DM}`; try { c.letterSpacing = (2.2 * u) + "px"; } catch (e) {} c.textAlign = align; c.fillText(txt, x, y); c.restore(); };
     const FRAME = !ARCHLOOK;
-    let heroI = null;
+    let heroI = null; const heroOff = [0, 0];
     const draw = (t, p, fin, x) => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = INK; c.fillRect(0, 0, W, H);
       const e = EX(x), s = Math.exp(Math.log(SS) * e);
@@ -1436,8 +1436,9 @@ const introDone = (() => {
         const A = imgs[seq[i - 1]] || imgs[seq[i]], B = imgs[seq[i]];
         if (okI(A)) cover(A, cx - w / 2, cy - h / 2, w, h, 1.18); if (okI(B)) { c.save(); c.globalAlpha = OUT(ph * 2); cover(B, cx - w / 2, cy - h / 2, w, h, zi); c.restore(); } }
       else if (okI(imgs[seq[Math.max(0, i)]])) cover(imgs[seq[Math.max(0, i)]], cx - w / 2, cy - h / 2, w, h, 1.18);
-      if (fin > 0 && okI(heroI)) { c.save(); c.globalAlpha = fin; const m = x > 0 ? e : 0, bx = lerp(cx - w / 2, 0, m), by = lerp(cy - h / 2, 0, m), bw = lerp(w, W, m), bh = lerp(h, H, m);   // while opening, the picture's box slides from the window to the whole screen: it ends framed exactly like the header photo (cover, 1.05 zoom, a little darker)
-        cover(heroI, bx, by, bw, bh, lerp(1.1, 1.05, m)); if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(bx, by, bw, bh); } c.restore(); }
+      if (fin > 0 && okI(heroI)) { c.save(); c.globalAlpha = fin; const m = x > 0 ? e : 0, bx = lerp(cx - w / 2, 0, m), by = lerp(cy - h / 2, 0, m), bw = lerp(w, W, m), bh = lerp(h, H, m);   // while opening, the picture's box slides from the window to the whole screen: it ends framed exactly like the header photo (cover, 1.05 zoom, its small resting shift, a little darker)
+        const z = lerp(1.1, 1.05, m), r = Math.max(bw / heroI.naturalWidth, bh / heroI.naturalHeight) * z, iw = heroI.naturalWidth * r, ih = heroI.naturalHeight * r;
+        c.drawImage(heroI, bx + bw / 2 - iw / 2 + heroOff[0] * m, by + bh / 2 - ih / 2 + heroOff[1] * m, iw, ih); if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); } c.restore(); }
       c.restore();
       const a = 1 - sm(0, .3, x), ta = a * sm(.4, 1, t);
       if (!phone) { small("EVERY PICTURE HAS", W * .12, H * .55, ta, "left", 12); small("TWO SIDES", W * .12, H * .55 + 18 * u, ta, "left", 12); }
@@ -1447,7 +1448,7 @@ const introDone = (() => {
       if (DOTS === "corners") { const N = 3, cs = (phone ? 7 : 8.5) * u, m2 = 20 * u, S = N * cs; dmGrid(m2, m2, cs, a, (r, q) => dmSpin3(r, q, t), N); dmGrid(W - m2 - S, m2, cs, a, (r, q) => dmPulse3(r, q, t), N); dmGrid(W - m2 - S, H - m2 - S, cs, a, (r, q) => dmWave3(r, q, t), N); }
       else { c.save(); c.globalAlpha = a * .6; c.strokeStyle = BONE; c.lineWidth = 1.3 * u; const m = 20 * u, L = 18 * u; for (const [px, py, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [W - m, H - m, -1, -1]]) { c.beginPath(); c.moveTo(px + sx * L, py); c.lineTo(px, py); c.lineTo(px, py + sy * L); c.stroke(); } c.restore(); }
       // a fine film grain over everything (changes every frame)
-      const gr = CONFIG.introGrain == null ? 1 : +CONFIG.introGrain; if (gr > 0) { if (!GP) GP = c.createPattern(GT, "repeat"); c.save(); c.setTransform(1, 0, 0, 1, Math.floor(Math.random() * 200), Math.floor(Math.random() * 200)); c.fillStyle = GP; c.globalCompositeOperation = "overlay"; c.globalAlpha = Math.min(1, .2 * gr); c.fillRect(-200, -200, cv.width + 200, cv.height + 200); c.globalCompositeOperation = "screen"; c.globalAlpha = Math.min(1, .022 * gr); c.fillRect(-200, -200, cv.width + 200, cv.height + 200); c.restore(); }
+      const gr = CONFIG.introGrain == null ? 1 : +CONFIG.introGrain; if (gr > 0) { if (!GP) GP = c.createPattern(GT, "repeat"); c.save(); c.setTransform(1, 0, 0, 1, Math.floor(Math.random() * 200), Math.floor(Math.random() * 200)); c.fillStyle = GP; c.globalCompositeOperation = "overlay"; c.globalAlpha = Math.min(1, .2 * gr) * (1 - sm(.4, .85, x)); c.fillRect(-200, -200, cv.width + 200, cv.height + 200); c.globalCompositeOperation = "screen"; c.globalAlpha = Math.min(1, .022 * gr * (1 - sm(.4, .85, x))); c.fillRect(-200, -200, cv.width + 200, cv.height + 200); c.restore(); }
     };
     let t0 = performance.now(), lastN = t0, lastScan = 0; const MIN = 1900, T00 = t0; let real = 0, shown = 0, ended = false, queued = false, qt = 0, opening = 0, tO = 0, rect = null;
     loader.onProgress(f => { real = Math.max(real, f); });
@@ -1458,12 +1459,12 @@ const introDone = (() => {
       const target = Math.min(real, 1 - Math.pow(1 - Math.min(1, (now - t0) / MIN), 2)); shown += (target - shown) * (1 - Math.pow(.9, dt / 16.67)); if (target >= 1 && shown > .993) shown = 1;
       if (!opening) {
         if (now - lastScan > 250) { lastScan = now; scan(); }
-        if (!queued && ended && shown >= .97) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"), hu = hi ? abs(hi.currentSrc || hi.src) : (urls[0] || ""); heroI = new Image(); heroI.src = hu; queued = true; qt = now; }
+        if (!queued && ended && shown >= .97) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"), hu = hi ? abs(hi.currentSrc || hi.src) : (urls[0] || ""); heroI = new Image(); heroI.src = hu; queued = true; qt = now; try { const mm = new DOMMatrix(getComputedStyle(hi).transform); heroOff[0] = mm.e; heroOff[1] = mm.f; } catch (e3) {} }
         const fin = queued && okI(heroI) ? sm(0, .4, (now - qt) / 1000) : 0;
         draw(tm, shown, fin, 0);
         if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; }
       } else {
-        const x = cl((now - tO) / 1500); draw(tm, 1, 1, x > 0 ? x : 0);
+        const x = cl((now - tO) / 1800); draw(tm, 1, 1, x > 0 ? x : 0);
         const ap = document.getElementById("app"); if (ap && x > 0) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"); ap.style.transformOrigin = "50% " + Math.round((hi ? hi.getBoundingClientRect().top + hi.getBoundingClientRect().height / 2 : innerHeight / 2) + scrollY) + "px"; ap.style.transform = `scale(${lerp(1.22, 1, EX(x)).toFixed(4)})`; }
         if (x > .78 && x < 1) el.style.opacity = String(1 - sm(.78, 1, x));                         // the last part: the canvas dissolves into the real header underneath (same photo, same framing)
         if (x >= 1) { if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
