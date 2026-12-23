@@ -173,6 +173,7 @@ Events/5D86C881-120A-42CF-9B53-AB137B7B42FF.jpg | Playing Over the 3rd Rope - Sq
 Events/7C297987-9E0C-41E0-B9C3-86B52B8707EC.jpg | Délicieux - David Catsello-Lopez | Forum - Liege, Belgium | date: 17 December 2026
 Events/20C2A31D-25F1-4070-8CDA-750190450921.jpg | Playboi Carti - Red Tour | Les Ardentes - Liege, Belgium | date: 8 July 2023 | also: Concert/Les Ardentes 2023
 Events/34BA865F-C383-4E59-AB93-B3462E812086.jpg | Maxime Biaggi - Wrestling Night - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 October 2026
+Events/75B1E0A0-8A9C-4D5C-B01D-6DAC5024DB8C.jpg | Belgian Soldier - American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
 Events/92F168FF-8B43-4CA1-B958-44F661761062.jpg | Squeezie Show - GP Explorer 3 | Circuit Buggati - Le Mans, France | date: 4 Octobre 2025
 Events/2163C277-E6B7-465A-93CE-33DB9D98069B.jpg | Amine - Wrestling Night - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 October 2026
 Events/Amine Close Up.jpg | Amine - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
@@ -183,6 +184,7 @@ Events/CDE12F33-9D1B-49DD-855D-DDAE583F8A93.png | Contract Signing - Squeezie - 
 Events/halo final 13-2.png | Wrestling Night Squeezie VS Amine - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 October 2026
 Events/halo final 13-3.jpg | Squeezie on 3rd rope - Wrestling Night - Final Slam | Studio 5, Cité du Cinéma - Paris, France | date: 26 October 2026
 Events/IMG_3388.jpg | Squeezie - Final Slam | Plenitude Arena - Paris, France | date: 14 November 2026
+Events/IMG_3445.jpg | Belgian Soldier - American Day | Ardenne American Cemetary - Neupre, Belgium | date: 23 May 2026
 Events/IMG_4421.jpg | Lena Situation - Opening Hotel Mahfouf | Grand Place De Bruxelle - Brussels, Belgium | date: 15 December 2025
 Events/IMG_4553.jpg | Natoo - Le Festival international du film de comédie de Liège | Liege, Belgium | date: 9 November 2025
 Events/IMG_7410.jpg | Young Thug Heart Sign | Les Ardentes - Liege, Belgium | date: 5 July 2025 | also: Concert/Les Ardentes 2025
