@@ -126,6 +126,11 @@
   #cursor.on, #cursor2.on { opacity: 1; }
 
   /* PAGE TRANSITION: two panels of the folder's colour close from top and bottom to the middle (name appears), then open again from the middle */
+  /* going home, "Card 1": the page you leave shrinks to a card and flies up; the home page was already behind it, dimmed, and brightens */
+  #backCard { position: fixed; inset: 0; z-index: 68; overflow: hidden; pointer-events: none; background: var(--bg, #0b0b0c); will-change: transform; transition: transform .38s cubic-bezier(.65, 0, .35, 1), border-radius .38s, box-shadow .38s; }
+  #backCard.sh { transform: scale(.82); border-radius: 16px; box-shadow: 0 30px 80px rgba(0, 0, 0, .65); }
+  #backCard.fly { transform: translateY(-118vh) scale(.82); border-radius: 16px; box-shadow: 0 30px 80px rgba(0, 0, 0, .65); transition: transform .62s cubic-bezier(.65, 0, .35, 1); }
+  #backDim { position: fixed; inset: 0; z-index: 67; background: #000; opacity: .6; pointer-events: none; transition: opacity .7s ease; }
   #wipe { position: fixed; inset: 0; z-index: 70; visibility: hidden; pointer-events: none; overflow: hidden; }
   #wipe.on { visibility: visible; pointer-events: auto; }
   #wipe:not(.on) i, #wipe:not(.on) span { transition: none; }   /* resting state: reset instantly so nothing flashes on the next click */
@@ -917,7 +922,7 @@ const CONFIG = {
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
   footerLook: "Dots 1",                            // footer: "Dots 1" = the glow made of many small dots | "Gradient 1" = the smooth nested-rectangle gradient | "Plain 1" = the plain coloured footer. (Typing only the start, like "Dots", picks the first of that name)
   rowHover: "Outline 1",                           // folder rows on the home page when the cursor is over them: "Outline 1" = a coloured outline draws itself around the row and the name turns that colour | "Fill 1" = the row fills with its colour
-  homeAnim: "Curtain 1",                             // going back to the home page (Home links, the logo): "Curtain 1" = a colour curtain closes with your name on it, the page changes behind it, then it opens | "None 1" = no animation
+  homeAnim: "Card 1",                                // going back to the home page (Home links, the logo, Back buttons): "Card 1" = the page shrinks to a card and flies up, the home page is waiting behind it | "Curtain 1" = a colour curtain closes with your name on it, then opens | "None 1" = no animation
   footerDots: { cell: 3, size: 1.15 },             // "Dots" footer: distance between dots and dot radius, in pixels (smaller cell = more dots; the gaps show the footer's own colour)
   logoLook: "Combined 1",                          // header logo: "Combined 1" = temporary logo (combined): the crisp LN turns into the globe with dots, the globe is solid, and the old liquid-metal melt plays when the cursor comes near | "Morph 1" = LN and the globe turn into each other with dots every few seconds and the dots avoid the cursor | "LN 1" = the plain LN logo
   logoMorphEvery: 5,                               // "Morph" logo: seconds between the changes
@@ -3428,8 +3433,25 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
 {
   const wipe = document.getElementById("wipe"), label = wipe.querySelector("span"), wait = ms => new Promise(r => setTimeout(r, ms)); let busy = false;
   window.homeWipe = after => {
-    if (pickName(CONFIG.homeAnim, ["Curtain 1", "None 1"]) !== "Curtain 1" || reduceMotion || busy || wipe.classList.contains("on")) return false;
+    const mode = pickName(CONFIG.homeAnim, ["Card 1", "Curtain 1", "None 1"]);
+    if (mode === "None 1" || reduceMotion || busy || wipe.classList.contains("on")) return false;
     busy = true;
+    if (mode === "Card 1") {
+      (async () => {
+        const app = document.getElementById("app"), card = document.createElement("div"), inner = document.createElement("div"), dim = document.createElement("div");
+        card.id = "backCard"; dim.id = "backDim";
+        inner.style.cssText = "position:absolute;left:0;top:0;width:" + app.offsetWidth + "px;transform:translateY(" + (-scrollY) + "px)";
+        const copy = app.cloneNode(true), cvA = app.querySelectorAll("canvas"), cvB = copy.querySelectorAll("canvas");      // a picture of the page you are leaving
+        cvA.forEach((c, i) => { try { cvB[i].width = c.width; cvB[i].height = c.height; cvB[i].getContext("2d").drawImage(c, 0, 0); } catch (e) {} });
+        inner.appendChild(copy); card.appendChild(inner); document.body.append(dim, card);
+        window.__hwInt = 1; location.hash = "#/"; scrollTo({ top: 0, behavior: "instant" });      // the home page is rendered behind the picture
+        await wait(140); if (after) after();
+        await wait(40); card.classList.add("sh");                  // the picture shrinks to a card
+        await wait(400); card.classList.remove("sh"); card.classList.add("fly"); dim.style.opacity = "0";      // then flies up while the home page brightens
+        await wait(660); card.remove(); dim.remove(); window.__hwInt = 0; busy = false;
+      })();
+      return true;
+    }
     (async () => {
       label.textContent = CONFIG.name; wipe.querySelector(".ic").innerHTML = "";
       wipe.style.setProperty("--wc", getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || CONFIG.hoverGrey);
@@ -3459,7 +3481,11 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
   let prev = location.hash || "#/";                                // the browser's back / forward button: the page has already changed, so the curtain only opens (it starts closed)
   window.addEventListener("hashchange", () => {
     const now = location.hash || "#/", was = prev; prev = now;
-    if (now !== "#/" || was === "#/" || window.__hwInt || busy || reduceMotion || wipe.classList.contains("on") || pickName(CONFIG.homeAnim, ["Curtain 1", "None 1"]) !== "Curtain 1") return;
+    if (now !== "#/" || was === "#/" || window.__hwInt || busy || reduceMotion || wipe.classList.contains("on") || pickName(CONFIG.homeAnim, ["Card 1", "Curtain 1", "None 1"]) === "None 1") return;
+    if (pickName(CONFIG.homeAnim, ["Card 1", "Curtain 1", "None 1"]) === "Card 1") {      // the browser's back button: the page has already changed, so the home page just brightens from dim
+      const dim = document.createElement("div"); dim.id = "backDim"; dim.style.transition = "opacity .55s ease"; document.body.append(dim); busy = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => { dim.style.opacity = "0"; })); setTimeout(() => { dim.remove(); busy = false; }, 650); return;
+    }
     busy = true; (async () => {
       label.textContent = CONFIG.name; wipe.querySelector(".ic").innerHTML = "";
       wipe.style.setProperty("--wc", getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || CONFIG.hoverGrey); wipe.style.setProperty("--cy", "50%");
