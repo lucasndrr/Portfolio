@@ -201,8 +201,8 @@
   .hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; display: flex; align-items: center; }
   .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.85);
               scale: 1.12; animation: settle 2.4s cubic-bezier(.2,.7,.2,1) forwards;
-              transform: translate3d(calc(var(--hx, 0) * -9px), calc(var(--hy, 0) * -6px), 0); }
-  .hero-cut { z-index: 3; pointer-events: none; }
+              transform: translate3d(calc(var(--hx, 0) * -9px), calc(var(--hy, 0) * -6px + var(--sy, 0px)), 0); }   /* --sy: the photo lags behind when you scroll (CONFIG.heroScrollParallax) */
+  .hero-cut { z-index: 3; pointer-events: none; transform: translate3d(calc(var(--hx, 0) * -9px), calc(var(--hy, 0) * -6px + var(--syc, 0px)), 0); }   /* the subject lags less than the photo, so the layers separate */
   @media (max-width: 900px), (hover: none) { .hero-cut { display: none; } }   /* phones/tablets: no depth layer, the banner text stays readable on top of the photo */
   @keyframes settle { to { scale: 1.05; } }
   .hero-scroll { position: absolute; left: 0; right: 0; text-align: center; bottom: max(24px, calc(100% - 100svh + 30px)); z-index: 4; pointer-events: none;   /* middle bottom, and above the Safari bar on iPhone (the hero is taller than what you can see there) */ font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: #fff; opacity: 0; animation: fadeUp 1s 1s forwards; }
@@ -957,6 +957,7 @@ const CONFIG = {
   bannerReact: 220,           // how strongly the cursor pushes it (negative = reversed)
   bannerFont: '"Asul", Georgia, serif',
   heroParallax: true,         // photo + subject drift slightly with the cursor (depth)
+  heroScrollParallax: true,   // header: the photo, the big text and the subject move at different speeds when you scroll (depth)
 
   // Moving photo strip on the home page (under the header)
   carouselCount: 12,          // photos in the moving strip on the home page (picked at random on every load)
@@ -2866,7 +2867,10 @@ function tick(t) {
     r.track.style.transform = `translate3d(${off}px,0,0)`;
     r.row.style.transform = `skewX(${skew * (i ? 0.5 : 1)}deg)`;
   });
-  mq.el.style.transform = `translateY(${mq.ty}px)`;
+  { const t = CONFIG.heroScrollParallax && !reduceMotion && mq.hero ? Math.min(scrollY, innerHeight * 1.2) : 0; mq.sY = (mq.sY || 0) + (t - (mq.sY || 0)) * Math.min(1, dt * 14);      // the header layers follow the scroll a little behind each other: photo most, big text less, subject least
+    if (Math.abs(mq.sY - t) < .05) mq.sY = t;
+    if (mq.hero && mq.sY !== mq.sYd) { mq.sYd = mq.sY; mq.hero.style.setProperty("--sy", (mq.sY * .3).toFixed(1) + "px"); mq.hero.style.setProperty("--syc", (mq.sY * .06).toFixed(1) + "px"); } }
+  mq.el.style.transform = `translateY(${mq.ty + (mq.sY || 0) * .16}px)`;
   if (CONFIG.heroParallax && !reduceMotion && mq.hero) {
     mq.hx += (mq.mx - mq.hx) * Math.min(1, dt * 3);
     mq.hy += (mq.my - mq.hy) * Math.min(1, dt * 3);
