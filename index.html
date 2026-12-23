@@ -1486,7 +1486,7 @@ const introDone = (() => {
     const GT = document.createElement("canvas"); GT.width = GT.height = 200; { const g = GT.getContext("2d"), d = g.createImageData(200, 200); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
     let GP = null; const TC = document.createElement("canvas"), tc = TC.getContext("2d");
     const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); };
-    const OUT = x => 1 - Math.pow(1 - cl(x), 3), EX = x => { x = cl(x); return x < .5 ? 16 * Math.pow(x, 5) : 1 - Math.pow(-2 * x + 2, 5) / 2; };   // the opening: slow start, fast middle, slow arrival
+    const OUT = x => 1 - Math.pow(1 - cl(x), 3), EX = x => { x = cl(x); return (Math.exp(3.1 * x) - 1) / (Math.exp(3.1) - 1); }, PG = x => { x = cl(x); return x * x * (3 - 2 * x); };   // the opening: it starts very slowly and speeds up and up, like moving into the site (PG: the page behind settles gently)
     const ACC = (getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || CONFIG.accent || "#1b35ff");
     // colour schemes of the loading screen: a name = a family ("Accent 1", "Accent 2" ...), writing just the start ("Accent") picks the first of the family
     const SCHEMES = { "Gold 1": { ink: "#0b0b0c", tone: null, knight: "#f1e6c6" }, "Accent 1": { ink: "accent", tone: "#0b0b0c", knight: "#0b0b0c", fa: 1 } };
@@ -1605,8 +1605,6 @@ const introDone = (() => {
         c.drawImage(heroI, bx + bw / 2 - iw / 2 + hox * m, by + bh / 2 - ih / 2 + hoy * m, iw, ih); if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); } c.restore(); }
       c.restore();
       const a = 1 - sm(0, .3, x), ta = a * sm(.4, 1, t);
-      if (!phone) { small("EVERY PICTURE HAS", W * .12, H * .55, ta, "left", 12); small("TWO SIDES", W * .12, H * .55 + 18 * u, ta, "left", 12); }
-      if (!phone) { small("NO FILTERS.", W * .88, H * .55, ta, "right", 12); small("NO SURPRISES.", W * .88, H * .55 + 18 * u, ta, "right", 12); }
       if (DOTS === "pct") { dmText(String(Math.round(p * 100)) + "%", 24 * u, H - 22 * u - 7 * (phone ? 6 : 7.5) * u, (phone ? 6 : 7.5) * u, a, t); } else {
       c.save(); c.globalAlpha = a; c.fillStyle = BONE; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.font = `700 ${(phone ? 78 : 70) * u}px ${AS}`; const pc = String(Math.round(p * 100)); c.fillText(pc, 24 * u, H - 22 * u); const nw = c.measureText(pc).width; c.font = `700 ${(phone ? 28 : 26) * u}px ${AS}`; c.fillText("%", 24 * u + nw + 4 * u, H - 22 * u); c.restore(); }
       if (DOTS === "corners") { const N = 3, cs = (phone ? 7 : 8.5) * u, m2 = 20 * u, S = N * cs; dmGrid(m2, m2, cs, a, (r, q) => dmSpin3(r, q, t), N); dmGrid(W - m2 - S, m2, cs, a, (r, q) => dmPulse3(r, q, t), N); dmGrid(W - m2 - S, H - m2 - S, cs, a, (r, q) => dmWave3(r, q, t), N); }
@@ -1628,9 +1626,9 @@ const introDone = (() => {
         draw(tm, shown, fin, 0);
         if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; root.classList.add("intro-open"); }
       } else {
-        const x = cl((now - tO) / 1800); draw(tm, 1, 1, x > 0 ? x : 0);
-        const ap = document.getElementById("app"); if (ap && x > 0) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"); ap.style.transformOrigin = "50% " + Math.round((hi ? hi.getBoundingClientRect().top + hi.getBoundingClientRect().height / 2 : innerHeight / 2) + scrollY) + "px"; ap.style.transform = `scale(${lerp(1.22, 1, EX(x)).toFixed(4)})`; }
-        if (x > .78 && x < 1) el.style.opacity = String(1 - sm(.78, 1, x));                         // the last part: the canvas dissolves into the real header underneath (same photo, same framing)
+        const x = cl((now - tO) / 2600); draw(tm, 1, 1, x > 0 ? x : 0);
+        const ap = document.getElementById("app"); if (ap && x > 0) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"); ap.style.transformOrigin = "50% " + Math.round((hi ? hi.getBoundingClientRect().top + hi.getBoundingClientRect().height / 2 : innerHeight / 2) + scrollY) + "px"; ap.style.transform = `scale(${lerp(1.22, 1, PG(x)).toFixed(4)})`; }
+        if (x > .8 && x < 1) el.style.opacity = String(1 - sm(.8, 1, x));                         // the last part: the canvas dissolves into the real header underneath (same photo, same framing)
         if (x >= 1) { if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
       }
       requestAnimationFrame(frame);
