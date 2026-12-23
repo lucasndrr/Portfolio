@@ -3484,7 +3484,7 @@ document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click"
   const size = () => {
     dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    if (W > 900) { p = 12; cols = Math.ceil(W / p) + 1; U = Math.min(H * .75, W * .42) / p / 30; } else { cols = 40; p = W / cols; U = 1; }
+    if (W > 900) { p = 12; cols = Math.ceil(W / p) + 1; U = Math.min(H * .75, W * .42) / p / 30; } else { cols = 64; p = W / cols; U = cols / 40; }
     rows = Math.ceil(H / p) + 1;
     buf.width = cols * S; buf.height = rows * S; sm.width = cols; sm.height = rows;
   };
