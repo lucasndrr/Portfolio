@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Portfolio</title>
+<link rel="preload" href="intro/window.png" as="image">
 <link rel="preload" href="fonts/DMSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Asul-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://api.github.com">
@@ -875,7 +876,8 @@ const CONFIG = {
   heroImage: "",              // optional override, e.g. "photos/concert/01-crowd.jpg"
   heroCutout: "",             // optional override, transparent PNG of the subject
   introStyle: 4,                                   // loading intro: 4 = the name in outline behind a stone cathedral window, photos develop inside while the % counts, 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
-  introDots: "",                                   // style 4: "" = none | "pct" = the % is a dot-matrix counter | "corners" = small dot-matrix animations replace the corner marks
+  introFrame: true,                                // style 4: the stone window frame around the photos (false = the photos show in the arch shape with no frame)
+  introDots: "corners",                                   // style 4: "" = corner marks | "corners" = three tiny 3x3 dot animations replace the corner marks
   introNameAnim: "marquee",                        // style 4: big name behind the window: "marquee" | "photo" | "shine" | "fill" | "outline"
   introNameFill: true,                             // style 4: the big outlined name fills up like a vessel while the % climbs (false = just the outline)
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
@@ -1343,7 +1345,7 @@ const introDone = (() => {
     const GT = document.createElement("canvas"); GT.width = GT.height = 200; { const g = GT.getContext("2d"), d = g.createImageData(200, 200); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
     let GP = null; const TC = document.createElement("canvas"), tc = TC.getContext("2d");
     const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); };
-    const OUT = x => 1 - Math.pow(1 - cl(x), 3), EX = x => { x = cl(x); return (Math.pow(2, 10 * x) - 1) / 1023; };
+    const OUT = x => 1 - Math.pow(1 - cl(x), 3), EX = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };   // the opening: slow start, fast middle, slow arrival
     const BONE = "#cdb88e", INK = "#0b0b0c", AS = '"Asul", Georgia, serif', DM = '"DM Sans", "Helvetica Neue", Arial, sans-serif';
     const NAME = String(CONFIG.name || "Lucasndrn").toUpperCase(), cut = Math.ceil(NAME.length / 2), L1 = NAME.slice(0, cut), L2 = NAME.slice(cut);
     const abs = u => { try { return new URL(u, location.href).href; } catch (e) { return u; } };
@@ -1366,21 +1368,32 @@ const introDone = (() => {
     const layout = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       phone = W / H < .9; u = Math.min(1.8, (phone ? W / 390 : W / 1440) * 1.3);
-      aw = phone ? W * .56 : H * .64 * OWp / OHp; ah = aw * OHp / OWp; cx = W / 2; cy = H / 2 - (phone ? H * .01 : H * .02);
+      aw = phone ? W * .5 : H * .575 * OWp / OHp; ah = aw * OHp / OWp; cx = W / 2; cy = H / 2 - (phone ? H * .01 : H * .02);
       let k = 1; const ok = k => { const { a, R, q } = archG(aw, k), ys = cy - ah * k / 2 + q, cxL = cx - a + R, cxR = cx + a - R; return [[0, 0], [W, 0], [0, H], [W, H]].every(([px, py]) => Math.abs(px - cx) <= a && py <= cy + ah * k / 2 && (py >= ys || (Math.hypot(px - cxL, py - ys) <= R && Math.hypot(px - cxR, py - ys) <= R))); };
       while (k < 500 && !ok(k)) k *= 1.03; SS = k * 1.06;
     };
     layout(); addEventListener("resize", layout);
     const DOTS = CONFIG.introDots || "";                                                              // dot-matrix helpers (style 4): a grid of round dots, lit or dim
     const FONT57 = { "0": "01110100011001110101110011000101110", "1": "00100011000010000100001000010001110", "2": "01110100010000100010001000100011111", "3": "11110000010000101110000010000111110", "4": "00010001100101010010111110001000010", "5": "11111100001111000001000011000101110", "6": "00110010001000011110100011000101110", "7": "11111000010001000100010000100001000", "8": "01110100011000101110100011000101110", "9": "01110100011000101111000010001001100", "%": "11001110100010001000100010111001100" };
-    const dmDot = (x, y, r, lit, col) => { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = lit > .5 ? col : "rgba(244,241,236,.12)"; if (lit > .5) { c.globalAlpha *= Math.min(1, .45 + lit * .55); } c.fill(); };
+    const dmDot = (x, y, r, lit, col) => { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = "rgba(244,241,236,.13)"; c.fill(); if (lit > .01) { c.globalAlpha *= Math.min(1, lit); c.fillStyle = col; c.fill(); } };
     const dmText = (txt, x0, y0, cs, al, tm) => { c.save(); c.globalAlpha = al; let x = x0; for (const ch of txt) { const g = FONT57[ch]; if (!g) continue; for (let r = 0; r < 7; r++) for (let q = 0; q < 5; q++) { const on = g[r * 5 + q] === "1"; c.save(); dmDot(x + q * cs + cs / 2, y0 + r * cs + cs / 2, cs * .36, on ? 1 : 0, BONE); c.restore(); } x += 6 * cs + (ch === "%" ? 0 : 0); } c.restore(); };
-    const dmGrid = (x0, y0, cs, al, fn) => { c.save(); const col = "#" + (CONFIG.accent || "#1b35ff").replace("#", ""); const lite = mixC(col); for (let r = 0; r < 9; r++) for (let q = 0; q < 9; q++) { const v = Math.max(0, Math.min(1, fn(r, q))); c.save(); c.globalAlpha = al * (v > .5 ? .5 + .5 * v : 1); dmDot(x0 + q * cs + cs / 2, y0 + r * cs + cs / 2, cs * .36, v, lite); c.restore(); } c.restore(); };
-    const mixC = hex => { const h = hex.replace("#", ""), r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16), k = .55; return `rgb(${Math.round(r + (255 - r) * k)},${Math.round(g + (255 - g) * k)},${Math.round(b + (255 - b) * k)})`; };
+    const dmGrid = (x0, y0, cs, al, fn, N = 9) => { c.save(); const col = "#" + (CONFIG.accent || "#1b35ff").replace("#", ""); const lite = mixC(col); for (let r = 0; r < N; r++) for (let q = 0; q < N; q++) { const v = Math.max(0, Math.min(1, fn(r, q))); c.save(); c.globalAlpha = al; dmDot(x0 + q * cs + cs / 2, y0 + r * cs + cs / 2, cs * .36, v, lite); c.restore(); } c.restore(); };
+    const mixC = hex => { const h = hex.replace("#", ""), r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16), k = .72; return `rgb(${Math.round(r + (255 - r) * k)},${Math.round(g + (255 - g) * k)},${Math.round(b + (255 - b) * k)})`; };
     const dmRadar = (r, q, t) => { const dx = q - 4, dy = r - 4, d = Math.hypot(dx, dy); if (d > 4.4) return 0; let da = (Math.atan2(dy, dx) - t * 3.2) % 6.2832; if (da < 0) da += 6.2832; return d < .5 ? 1 : Math.max(0, 1 - da / 2.4); };
+    const dmRadar5 = (r, q, t) => { const dx = q - 2, dy = r - 2, d = Math.hypot(dx, dy); let da = (Math.atan2(dy, dx) - t * 3.2) % 6.2832; if (da < 0) da += 6.2832; return d < .4 ? 1 : (d > 2.7 ? 0 : Math.max(0, 1 - da / 2.2)); };
     const dmRipple = (r, q, t) => { const d = Math.hypot(q - 4, r - 4); return Math.max(0, 1 - Math.abs(d - ((t * 3) % 6)) / 1.1); };
     const dmRing = (r, q, t) => { const dx = q - 4, dy = r - 4, d = Math.hypot(dx, dy); let da = (Math.atan2(dy, dx) + t * 2.6) % 6.2832; if (da < 0) da += 6.2832; return Math.abs(d - 3.6) < .75 ? (da < 3.4 ? 1 - da / 3.4 : 0) : (Math.abs(d - 1.6) < .6 ? ((Math.sin(t * 4 + dx) + 1) / 2) * .8 : 0); };
+    const dmSnake = (N, t) => { const pts = []; let x0 = 0, y0 = 0, x1 = N - 1, y1 = N - 1; while (x0 <= x1 && y0 <= y1) { for (let x = x0; x <= x1; x++) pts.push([y0, x]); for (let y = y0 + 1; y <= y1; y++) pts.push([y, x1]); if (y0 < y1) for (let x = x1 - 1; x >= x0; x--) pts.push([y1, x]); if (x0 < x1) for (let y = y1 - 1; y > y0; y--) pts.push([y, x0]); x0++; y0++; x1--; y1--; } const L = pts.length, h = (t * 14) % L; return (r, q) => { const k = pts.findIndex(p => p[0] === r && p[1] === q); let d = (h - k) % L; if (d < 0) d += L; return d < 9 ? 1 - d / 9 : 0; }; };
+    const dmEq = (r, q, t, N) => { const hgt = (Math.sin(t * 5 + q * 1.7) * .5 + .5) * (Math.sin(t * 2.3 + q * .6) * .3 + .7) * N; return (N - 1 - r) < hgt ? 1 : 0; };
+    const dmRain = (r, q, t, N) => { const sp = 4 + (q * 7 % 3), ph = (q * 2.3) % N; let d = ((t * sp + ph) % (N + 3)) - r; return d >= 0 && d < 3 ? 1 - d / 3 : 0; };
+    const dmIris = (r, q, t, N) => { const c = (N - 1) / 2, d = Math.max(Math.abs(r - c), Math.abs(q - c)), ph = (t * 1.6) % (c + 1.6); return Math.max(0, 1 - Math.abs(d - ph) / .8); };
+    const dmScan = (r, q, t, N) => { const y = (Math.abs(((t * 4) % (2 * N - 2)) - (N - 1)) ), d = Math.abs(r - y); return Math.max(0, 1 - d / 1.4) * (.7 + .3 * Math.sin(q * 2 + t * 6)); };
+    const RING3 = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0]];
+    const dmSpin3 = (r, q, t) => { const k = RING3.findIndex(p => p[0] === r && p[1] === q); if (k < 0) return .18; let d = ((t * 5) % 8) - k; d = ((d % 8) + 8) % 8; return Math.max(0, 1 - d / 5); };
+    const dmPulse3 = (r, q, t) => { const m = (Math.sin(t * 4.2) + 1) / 2; return (r === 1 && q === 1) ? .25 + .75 * m : (r === 1 || q === 1) ? (1 - m) * .85 : m * .5; };
+    const dmWave3 = (r, q, t) => .5 + .5 * Math.sin(t * 4.4 - (r + q) * 1.25);
     const small = (txt, x, y, al, align, sz) => { c.save(); c.globalAlpha = al; c.fillStyle = BONE; c.font = `600 ${sz * u}px ${DM}`; try { c.letterSpacing = (2.2 * u) + "px"; } catch (e) {} c.textAlign = align; c.fillText(txt, x, y); c.restore(); };
+    const FRAME = CONFIG.introFrame !== false;
     let heroI = null;
     const draw = (t, p, fin, x) => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = INK; c.fillRect(0, 0, W, H);
@@ -1390,10 +1403,11 @@ const introDone = (() => {
         c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .01 : H * .02), MODE = CONFIG.introNameAnim || "marquee"; let gi = 0; const LET = [], BAND = [];
         [[L1, cy0 - lh / 2, 1], [L2, cy0 + lh / 2, -1]].forEach(([ln, yy, dir]) => { const ws = [...ln].map(ch => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0), cyc = tot + fs * .6; BAND.push(yy);
           const base = W / 2 - tot / 2, sc = MODE === "marquee" ? (((dir * t * fs * .16) % cyc) + cyc) % cyc : dir * Math.sin(t * .45 + (dir > 0 ? 0 : 2)) * W * .012 * (1 - e);
+          c.save(); c.beginPath(); c.rect(0, yy - lh * .56 - fs * .2, W, lh * 1.12 + fs * .2); c.clip(); c.lineWidth = 1.3 * u; c.strokeStyle = BONE; c.fillStyle = BONE; const fillA = Math.min(1, p) * .62;
           for (const rp of (MODE === "marquee" ? [-2, -1, 0, 1, 2] : [0])) { let px = base + rp * cyc + sc;
             [...ln].forEach((ch, k) => { const r = OUT((t - .12 - gi * .085) / .75) , ox = (px + ws[k] / 2 - W / 2) * e * .7, oy = (1 - r) * fs * .5 - e * fs * .15, X = px + ox, Y = yy + oy;
-              if (X > -fs && X < W + fs) { c.save(); c.beginPath(); c.rect(0, yy - lh * .56 + (oy < 0 ? oy : 0), W, lh * 1.12 + Math.abs(oy)); c.clip(); c.lineWidth = 1.3 * u; c.strokeStyle = BONE; c.globalAlpha = al * r * (MODE === "outline" ? .55 : .42); c.strokeText(ch, X, Y); c.restore(); LET.push({ ch, X, Y, a: al * r, li: BAND.length - 1 }); }
-              px += ws[k]; if (rp === 0) gi++; }); } });
+              if (X > -fs && X < W + fs) { if (fillA > .01 && MODE === "marquee") { c.globalAlpha = al * r * fillA * (1 - sm(0, .6, x)); c.fillText(ch, X, Y); } c.globalAlpha = al * r * (MODE === "outline" ? .55 : .42); c.strokeText(ch, X, Y); LET.push({ ch, X, Y, a: al * r, li: BAND.length - 1 }); }
+              px += ws[k]; if (rp === 0) gi++; }); } c.restore(); });
         if (MODE !== "outline" && MODE !== "marquee") { const w2 = Math.round(W * dpr), h2 = Math.round(H * dpr); if (TC.width !== w2 || TC.height !== h2) { TC.width = w2; TC.height = h2; }
           const kk0 = t * 1.5, i0 = Math.floor(kk0), ph0 = kk0 - i0, PA = imgs[seq[i0 - 1]] || imgs[seq[i0]], PB = imgs[seq[i0]];
           BAND.forEach((yy, li) => { tc.setTransform(dpr, 0, 0, dpr, 0, 0); tc.globalCompositeOperation = "source-over"; tc.clearRect(0, 0, W, H); tc.font = c.font; tc.textAlign = "left"; tc.textBaseline = "middle"; tc.fillStyle = "#fff"; LET.forEach(l => { if (l.li !== li) return; tc.globalAlpha = l.a; tc.fillText(l.ch, l.X, l.Y); }); tc.globalAlpha = 1; tc.globalCompositeOperation = "source-in";
@@ -1403,7 +1417,7 @@ const introDone = (() => {
             c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(TC, 0, 0); c.restore(); }); tc.globalCompositeOperation = "source-over"; tc.globalAlpha = 1; }
         c.restore(); }
       // the stone frame
-      { const k = ah / OHp, fa = (1 - sm(0, .25, x)) * sm(0, .8, t); if (fa > 0 && okI(FR)) { c.save(); c.globalAlpha = fa; c.imageSmoothingQuality = "high"; c.drawImage(FR, cx - OCX * k * s, cy - OCY * k * s, FW * k * s, FH * k * s); c.restore(); } }   // the window picture: 1200x1500, its opening (750 wide, 1125 tall) centred at 600, 810
+      { const k = ah / OHp, fa = (1 - sm(.55, .85, x)) * sm(0, .8, t); if (fa > 0 && FRAME && okI(FR)) { c.save(); c.globalAlpha = fa; c.imageSmoothingQuality = "high"; c.drawImage(FR, cx - OCX * k * s, cy - OCY * k * s, FW * k * s, FH * k * s); c.restore(); } }   // the window picture: 1200x1500, its opening (750 wide, 1125 tall) centred at 600, 810
       // inside the window
       c.save(); arch(cx, cy, aw, ah, s); c.clip(); c.fillStyle = "#161312"; c.fillRect(0, 0, W, H);
       const kk = t * 1.5, i = Math.floor(kk), ph = kk - i, zi = 1.12 + .06 * ph, w = aw * s, h = ah * s;
@@ -1411,33 +1425,37 @@ const introDone = (() => {
         const A = imgs[seq[i - 1]] || imgs[seq[i]], B = imgs[seq[i]];
         if (okI(A)) cover(A, cx - w / 2, cy - h / 2, w, h, 1.18); if (okI(B)) { c.save(); c.globalAlpha = OUT(ph * 2); cover(B, cx - w / 2, cy - h / 2, w, h, zi); c.restore(); } }
       else if (okI(imgs[seq[Math.max(0, i)]])) cover(imgs[seq[Math.max(0, i)]], cx - w / 2, cy - h / 2, w, h, 1.18);
-      if (fin > 0 && okI(heroI)) { c.save(); c.globalAlpha = fin; cover(heroI, cx - w / 2, cy - h / 2, w, h, 1.1 - .1 * e); c.restore(); }
+      if (fin > 0 && okI(heroI)) { c.save(); c.globalAlpha = fin; const m = x > 0 ? e : 0, bx = lerp(cx - w / 2, 0, m), by = lerp(cy - h / 2, 0, m), bw = lerp(w, W, m), bh = lerp(h, H, m);   // while opening, the picture's box slides from the window to the whole screen: it ends framed exactly like the header photo (cover, 1.05 zoom, a little darker)
+        cover(heroI, bx, by, bw, bh, lerp(1.1, 1.05, m)); if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(bx, by, bw, bh); } c.restore(); }
       c.restore();
       const a = 1 - sm(0, .3, x), ta = a * sm(.4, 1, t);
       small(phone ? "EVERY PICTURE" : "EVERY PICTURE HAS", phone ? W * .5 : W * .12, H * .55, ta, phone ? "center" : "left", phone ? 10 : 12); small(phone ? "HAS A SIDE" : "TWO SIDES", phone ? W * .5 : W * .12, H * .55 + (phone ? 14 : 18) * u, ta, phone ? "center" : "left", phone ? 10 : 12);
       if (!phone) { small("NO FILTERS.", W * .88, H * .55, ta, "right", 12); small("NO SURPRISES.", W * .88, H * .55 + 18 * u, ta, "right", 12); }
       if (DOTS === "pct") { dmText(String(Math.round(p * 100)) + "%", 24 * u, H - 22 * u - 7 * (phone ? 6 : 7.5) * u, (phone ? 6 : 7.5) * u, a, t); } else {
       c.save(); c.globalAlpha = a; c.fillStyle = BONE; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.font = `700 ${(phone ? 60 : 70) * u}px ${AS}`; const pc = String(Math.round(p * 100)); c.fillText(pc, 24 * u, H - 22 * u); const nw = c.measureText(pc).width; c.font = `700 ${(phone ? 22 : 26) * u}px ${AS}`; c.fillText("%", 24 * u + nw + 4 * u, H - 22 * u); c.restore(); }
-      if (DOTS === "corners") { const cs = (phone ? 3.2 : 3.8) * u, m2 = 18 * u, S = 9 * cs; dmGrid(m2, m2, cs, a, (r, q) => dmRadar(r, q, t)); dmGrid(W - m2 - S, m2, cs, a, (r, q) => dmRipple(r, q, t)); dmGrid(W - m2 - S, H - m2 - S, cs, a, (r, q) => dmRing(r, q, t)); }
+      if (DOTS === "corners") { const N = 3, cs = (phone ? 7 : 8.5) * u, m2 = 20 * u, S = N * cs; dmGrid(m2, m2, cs, a, (r, q) => dmSpin3(r, q, t), N); dmGrid(W - m2 - S, m2, cs, a, (r, q) => dmPulse3(r, q, t), N); dmGrid(W - m2 - S, H - m2 - S, cs, a, (r, q) => dmWave3(r, q, t), N); }
       else { c.save(); c.globalAlpha = a * .6; c.strokeStyle = BONE; c.lineWidth = 1.3 * u; const m = 20 * u, L = 18 * u; for (const [px, py, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [W - m, H - m, -1, -1]]) { c.beginPath(); c.moveTo(px + sx * L, py); c.lineTo(px, py); c.lineTo(px, py + sy * L); c.stroke(); } c.restore(); }
       // a fine film grain over everything (changes every frame)
       const gr = CONFIG.introGrain == null ? 1 : +CONFIG.introGrain; if (gr > 0) { if (!GP) GP = c.createPattern(GT, "repeat"); c.save(); c.setTransform(1, 0, 0, 1, Math.floor(Math.random() * 200), Math.floor(Math.random() * 200)); c.fillStyle = GP; c.globalCompositeOperation = "overlay"; c.globalAlpha = Math.min(1, .2 * gr); c.fillRect(-200, -200, cv.width + 200, cv.height + 200); c.globalCompositeOperation = "screen"; c.globalAlpha = Math.min(1, .022 * gr); c.fillRect(-200, -200, cv.width + 200, cv.height + 200); c.restore(); }
     };
-    const t0 = performance.now(), MIN = 1900; let real = 0, shown = 0, ended = false, queued = false, qt = 0, opening = 0, tO = 0, rect = null;
+    let t0 = performance.now(), lastN = t0, lastScan = 0; const MIN = 1900, T00 = t0; let real = 0, shown = 0, ended = false, queued = false, qt = 0, opening = 0, tO = 0, rect = null;
     loader.onProgress(f => { real = Math.max(real, f); });
     const frame = now => {
+      if (FRAME && !okI(FR) && !opening && now - T00 < 3000) t0 = now;                // wait for the stone frame (up to 3 s) so it is always there from the first image
+      const dt = Math.min(64, now - lastN); lastN = now;
       const tm = (now - t0) / 1000;
-      const target = Math.min(real, 1 - Math.pow(1 - Math.min(1, (now - t0) / MIN), 2)); shown += (target - shown) * .1; if (target >= 1 && shown > .993) shown = 1;
+      const target = Math.min(real, 1 - Math.pow(1 - Math.min(1, (now - t0) / MIN), 2)); shown += (target - shown) * (1 - Math.pow(.9, dt / 16.67)); if (target >= 1 && shown > .993) shown = 1;
       if (!opening) {
-        scan();
+        if (now - lastScan > 250) { lastScan = now; scan(); }
         if (!queued && ended && shown >= .97) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"), hu = hi ? abs(hi.currentSrc || hi.src) : (urls[0] || ""); heroI = new Image(); heroI.src = hu; queued = true; qt = now; }
         const fin = queued && okI(heroI) ? sm(0, .4, (now - qt) / 1000) : 0;
         draw(tm, shown, fin, 0);
         if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; }
       } else {
-        const x = cl((now - tO) / 880); draw(tm, 1, 1, x > 0 ? x : 0);
+        const x = cl((now - tO) / 1500); draw(tm, 1, 1, x > 0 ? x : 0);
         const ap = document.getElementById("app"); if (ap && x > 0) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"); ap.style.transformOrigin = "50% " + Math.round((hi ? hi.getBoundingClientRect().top + hi.getBoundingClientRect().height / 2 : innerHeight / 2) + scrollY) + "px"; ap.style.transform = `scale(${lerp(1.22, 1, EX(x)).toFixed(4)})`; }
-        if (x >= 1) { if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.transition = "opacity .3s"; el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
+        if (x > .78 && x < 1) el.style.opacity = String(1 - sm(.78, 1, x));                         // the last part: the canvas dissolves into the real header underneath (same photo, same framing)
+        if (x >= 1) { if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
       }
       requestAnimationFrame(frame);
     };
