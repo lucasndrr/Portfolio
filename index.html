@@ -1566,7 +1566,7 @@ const introDone = (() => {
     let heroI = null, heroC = null; const heroOff = [0, 0];
     const draw = (t, p, fin, x) => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = INK; c.fillRect(0, 0, W, H);
-      const s = Math.exp(Math.log(SS) * x), e = SS > 1 ? (s - 1) / (SS - 1) : x;   /* s: the window's size grows exponentially in time; e: how far along it is (0 to 1) */
+      const gx = .3 * x + .7 * x * x, s = Math.exp(Math.log(SS) * gx), e = SS > 1 ? (s - 1) / (SS - 1) : x;   /* s: the window's size grows exponentially in time; e: how far along it is (0 to 1) */
       // the name behind the window (CONFIG.introNameAnim): "photo" = the letters are windows onto your photos, "shine" = a bright band sweeps along the outline, "marquee" = both lines scroll slowly in opposite directions, "fill" = the letters fill like a glass with the %, "outline" = plain
       { c.save(); c.font = `700 100px ${AS}`; const wl = Math.max(c.measureText(L1).width, c.measureText(L2).width), fs = Math.min(100 * W * .96 / wl, H * (phone ? .4 : .5)) * (phone ? 1.12 * FSK : 1), al = 1 - sm(0, .5, x * 1.6);
         c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .045 : H * .02), LS = lh * .5, MODE = CONFIG.introNameAnim || "marquee"; let gi = 0; const LET = [], BAND = [];
