@@ -3353,9 +3353,18 @@ document.querySelectorAll(".js-home").forEach(a => a.addEventListener("click", e
 }));
 document.querySelectorAll(".js-folders").forEach(a => a.addEventListener("click", e => {      // "Folders" = the list of collections on the home page
   e.preventDefault();
-  if (location.hash && location.hash !== "#/") location.hash = "#/";
-  setTimeout(() => { const r = document.querySelector(".list a.row"); if (r) window.scrollTo({ top: r.getBoundingClientRect().top + scrollY - 76, behavior: "smooth" }); }, 200);   // the list lands right under the header bar: the first folder's top line sits just below the logo and Menu
+  const changed = location.hash && location.hash !== "#/"; if (changed) location.hash = "#/";
+  /* our own eased scroll that re-measures the list on every frame, so it lands exactly right even if the page above is still changing size (that was why the first click used to stop too high, under the header) */
+  setTimeout(() => {
+    const y0 = scrollY, t0 = performance.now(), want = () => { const r = document.querySelector(".list a.row"); return r ? Math.max(0, r.getBoundingClientRect().top + scrollY - 76) : y0; };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { scrollTo({ top: want(), behavior: "instant" }); return; }
+    const dur = Math.min(1400, Math.max(650, 500 + Math.sqrt(Math.abs(want() - y0)) * 12)), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; let stop = false;
+    const halt = () => { stop = true; }; ["wheel", "touchstart", "keydown"].forEach(ev => addEventListener(ev, halt, { once: true, passive: true }));
+    const step = now => { if (stop) return; const k = Math.min(1, (now - t0) / dur); scrollTo({ top: y0 + (want() - y0) * ease(k), behavior: "instant" }); if (k < 1) requestAnimationFrame(step); else { [120, 500].forEach(d => setTimeout(() => { if (!stop) scrollTo({ top: want(), behavior: "instant" }); }, d)); ["wheel", "touchstart", "keydown"].forEach(ev => removeEventListener(ev, halt)); } };
+    requestAnimationFrame(step);
+  }, changed ? 200 : 0);
 }));
+
 
 /* ---------- folder transition: two colour panels close to the middle with the folder name, then open again ---------- */
 {
