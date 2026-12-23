@@ -881,6 +881,7 @@ const CONFIG = {
   heroImage: "",              // optional override, e.g. "photos/concert/01-crowd.jpg"
   heroCutout: "",             // optional override, transparent PNG of the subject
   introStyle: 4,                                   // loading intro: 4 = the name in outline behind a stone cathedral window, photos develop inside while the % counts, 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
+  introKnight: true,                              // style 4: a faint medieval knight on a horse made of dots in the black background (false = off)
   introTone: "#cdb88e",                            // style 4: colour of the name, the %, the dots and the small texts: "#cdb88e" = the soft gold | "accent" = your accent colour | any #rrggbb (try a flashy one)
   introLook: "arch",                               // style 4 look: "window" = the photos inside the stone window frame | "arch" = the same photos in a bare arch with no frame, a bit bigger (called "Arch")
   introDots: "corners",                                   // style 4: "" = corner marks | "corners" = three tiny 3x3 dot animations replace the corner marks
@@ -1405,6 +1406,23 @@ const introDone = (() => {
     const dmWave3 = (r, q, t) => .5 + .5 * Math.sin(t * 4.4 - (r + q) * 1.25);
     const small = (txt, x, y, al, align, sz) => { c.save(); c.globalAlpha = al; c.fillStyle = BONE; c.font = `600 ${sz * u}px ${DM}`; try { c.letterSpacing = (2.2 * u) + "px"; } catch (e) {} c.textAlign = align; c.fillText(txt, x, y); c.restore(); };
     const FRAME = !ARCHLOOK;
+    // faint dot-matrix knight helmets in the black (CONFIG.introKnight): the picture is turned into a grid of dots (bigger dot = brighter part), drawn very dim, with a soft light that slowly sweeps over it
+    const HM = new Image(); HM.src = "intro/knight.jpg"; let KL = null, KB = null, KT = null, KW = 0, KH = 0, KS = 0;
+    const knightBuild = (w, h, cs) => {
+      const gw = Math.max(8, Math.round(w / cs)), gh = Math.max(8, Math.round(h / cs)), g = document.createElement("canvas"); g.width = gw; g.height = gh;
+      const gx = g.getContext("2d", { willReadFrequently: true }); gx.fillStyle = "#000"; gx.fillRect(0, 0, gw, gh); gx.drawImage(HM, 0, 0, gw, gh); const d = gx.getImageData(0, 0, gw, gh).data;
+      const L = document.createElement("canvas"); L.width = Math.round(w * dpr); L.height = Math.round(h * dpr); const lx = L.getContext("2d"); lx.scale(dpr, dpr); lx.fillStyle = "#f1e6c6";
+      for (let r = 0; r < gh; r++) for (let q = 0; q < gw; q++) { const l0 = d[(r * gw + q) * 4] / 255, lum = Math.min(1, Math.max(0, (l0 - .06) * 2.6)), rad = cs * .5 * Math.pow(lum, .75); if (rad > .35) { lx.beginPath(); lx.arc((q + .5) * cs * (w / (gw * cs)), (r + .5) * cs * (h / (gh * cs)), rad, 0, 6.2832); lx.fill(); } }
+      KL = L; KW = w; KH = h; KS = cs; KB = document.createElement("canvas"); KB.width = L.width; KB.height = L.height; KT = KB.getContext("2d");
+    };
+    const knight = (t, al, flip, x0, y0, w, h) => {
+      if (!okI(HM) || al <= 0) return; const cs = phone ? 5 : 6;
+      if (!KL || Math.abs(KW - w) > 1 || Math.abs(KH - h) > 1) knightBuild(w, h, cs);
+      c.save(); c.translate(x0 + (flip ? w : 0), y0); if (flip) c.scale(-1, 1); c.globalAlpha = al * .42; c.drawImage(KL, 0, 0, w, h);          // very dim base
+      const bx = ((t * .22) % 1.6 - .3) * w; KT.globalCompositeOperation = "copy"; KT.drawImage(KL, 0, 0); KT.globalCompositeOperation = "destination-in";
+      const gr = KT.createLinearGradient(bx * dpr - w * dpr * .25, 0, bx * dpr + w * dpr * .25, h * dpr * .35); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(.5, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); KT.fillStyle = gr; KT.fillRect(0, 0, KB.width, KB.height);
+      c.globalAlpha = al * .6; c.drawImage(KB, 0, 0, w, h); c.restore();                                                                          // the sweeping light
+    };
     let heroI = null; const heroOff = [0, 0];
     const draw = (t, p, fin, x) => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = INK; c.fillRect(0, 0, W, H);
@@ -1427,6 +1445,7 @@ const introDone = (() => {
             else { const bot = yy + fs * .5, lvl = Math.min(1, p), sy = yy + fs * .37 - lvl * fs * .78, amp = fs * .016 * (1 - Math.pow(lvl, 6)); tc.beginPath(); for (let xx = 0; xx <= W; xx += 6) { const yv = sy + amp * Math.sin(xx * .011 + t * 2.6) + amp * .6 * Math.sin(xx * .027 - t * 1.7); xx ? tc.lineTo(xx, yv) : tc.moveTo(xx, yv); } tc.lineTo(W, bot); tc.lineTo(0, bot); tc.closePath(); const g = tc.createLinearGradient(0, sy - amp, 0, bot); g.addColorStop(0, "rgba(255,244,214,.95)"); g.addColorStop(.04, "rgba(205,184,142,.4)"); g.addColorStop(1, "rgba(205,184,142,.15)"); tc.fillStyle = g; tc.fill(); }
             c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(TC, 0, 0); c.restore(); }); tc.globalCompositeOperation = "source-over"; tc.globalAlpha = 1; }
         c.restore(); }
+      if (CONFIG.introKnight) { const ka = sm(.1, .9, t) * (1 - sm(0, .35, x)), ar = (HM.naturalWidth || 732) / (HM.naturalHeight || 646); if (phone) { const kw = W * 1.02, kh = kw / ar; knight(t, ka, false, W / 2 - kw / 2, H * .5 - kh / 2, kw, kh); } else { const kh = H * .56, kw = kh * ar; knight(t, ka, false, W * .2 - kw / 2, H * .52 - kh / 2, kw, kh); knight(t, ka, true, W * .8 - kw / 2, H * .52 - kh / 2, kw, kh); } }
       // the stone frame
       { const k = ah / OHp, fa = (1 - sm(.55, .85, x)) * sm(0, .8, t); if (fa > 0 && FRAME && okI(FR)) { c.save(); c.globalAlpha = fa; c.imageSmoothingQuality = "high"; c.drawImage(FR, cx - OCX * k * s, cy - OCY * k * s, FW * k * s, FH * k * s); c.restore(); } }   // the window picture: 1200x1500, its opening (750 wide, 1125 tall) centred at 600, 810
       // inside the window
