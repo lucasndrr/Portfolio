@@ -197,7 +197,7 @@
   .hero-cut { z-index: 3; pointer-events: none; }
   @media (max-width: 900px), (hover: none) { .hero-cut { display: none; } }   /* phones/tablets: no depth layer, the banner text stays readable on top of the photo */
   @keyframes settle { to { scale: 1.05; } }
-  .hero-scroll { position: absolute; right: 24px; bottom: 24px; z-index: 4; font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: #fff; opacity: 0; animation: fadeUp 1s 1s forwards; }
+  .hero-scroll { position: absolute; left: 0; right: 0; text-align: center; bottom: max(24px, calc(100% - 100svh + 30px)); z-index: 4; pointer-events: none;   /* middle bottom, and above the Safari bar on iPhone (the hero is taller than what you can see there) */ font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: #fff; opacity: 0; animation: fadeUp 1s 1s forwards; }
   .hero-scroll .hs-arr { display: inline-block; animation: hsBob 1.9s cubic-bezier(.45,0,.2,1) 2.2s infinite; }   /* the arrow drops, fades, and comes back from above, on a loop */
   @keyframes hsBob { 0% { transform: translateY(-5px); opacity: 0; } 25% { opacity: 1; } 60% { transform: translateY(5px); opacity: 1; } 85%, 100% { transform: translateY(11px); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .hero-scroll .hs-arr { animation: none; } }
@@ -374,7 +374,7 @@
   @media (max-width: 900px) { .gallery { --rowh: 170px; } }
   nav .links { display: none; } #menuBtn { display: block; margin-left: auto; }   /* every screen: just a Menu button at the top */
   @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: 14px; padding: 28px 16px 32px; } .row .right { padding-left: 0; padding-right: 0; } .intro-row { padding-top: 60px; } .intro-row .left { display: none; } #peek { display: none; } }
-  @media (max-width: 520px) { .gallery { --rowh: 112px; justify-content: center; } .gallery::after { display: none; } .gallery .brk { display: block; flex-basis: 100%; height: 0; } .gallery figure:last-of-type:nth-of-type(odd) { max-width: calc(var(--ar, .78) * 300px); margin: 0 auto; } .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } .hero-scroll { right: 14px; } }
+  @media (max-width: 520px) { .gallery { --rowh: 112px; justify-content: center; } .gallery::after { display: none; } .gallery .brk { display: block; flex-basis: 100%; height: 0; } .gallery figure:last-of-type:nth-of-type(odd) { max-width: calc(var(--ar, .78) * 300px); margin: 0 auto; } .gallery, .gallery-head { padding-left: 16px; padding-right: 16px; } nav { padding: 14px 14px; } }
 
   /* LIGHTBOX (photo slides left, info panel slides in on the right) */
   #lightbox { position: fixed; inset: 0; background: #070708; display: none; z-index: 20; --panel: 460px; }
