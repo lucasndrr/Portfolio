@@ -1936,7 +1936,7 @@ function setupAbout() {
       const a = CONFIG.accent.replace("#", ""), ar = parseInt(a.slice(0, 2), 16), ag = parseInt(a.slice(2, 4), 16), ab = parseInt(a.slice(4, 6), 16);
       if (fx[i] && !still) {
         if (fx[i] === "glow") { const g = e * (.55 + .45 * hot); w.style.textShadow = g > .02 ? `0 0 ${(.1 + .25 * g).toFixed(3)}em rgba(255,244,214,${(.9 * g).toFixed(2)}), 0 0 ${(.35 + .5 * g).toFixed(3)}em rgba(255,200,110,${(.75 * g).toFixed(2)}), 0 0 ${(.9 + 1.1 * g).toFixed(3)}em rgba(255,170,60,${(.45 * g).toFixed(2)})` : ""; }
-        else { const b = (1 - t) * 16 + hot * 7 + Math.min(14, Math.abs(target - cur) * 900); w.style.filter = b > .15 ? `blur(${b.toFixed(2)}px)` : ""; }
+        else { const pk = Math.max(0, Math.min(1, (f - i - 1.6) / 2.2)), pass = pk * pk * (3 - 2 * pk), b = pass * (9 + Math.min(8, Math.abs(target - cur) * 500)); w.style.filter = b > .15 ? `blur(${b.toFixed(2)}px)` : ""; }
       }
       w.style.color = hot > .01 ? `rgb(${mix(244, Math.min(255, ar + 80), hot)},${mix(241, Math.min(255, ag + 90), hot)},${mix(236, 255, hot)})` : "";
     });
