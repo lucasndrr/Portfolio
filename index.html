@@ -890,6 +890,7 @@ const CONFIG = {
   introStyle: 4,                                   // loading intro: 4 = the name in outline behind a stone cathedral window, photos develop inside while the % counts, 1 = the name fills up and flies into the banner (original), 2 = percentage counter, colour rises, huge name, the site opens like a window
   pullReload: true,                               // phones: pull the page down to reload it (the header comes with it, a dot-matrix animation plays); false = off
   introKnight: true,                              // style 4: a faint medieval knight on a horse made of dots in the black background (false = off)
+  introColors: "Gold 1",                          // style 4: colours of the loading screen. "Gold 1" = black with gold | "Accent 1" = your accent colour as the background, black elements. Just the start of the name ("Accent") works too
   introTone: "#cdb88e",                            // style 4: colour of the name, the %, the dots and the small texts: "#cdb88e" = the soft gold | "accent" = your accent colour | any #rrggbb (try a flashy one)
   introLook: "arch",                               // style 4 look: "window" = the photos inside the stone window frame | "arch" = the same photos in a bare arch with no frame, a bit bigger (called "Arch")
   introDots: "corners",                                   // style 4: "" = corner marks | "corners" = three tiny 3x3 dot animations replace the corner marks
@@ -1364,7 +1365,12 @@ const introDone = (() => {
     let GP = null; const TC = document.createElement("canvas"), tc = TC.getContext("2d");
     const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); };
     const OUT = x => 1 - Math.pow(1 - cl(x), 3), EX = x => { x = cl(x); return x < .5 ? 16 * Math.pow(x, 5) : 1 - Math.pow(-2 * x + 2, 5) / 2; };   // the opening: slow start, fast middle, slow arrival
-    const BONE = CONFIG.introTone === "accent" ? (CONFIG.accent || "#cdb88e") : (/^#[0-9a-f]{6}$/i.test(CONFIG.introTone || "") ? CONFIG.introTone : "#cdb88e"), INK = "#0b0b0c", AS = '"Asul", Georgia, serif', DM = '"DM Sans", "Helvetica Neue", Arial, sans-serif';
+    const ACC = (getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || CONFIG.accent || "#1b35ff");
+    // colour schemes of the loading screen: a name = a family ("Accent 1", "Accent 2" ...), writing just the start ("Accent") picks the first of the family
+    const SCHEMES = { "Gold 1": { ink: "#0b0b0c", tone: null, knight: "#f1e6c6" }, "Accent 1": { ink: "accent", tone: "#0b0b0c", knight: "#0b0b0c" } };
+    const SCH = (() => { const w = String(CONFIG.introColors || "Gold 1").toLowerCase(), ks = Object.keys(SCHEMES); const k = ks.find(x => x.toLowerCase() === w) || ks.find(x => x.toLowerCase().startsWith(w)) || "Gold 1"; return SCHEMES[k]; })();
+    const rs = v => v === "accent" ? ACC : v;
+    const BONE = SCH.tone ? rs(SCH.tone) : (CONFIG.introTone === "accent" ? ACC : (/^#[0-9a-f]{6}$/i.test(CONFIG.introTone || "") ? CONFIG.introTone : "#cdb88e")), INK = rs(SCH.ink), KDOT = rs(SCH.knight); el.style.setProperty("background", INK, "important"), AS = '"Asul", Georgia, serif', DM = '"DM Sans", "Helvetica Neue", Arial, sans-serif';
     const NAME = String(CONFIG.name || "Lucasndrn").toUpperCase(), cut = Math.ceil(NAME.length / 2), L1 = NAME.slice(0, cut), L2 = NAME.slice(cut);
     const abs = u => { try { return new URL(u, location.href).href; } catch (e) { return u; } };
     const urls = [], seen = new Set(), pre = {}, imgs = {};
@@ -1423,7 +1429,7 @@ const introDone = (() => {
     const knightBuild = (w, h, cs) => {
       const gw = Math.max(8, Math.round(w / cs)), gh = Math.max(8, Math.round(h / cs)), g = document.createElement("canvas"); g.width = gw; g.height = gh;
       const gx = g.getContext("2d", { willReadFrequently: true }); gx.fillStyle = "#000"; gx.fillRect(0, 0, gw, gh); gx.drawImage(HM, 0, 0, gw, gh); const d = gx.getImageData(0, 0, gw, gh).data;
-      const L = document.createElement("canvas"); L.width = Math.round(w * dpr); L.height = Math.round(h * dpr); const lx = L.getContext("2d"); lx.scale(dpr, dpr); lx.fillStyle = "#f1e6c6";
+      const L = document.createElement("canvas"); L.width = Math.round(w * dpr); L.height = Math.round(h * dpr); const lx = L.getContext("2d"); lx.scale(dpr, dpr); lx.fillStyle = KDOT;
       for (let r = 0; r < gh; r++) for (let q = 0; q < gw; q++) { const l0 = d[(r * gw + q) * 4] / 255, lum = Math.min(1, Math.max(0, (l0 - .06) * 2.6)), rad = cs * .5 * Math.pow(lum, .75); if (rad > .35) { lx.beginPath(); lx.arc((q + .5) * cs * (w / (gw * cs)), (r + .5) * cs * (h / (gh * cs)), rad, 0, 6.2832); lx.fill(); } }
       KL = L; KW = w; KH = h; KS = cs; KB = document.createElement("canvas"); KB.width = L.width; KB.height = L.height; KT = KB.getContext("2d");
     };
@@ -1468,8 +1474,9 @@ const introDone = (() => {
         if (okI(A)) { const fa = arr(A); c.save(); c.globalAlpha = fa; cover(A, cx - w / 2, cy - h / 2, w, h, 1.18 * (.9 + .1 * fa)); c.restore(); } if (okI(B)) { const fb = arr(B); c.save(); c.globalAlpha = OUT(ph * 2) * fb; cover(B, cx - w / 2, cy - h / 2, w, h, zi * (.9 + .1 * fb)); c.restore(); } }
       else if (okI(imgs[seq[Math.max(0, i)]])) cover(imgs[seq[Math.max(0, i)]], cx - w / 2, cy - h / 2, w, h, 1.18);
       if (fin > 0 && okI(heroI)) { c.save(); c.globalAlpha = fin; const heroEl = document.querySelector("#app .hero"), HHt = Math.max(H, heroEl ? heroEl.offsetHeight : H), m = x > 0 ? e : 0, bx = lerp(cx - w / 2, 0, m), by = lerp(cy - h / 2, 0, m), bw = lerp(w, W, m), bh = lerp(h, HHt, m);   // while opening, the picture's box slides from the window to the whole screen: it ends framed exactly like the header photo (cover, 1.05 zoom, its small resting shift, a little darker)
-        const z = lerp(1.1, 1.05, m), r = Math.max(bw / heroI.naturalWidth, bh / heroI.naturalHeight) * z, iw = heroI.naturalWidth * r, ih = heroI.naturalHeight * r;
-        c.drawImage(heroI, bx + bw / 2 - iw / 2 + heroOff[0] * m, by + bh / 2 - ih / 2 + heroOff[1] * m, iw, ih); if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); } c.restore(); }
+        let hz = 1.05, hox = heroOff[0], hoy = heroOff[1]; if (m > 0) { const hiL = document.querySelector("#app .hero-img:not(.hero-cut)"); if (hiL) { try { const cs2 = getComputedStyle(hiL), sv = parseFloat(cs2.scale); if (sv > 0) hz = sv; const mm2 = new DOMMatrix(cs2.transform); hox = mm2.e * hz; hoy = mm2.f * hz; } catch (e4) {} } }   // the header photo as it is RIGHT NOW (its slow settle zoom and its small drift, which on a phone follows the tilt), so the landing never jumps
+        const z = lerp(1.1, hz, m), r = Math.max(bw / heroI.naturalWidth, bh / heroI.naturalHeight) * z, iw = heroI.naturalWidth * r, ih = heroI.naturalHeight * r;
+        c.drawImage(heroI, bx + bw / 2 - iw / 2 + hox * m, by + bh / 2 - ih / 2 + hoy * m, iw, ih); if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); } c.restore(); }
       c.restore();
       const a = 1 - sm(0, .3, x), ta = a * sm(.4, 1, t);
       if (!phone) { small("EVERY PICTURE HAS", W * .12, H * .55, ta, "left", 12); small("TWO SIDES", W * .12, H * .55 + 18 * u, ta, "left", 12); }
