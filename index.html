@@ -272,6 +272,14 @@
   a.row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--c, var(--accent)); pointer-events: none;
     transform: scaleY(0); opacity: 0; transform-origin: var(--o, top); transition: transform .85s cubic-bezier(.22, .8, .2, 1), opacity .55s ease; }
   a.row:hover::before { transform: scaleY(1); opacity: 1; transition-delay: .06s, .06s; }   /* softer: the colour glides in slowly with a fade (and waits a hair so quickly passing over a row does not flash), and glides out the same way */
+  /* "Outline 1" hover: a coloured outline draws itself around the row (clockwise from the top left), the name slides a little and turns the row's colour; leaving undraws it */
+  a.row .rh { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: hidden; }
+  a.row .rh rect { fill: none; stroke: var(--c, var(--accent)); stroke-width: 6; stroke-dasharray: 100 100; stroke-dashoffset: 100; transition: stroke-dashoffset .55s cubic-bezier(.65, 0, .35, 1); }
+  html.rh-outline1 a.row::before { display: none; }
+  html.rh-outline1 a.row:hover .rh rect { stroke-dashoffset: 0; }
+  html.rh-outline1 a.row h3 { transition: transform .55s cubic-bezier(.65, 0, .35, 1), color .55s cubic-bezier(.65, 0, .35, 1); }
+  html.rh-outline1 a.row:hover h3 { transform: translateX(8px); color: var(--c, var(--accent)); }
+  html.rh-outline1 a.row:hover sup, html.rh-outline1 a.row:hover .right, html.rh-outline1 a.row:hover .right small { color: var(--c, var(--accent)); }
   .row .left { display: flex; align-items: flex-start; gap: 12px; }
   .row sup { font-family: var(--font); font-size: .82rem; letter-spacing: .1em; margin-top: .9em; color: var(--muted); }
   .row h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5.2vw, 5.4rem); line-height: 1; letter-spacing: -.015em;
@@ -908,6 +916,7 @@ const CONFIG = {
   introNameFill: true,                             // style 4: the big outlined name fills up like a vessel while the % climbs (false = just the outline)
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
   footerLook: "Dots 1",                            // footer: "Dots 1" = the glow made of many small dots | "Gradient 1" = the smooth nested-rectangle gradient | "Plain 1" = the plain coloured footer. (Typing only the start, like "Dots", picks the first of that name)
+  rowHover: "Outline 1",                           // folder rows on the home page when the cursor is over them: "Outline 1" = a coloured outline draws itself around the row and the name turns that colour | "Fill 1" = the row fills with its colour
   footerDots: { cell: 3, size: 1.15 },             // "Dots" footer: distance between dots and dot radius, in pixels (smaller cell = more dots; the gaps show the footer's own colour)
   logoLook: "Combined 1",                          // header logo: "Combined 1" = temporary logo (combined): the crisp LN turns into the globe with dots, the globe is solid, and the old liquid-metal melt plays when the cursor comes near | "Morph 1" = LN and the globe turn into each other with dots every few seconds and the dots avoid the cursor | "LN 1" = the plain LN logo
   logoMorphEvery: 5,                               // "Morph" logo: seconds between the changes
@@ -1046,6 +1055,7 @@ const pxIcon = (() => {
   };
 })();
 const pickName = (v, list) => { const w = String(v || "").toLowerCase(); return list.find(x => x.toLowerCase() === w) || list.find(x => x.toLowerCase().startsWith(w)) || list[0]; };   // "Dots" = first name starting with it
+const ROW_HOVER = pickName(CONFIG.rowHover, ["Outline 1", "Fill 1"]), RH = ROW_HOVER === "Outline 1" ? '<svg class="rh" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" pathLength="100"/></svg>' : ""; document.documentElement.classList.toggle("rh-outline1", ROW_HOVER === "Outline 1");
 const LOGO_LOOK = pickName(CONFIG.logoLook, ["Combined 1", "Morph 1", "LN 1"]), FOOT_LOOK = pickName(CONFIG.footerLook, ["Dots 1", "Gradient 1", "Plain 1"]);
 /* ---------- header logo: LN and the globe turn into each other (dots), the dots move away from the cursor ---------- */
 /* LN <-> globe particle logo: dots morph between the two shapes every 5 s and are pushed away by the pointer */
@@ -1968,12 +1978,12 @@ function homeView() {
     const n = c.photos.length + " photo" + (c.photos.length > 1 ? "s" : "");
     const d = c.desc || autoDesc(c);
     const col = CONFIG.subColors[c.key.toLowerCase()] || CONFIG.hoverGrey;
-    return `<a class="row" href="#/${encodeURIComponent(c.key)}" data-cover="${src(cover)}" style="--c:${col}">
+    return `<a class="row" href="#/${encodeURIComponent(c.key)}" data-cover="${src(cover)}" style="--c:${col}">${RH}
       <div class="left"><sup>(${i + 1})</sup><h3>${esc(c.label)}</h3></div>
       <div class="right">${d ? `<span class="d">${esc(d)}</span>` : ""}<small>${n} ↗</small></div>
     </a>`;
   }).join("");
-  const allRow = allPhotos.length ? `<a class="row" href="#/all" data-cover="${src(allPhotos[0].path)}" style="--c:${CONFIG.subColors.all || CONFIG.hoverGrey}">
+  const allRow = allPhotos.length ? `<a class="row" href="#/all" data-cover="${src(allPhotos[0].path)}" style="--c:${CONFIG.subColors.all || CONFIG.hoverGrey}">${RH}
       <div class="left"><sup>(${cols.length + 1})</sup><h3>${esc(CONFIG.allLabel)}</h3></div>
       <div class="right"><span class="d">${esc(CONFIG.allDesc)}</span><small>${allPhotos.length} photos ↗</small></div>
     </a>` : "";
