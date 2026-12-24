@@ -803,6 +803,7 @@
   #intro .i4 { display: none; }
   html.intro-4:not(.intro-open) #app { visibility: hidden; }   /* the page behind the loading screen is not painted until the opening starts (much smoother loader) */
   html.intro-4 #intro { display: block; background: #0b0b0c !important; animation: none !important; clip-path: none !important; }
+  html.intro-4 #intro canvas.i4k { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   html.intro-4 #intro .w, html.intro-4 #intro small, html.intro-4 #intro .i2bg, html.intro-4 #intro .i2w, html.intro-4 #intro .i2n, html.intro-4 #intro .i3 { display: none !important; }
   html.intro-4 #intro canvas.i4 { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
   /* intro loading: the name is the loading bar. Each letter fills with white as the photos arrive (dim until then) */
@@ -921,7 +922,7 @@ const CONFIG = {
   introColors: "Gold 1",                          // style 4: colours of the loading screen. "Gold 1" = black with gold | "Accent 1" = your accent colour as the background, black elements. Just the start of the name ("Accent") works too
   introTone: "#cdb88e",                            // style 4: colour of the name, the %, the dots and the small texts: "#cdb88e" = the soft gold | "accent" = your accent colour | any #rrggbb (try a flashy one)
   introArchTall: 1.15,                             // loading screen arch window height: 1 = original, 1.15 = a bit taller (0.8 to 1.6); the width stays the same
-  introLook: "arch",                               // style 4 look: "window" = the photos inside the stone window frame | "arch" = the same photos in a bare arch with no frame, a bit bigger (called "Arch")
+  introLook: "arch",                               // style 4 look: "Knight 2" = the knight made of points of light, they whirl into the header photo | "Contact 2" = a contact sheet that develops, a red pencil chooses the header photo | "window" = the photos inside the stone window frame | "arch" = the same photos in a bare arch with no frame, a bit bigger (called "Arch")
   introDots: "corners",                                   // style 4: "" = corner marks | "corners" = three tiny 3x3 dot animations replace the corner marks
   introNameAnim: "marquee",                        // style 4: big name behind the window: "marquee" | "photo" | "shine" | "fill" | "outline"
   introNameFill: true,                             // style 4: the big outlined name fills up like a vessel while the % climbs (false = just the outline)
@@ -1514,7 +1515,8 @@ const introDone = (() => {
     root.classList.add("intro-4");
     const cv = document.createElement("canvas"); cv.className = "i4"; el.appendChild(cv); const c = cv.getContext("2d");
     const FR = new Image(); if (CONFIG.introLook === "window") FR.src = "intro/window.png";   // the stone frame is only downloaded when that look is chosen
-    const ARCHLOOK = CONFIG.introLook === "arch";   // the "Arch" look: no stone frame, bigger opening
+    const LOOK2 = (/^(knight|contact)/i.exec(String(CONFIG.introLook || "")) || [""])[0].toLowerCase();   // the newer looks: "Knight 2" and "Contact 2" (see below)
+    const ARCHLOOK = CONFIG.introLook === "arch" || !!LOOK2;   // the "Arch" look: no stone frame, bigger opening
     const FW = 1219, FH = 1226, OCX = 602.9, OCY = 588.9, OWp = 750, OHp = 956.6;   // the window photo: size, and where its opening (750 wide, 956.6 tall) is centred
     const GT = document.createElement("canvas"); GT.width = GT.height = 200; { const g = GT.getContext("2d"), d = g.createImageData(200, 200); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
     let GP = null; const TC = document.createElement("canvas"), tc = TC.getContext("2d");
@@ -1529,7 +1531,7 @@ const introDone = (() => {
     const NAME = String(CONFIG.name || "Lucasndrn").toUpperCase(), cut = Math.ceil(NAME.length / 2), L1 = NAME.slice(0, cut), L2 = NAME.slice(cut);
     const abs = u => { try { return new URL(u, location.href).href; } catch (e) { return u; } };
     const urls = [], seen = new Set(), pre = {}, imgs = {};
-    const add = u => { u = abs(u); if (u && !seen.has(u) && urls.length < 14) { seen.add(u); urls.push(u); const im = new Image(); im.src = u; decd(im); imgs[u] = im; } };
+    const add = u => { u = abs(u); if (u && !seen.has(u) && urls.length < (LOOK2 === "contact" ? 30 : 14)) { seen.add(u); urls.push(u); const im = new Image(); im.src = u; decd(im); imgs[u] = im; } };
     const scan = () => {
       try { heroPool.forEach(h => { const u = abs(src(h.img)); if (!pre[u]) { pre[u] = 1; const im = new Image(); im.onload = () => add(u); im.src = u; } }); } catch (e) {}
       document.querySelectorAll("#app img:not(.hero-cut)").forEach(im => { if (im.complete && im.naturalWidth && im.currentSrc) add(im.currentSrc); });
@@ -1600,19 +1602,109 @@ const introDone = (() => {
     /* the landing curve: a small pull-back, a fast rise, then one long smooth slow-down that ends perfectly flat (zero speed at the end, so there is no bump, hitch or bounce). It is a cubic Bezier, like CSS cubic-bezier(.62,-.2,.1,1). */
     const LAND = (() => { const X1 = .62, Y1 = -.2, X2 = .1, Y2 = 1; return x => { x = x < 0 ? 0 : x > 1 ? 1 : x; let t = x; for (let i = 0; i < 12; i++) { const cx = 3 * X1 * t * (1 - t) * (1 - t) + 3 * X2 * t * t * (1 - t) + t * t * t - x, d = 3 * X1 * (1 - t) * (1 - t) + 6 * (X2 - X1) * t * (1 - t) + 3 * (1 - X2) * t * t; if (Math.abs(d) < 1e-7) break; t = Math.max(0, Math.min(1, t - cx / d)); } return 3 * Y1 * t * (1 - t) * (1 - t) + 3 * Y2 * t * t * (1 - t) + t * t * t; }; })();
     let heroI = null, heroC = null, EXZ = 0, FLASH = 0;   /* EXZ: extra zoom of the photo during the last rush; FLASH: a brief bright pulse at the moment of arrival */ const heroOff = [0, 0];
+    let ACT = -1;   // seconds since 100% (the newer looks use this moment before the site opens)
+    const TAU = Math.PI * 2, q5 = x => { x = cl(x); return x * x * x * (x * (x * 6 - 15) + 10); }, hump = x => { const v = Math.sin(cl(x) * Math.PI); return v * v; };
+    const heroIn = () => { if (okI(heroI)) cover(heroI, cx - aw / 2, cy - ah / 2, aw, ah, 1.1); };      // the header photo framed exactly like the start of the landing
+    /* ==== "Knight 2": the knight stands in the dark, made of about 25,000 points of light, with a faint reflection at his feet. The light climbs from the hooves to the helmet with the %, and a lamp slowly goes round him.
+       At 100% the flash of your logo strikes, a wave runs through him, and all the points turn in a whirl and settle as the header photo in the arch ==== */
+    const KN = LOOK2 !== "knight" ? null : (() => {
+      const gv = document.createElement("canvas"), gl = gv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" }); if (!gl) return null;
+      gv.className = "i4k"; el.appendChild(gv);
+      const VS = `precision highp float;attribute vec4 aA;attribute vec4 aB;attribute vec4 aR;attribute vec3 aC;uniform vec2 uR,uKC,uAC,uM,uFl;uniform float uKS,uAW,uAH,uT,uMo,uYaw,uPit,uD,uKp,uAp,uMR,uIn,uP,uHas,uRef,uV,uFt;uniform vec3 uTone;varying vec4 vC;varying float vS;
+void main(){float lum=aA.w;vec3 k=aA.xyz;float cape=smoothstep(.05,.45,-k.x)*smoothstep(-.1,.35,k.y);
+ float th=clamp((.44-k.y)/.88,0.,1.)*.84+aR.x*.12,lit=smoothstep(th,th+.05,uP*1.03),front=exp(-pow((uP*1.03-th)*15.,2.))*(1.-smoothstep(.0,.2,uMo))*step(.001,uP);
+ k.y+=sin(k.x*9.-uT*2.2)*.009*cape+sin(uT*1.1)*.0035;k.x+=sin(k.y*11.+uT*2.)*.007*cape;k.z+=sin(k.x*8.+k.y*6.-uT*2.1)*.035*cape;
+ float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPit),sp=sin(uPit);k=vec3(k.x*cy+k.z*sy,k.y,-k.x*sy+k.z*cy);k=vec3(k.x,k.y*cp-k.z*sp,k.y*sp+k.z*cp);if(uRef>.5)k.y=2.*uFt-k.y+.004;float per=1./(1.-k.z*.55);
+ vec2 A=uKC+k.xy*per*uKS,B=uAC+(aB.xy-.5)*vec2(uAW,uAH);
+ // a lamp that goes round him: the side that faces it is brighter
+ vec2 ld=vec2(cos(uT*.55-.6),-.55+.25*sin(uT*.4));float lamp=clamp(.5+.95*dot(aB.zw,ld),0.,1.35);
+ // the wave that leaves the flash
+ vec2 w=A-uFl;float wl=length(w)/uD,wv=exp(-pow((wl-uV*1500.)/70.,2.))*step(.001,uV)*(1.-smoothstep(.45,.7,uV));A+=w/max(length(w),1.)*wv*34.*uD*(.5+aR.z);
+ float del=(.5-aA.x*.9)*.22+aR.x*.14+(.5+aA.y)*.10,e=clamp((uMo*1.46-del),0.,1.);e=e*e*e*(e*(e*6.-15.)+10.);float md=sin(e*3.14159);
+ // on their way they turn round the middle of the arch, those far away the most
+ vec2 q=mix(A,B,e)-uAC;float an=-md*(1.25+.85*aR.y)*(aR.w<.12?-1.:1.),ca=cos(an),sa=sin(an);q=vec2(q.x*ca-q.y*sa,q.x*sa+q.y*ca)*(1.+md*(.10+.55*aR.z*aR.z));vec2 p=uAC+q;
+ float g=1.-uIn;p+=g*g*(aR.xy-.5)*uD*vec2(700.,420.)*(.4+aR.z);
+ vec2 dv=p-uM;float ds=length(dv),f=exp(-ds*ds/(uMR*uMR))*uHas*(1.-e);p+=(dv/max(ds,1.))*f*uMR*.50*(.5+aR.z);
+ float a=mix(.10+.16*lum,(.30+.72*lum)*(.42+.80*lamp),lit)+front*(.35+.5*lum)+f*.30+wv*.8;a*=smoothstep(0.,.5,uIn-aR.w*.35);
+ float s=mix(uKp*per*(.34+.86*sqrt(lum))*(1.+.35*front+.7*wv),uAp*1.14,e)*(1.-md*.18);
+ vC=vec4(mix(uTone+wv*.3,aC,smoothstep(.30,.85,e)),mix(min(a,1.),1.,e));if(uRef>.5)vC.a*=.20*(1.-smoothstep(0.,.34,uFt-(2.*uFt-k.y)))*(1.-smoothstep(0.,.15,uMo));
+ vS=max(s,1.);gl_PointSize=vS;gl_Position=vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0.,1.);}`,
+        FS = `precision mediump float;varying vec4 vC;varying float vS;void main(){float r=length(gl_PointCoord-.5)*2.,a=smoothstep(1.,1.-2.4/max(vS,2.4),r)*vC.a;gl_FragColor=vec4(vC.rgb*a,a);}`;
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); ["aA", "aB", "aR", "aC"].forEach((n, i) => gl.bindAttribLocation(pr, i, n)); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { gv.remove(); return null; } gl.useProgram(pr);
+      const L = {}, U1 = (n, ...a) => { const l = L[n] || (L[n] = gl.getUniformLocation(pr, n)); gl["uniform" + a.length + "f"](l, ...a); }, buf = gl.createBuffer(), cb = gl.createBuffer(); let n = 0, key = "", D = null, st = .01, cw = 1, GD = 1, painted = false, foot = .44;
+      const Mo = { x: 0, y: 0, tx: 0, ty: 0, on: 0, to: 0 }, pm = e => { Mo.tx = e.clientX; Mo.ty = e.clientY; if (!Mo.on && !Mo.to) { Mo.x = Mo.tx; Mo.y = Mo.ty; } Mo.to = 1; }, pl = () => { Mo.to = 0; }, pu = e => { if (e.pointerType !== "mouse") pl(); }; addEventListener("pointermove", pm); addEventListener("pointerdown", pm); addEventListener("pointerup", pu); document.addEventListener("mouseleave", pl);
+      const build = () => {
+        GD = Math.min(2, window.devicePixelRatio || 1); gv.width = Math.round(W * GD); gv.height = Math.round(H * GD); const sg = phone ? 3.7 : 2.95; cw = Math.round(732 / sg); const ch = Math.round(646 / sg), mk = (w, h) => { const o = document.createElement("canvas"); o.width = w; o.height = h; return o; }, a = mk(cw, ch), ax = a.getContext("2d", { willReadFrequently: true }); ax.imageSmoothingQuality = "high"; ax.drawImage(HM, 0, 0, cw, ch); const im = ax.getImageData(0, 0, cw, ch).data, b = mk(cw, ch), bx = b.getContext("2d", { willReadFrequently: true }), t2 = mk(30, 26); t2.getContext("2d").drawImage(HM, 0, 0, 30, 26); bx.imageSmoothingQuality = "high"; bx.drawImage(t2, 0, 0, cw, ch); const bm = bx.getImageData(0, 0, cw, ch).data, B_ = (i, j) => bm[(Math.min(ch - 1, Math.max(0, j)) * cw + Math.min(cw - 1, Math.max(0, i))) * 4] / 255, P = []; foot = -1;
+        for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const l = im[(j * cw + i) * 4] / 255; if (l < .055) continue; const o = 5, nx = (B_(i - o, j) - B_(i + o, j)) * 2.6, ny = (B_(i, j - o) - B_(i, j + o)) * 2.6, y = ((j + .5) / ch - .5) * ch / cw; if (l > .2) foot = Math.max(foot, y); P.push([(i + .5) / cw - .5, y, (B_(i, j) - .32) * .30 + (l - .5) * .04, l, nx, ny]); }
+        n = P.length; const HHr = ah / aw, { a: ra, R, q } = archG(1, 1), inA = (X, Y) => { if (Y >= q) return true; return Math.hypot(X - (.5 - ra + R), Y - q) < R && Math.hypot(X - (.5 + ra - R), Y - q) < R; }, make = s => { const r = [], nx = Math.round(1 / s), ny = Math.round(HHr / s); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const X = (i + .5) / nx, Y = (j + .5) / ny * HHr; if (inA(X, Y)) r.push([X, Y / HHr]); } return r; };
+        st = Math.sqrt(HHr * .87 / n); let A = make(st); for (let g = 0; g < 30 && A.length > n; g++) { st *= 1.01; A = make(st); } while (A.length < n) A.push(A[(Math.random() * A.length) | 0]);
+        const so = (l, f) => l.map(p => [f(p) + Math.random() * .1, p]).sort((p, q2) => p[0] - q2[0]).map(p => p[1]), PA = so(P, p => p[0] + p[1] * .35), PB = so(A, p => p[0] - .5 + (p[1] - .5) * .42); D = new Float32Array(n * 12); for (let i = 0; i < n; i++) { const v = PA[i]; D.set([v[0], v[1], v[2], v[3], PB[i][0], PB[i][1], v[4], v[5]], i * 12); for (let r = 8; r < 12; r++) D[i * 12 + r] = Math.random(); }
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, D, gl.STATIC_DRAW); [0, 1, 2].forEach(l => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, l * 16); }); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(n * 4).fill(200), gl.STATIC_DRAW); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.UNSIGNED_BYTE, true, 4, 0); painted = false;
+      };
+      const paint = () => {                                              // every point takes the colour the header photo has at the place it will land on
+        if (painted || !okI(heroI)) return; painted = true; const w = 260, h = Math.round(260 * ah / aw), o = document.createElement("canvas"); o.width = w; o.height = h; const x = o.getContext("2d", { willReadFrequently: true }), r = Math.max(w / heroI.naturalWidth, h / heroI.naturalHeight) * 1.1; x.imageSmoothingQuality = "high"; x.drawImage(heroI, w / 2 - heroI.naturalWidth * r / 2, h / 2 - heroI.naturalHeight * r / 2, heroI.naturalWidth * r, heroI.naturalHeight * r); const d = x.getImageData(0, 0, w, h).data, C = new Uint8Array(n * 4);
+        for (let i = 0; i < n; i++) { const k = (Math.min(h - 1, (D[i * 12 + 5] * h) | 0) * w + Math.min(w - 1, (D[i * 12 + 4] * w) | 0)) * 4; C[i * 4] = d[k]; C[i * 4 + 1] = d[k + 1]; C[i * 4 + 2] = d[k + 2]; } gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, C, gl.STATIC_DRAW); gl.vertexAttribPointer(3, 3, gl.UNSIGNED_BYTE, true, 4, 0); };
+      const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), tone = hx(/^#[0-9a-f]{6}$/i.test(KDOT) ? KDOT : "#f1e6c6"); let lt = 0, yaw = 0, pit = 0;
+      const place = () => ({ ks: phone ? W * 1.04 : Math.min(H * 1.10, W * .66), kx: W / 2, ky: H * (phone ? .47 : .475) });
+      return { dur: 1.85, flash() { const k = place(); return [k.kx + .02 * k.ks, k.ky - .245 * k.ks]; },
+        draw(t, p, v, out) {
+          const dt = Math.min(.05, Math.max(0, t - lt)); lt = t; if (!okI(HM)) return; const k = W + "x" + H + "x" + aw.toFixed(1); if (k !== key) { key = k; build(); } if (v >= 0) paint(); const mo = v < .30 ? 0 : cl((v - .30) / (this.dur - .30));
+          Mo.on += (Mo.to - Mo.on) * (1 - Math.exp(-7 * dt)); Mo.x += (Mo.tx - Mo.x) * (1 - Math.exp(-13 * dt)); Mo.y += (Mo.ty - Mo.y) * (1 - Math.exp(-13 * dt)); const nx = (Mo.x / W - .5) * 2, ny = (Mo.y / H - .5) * 2; yaw += (lerp(Math.sin(t * .5) * .26, nx * .42, Mo.on) - yaw) * (1 - Math.exp(-3.2 * dt)); pit += (ny * .13 * Mo.on - pit) * (1 - Math.exp(-3.2 * dt));
+          const { ks, kx, ky } = place(), d = GD, fl = this.flash(); gv.style.opacity = out; gl.viewport(0, 0, gv.width, gv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); if (out <= 0) return; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          U1("uR", W * d, H * d); U1("uKC", kx * d, ky * d); U1("uAC", cx * d, cy * d); U1("uM", Mo.x * d, Mo.y * d); U1("uFl", fl[0] * d, fl[1] * d); U1("uKS", ks * d); U1("uAW", aw * d); U1("uAH", ah * d); U1("uT", t); U1("uV", Math.max(0, v)); U1("uMo", mo); U1("uYaw", yaw * (1 - mo)); U1("uPit", pit * (1 - mo)); U1("uD", d * H / 736); U1("uKp", ks / cw * 1.06 * d); U1("uAp", aw * st * d); U1("uMR", (phone ? 62 : 92) * d); U1("uIn", OUT(t / 1.35)); U1("uP", p); U1("uHas", Mo.on); U1("uFt", foot); U1("uTone", ...tone); if (mo < .16) { U1("uRef", 1); gl.drawArrays(gl.POINTS, 0, n); } U1("uRef", 0); gl.drawArrays(gl.POINTS, 0, n); },
+        off() { removeEventListener("pointermove", pm); removeEventListener("pointerdown", pm); removeEventListener("pointerup", pu); document.removeEventListener("mouseleave", pl); gv.remove(); const q = gl.getExtension("WEBGL_lose_context"); if (q) q.loseContext(); } };
+    })();
+    // the flash of the logo: eight rays, the longest one down to the right
+    const strike = (X, Y, r, a) => { if (a <= 0 || r <= 0) return; const R8 = [.46, .62, .42, .86, .50, .66, .44, 1.12]; c.save(); c.globalAlpha = a; c.fillStyle = "#fffaf0"; c.beginPath(); for (let i = 0; i < 16; i++) { const an = -Math.PI * 2 * 7 / 8 + .72 + i * Math.PI / 8, q = r * (i % 2 ? .085 : R8[i >> 1]); c[i ? "lineTo" : "moveTo"](X + Math.cos(an) * q, Y + Math.sin(an) * q); } c.closePath(); c.fill(); c.restore(); };
+    /* ==== "Contact 2": a contact sheet, the way photographers look at their films: strips of half-frame negatives with their holes and numbers. With the % every frame develops, from negative to photo. At 100% a red pencil goes round one of them,
+       and you walk up to it until it is the header ==== */
+    const CT = LOOK2 !== "contact" ? null : (() => {
+      const TH = {}, HW = 168, HH = 224, thumb = u => { if (TH[u]) return TH[u]; const im = imgs[u]; if (!okI(im)) return null; const mk = () => { const o = document.createElement("canvas"); o.width = HW; o.height = HH; return o; }, a = mk(), n = mk(), x = a.getContext("2d"), y = n.getContext("2d"), r = Math.max(HW / im.naturalWidth, HH / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r; x.imageSmoothingQuality = "high"; x.drawImage(im, (HW - w) / 2, (HH - h) * .30, w, h); y.drawImage(a, 0, 0); y.globalCompositeOperation = "difference"; y.fillStyle = "#fff"; y.fillRect(0, 0, HW, HH); y.globalCompositeOperation = "multiply"; y.fillStyle = "#e08a4e"; y.fillRect(0, 0, HW, HH); y.globalCompositeOperation = "source-over"; y.fillStyle = "rgba(24,10,4,.34)"; y.fillRect(0, 0, HW, HH); return TH[u] = { a, n }; };
+      let G = null, gk = ""; const who = {}; let made = 0, order = [];
+      const grid = () => { const k = W + "x" + H; if (k === gk) return G; gk = k; const rows = phone ? 7 : 5, sh = H / (phone ? 5.1 : 3.25), fh = sh * .69, fw = fh * .75, pit = fw * 1.075, gap = sh * .055, rot = phone ? -.075 : -.058, cols = Math.ceil(Math.hypot(W, H) / pit) + 3 | 1; return G = { rows, sh, fh, fw, pit, gap, rot, cols, r0: rows >> 1, c0: cols >> 1 }; };
+      const file = (r, q) => { const k = r + "_" + q; if (who[k]) return who[k]; const l = urls.filter(u => okI(imgs[u]) && u !== (heroI && heroI.src)); if (!l.length) return null; const near = [who[r + "_" + (q - 1)], who[r + "_" + (q + 1)], who[(r - 1) + "_" + q], who[(r + 1) + "_" + q], who[r + "_" + (q - 2)], who[(r - 1) + "_" + (q - 1)], who[(r - 1) + "_" + (q + 1)]], f = l.filter(u => !near.includes(u)), m = f.length ? f : l; m.sort((a, b) => (order.lastIndexOf(a) - order.lastIndexOf(b))); const u = m[0]; order.push(u); return who[k] = u; };
+      const hero1 = () => {                                            // where the header photo is on the page at this very moment (the same sum as for the other looks)
+        const heroEl = document.querySelector("#app .hero"), HHt = Math.max(H, heroEl ? heroEl.offsetHeight : H), hiL = document.querySelector("#app .hero-img:not(.hero-cut)"); let hz = 1.05, ox = heroOff[0], oy = heroOff[1]; if (hiL) try { const cs = getComputedStyle(hiL), sv = parseFloat(cs.scale); if (sv > 0) hz = sv; const m = new DOMMatrix(cs.transform); ox = m.e * hz; oy = m.f * hz; } catch (e) {} const r = Math.max(W / heroI.naturalWidth, HHt / heroI.naturalHeight) * hz, iw = heroI.naturalWidth * r, ih = heroI.naturalHeight * r; return [W / 2 - iw / 2 + ox, HHt / 2 - ih / 2 + oy, iw, ih]; };
+      const born = {};
+      return { dur: .92, draw(t, p, x) {
+        const g = grid(), v = Math.max(0, ACT), e = x > 0 ? q5(x) : 0, S = Math.max(W / g.fw, H / g.fh) * 1.04, z = Math.exp(Math.log(S) * e), rot = g.rot * (1 - e), n = g.rows * g.cols, dr = (1 - e) * Math.sin(t * .22) * g.pit * .12;
+        const total = (phone ? 4 : 9) * (phone ? 5 : 3) + 2;
+        c.fillStyle = "#0a0909"; c.fillRect(0, 0, W, H); c.save(); c.translate(W / 2, H / 2); c.rotate(rot); c.scale(z, z); c.translate(0, 0);
+        for (let r = 0; r < g.rows; r++) { const y = (r - g.r0) * (g.sh + g.gap), side = r % 2 ? 1 : -1, inn = 1 - OUT((t - .05 - Math.abs(r - g.r0) * .10) / 1.1), sx = side * inn * W * 1.15 + (r === g.r0 ? dr : dr * -side * 1.6 + side * g.pit * (r === g.r0 ? 0 : .37)), top = y - g.sh / 2, hb = g.sh * .155; if ((Math.abs(y) - g.sh) * z > Math.hypot(W, H) * .62) continue;
+          const wS = g.cols * g.pit; c.fillStyle = "#241c18"; c.fillRect(sx - wS / 2 - W * .3, top, wS + W * .6, g.sh);
+          // the holes, and the writing between them
+          c.fillStyle = "#0a0909"; const hw = g.fw * .125, hh = g.sh * .072, hp = g.pit / 4; for (let i = Math.floor((-wS / 2 - W * .1) / hp); i < (wS / 2 + W * .1) / hp; i++) for (const yy of [top + hb * .20, top + g.sh - hb * .20 - hh]) { const X = sx + i * hp; if ((Math.abs(X) - hw) * z > Math.hypot(W, H) * .56) continue; if (c.roundRect && z < 3) { c.beginPath(); c.roundRect(X - hw / 2, yy, hw, hh, hh * .22); c.fill(); } else c.fillRect(X - hw / 2, yy, hw, hh); }
+          for (let q = 0; q < g.cols; q++) { const X = sx + (q - g.c0) * g.pit, x0 = X - g.fw / 2, y0 = top + hb; if ((Math.abs(X) - g.fw) * z > Math.hypot(W, H) * .56) continue; const me = r === g.r0 && q === g.c0, d = Math.hypot((q - g.c0) * .8, (r - g.r0) * 1.5), k = r + "_" + q;
+            if (z < 4) { c.fillStyle = "rgba(226,164,92,.62)"; c.font = `600 ${(g.sh * .046).toFixed(1)}px ${DM}`; c.textAlign = "left"; c.textBaseline = "middle"; const num = (r * g.cols + q) % 72 + 1; c.fillText((num + 1 >> 1) + (num % 2 ? "" : "A"), x0 + g.fw * .02, top + g.sh - hb * .80 + g.sh * .008 + 0); if (q % 3 === 1) c.fillText(NAME, x0, top + hb * .80); }
+            // which frame develops when: from the middle outwards; the chosen one is the last
+            const rank = me ? 2 : Math.min(.96, (d + ((r * 7 + q * 3) % 5) * .30) / (phone ? 7.4 : 7.0)), on = me ? okI(heroI) && ACT >= 0 : p > rank; c.fillStyle = "#3a261a"; c.fillRect(x0, y0, g.fw, g.fh);
+            if (me) { if (okI(heroI)) { if (!born.me) born.me = t; const o = q5((t - born.me) / .55), iw0 = heroI.naturalWidth, ih0 = heroI.naturalHeight, kk = Math.max(g.fw / iw0, g.fh / ih0) * 1.02; c.save(); c.beginPath(); c.rect(x0, y0, g.fw, g.fh); c.clip(); c.globalAlpha = o; if (e < 1) c.drawImage(heroI, X - iw0 * kk / 2, y0 + g.fh / 2 - ih0 * kk * .46, iw0 * kk, ih0 * kk); c.restore(); } continue; }
+            const u = on || p > rank - .22 ? file(r, q) : null, T = u && thumb(u); if (!T) continue; if (!born[k + "n"]) born[k + "n"] = t; const na = q5((t - born[k + "n"]) / .4); c.globalAlpha = na; c.drawImage(T.n, x0, y0, g.fw, g.fh); if (on) { if (!born[k]) born[k] = t; const o = q5((t - born[k]) / .75); if (o > 0) { c.globalAlpha = 1; const yy = o * 1.0; c.drawImage(T.a, 0, 0, HW, HH * yy, x0, y0, g.fw, g.fh * yy); if (o < 1) { c.globalAlpha = .85 * hump(o); c.fillStyle = "#fff3dc"; c.fillRect(x0, y0 + g.fh * yy - 1.2, g.fw, 2.4); } } } c.globalAlpha = 1; } }
+        // the red pencil
+        const w = cl((v - .10) / .48), X = dr, Y = 0; if (w > 0 && e < .98) { c.save(); c.globalAlpha = .95 * (1 - sm(.35, .8, e)); c.strokeStyle = "#ff3b26"; c.lineCap = c.lineJoin = "round"; for (const [lw, j, al] of [[g.sh * .024, 0, 1], [g.sh * .010, 1, .7]]) { c.lineWidth = lw; c.globalAlpha *= al; c.beginPath(); const N = 90, M = Math.max(2, Math.round(N * (1 - Math.pow(1 - w, 2.2)))); for (let i = 0; i <= M; i++) { const s = i / N * 1.14, a = -2.2 + s * TAU, wob = 1 + .030 * Math.sin(s * 9 + 1 + j) + .05 * s; const px = X + Math.cos(a) * g.fw * .67 * wob + j * g.sh * .012, py = Y + Math.sin(a) * g.fh * .625 * wob + s * g.sh * .012; i ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); } c.restore(); }
+        c.restore();
+        // the light of the table falls off towards the edges
+        { const q = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .25, W / 2, H / 2, Math.hypot(W, H) * .56); q.addColorStop(0, "rgba(6,5,5,0)"); q.addColorStop(1, "rgba(6,5,5,.52)"); c.globalAlpha = 1 - e; c.fillStyle = q; c.fillRect(0, 0, W, H); const b = c.createLinearGradient(0, H, 0, H * .72); b.addColorStop(0, "rgba(6,5,5,.72)"); b.addColorStop(1, "rgba(6,5,5,0)"); c.fillStyle = b; c.fillRect(0, H * .72, W * .5, H * .28); c.globalAlpha = 1; }
+        // the chosen photo itself: from its frame to exactly where the header has it
+        if (e > 0 && okI(heroI)) { const iw0 = heroI.naturalWidth, ih0 = heroI.naturalHeight, kk = Math.max(g.fw / iw0, g.fh / ih0) * 1.02, T = hero1(), wd = lerp(g.fw * z, W * 1.02, e), hg = lerp(g.fh * z, H * 1.02, e), I = [W / 2 + dr - iw0 * kk * z / 2, H / 2 - ih0 * kk * .46 * z, iw0 * kk * z, ih0 * kk * z], a = I.map((q, i) => lerp(q, T[i], e)); c.save(); c.translate(W / 2 + dr, H / 2); c.rotate(rot); c.beginPath(); c.rect(-g.fw * z / 2, -g.fh * z / 2, g.fw * z, g.fh * z); c.clip(); c.translate(-W / 2 - dr, -H / 2); c.drawImage(heroI, ...a); c.fillStyle = "#000"; c.globalAlpha = .15 * e; c.fillRect(-W, -H, W * 3, H * 3); c.restore(); }
+      } };
+    })();
+    const NEW = !!KN || !!CT, TEND = KN ? KN.dur : CT ? CT.dur : 0;
     const draw = (t, p, fin, x) => {
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = INK; c.fillRect(0, 0, W, H);
       const gx = LAND(x), s = Math.exp(Math.log(SS) * gx), e = SS > 1 ? (s - 1) / (SS - 1) : x;   /* s: the window's size grows exponentially in time; e: how far along it is (0 to 1) */
+      if (CT) CT.draw(t, p, x); else {
       // the name behind the window (CONFIG.introNameAnim): "photo" = the letters are windows onto your photos, "shine" = a bright band sweeps along the outline, "marquee" = both lines scroll slowly in opposite directions, "fill" = the letters fill like a glass with the %, "outline" = plain
       { c.save(); c.font = `700 100px ${AS}`; const wl = Math.max(c.measureText(L1).width, c.measureText(L2).width), fs = Math.min(100 * W * .96 / wl, H * (phone ? .4 : .5)) * (phone ? 1.36 * FSK : 1), al = 1 - sm(0, .5, x * 1.6);
         c.font = `700 ${fs}px ${AS}`; c.textAlign = "left"; c.textBaseline = "middle"; const lh = fs * .88, cy0 = H / 2 - (phone ? H * .045 : H * .02), LS = lh * .5, MODE = CONFIG.introNameAnim || "marquee"; let gi = 0; const LET = [], BAND = [];
         [[L1, phone ? FTOP + fs * .06 - fs * .42 : cy0 - LS, 1], [L2, phone ? FBOT + H * .02 + fs * .3 : cy0 + LS, -1]].forEach(([ln, yy, dir]) => { const ws = [...ln].map(ch => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0), cyc = tot + fs * .6; BAND.push(yy);
           const base = W / 2 - tot / 2, sc = MODE === "marquee" ? (((dir * t * fs * .16) % cyc) + cyc) % cyc : dir * Math.sin(t * .45 + (dir > 0 ? 0 : 2)) * W * .012 * (1 - e);
           if (MODE === "marquee" && x === 0 && t > 1.8) {                                      // after the letters have arrived: slide the ready-made rows
-            const key = ln + "|" + fs.toFixed(1) + "|" + dpr + "|" + BONE + "|" + u, S = ROWS[key] || (ROWS[key] = rowSprites(ln, ws, cyc, fs, lh)), top = yy - lh * .56 - fs * .2, fa0 = al * Math.min(1, p) * (SCH.fa || .62);
+            const key = ln + "|" + fs.toFixed(1) + "|" + dpr + "|" + BONE + "|" + u, S = ROWS[key] || (ROWS[key] = rowSprites(ln, ws, cyc, fs, lh)), top = yy - lh * .56 - fs * .2, fa0 = NEW ? 0 : al * Math.min(1, p) * (SCH.fa || .62);
             c.save(); for (const rp of [-2, -1, 0, 1, 2]) { const X0 = base + rp * cyc + sc - S.PAD; if (X0 + S.w < 0 || X0 > W) continue; if (fa0 > .01) { c.globalAlpha = fa0; c.drawImage(S.fill, X0, top, S.w, S.h); } c.globalAlpha = al * .42; c.drawImage(S.stroke, X0, top, S.w, S.h); } c.restore(); return;
           }
-          c.save(); c.beginPath(); c.rect(0, yy - lh * .56 - fs * .2, W, lh * 1.12 + fs * .2); c.clip(); c.lineWidth = 1.3 * u; c.strokeStyle = BONE; c.fillStyle = BONE; const fillA = Math.min(1, p) * (SCH.fa || .62);   // (the letters fill with the same colour as the %, fully in the coloured schemes)
+          c.save(); c.beginPath(); c.rect(0, yy - lh * .56 - fs * .2, W, lh * 1.12 + fs * .2); c.clip(); c.lineWidth = 1.3 * u; c.strokeStyle = BONE; c.fillStyle = BONE; const fillA = NEW ? 0 : Math.min(1, p) * (SCH.fa || .62);   // (the letters fill with the same colour as the %, fully in the coloured schemes)
           for (const rp of (MODE === "marquee" ? [-2, -1, 0, 1, 2] : [0])) { let px = base + rp * cyc + sc;
             [...ln].forEach((ch, k) => { const r = OUT((t - .12 - gi * .085) / .75) , ox = (px + ws[k] / 2 - W / 2) * e * .7, oy = (1 - r) * fs * .5 - e * fs * .15, X = px + ox, Y = yy + oy;
               if (X > -fs && X < W + fs) { if (fillA > .01 && MODE === "marquee") { c.globalAlpha = al * r * fillA * (1 - sm(0, .6, x)); c.fillText(ch, X, Y); } c.globalAlpha = al * r * (MODE === "outline" ? .55 : .42); c.strokeText(ch, X, Y); LET.push({ ch, X, Y, a: al * r, li: BAND.length - 1 }); }
@@ -1625,13 +1717,14 @@ const introDone = (() => {
             else { const bot = yy + fs * .5, lvl = Math.min(1, p), sy = yy + fs * .37 - lvl * fs * .78, amp = fs * .016 * (1 - Math.pow(lvl, 6)); tc.beginPath(); for (let xx = 0; xx <= W; xx += 6) { const yv = sy + amp * Math.sin(xx * .011 + t * 2.6) + amp * .6 * Math.sin(xx * .027 - t * 1.7); xx ? tc.lineTo(xx, yv) : tc.moveTo(xx, yv); } tc.lineTo(W, bot); tc.lineTo(0, bot); tc.closePath(); const g = tc.createLinearGradient(0, sy - amp, 0, bot); g.addColorStop(0, "rgba(255,244,214,.95)"); g.addColorStop(.04, "rgba(205,184,142,.4)"); g.addColorStop(1, "rgba(205,184,142,.15)"); tc.fillStyle = g; tc.fill(); }
             c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(TC, 0, 0); c.restore(); }); tc.globalCompositeOperation = "source-over"; tc.globalAlpha = 1; }
         c.restore(); }
-      if (CONFIG.introKnight) { const ka = sm(.1, .9, t) * (1 - sm(0, .35, x)), ar = (HM.naturalWidth || 732) / (HM.naturalHeight || 646); if (phone) { const kw = W * 1.02, kh = kw / ar; knight(t, ka, false, W / 2 - kw / 2, H * .5 - kh / 2, kw, kh); } else { const kh = H * .56, kw = kh * ar; knight(t, ka, false, W * .2 - kw / 2, H * .52 - kh / 2, kw, kh); knight(t, ka, true, W * .8 - kw / 2, H * .52 - kh / 2, kw, kh); } }
+      if (CONFIG.introKnight && !NEW) { const ka = sm(.1, .9, t) * (1 - sm(0, .35, x)), ar = (HM.naturalWidth || 732) / (HM.naturalHeight || 646); if (phone) { const kw = W * 1.02, kh = kw / ar; knight(t, ka, false, W / 2 - kw / 2, H * .5 - kh / 2, kw, kh); } else { const kh = H * .56, kw = kh * ar; knight(t, ka, false, W * .2 - kw / 2, H * .52 - kh / 2, kw, kh); knight(t, ka, true, W * .8 - kw / 2, H * .52 - kh / 2, kw, kh); } }
       // the stone frame
       { const k = ah / OHp, fa = (1 - sm(.55, .85, x)) * sm(0, .8, t); if (fa > 0 && FRAME && okI(FR)) { c.save(); c.globalAlpha = fa; c.imageSmoothingQuality = "high"; c.drawImage(FR, cx - OCX * k * s, cy - OCY * k * s, FW * k * s, FH * k * s); c.restore(); } }   // the window picture: 1200x1500, its opening (750 wide, 1125 tall) centred at 600, 810
       // inside the window
-      c.save(); arch(cx, cy, aw, ah, s); c.clip(); c.fillStyle = "#161312"; c.fillRect(0, 0, W, H);
+      if (KN && !x) { fin = 0; if (ACT >= 0) { const f = KN.flash(), a = ACT < .10 ? ACT / .10 : 1 - q5((ACT - .10) / .55); strike(f[0], f[1], Math.min(W, H) * (.10 + .62 * OUT(ACT / .34)), a); const pa = sm(TEND * .80, TEND, ACT); if (pa > 0) { c.save(); c.globalAlpha = pa; arch(cx, cy, aw, ah, 1); c.clip(); heroIn(); c.restore(); } } }
+      c.save(); arch(cx, cy, aw, ah, s); c.clip(); if (!NEW) { c.fillStyle = "#161312"; c.fillRect(0, 0, W, H); }
       const kk = t * 1.5, i = Math.floor(kk), ph = kk - i, zi = 1.12 + .06 * ph, w = aw * s, h = ah * s;
-      if (!x) { while (seq.length <= i + 1) { const q = pick(seq[seq.length - 1] || ""); if (!q) break; seq.push(q); }
+      if (NEW) {} else if (!x) { while (seq.length <= i + 1) { const q = pick(seq[seq.length - 1] || ""); if (!q) break; seq.push(q); }
         const A = imgs[seq[i - 1]] || imgs[seq[i]], B = imgs[seq[i]];
         if (okI(A)) { const fa = arr(A); c.save(); c.globalAlpha = fa; cover(A, cx - w / 2, cy - h / 2, w, h, 1.18 * (.9 + .1 * fa)); c.restore(); } if (okI(B)) { const fb = arr(B); c.save(); c.globalAlpha = OUT(ph * 2) * fb; cover(B, cx - w / 2, cy - h / 2, w, h, zi * (.9 + .1 * fb)); c.restore(); } }
       else if (okI(imgs[seq[Math.max(0, i)]])) cover(imgs[seq[Math.max(0, i)]], cx - w / 2, cy - h / 2, w, h, 1.18);
@@ -1643,6 +1736,7 @@ const introDone = (() => {
           const zc = lerp(1.1, cz, m) + EXZ, rc = Math.max(bw / heroC.naturalWidth, bh / heroC.naturalHeight) * zc, icw = heroC.naturalWidth * rc, ich = heroC.naturalHeight * rc; c.globalAlpha = fin * m * m; c.drawImage(heroC, bx + bw / 2 - icw / 2 + cox * m, by + bh / 2 - ich / 2 + coy * m, icw, ich); c.globalAlpha = fin; } }   /* the cut-out subject that stands in front of the banner text on computers is drawn too, so the photo lands exactly like the real header */
         if (m > 0) { c.globalAlpha = fin * .15 * m; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); } if (FLASH > .004) { c.globalAlpha = FLASH; c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); } c.restore(); }
       c.restore();
+      }
       const a = 1 - sm(0, .3, x), ta = a * sm(.4, 1, t);
       if (DOTS === "pct") { dmText(String(Math.round(p * 100)) + "%", 24 * u, H - 22 * u - 7 * (phone ? 6 : 7.5) * u, (phone ? 6 : 7.5) * u, a, t); } else {
       c.save(); c.globalAlpha = a; c.fillStyle = BONE; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.font = `700 ${(phone ? 78 : 70) * u}px ${AS}`; const pc = String(Math.round(p * 100)); c.fillText(pc, 24 * u, H - 22 * u); const nw = c.measureText(pc).width; c.font = `700 ${(phone ? 28 : 26) * u}px ${AS}`; c.fillText("%", 24 * u + nw + 4 * u, H - 22 * u); c.restore(); }
@@ -1663,14 +1757,15 @@ const introDone = (() => {
         if (!queued && ended && shown >= .97) { const hi = document.querySelector("#app .hero-img:not(.hero-cut)"), hu = hi ? abs(hi.currentSrc || hi.src) : (urls[0] || ""); heroI = new Image(); heroI.src = hu; decd(heroI); const hcq = document.querySelector("#app .hero-cut"); if (hcq && getComputedStyle(hcq).display !== "none") { heroC = new Image(); heroC.src = abs(hcq.currentSrc || hcq.src); decd(heroC); } queued = true; qt = now; try { const mm = new DOMMatrix(getComputedStyle(hi).transform); heroOff[0] = mm.e; heroOff[1] = mm.f; } catch (e3) {} }
         const fin = queued && okI(heroI) ? sm(0, .25, (now - qt) / 1000) : 0;
         draw(tm, shown, fin, 0);
-        if (queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; root.classList.add("intro-open"); }
+        if (NEW) { const rdy = queued && shown >= 1 && now - t0 > MIN + (CT ? 500 : 0) && okI(heroI); if (rdy && ACT < 0) ACT = 0; else if (ACT >= 0) ACT += dt / 1000; if (KN) KN.draw(tm, shown, ACT, 1); }
+        if (NEW ? ACT >= TEND : queued && shown >= 1 && now - t0 > MIN && fin >= 1) { opening = 1; tO = now + 30; root.classList.add("intro-open"); }
       } else {
         const GT = 1250, PT = 520, x = cl((now - tO) / GT), post = cl((now - tO - GT * .82) / PT);   /* the photo flies in: slow start, fast middle, then it slows down smoothly and lands exactly on the real header (no overshoot, no bounce); the loading screen then fades onto the identical header */
         if (x >= 1 && !settled) { settled = true; EXZ = 0; }
         EXZ = 0; FLASH = 0;      // no overshoot and no bright pulse: the photo just lands and the real header fades in
-        draw(tm, 1, 1, x > 0 ? x : 0);
+        draw(tm, 1, 1, x > 0 ? x : 0); if (KN) { KN.draw(tm, 1, TEND, x > 0 ? 1 - sm(0, .10, x) : 1); }
         if (post > 0 && post < 1) el.style.opacity = String(1 - sm(0, 1, post));
-        if (post >= 1) { const ap = document.getElementById("app"); if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
+        if (post >= 1) { const ap = document.getElementById("app"); if (ap) { ap.style.transform = ""; ap.style.transformOrigin = ""; } el.style.opacity = "0"; try { sessionStorage.setItem("introSeen", "1"); } catch (e2) {} removeEventListener("resize", layout); if (KN) KN.off(); setTimeout(() => { root.classList.remove("intro", "intro-4"); el.style.cssText = ""; cv.remove(); }, 400); return; }
       }
       requestAnimationFrame(frame);
     };
