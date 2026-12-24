@@ -124,6 +124,7 @@
   #cursor { background: #808080; mix-blend-mode: saturation; }
   #cursor2 { background: #fff; mix-blend-mode: difference; z-index: 101; }
   #cursor.on, #cursor2.on { opacity: 1; }
+  #glassCur { position: fixed; top: 0; left: 0; width: 96px; height: 96px; margin: -48px 0 0 -48px; z-index: 101; pointer-events: none; opacity: 0; transition: opacity .3s; will-change: transform; } #glassCur.on { opacity: 1; }      /* CONFIG.cursorLook "Glass 4" */
 
   .secfx, .secfx-g { position: fixed; inset: 0; z-index: 71; overflow: hidden; } .secfx-g { z-index: 74; cursor: progress; } .secfx canvas, .secfx .ph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .secfx .ph { background: center 40% / cover no-repeat; will-change: transform; }   /* the other section transitions (CONFIG.sectionOpen) */
   .secfx-t { position: fixed; z-index: 73; margin: 0; white-space: nowrap; transform-origin: 0 0; pointer-events: none; will-change: transform; }
@@ -1017,7 +1018,8 @@ const CONFIG = {
   gap: 14, roundedCorners: 0,                     // 0 = square photo corners
   showCaptions: true,
   protectPhotos: true,        // no right-click / drag / long-press save, hides photos on screenshot attempts and when you leave the tab
-  customCursor: true          // round black & white inversion cursor (mouse devices only)
+  customCursor: true,         // your own round cursor (mouse devices only); false = the normal arrow
+  cursorLook: "Glass 4"       // how it looks: "Glass 4" = a small drop of Liquid Glass (clear in the middle, the page bends at its rim) | "Dot 1" = the dot that turns what is under it to black and white
 };
 /* ======================================================== */
 
@@ -3057,17 +3059,80 @@ if (!canHover && window.DeviceOrientationEvent) {
 
 /* ---------- custom round cursor (inverts what's under it) ---------- */
 const dot = document.getElementById("cursor"), dot2 = document.getElementById("cursor2");
+const glassCursor = CONFIG.customCursor && canHover && pickName(CONFIG.cursorLook, ["Glass 4", "Dot 1"]) === "Glass 4" ? (() => {
+  /* A drop of glass, as small as the dot it replaces. Its middle is really open: you see the page itself. Only the rim shows a bent picture of what is under it, and for that the few things under the cursor
+     (photos, words, colours, canvases) are drawn again into a tiny picture, which is bent in WebGL the way a slab of glass with a round edge does it. Works in Safari, Firefox and Chrome. */
+  const S = 96, HB = 40, cv = document.createElement("canvas"), src = document.createElement("canvas"), x = src.getContext("2d"); cv.id = "glassCur"; cv.setAttribute("aria-hidden", "true");
+  const gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return null;
+  const sh = (t, c) => { const o = gl.createShader(t); gl.shaderSource(o, c); gl.compileShader(o); return o; }, pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}"));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform sampler2D I;uniform float r,D,Ok;uniform vec2 V;float Lu;
+float sd(vec2 p){float s=length(V);if(s>.001){vec2 d=V/s,n=vec2(-d.y,d.x);p=d*dot(p,d)/(1.+s)+n*dot(p,n)*sqrt(1.+s);}return length(p)-r;}
+vec3 S(vec2 p){return texture2D(I,vec2(.5)+p/${HB * 2}.).rgb;}
+float bend(float s,float w,float T,float i){float u=clamp(1.-s/w,0.,.9995),u3=u*u*u,b=pow(1.-u3*u,.25),th=atan(u3/(b*b*b)*1.1);return(T+b*w*.55)*tan(th-asin(sin(th)/i));}
+void over(inout vec4 a,vec3 c,float k){a=vec4(c*k,k)+a*(1.-k);}
+void main(){Lu=0.;for(int i=0;i<12;i++){float f=float(i)+.5;Lu+=dot(S(vec2(cos(f*2.4),sin(f*2.4))*r*sqrt(f/12.)),vec3(.3,.59,.11));}Lu=smoothstep(.55,.75,Lu/12.)*Ok;vec2 p=v*${S / 2}.;p.y=-p.y;float d=sd(p),e=.5;vec2 n=vec2(sd(p+vec2(e,0.))-sd(p-vec2(e,0.)),sd(p+vec2(0.,e))-sd(p-vec2(0.,e)));n/=max(length(n),1e-4);
+ float in_=clamp(.5-d*D,0.,1.),s=max(-d,0.),w=r*.66,small=smoothstep(12.,5.,r);vec4 o=vec4(0.);
+ // around it: a thin dark line and a soft shadow, so that it also shows on white
+ float q=max(d,0.),y=max(sd(p-vec2(0.,1.5+r*.08)),0.);o=vec4(0.,0.,0.,(exp(-q*1.2)*mix(.20,.34,Lu)+exp(-y*y/(2.*(5.+r*1.1)))*mix(.20,.12,Lu))*(1.-in_));
+ if(in_>0.){vec4 g=vec4(0.);vec3 c=vec3(0.);for(int k=0;k<5;k++){float f=float(k)-2.,m=max(s+f*.2/D,0.);vec2 b=p+vec2(-n.y,n.x)*f*.35;c+=vec3(S(b-n*bend(m,w,r*.62,1.44)).r,S(b-n*bend(m,w,r*.62,1.50)).g,S(b-n*bend(m,w,r*.62,1.572)).b);}c*=.2;
+  over(g,c,smoothstep(w,w*.42,s)*Ok);
+  over(g,vec3(1.),mix(.055,.20,small)*(1.-Lu));over(g,vec3(0.),mix(.03,.12,small)*Lu);
+  // the line of light: strong at the top and the bottom, weaker on the sides; on white it turns dark
+  vec2 L=normalize(vec2(-.28,-1.));float a=dot(n,L),k=smoothstep(.25,1.,abs(a)),l=smoothstep(1.25,.25,abs(s-.6));
+  over(g,vec3(0.),l*Lu*mix(.30,.55,small)*(1.-.5*k));over(g,vec3(1.),l*mix(mix(.16,.42,small)+k*k*mix(.80,.55,small),k*k*.8,Lu));
+  over(g,vec3(1.),smoothstep(w*.6,0.,s)*k*.06+small*smoothstep(r*.55,0.,length(p+vec2(r*.28,r*.34)))*.5*(1.-Lu*.6));
+  o=g*in_+o;}
+ gl_FragColor=o;}`));
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); { const l = gl.getAttribLocation(pr, "a"); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(l); }
+  const U = {}; for (const k of ["r", "D", "Ok", "V"]) U[k] = gl.getUniformLocation(pr, k); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+  document.body.appendChild(cv);
+  // ---- what is under it
+  const words = new WeakMap(), bgs = new Map(); let stack = { l: null }, dpr = 0, ok = 1, cvs = [], cvT = -1e9;
+  const alphaOf = (el, m) => { let a = 1; for (let e = el; e && e !== document.documentElement; e = e.parentElement) { let v = m.get(e); if (v === undefined) { const c = getComputedStyle(e); v = c.visibility === "hidden" && e === el ? 0 : +c.opacity; m.set(e, v); } a *= v; if (a < .02) return 0; } return a; };
+  const level = el => { let z = 0; for (let e = el; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (c.position !== "static" && c.zIndex !== "auto") z = +c.zIndex; } return z; };      // how high it lies on the page
+  const wordsOf = (el, r, c) => {                              // where every word of an element stands, relative to the element (measured once, again when it changes)
+    const k = r.width / (el.offsetWidth || r.width) || 1, key = el.textContent.length + "|" + Math.round(r.width) + "|" + Math.round(r.height) + "|" + c.fontSize + c.fontFamily; let o = words.get(el); if (o && o.key === key && o.txt === el.textContent) return o;
+    o = { key, txt: el.textContent, k, l: [] }; const g = document.createRange(), up = c.textTransform === "uppercase"; let n = 0; for (const t of el.childNodes) if (t.nodeType === 3) for (const m of t.textContent.matchAll(/\S+/g)) { if (++n > 160) break; g.setStart(t, m.index); g.setEnd(t, m.index + m[0].length); const q = g.getBoundingClientRect(); if (q.width) o.l.push([up ? m[0].toUpperCase() : m[0], q.left - r.left, q.top - r.top, q.width, q.height]); }
+    words.set(el, o); return o; };
+  const grab = (X, Y, R) => {
+    const l = X - HB, t = Y - HB, near = Math.max(R, 6) + 3, T0 = performance.now(); let st = stack.l;
+    if (!st || T0 - stack.t > 90 || Math.hypot(X - stack.x, Y - stack.y) > Math.max(3, R * .3) || Math.abs(R - stack.r) > 4) { st = null; for (const [a, b] of R < 8 ? [[0, 0]] : [[0, 0], [-.8, 0], [.8, 0], [0, -.8], [0, .8]]) { const q = document.elementsFromPoint(X + a * R, Y + b * R); if (!st) { st = q.slice(); continue; } let at = 0; for (const e of q) { const i = st.indexOf(e); if (i >= 0) at = i + 1; else { st.splice(at, 0, e); at++; } } }
+    if (performance.now() - cvT > 700) { cvT = performance.now(); cvs = [...document.querySelectorAll("canvas, .hero-img, .hero-fg")].filter(c => c !== cv && getComputedStyle(c).pointerEvents === "none"); }      // moving pictures that let the mouse through are not in that list: they are put back in their place
+    for (const c of cvs) { if (st.includes(c) || !c.isConnected) continue; const r = c.getBoundingClientRect(); if (r.left > X + near || r.right < X - near || r.top > Y + near || r.bottom < Y - near) continue; const zc = level(c); let i = st.findIndex(e => { if (e.contains(c)) return true; const z = level(e); return z !== zc ? z < zc : !!(e.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); }); st.splice(i < 0 ? st.length : i, 0, c); } stack = { l: st, t: T0, x: X, y: Y, r: R }; }
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = 1; x.fillStyle = "#0b0b0c"; x.fillRect(0, 0, HB * 2, HB * 2); x.translate(-l, -t); const mem = new Map();
+    for (let i = st.length - 1; i >= 0; i--) { const el = st[i], c = getComputedStyle(el), a = alphaOf(el, mem); if (!a) continue; const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue; x.globalAlpha = a;
+      if (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "transparent") { x.fillStyle = c.backgroundColor; const q = Math.min(parseFloat(c.borderTopLeftRadius) || 0, r.width / 2, r.height / 2); if (q && x.roundRect) { x.beginPath(); x.roundRect(r.left, r.top, r.width, r.height, q); x.fill(); } else x.fillRect(r.left, r.top, r.width, r.height); }
+      const pic = (e, nw, nh, fit, pos) => { if (!nw || !nh) return; const p = (pos || "50% 50%").split(" ").map(v => v.endsWith("%") ? parseFloat(v) / 100 : .5), k = fit === "fill" ? 0 : fit === "contain" || fit === "scale-down" ? Math.min(r.width / nw, r.height / nh) : Math.max(r.width / nw, r.height / nh), w = k ? nw * k : r.width, h = k ? nh * k : r.height; x.save(); x.beginPath(); x.rect(r.left, r.top, r.width, r.height); x.clip(); const f = c.filter; if (f && f !== "none" && /brightness|invert|grayscale/.test(f) && "filter" in x) x.filter = f.replace(/drop-shadow\([^)]*\)+/g, ""); const ox = r.left + (r.width - w) * p[0], oy = r.top + (r.height - h) * (p[1] ?? .5), a = Math.max(ox, l), b = Math.max(oy, t), a2 = Math.min(ox + w, l + HB * 2), b2 = Math.min(oy + h, t + HB * 2); if (a2 > a && b2 > b) x.drawImage(e, (a - ox) / w * nw, (b - oy) / h * nh, (a2 - a) / w * nw, (b2 - b) / h * nh, a, b, a2 - a, b2 - b); x.restore(); };
+      const bi = c.backgroundImage; if (bi.startsWith("url(")) { const u = bi.slice(4, bi.indexOf(")")).replace(/["']/g, ""); let im = bgs.get(u); if (!im) { im = new Image(); im.src = u; bgs.set(u, im); if (bgs.size > 12) bgs.delete(bgs.keys().next().value); } if (im.complete && c.backgroundRepeat === "no-repeat") pic(im, im.naturalWidth, im.naturalHeight, c.backgroundSize === "contain" ? "contain" : "cover", c.backgroundPosition); }
+      if (el.tagName === "IMG") { if (el.complete) pic(el, el.naturalWidth, el.naturalHeight, c.objectFit, c.objectPosition); continue; }
+      if (el.tagName === "CANVAS") { pic(el, el.width, el.height, "fill"); continue; }
+      let tx = false; for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { tx = true; break; } if (!tx) continue;
+      const o = wordsOf(el, r, c), fs = parseFloat(c.fontSize) * o.k, sw = parseFloat(c.webkitTextStrokeWidth) || 0; x.font = `${c.fontStyle} ${c.fontWeight} ${fs}px ${c.fontFamily}`; try { x.letterSpacing = c.letterSpacing === "normal" ? "0px" : c.letterSpacing; } catch (e) {} x.fillStyle = c.webkitTextFillColor || c.color; x.textBaseline = "alphabetic"; const m = x.measureText("Hg"), as = m.fontBoundingBoxAscent || fs * .8, ds = m.fontBoundingBoxDescent || fs * .2;
+      for (const [s, wx, wy, ww, wh] of o.l) { const L = r.left + wx, T = r.top + wy; if (L > X + HB || L + ww < X - HB || T > Y + HB || T + wh < Y - HB) continue; const by = T + (wh - as - ds) / 2 + as; x.fillText(s, L, by); if (sw) { x.strokeStyle = c.webkitTextStrokeColor; x.lineWidth = sw * o.k; x.strokeText(s, L, by); } } }
+    x.globalAlpha = 1; };
+  let r = 5, rv = 0, vx = 0, vy = 0, tick = 0;
+  return { el: cv, draw(X, Y, R, dt, moved) {                  // X, Y: the middle. R: the radius it should have
+    const D = Math.min(2.5, window.devicePixelRatio || 1); if (D !== dpr) { dpr = D; cv.width = cv.height = Math.round(S * D); src.width = src.height = Math.round(HB * 2 * D); gl.viewport(0, 0, cv.width, cv.height); tick = 0; }
+    for (let i = 0, n = Math.max(1, Math.ceil(dt / .006)), h = dt / n; i < n; i++) { rv += ((R - r) * 420 - rv * 30) * h; r += rv * h; } r = Math.max(3, Math.min(30, r));
+    const k = 1 - Math.exp(-dt * 16), mx = moved[0] / Math.max(dt, .004), my = moved[1] / Math.max(dt, .004); vx += (mx - vx) * k; vy += (my - vy) * k; const sp = Math.hypot(vx, vy), q = Math.min(.26, sp / 5200);
+    tick++; if (sp > 4 ? r > 8 || tick & 1 : !(tick & 3)) try { grab(X, Y, r); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); ok = 1; } catch (e) { ok = 0; }
+    gl.uniform1f(U.r, r); gl.uniform1f(U.D, dpr); gl.uniform1f(U.Ok, ok); gl.uniform2f(U.V, sp > 1 ? vx / sp * q : 0, sp > 1 ? vy / sp * q : 0);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); cv.style.transform = `translate3d(${X}px,${Y}px,0)`; } };
+})() : null;
 if (CONFIG.customCursor && canHover) {
   document.documentElement.classList.add("custom-cursor");
   let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, s = 1, ts = 1;
   window.addEventListener("pointermove", e => {
-    tx = e.clientX; ty = e.clientY; dot.classList.add("on"); dot2.classList.add("on");
+    tx = e.clientX; ty = e.clientY; if (glassCursor) { if (!glassCursor.el.classList.contains("on")) { x = tx; y = ty; glassCursor.el.classList.add("on"); } } else { dot.classList.add("on"); dot2.classList.add("on"); }
     const hov = !!(e.target.closest && e.target.closest("a, button, figure, .row"));
     ts = hov ? 3.2 : (e.target.closest && e.target.closest(".ab-text")) ? 4.6 : 1;      // over the About text the cursor becomes a big reading lens (it inverts the words under it)
   });
   window.addEventListener("pointerdown", () => { ts = Math.max(.6, ts * .75); });
-  document.documentElement.addEventListener("mouseleave", () => { dot.classList.remove("on"); dot2.classList.remove("on"); });
-  (function loop() {
+  document.documentElement.addEventListener("mouseleave", () => { dot.classList.remove("on"); dot2.classList.remove("on"); if (glassCursor) glassCursor.el.classList.remove("on"); });
+  if (glassCursor) { let last = performance.now(), off = 0; const go = now => { requestAnimationFrame(go); const dt = Math.min(.05, (now - last) / 1000); if (dt < .006) return; last = now; const on = glassCursor.el.classList.contains("on"); off = on ? 0 : off + dt; if (off > .35 || document.hidden) return;       // same sizes as the dot: 10 pixels wide, 32 on links and photos, 46 on the About text
+      const k = 1 - Math.exp(-dt * 55), x0 = x, y0 = y; x += (tx - x) * k; y += (ty - y) * k; glassCursor.draw(x, y, 5 * ts, dt, [x - x0, y - y0]); }; requestAnimationFrame(go); }
+  else (function loop() {
     x += (tx - x) * .6; y += (ty - y) * .6; s += (ts - s) * .25;
     dot.style.transform = dot2.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${s})`;
     requestAnimationFrame(loop);
