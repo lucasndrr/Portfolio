@@ -926,7 +926,7 @@ const CONFIG = {
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
   footerLook: "Dots 1",                            // footer: "Dots 1" = the glow made of many small dots | "Gradient 1" = the smooth nested-rectangle gradient | "Plain 1" = the plain coloured footer. (Typing only the start, like "Dots", picks the first of that name)
   rowHover: "Outline 1",                           // folder rows on the home page when the cursor is over them: "Outline 1" = a coloured outline draws itself around the row and the name turns that colour | "Fill 1" = the row fills with its colour
-  sectionOpen: "Photo 1",   // what happens when you click a section: "Photo 1" = the list opens at the row you clicked, its photo fills the screen with the name on it, then lifts and pulls the page up | "Curtain 1" = two colour panels with the name (the one before)
+  sectionOpen: "Photo 1",   // what happens when you click a section: "Photo 1" = the list opens at the row you clicked, one of its photos, another one every time, fills the screen with the name on it, then lifts and pulls the page up | "Curtain 1" = two colour panels with the name (the one before)
   homeAnim: "Slide 1",                                // going back to the home page (Home links, the logo, Back buttons): "Slide 1" = the page fades and slides away in place and the home page rises into the same spot (the logo never moves, no overlay) | "Card 1" = the page shrinks to a card and flies up, the home page is waiting behind it | "Curtain 1" = a colour curtain closes with your name on it, then opens | "None 1" = no animation
   footerDots: { cell: 3, size: 1.15 },             // "Dots" footer: distance between dots and dot radius, in pixels (smaller cell = more dots; the gaps show the footer's own colour)
   logoLook: "Combined 1",                          // header logo: "Combined 1" = temporary logo (combined): the crisp LN turns into the globe with dots, the globe is solid, and the old liquid-metal melt plays when the cursor comes near | "Morph 1" = LN and the globe turn into each other with dots every few seconds and the dots avoid the cursor | "LN 1" = the plain LN logo
@@ -1946,7 +1946,7 @@ async function init() {
       const ev = evName ? (col.events[evName] = col.events[evName] || { key: evName, label: evName.replace(/^\d{1,2}[-_ ]+/, "").replace(/[-_]+/g, " ").trim(), logo: "", photos: [] }) : null;
       if (isLogo) { ev.logo = f.path; return; }
       const meta = info[rel.join("/").normalize("NFC").toLowerCase()] || {};
-      const p = { ts: parseDate(meta.date), path: f.path, name: meta.title || pretty(fname), location: meta.location || "", desc: meta.desc || "", date: meta.date || "", tags: meta.tags || [], camera: meta.camera || "", lens: meta.lens || "", logo: meta.logo ? CONFIG.folder + "/" + meta.logo.replace(/^\/+/, "") : "", cat: key, ev: evName };
+      const p = { ts: parseDate(meta.date), path: f.path, bytes: f.size || 0, name: meta.title || pretty(fname), location: meta.location || "", desc: meta.desc || "", date: meta.date || "", tags: meta.tags || [], camera: meta.camera || "", lens: meta.lens || "", logo: meta.logo ? CONFIG.folder + "/" + meta.logo.replace(/^\/+/, "") : "", cat: key, ev: evName };
       col.photos.push(p);
       if (ev) ev.photos.push(p);
       allPhotos.push(p);
@@ -2069,10 +2069,16 @@ const crownHeader = (() => {
   };
 })();
 
+// a random photo of a list, never the one that was shown last for the same name; heavy files are left out when there is enough choice, so it is there in time
+const lastPick = {};
+const randomPhoto = (list, key) => {
+  let l = list.filter(p => !/\/placeholder\.[a-z]+$/i.test(p.path)); const light = l.filter(p => !p.bytes || p.bytes < 1.5e6); if (light.length > 3) l = light; if (!l.length) return "";
+  const o = l.length > 1 ? l.filter(p => p.path !== lastPick[key]) : l; return lastPick[key] = o[Math.floor(Math.random() * o.length)].path;
+};
 function homeView() {
   const cols = sortedCollections();
   const rows = cols.map((c, i) => {
-    const cover = CONFIG.covers[c.key] || (c.photos[0] ? c.photos[0].path : "");
+    const cover = CONFIG.covers[c.key] || randomPhoto(c.photos, c.key);        // another photo every time: the one you see when you hover the row, and the one that opens the section
     const n = c.photos.length + " photo" + (c.photos.length > 1 ? "s" : "");
     const d = c.desc || autoDesc(c);
     const col = CONFIG.subColors[c.key.toLowerCase()] || CONFIG.hoverGrey;
@@ -2081,7 +2087,7 @@ function homeView() {
       <div class="right">${d ? `<span class="d">${esc(d)}</span>` : ""}<small>${n} ↗</small></div>
     </a>`;
   }).join("");
-  const allRow = allPhotos.length ? `<a class="row" href="#/all" data-cover="${src(allPhotos[0].path)}" style="--c:${CONFIG.subColors.all || CONFIG.hoverGrey}">${RH}
+  const allRow = allPhotos.length ? `<a class="row" href="#/all" data-cover="${src(randomPhoto(allPhotos, "all"))}" style="--c:${CONFIG.subColors.all || CONFIG.hoverGrey}">${RH}
       <div class="left"><sup>(${cols.length + 1})</sup><h3>${esc(CONFIG.allLabel)}</h3></div>
       <div class="right"><span class="d">${esc(CONFIG.allDesc)}</span><small>${allPhotos.length} photos ↗</small></div>
     </a>` : "";
@@ -2919,6 +2925,11 @@ if (canHover && CONFIG.hoverPreview) {
   })();
 }
 function bindRows() {
+  // the photo that opens a section is downloaded when its row comes near the screen
+  if (/^photo/i.test(CONFIG.sectionOpen || "") && "IntersectionObserver" in window && !(navigator.connection && navigator.connection.saveData)) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const im = new Image(); im.decoding = "async"; im.src = e.target.dataset.cover; e.target._im = im; }), { rootMargin: "300px 0px" });
+    app.querySelectorAll(".row[data-cover]").forEach(r => io.observe(r));
+  }
   if (!(canHover && CONFIG.hoverPreview)) return;
   app.querySelectorAll(".row[data-cover]").forEach(r => {
     r.addEventListener("mouseenter", () => { peekImg.src = r.dataset.cover; peek.classList.add("on"); });
@@ -3509,6 +3520,10 @@ const SECFX = (() => {
   };
 })();
 
+// an event tile (a festival with its logo) opens on one of its own photos, chosen at random; it starts downloading as soon as the cursor or the finger is on the tile
+const evCover = a => { if (a._cv === undefined) { const k = decodeURIComponent(a.getAttribute("href").slice(2)).split("/"), c = collections[k[0]], e = c && c.events && c.events[k.slice(1).join("/")], p = e ? randomPhoto(e.photos, k.join("/")) : ""; a._cv = p ? src(p) : ""; if (p) { a._im = new Image(); a._im.src = a._cv; } } return a._cv; };
+for (const t of ["pointerover", "touchstart"]) document.addEventListener(t, e => { const a = e.target.closest && e.target.closest("a.ev[href^='#/']"); if (a && /^photo/i.test(CONFIG.sectionOpen || "")) evCover(a); }, { passive: true });
+
 /* ---------- folder transition: two colour panels close to the middle with the folder name, then open again ---------- */
 {
   const wipe = document.getElementById("wipe"), label = wipe.querySelector("span");
@@ -3532,7 +3547,7 @@ const SECFX = (() => {
     if (fxk) {                                                 // one of the other transitions
       const im0 = a.querySelector("img.cover"), href = a.getAttribute("href"), go = () => new Promise(r => { const de = document.documentElement; de.style.scrollBehavior = "auto"; location.hash = href; let n = 0; const k = () => (document.querySelector("#app .gallery-head") && decodeURIComponent(location.hash) === decodeURIComponent(href) && !document.querySelector("#app .list")) || ++n > 40 ? (de.style.scrollBehavior = "", r()) : requestAnimationFrame(k); requestAnimationFrame(k); });
       wipe.className = ""; pxIcon.stop(); const guard = document.createElement("div"); guard.className = "secfx-g"; document.body.appendChild(guard);
-      try { await SECFX[fxk]({ a, row, name, color, cover: a.dataset.cover || (im0 && (im0.currentSrc || im0.src)) || "", title: a.querySelector(row ? "h3" : ".ev-meta b") || a, x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2, go }); } catch (er) { location.hash = href; }
+      try { await SECFX[fxk]({ a, row, name, color, cover: a.dataset.cover || (im0 && (im0.currentSrc || im0.src)) || evCover(a), title: a.querySelector(row ? "h3" : ".ev-meta b") || a, x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2, go }); } catch (er) { location.hash = href; }
       document.querySelectorAll(".secfx, .secfx-t, .secfx-g, .secfx-h").forEach(n => n.remove()); document.getElementById("app").style.opacity = ""; { const h = document.querySelector("#app .gallery-head h2"); if (h) h.style.visibility = ""; } busy = false; return;
     }
     const rc = a.getBoundingClientRect();                       // the colour starts from where the clicked section sits on screen
