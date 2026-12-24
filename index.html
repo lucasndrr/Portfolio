@@ -211,6 +211,8 @@
   @media (prefers-reduced-motion: reduce) { .hero-scroll .hs-arr { animation: none; } }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 
+  .crowncv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } .crownpr { position: absolute; left: 0; top: 0; width: 0; height: 100vh; height: 100svh; visibility: hidden; }   /* the crown header (CONFIG.headerLook); the second one measures the visible height on iPhone */
+
   /* MARQUEE BANNER */
   .marquee { position: relative; z-index: 2; width: 100%; color: #fff; font-family: var(--banner); user-select: none; will-change: transform;
              text-shadow: 0 2px 40px rgba(0,0,0,.18); }
@@ -949,6 +951,12 @@ const CONFIG = {
   intro: "",                                       // OFF: the small text + "More about me" link above the folder list (type a sentence here to bring it back)
   introLink: "More about me",
   introLinkHref: "mailto:hello@yourname.com",
+
+  // Header (the first screen of the home page)
+  headerLook: "Crown 16",     // "Crown 16" = the crown: a clean band that turns around your name, with its echoes behind; the photo and its main colour swap places | "Photo 1" = the full photo with the big moving text (the header before the crown) | the other crowns: "Ring 10", "Crown 15", "Crown 17" to "Crown 24"
+  crownPhotos: [              // the photos the crown goes through: [file in crown/, its main colour, where the subject is: left-right and top-bottom, 0 to 1]
+    ["01.jpg", "#c4261d", 0.42, 0.05], ["02.jpg", "#4a22c8", 0.64, 0.2], ["03.jpg", "#2a93c9", 0.5, 0.13], ["04.jpg", "#cf3fa9", 0.42, 0.42], ["05.jpg", "#3f74c4", 0.6, 0.2], ["06.jpg", "#0e8573", 0.42, 0.12], ["07.jpg", "#b31a06", 0.5, 0.42], ["08.jpg", "#c25a1c", 0.58, 0.3], ["09.jpg", "#1f4f9e", 0.5, 0.1], ["10.jpg", "#c01712", 0.5, 0.25], ["11.jpg", "#b3303f", 0.5, 0.1], ["12.jpg", "#8a201c", 0.5, 0.1]
+  ],
 
   // Moving banner
   bannerText: "Portfolio Lucasndrn",
@@ -1836,7 +1844,7 @@ const src = path => path.split("/").map(encodeURIComponent).join("/");
 
 let collections = {};
 let allPhotos = [];
-let autoHero = "", autoCut = "", heroPool = [], heroPick = null, heroOverride = "";
+let autoHero = "", autoCut = "", heroPool = [], heroPick = null, heroOverride = "", crownPick = null;
 
 /* ---------- load folder structure (1 API call, cached 60s) ---------- */
 const descOf = k => { const m = Object.keys(CONFIG.descriptions).find(d => d.toLowerCase() === k.toLowerCase()); return m ? CONFIG.descriptions[m] : ""; };
@@ -1980,6 +1988,125 @@ function autoDesc(c) {
   return locs.length ? locs.slice(0, 3).join(", ") + (locs.length > 3 ? "…" : "") : "";
 }
 
+/* ---------- crown header (CONFIG.headerLook = "Crown …" or "Ring 10") ----------
+   A band of paper turns around your name. It starts on the header photo, in that photo's main colour; then photo and colour swap places: the photo inside the crown, its colour all around, and so on through the
+   photos of CONFIG.crownPhotos (small copies in crown/, each with its main colour and where the subject is). Move or tilt = the crown leans, drag = it spins, click / tap = next. The first photo is the page's own <img>,
+   so the loading screen lands on it exactly as before. The canvas only draws while the header is on screen. */
+const CROWN_LOOKS = {   // name: [shape of the band, what is behind it, how the name moves]
+  "Ring 10": ["brush", "duo", "roll"], "Crown 15": ["five", "rings", "elastic"], "Crown 16": ["clean", "echo", "tunnel"], "Crown 17": ["soft", "duo", "split"], "Crown 18": ["open", "light", "mask"], "Crown 19": ["wide", "sweep", "slice"],
+  "Crown 20": ["slant", "duo", "flip"], "Crown 21": ["pair", "rings", "orbit"], "Crown 22": ["slits", "light", "roll"], "Crown 23": ["swell", "sweep", "elastic"], "Crown 24": ["brush", "echo", "split"] };
+const crownLook = () => { const w = String(CONFIG.headerLook || "").toLowerCase(), k = Object.keys(CROWN_LOOKS).find(x => x.toLowerCase() === w); return k ? CROWN_LOOKS[k] : null; };
+const crownList = () => (CONFIG.crownPhotos || []).map(([f, c, x, y]) => ({ src: "crown/" + f, c, x, y }));
+const crownHeader = (() => {
+  const LT_ = { L: [584, "M586 0L108 0L108 -22Q124 -91 124 -220L124 -220L124 -479Q124 -618 108 -678L108 -678L108 -700L282 -700L282 -678Q275 -655 270.5 -584Q266 -513 266 -476L266 -476L266 -209Q266 -136 272 -76L272 -76Q291 -74 351 -74L351 -74Q509 -74 585 -106L585 -106L604 -106L586 0"], U: [769, "M676 -491L676 -491L676 -312Q676 -130 609.5 -59.5Q543 11 386 11Q229 11 159 -57.5Q89 -126 89 -277L89 -277L89 -475Q89 -624 73 -678L73 -678L73 -700L245 -700L245 -678Q231 -588 231 -445L231 -445L231 -322Q231 -221 243.5 -178Q256 -135 274 -116L274 -116Q315 -71 399.5 -71Q484 -71 525 -97L525 -97Q551 -136 558 -204Q565 -272 565 -434.5Q565 -597 549 -678L549 -678L549 -700L692 -700L692 -679Q685 -656 680.5 -591.5Q676 -527 676 -491"], C: [728, "M200 -375L200 -375Q200 -237 269.5 -161Q339 -85 443 -85L443 -85Q521 -85 663 -157L663 -157L700 -103Q625 -54 597.5 -39Q570 -24 512.5 -6Q455 12 398 12L398 12Q253 12 151 -85Q49 -182 49 -345Q49 -508 166.5 -610Q284 -712 458 -712L458 -712Q575 -712 684 -660L684 -660Q671 -597 627 -537L627 -537Q558 -588 502 -607.5Q446 -627 399.5 -627Q353 -627 319 -622L319 -622Q267 -586 233.5 -524Q200 -462 200 -375"], A: [643, "M399 -236L399 -236Q361 -237 294 -237Q227 -237 186 -236L186 -236Q153 -122 147 -95.5Q141 -69 141 -22L141 -22L141 0L-27 0L-27 -22Q25 -58 102 -288Q179 -518 203 -592.5Q227 -667 231 -700L231 -700L385 -715Q385 -677 451 -497L451 -497Q574 -161 622 -84L622 -84Q645 -45 674 -22L674 -22L674 0L462 0L462 -22Q462 -64 399 -236M288 -574L288 -574Q255 -479 205 -309L205 -309L378 -309Q372 -326 360 -366L360 -366Q334 -455 288 -574"], S: [623, "M217 -497Q243 -474 274 -459.5Q305 -445 329.5 -434Q354 -423 361 -419.5Q368 -416 394.5 -404Q421 -392 428 -388.5Q435 -385 459 -371Q483 -357 492 -348Q501 -339 518 -321.5Q535 -304 542 -288L542 -288Q561 -243 561 -197L561 -197Q561 -94 487.5 -41Q414 12 286.5 12Q159 12 54 -58L54 -58Q57 -130 109 -193L109 -193Q157 -140 217 -106Q277 -72 326.5 -72Q376 -72 414 -94L414 -94Q433 -119 433 -172L433 -172Q433 -212 410 -236L410 -236Q396 -249 386.5 -257.5Q377 -266 353 -278L353 -278Q329 -291 255.5 -323.5Q182 -356 153 -375L153 -375Q70 -431 70 -525.5Q70 -620 141.5 -666Q213 -712 319 -712Q425 -712 542 -662L542 -662Q530 -593 491 -528L491 -528Q440 -575 383 -604.5Q326 -634 280 -634Q234 -634 207 -619L207 -619Q191 -600 191 -560Q191 -520 217 -497"], N: [784, "M209 -22L209 0L72 0L72 -22Q88 -82 88 -249L88 -249L88 -452Q88 -601 75 -677L75 -677L75 -699L233 -710L585 -216L585 -479Q585 -530 578 -591.5Q571 -653 562 -678L562 -678L562 -700L703 -700L703 -678Q697 -653 692 -580.5Q687 -508 687 -451L687 -451L687 -213Q687 -155 693 -86Q699 -17 703 -2L703 -2L572 11L190 -524L190 -220Q190 -94 209 -22L209 -22"], D: [824, "M186 -698L186 -698L385 -701Q583 -701 679 -620.5Q775 -540 775 -373L775 -373Q775 -270 738 -188Q701 -106 630 -59L630 -59Q542 0 389 0L389 0L370 0L186 -1L108 -1L108 -23Q125 -87 125 -221L125 -221L125 -479Q125 -614 108 -678L108 -678L108 -700Q152 -698 186 -698M267 -393L267 -393L267 -335Q267 -120 270 -87L270 -87Q335 -82 384 -82L384 -82Q509 -82 557 -110L557 -110Q624 -180 624 -357L624 -357Q624 -504 564.5 -565.5Q505 -627 366 -627L366 -627Q362 -627 269 -626L269 -626Q267 -578 267 -393"], R: [707, "M209 -698L209 -698L352 -700Q481 -700 551.5 -661Q622 -622 622 -529.5Q622 -437 565 -381Q508 -325 413 -316L413 -316L527 -183Q600 -98 639.5 -66Q679 -34 711 -24L711 -24L711 0L536 0Q522 -21 467 -91L467 -91L287 -310Q275 -310 270 -311L270 -311L270 -172Q270 -74 286 -22L286 -22L286 0L108 0L108 -22Q128 -74 128 -162L128 -162L128 -521Q128 -621 111 -678L111 -678L111 -700Q139 -698 209 -698M474 -512Q474 -582 443.5 -608.5Q413 -635 348.5 -635Q284 -635 272 -634L272 -634Q270 -604 270 -374L270 -374Q293 -371 327 -371L327 -371Q407 -371 440.5 -406.5Q474 -442 474 -512"] };
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt)), mod = (a, n) => ((a % n) + n) % n, TAU = Math.PI * 2, fr = x => x - Math.floor(x);
+  const q5 = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); }, outX = x => { x = clamp(x); return x >= 1 ? 1 : 1 - Math.pow(2, -9 * x); }, sp = (t, f = 1.6, z = .5) => { if (t <= 0) return 0; const w = TAU * f; if (z >= 1) return 1 - Math.exp(-w * t) * (1 + w * t); const d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); };
+  const spring = (o, to, k, c, dt) => { const n = Math.max(1, Math.ceil(dt / .008)), h = dt / n; for (let i = 0; i < n; i++) { o.v += ((to - o.p) * k - o.v * c) * h; o.p += o.v * h; } }, hx = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }, mixc = (h, k, to) => { const a = hx(h), b = hx(to); return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], k))).join()})`; };
+  const pk = (u, n, p) => Math.pow(.5 + .5 * Math.cos(u * TAU * n), p), PATHS = {}, letter = ch => PATHS[ch] || (PATHS[ch] = new Path2D(LT_[ch][1])), wordOf = s => { let x = 0; const o = [...s].map(ch => { const q = { ch, x, a: LT_[ch][0] }; x += q.a; return q; }); o.w = x; return o; };
+  // the shape of the band. cut: loose strokes with a cut top. f(u): bottom and top of the band all the way round (u = 0 to 1)
+  const LO=-.35,HI=.46;
+  const SHAPES={
+   brush:{cut:[.34,.06,6]},
+   five:{cut:[.12,.04,5],f:u=>[[LO,.27+.40*pk(u,5,1.7)]]},
+   clean:{f:u=>[[LO,HI]]},
+   soft:{f:u=>[[LO,.23+.36*pk(u,6,1.25)]]},
+   open:{cut:[.10,.05,5],f:u=>{const g=Math.min(u,1-u)*2,k=q5((g-.075)/.30),w=.10+.90*k;return g<.075?[]:[[LO*w,(HI+.06)*w]]}},
+   wide:{cut:[.50,.10,0,13]},
+   slant:{f:u=>[[LO,.38+.32*Math.cos(u*TAU)]]},
+   pair:{cut:[.10,.03,6],f:u=>[[LO,.32],[.41,.47]]},
+   slits:{N:180,f:u=>fr(u*12)<.045||fr(u*12)>.955?[[LO,LO+.10]]:[[LO,HI]]},
+   swell:{cut:[.10,.05,4],live:1,f:(u,t)=>{const a=u*TAU;return[[LO+.08*Math.sin(a*2-t*.7),HI+.16*Math.sin(a*2+t*.9)+.10*Math.sin(a*3-t*1.3)]]}}
+  };
+  // ---- the name: LUCAS over NDRN. Every letter is a flat card in space: moved, turned, stretched. S.e: seconds since it came in, S.o: 0 to 1 while it leaves
+  const NAMES={
+   // printed on a drum: each letter rolls up into place, breathes, and rolls on when the picture changes
+   roll:S=>S.L.map(l=>{const a=sp(S.e-.045*l.k,1.25,.62),o=q5((S.o-.05*l.k)/.6),r=(1-a)*-1.9+o*1.9+.10*Math.sin(S.t*1.15-l.k*.55);return{rx:r,dy:Math.sin(r)*.42,dz:(Math.cos(r)-1)*.42,a:clamp(Math.cos(r)*1.8)}}),
+   // the letters share the width of the row: one opens, the others make room
+   elastic:S=>{const out=[];for(const row of S.rows){const n=row.length,w=row.map((l,j)=>{const a=Math.max(0,sp(S.e-.05*Math.abs(j-(n-1)/2)-.04*l.r,1.1,.60))*(1-q5((S.o-.04*j)/.6)),wave=Math.pow(.5+.5*Math.sin(S.t*.95-j*1.25-l.r*1.9),2),hv=S.h?Math.exp(-Math.pow((S.px-l.cx)/.22,2))*S.h:0;return{l,a,g:lerp(.50+1.45*wave,.55+2.2*Math.exp(-Math.pow((S.px-l.cx)/.20,2)),S.h)*l.w}}),W=row.reduce((s,l)=>s+l.w,0),gw=row.W,sum=w.reduce((s,q)=>s+q.g,0);let x=row.x0;const gap=(gw-W)/(n-1);w.forEach(q=>{const ww=q.g/sum*W;out[q.l.i]={dx:x+ww/2-q.l.cx,sx:Math.max(.02,ww/q.l.w*q.a),sy:.35+.65*Math.min(1,q.a),a:clamp(q.a*3)};x+=ww+gap})}return out},
+   // the same name again and again behind itself, in outline: a tunnel that follows the tilt
+   tunnel:S=>S.L.map(l=>{const a=sp(S.e-.04*l.k,1.05,.66),o=q5((S.o-.03*l.k)/.65);return{dz:-(1-a)*1.5+o*.9,a:clamp(a*2.2)*(1-o),echo:clamp((S.e-.25)/.7)*(1-o)}}),
+   // up from behind the line, one after the other, the two rows in opposite directions
+   mask:S=>S.L.map(l=>{const a=outX((S.e-.05*l.j-.06*l.r)/.95),o=q5((S.o-.05*l.j)/.6),d=l.r?-1:1;return{dy:(d*(1-a)*1.15-d*o*1.15)*l.h,rz:d*(1-a)*.16-d*o*.10,clip:1}}),
+   // cut through the middle: the two halves come from opposite sides, slide with the speed of the crown and lock together
+   slice:S=>S.L.map(l=>{const a=1-sp(S.e-.045*l.j-.05*l.r,1.0,.70),o=q5((S.o-.03*l.j)/.7);return{sl:j=>(j?1:-1)*(a*.42-o*.42+S.v*.022+.012*Math.sin(S.t*1.05-l.j*.35)),sa:()=>clamp(1.2-Math.abs(a)*1.25-o*1.25)}}),
+   // the letters come off the crown and fall into their place
+   orbit:S=>S.L.map(l=>{const a=q5((S.e-.055*l.k)/1.05),o=q5((S.o-.04*l.k)/.75),m=a*(1-o),an=l.i/9*TAU-1.2+(1-m)*2.3*(o>0?-1:1),r=.60*(1-m);return{dx:Math.cos(an)*r-l.cx*(1-m),dy:Math.sin(an)*r-l.cy*(1-m),dz:.25*Math.sin(m*Math.PI),rz:(1-m)*(an+Math.PI/2)*.9+.03*Math.sin(S.t*1.3+l.k),sx:lerp(.42,1,m),sy:lerp(.42,1,m),a:clamp(m*5)}}),
+   // doors: each letter turns on its own axis, and every few seconds the turn runs through the name again
+   flip:S=>S.L.map(l=>{const a=1-sp(S.e-.05*l.k,1.15,.58),o=q5((S.o-.045*l.k)/.55),c=mod(S.t,4.6)-3.1-.075*l.k,g=S.e>2?q5(c/.95):0,r=a*1.7+o*1.7+g*Math.PI*2;return{ry:r,dz:.16*Math.sin(clamp(g)*Math.PI),a:clamp(Math.abs(Math.cos(r))*3)*(o>.95?0:1)*(a>.92?0:1)}}),
+   // the line between the two rows is a slow wave: what one row loses, the other gains
+   split:S=>S.L.map(l=>{const a=sp(S.e-.05*l.j,1.0,.68),o=q5((S.o-.04*l.j)/.65),w=(.30*Math.sin(S.t*1.05-l.cx*2.7)*clamp(S.e-.3))*(1-S.h)+S.h*.44*Math.tanh((S.py)*2.6)*Math.exp(-Math.pow((S.px-l.cx)/.42,2)),H=l.h*2+S.gap,mid=S.gap/2,line=w*l.h,hh=l.r?l.h-line:l.h+line,m=Math.max(.001,a*(1-o));const top=l.r?line+mid:-l.h-mid,edge=l.r?l.h+mid:-l.h-mid;const sy=hh/l.h*m;return{sy,dy:edge+(l.r?-1:1)*hh*m/2-l.cy,a:clamp(m*4)}})
+  };
+  // the main colour of a photo that is not in the list (for example the one you looked at last)
+  const colorOf = im => { try { const c = document.createElement("canvas"); c.width = c.height = 40; const k = c.getContext("2d", { willReadFrequently: true }); k.drawImage(im, 0, 0, 40, 40); const d = k.getImageData(0, 0, 40, 40).data, H = Array.from({ length: 12 }, () => [0, 0, 0, 0]); for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), s = mx ? (mx - mn) / mx : 0, w = s * s * mx; if (mx < 40 || s < .18) continue; const h = mx === mn ? 0 : mx === r ? mod((g - b) / (mx - mn), 6) : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4, q = H[Math.floor(h * 2) % 12]; q[0] += r * w; q[1] += g * w; q[2] += b * w; q[3] += w; } const q = H.sort((a, b) => b[3] - a[3])[0]; if (q[3] < 1200) return "#4a4a50"; let v = q.slice(0, 3).map(x => x / q[3]); const m = Math.max(...v), k2 = clamp(185 / m, .5, 1.9); v = v.map(x => Math.round(clamp(x * k2, 0, 235))); return "#" + v.map(x => x.toString(16).padStart(2, "0")).join(""); } catch (e) { return "#4a4a50"; } };
+  let stopOld = null;
+  return (hero, first) => {
+    if (stopOld) stopOld(); const look = crownLook(), img0 = hero.querySelector(".hero-img"), c = document.createElement("canvas"), probe = document.createElement("i"); if (!look || !img0) return; c.className = "crowncv"; c.setAttribute("role", "img"); c.setAttribute("aria-label", CONFIG.name); probe.className = "crownpr"; hero.append(probe, c);
+    const [shape, back_, name_] = look, SH = SHAPES[shape], N = SH.N || (SH.cut ? 96 : 144), D = 3.4, x = c.getContext("2d"); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    // the photos: the one on the page first, then the others in a new order every time; each one is only downloaded shortly before it is needed
+    const rest = crownList().filter(p => p.src !== first.src); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; } const PH = [{ ...first, im: img0 }, ...rest]; const load = i => { const p = PH[i]; if (p.im) return; p.im = new Image(); p.im.decoding = "async"; p.im.src = p.src; }, ok = i => { const p = PH[i]; return p.im && p.im.complete && p.im.naturalWidth; }, colr = i => PH[i].c || (PH[i].c = ok(i) ? colorOf(PH[i].im) : "#4a4a50");
+    const jag = (amp, ev, wide) => { const a = []; while (a.length < N) { const n = wide ? Math.round(N / wide * (.7 + rnd() * .6)) : 2 + Math.floor(rnd() * ev), b = (rnd() - .5) * amp, s = (rnd() - .5) * amp * .16; for (let i = 0; i < n && a.length < N; i++) a.push([b + s * i / n, b + s * (i + 1) / n]); } return a; }, J = SH.cut ? { hi: jag(SH.cut[0], SH.cut[2], SH.cut[3]), lo: jag(SH.cut[1], 14, SH.cut[3]) } : null;
+    const B = { spin: rnd() * 6, vs: 2.4, ax: .1, ay: -.1, vx: 0, vy: 0, f: { p: 0, v: 0 }, ft: 0, h: 0 }, EC = back_ === "echo" ? [1.72, 2.5].map((R, i) => ({ R, ax: 0, ay: 0, vx: 0, vy: 0, spin: i * 2, d: i % 2 ? 1 : -1 })) : [], duo = {}, sha = [8, 16, 32].map(k => { const q = document.createElement("canvas"); q._k = k; return q; }), ARCS = [[1.42, .20, 2.5, .16], [1.80, .30, 1.9, -.11], [2.30, .36, 2.8, .08], [2.86, .44, 2.1, -.06]].map(q => ({ q, a: rnd() * 6, j: Array.from({ length: 14 }, () => [rnd() * .16, rnd() * .16]) }));
+    let cur = { i: 0, inv: 1, under: 1, age: 0, o: 0 }, nxt = null, w = 0, idle = 0, EDGE = [], gho = [0, 0], hot = 0, t = 0, born = 0, dead = false, last = 0, W = 0, H = 0, VH = 0, d = 1, slow = 0, seen = 0, cap = 2, sY = 0, want = 0, onScreen = true; const P = { x: 0, y: 0, nx: 0, ny: 0, has: false, down: false, dx: 0, touch: false, idle: 9 };
+    const edge = () => { EDGE = []; while (EDGE.length < 120) { const n = 2 + Math.floor(rnd() * 5), r = 1 + (rnd() - .5) * .16; for (let k = 0; k < n && EDGE.length < 120; k++) EDGE.push(r); } }; edge();
+    const following = () => cur.inv ? (cur.i + 1) % PH.length : cur.i, go = () => { if (nxt || PH.length < 2 && cur.inv && cur.under) return; const i = following(); load(i); if (!ok(i)) { want = 1; return; } want = 0; nxt = { i, inv: cur.inv ? 0 : 1, age: -.42, o: 0 }; w = 0; edge(); idle = 0; B.ft += Math.PI; };
+    const box = (p, im, z = 1.05) => { const iw0 = im.naturalWidth, ih0 = im.naturalHeight, s = Math.max(W / iw0, H / ih0) * z, iw = iw0 * s, ih = ih0 * s, fx = p.x === undefined ? .5 : p.x, fy = p.y === undefined ? .35 : p.y; return [(W / H < .9 ? clamp(W / 2 - fx * iw, W - iw, 0) : (W - iw) / 2) + gho[0], (W / H < .9 ? (H - ih) / 2 : (H - ih) * fy) + gho[1], iw, ih]; };
+    const duoOf = i => { if (duo[i]) return duo[i]; const im = PH[i].im, k0 = document.createElement("canvas"); k0.width = 700; k0.height = Math.round(700 * im.naturalHeight / im.naturalWidth); const k = k0.getContext("2d", { willReadFrequently: true }); k.drawImage(im, 0, 0, k0.width, k0.height); const q = k.getImageData(0, 0, k0.width, k0.height), a_ = q.data, h = new Uint32Array(256), T = a_.length / 4; for (let j = 0; j < a_.length; j += 4) h[a_[j] * .3 + a_[j + 1] * .59 + a_[j + 2] * .11 | 0]++; let s = 0, a = 0, b = 255; for (let l = 0; l < 256; l++) { s += h[l]; if (s < T * .05) a = l; if (s < T * .96) b = l; } const A = hx(colr(i)), dk = A.map(v => v * .60), lt = A.map(v => lerp(v, 255, .13)); for (let j = 0; j < a_.length; j += 4) { let l = clamp(((a_[j] * .3 + a_[j + 1] * .59 + a_[j + 2] * .11) - a) / (b - a || 1)); l = l * l * (3 - 2 * l); for (let m = 0; m < 3; m++) a_[j + m] = lerp(dk[m], lt[m], l); } k.putImageData(q, 0, 0); return duo[i] = k0; };
+    const back = (st, cx, cy, R) => {
+      const p = PH[st.i], im = p.im, col = colr(st.i); if (st.inv) { x.drawImage(im, ...box(p, im)); x.fillStyle = "rgba(0,0,0,.15)"; x.fillRect(0, 0, W, H); return; }
+      x.fillStyle = col; x.fillRect(0, 0, W, H);
+      if (back_ === "duo") { x.globalAlpha = .62; x.drawImage(duoOf(st.i), ...box(p, im, W / H < .9 ? 1.5 : 1.62)); x.globalAlpha = 1; }
+      else if (back_ === "sweep") ARCS.forEach((A, n) => { const [r, th, len, v] = A.q, a0 = A.a + t * v + B.spin * .10 * Math.sign(v), K = 6, q = new Path2D(); x.fillStyle = mixc(col, .17 - .022 * n, "#120406"); for (let j = 0; j < K; j++) { const r0 = (r + th * j / K) * R, r1 = (r + th * (j + 1) / K + .004) * R, s = a0 - A.j[j][0], e = a0 + len + A.j[j][1]; q.arc(cx, cy, r1, s, e); q.arc(cx, cy, r0, e, s, true); q.closePath(); } x.fill(q); });
+      else if (back_ === "rings") { x.lineWidth = Math.max(1, R * .0052); for (let n = 0; n < 13; n++) { const k = n / 12; x.strokeStyle = mixc(col, .50 - .30 * k, "#1a0406"); x.beginPath(); x.arc(cx - B.ax * R * .22 * k, cy - B.ay * R * .22 * k, R * (1.30 + k * 2.1 + .035 * Math.sin(t * .9 - n * .55)), 0, TAU); x.stroke(); } }
+      if (back_ === "light" || back_ === "rings" || back_ === "echo") { const lx = cx + B.ax * W * .34, ly = cy + B.ay * H * .40, g = x.createRadialGradient(lx, ly, 0, lx, ly, Math.max(W, H) * .75), a = hx(col).map(v => Math.round(lerp(v, 255, .20))).join(), b = hx(col).map(v => Math.round(v * .45)).join(), L = back_ === "light"; g.addColorStop(0, `rgba(${a},${L ? .85 : .40})`); g.addColorStop(.45, `rgba(${a},0)`); g.addColorStop(1, `rgba(${b},${L ? .62 : .30})`); x.fillStyle = g; x.fillRect(0, 0, W, H); } };
+    const step = dt => {
+      const port = W / H < .9, R = port ? W * .380 : Math.min(VH * .350, W * .28), cx = W / 2, cy = VH * (port ? .49 : .51), tilt = gyro && !P.down, live = tilt || P.has && (!P.touch || P.down || P.idle < 1.2), A = clamp((t - born) / 1.35);
+      hot = damp(hot, live && !tilt ? 1 : 0, 5, dt); gho = [damp(gho[0], live ? -(tilt ? mq.mx : P.nx) * W * .008 : 0, 4, dt), damp(gho[1], live ? -(tilt ? mq.my : P.ny) * H * .006 : 0, 4, dt)];
+      { const b = B; let tx, ty; if (tilt) { const m = Math.min(1, Math.hypot(mq.mx, mq.my) * 1.6), a = t * .55; tx = lerp(Math.cos(a) * .42, mq.mx * .95, m); ty = lerp(Math.sin(a) * .40, mq.my * .95, m); } else if (live) { tx = clamp((P.x - cx) / (R * 1.6), -1, 1) * .98; ty = clamp((P.y - cy) / (R * 1.45), -1, 1) * .98; } else { const a = reduceMotion ? .6 : t * .55, m = .50 + .13 * Math.sin(a * .83 - .6); tx = Math.cos(a) * m; ty = Math.sin(a) * m * .95; }
+        const k = live ? 26 : 8.5, q = live ? 8.6 : 5.4; b.vx += ((tx - b.ax) * k - b.vx * q) * dt; b.vy += ((ty - b.ay) * k - b.vy * q) * dt; b.ax += b.vx * dt; b.ay += b.vy * dt; if (P.down && Math.abs(P.dx) > 0) b.vs = lerp(b.vs, P.dx / R / Math.max(dt, .008) * .9, .3); b.vs = damp(b.vs, reduceMotion ? 0 : .28, 1.1, dt); b.spin += b.vs * dt; spring(b.f, b.ft, 22, 7.8, dt); b.h = damp(b.h, hot, 4, dt); }
+      EC.forEach((b, i) => { const k = 7 - i * 2, q = 2 * Math.sqrt(k) * .62; b.vx += ((B.ax * .62 - b.ax) * k - b.vx * q) * dt; b.vy += ((B.ay * .62 - b.ay) * k - b.vy * q) * dt; b.ax += b.vx * dt; b.ay += b.vy * dt; b.spin += b.d * .12 * dt; });
+      if (want) go(); if (!nxt && !reduceMotion) { idle += live && !tilt ? dt * .6 : dt; if (idle > 1.2) load(following()); if (idle > (cur.under ? 4.0 : cur.inv ? 4.6 : 5.2)) go(); }
+      if (t - born > .62) cur.age += dt; if (nxt) { nxt.age += dt; w += dt / 1.35; cur.o = clamp(w * 1.35 / .95); if (w >= 1) { cur = nxt; nxt = null; w = 0; } }
+      const FRM = (b, RR, tk = 1, flip = 1) => { const tl = Math.hypot(b.ax, b.ay) * tk, dir = Math.atan2(b.ay, b.ax), ct = Math.cos(tl), s_ = Math.sin(tl), cd = Math.cos(dir), sd = Math.sin(dir), cf = flip && b.f ? Math.cos(b.f.p) : 1, sf = flip && b.f ? Math.sin(b.f.p) : 0; return (X, Y, Z) => { X *= RR; Y *= RR; Z *= RR; const a = X * cd + Y * sd, q = -X * sd + Y * cd, c1 = a * ct + Z * s_, z = -a * s_ + Z * ct, X2 = c1 * cd - q * sd, Y2 = c1 * sd + q * cd; return [X2, Y2 * cf - z * sf, Y2 * sf + z * cf]; }; }, pj = (q, dz = 1) => { const s = D / Math.max(.9, D - q[2] * dz); return [cx + q[0] * R * s, cy + q[1] * R * s]; };
+      // the band. Panels that face us go to F, the inside of the far wall to K. S: the shade on each of them
+      const px = (P.x - cx) / R, py = (P.y - cy) / R, ma = Math.atan2(py, px), bandOf = (b, RR, near) => { const M = FRM(b, RR), K = new Path2D(), F = new Path2D(), S = near ? Array.from({ length: 13 }, () => new Path2D()) : [], ov = .0045, dz = RR > 1 ? .42 : 1;
+        for (let i = 0; i < N; i++) { const u = i / N, Q = SH.f ? SH.f(J ? u + .5 / N : u + 1e-5, t) : [[LO, HI - .04]], E = J ? Q : SH.f(u + 1 / N - 1e-5, t), am = (i + .5) / N * TAU + b.spin, a0 = u * TAU + b.spin - ov, a1 = (i + 1) / N * TAU + b.spin + ov, c0 = [Math.cos(a0), Math.sin(a0)], c1 = [Math.cos(a1), Math.sin(a1)], hv = near ? b.h * .16 * Math.exp(-Math.pow(Math.atan2(Math.sin(am - ma), Math.cos(am - ma)) / .55, 2)) : 0, gr = near && A < 1 ? q5(A * 1.7 - u * .7) : 1; if (gr < .004) continue;      // gr: when the header opens, the band grows out of nothing, all the way round
+          for (let k = 0; k < Q.length && k < E.length; k++) { const j = J && k === 0 ? [J.lo[i], J.hi[i]] : [[0, 0], [0, 0]], l0 = (Q[k][0] + j[0][0]) * gr, l1 = (E[k][0] + j[0][1]) * gr, h0 = (Q[k][1] + j[1][0] + hv) * gr, h1 = (E[k][1] + j[1][1] + hv) * gr; if (h0 - l0 < .004) continue; const v = [pj(M(c0[0], c0[1], l0), dz), pj(M(c1[0], c1[1], l1), dz), pj(M(c1[0], c1[1], h1), dz), pj(M(c0[0], c0[1], h0), dz)]; let z = 0; for (let m = 0; m < 4; m++) { const e = v[m], f = v[(m + 1) % 4]; z += e[0] * f[1] - f[0] * e[1]; } if (Math.abs(z) < .002) continue; const front = z > 0; if (!front) v.reverse(); const add = p => { p.moveTo(...v[0]); p.lineTo(...v[1]); p.lineTo(...v[2]); p.lineTo(...v[3]); p.closePath(); }; add(front ? F : K);
+            if (near) { const n = M(Math.cos(am), Math.sin(am), 0), g = (front ? 1 : -1) * (n[0] * -.45 + n[1] * -.62 + n[2] * .64) / RR, q = Math.round(clamp((front ? .52 : .86) - g * .62) * 12); for (let m = 1; m <= q; m++) add(S[m]); } } }
+        return { K, F, S }; }, geo = bandOf(B, 1, 1), eg = nxt || !cur.inv ? EC.map(b => bandOf(b, b.R, 0)) : [];
+      { let from = null; for (const q of sha) { const w_ = Math.max(2, Math.ceil(W / q._k)), h_ = Math.max(2, Math.ceil(H / q._k)); if (q.width !== w_ || q.height !== h_) { q.width = w_; q.height = h_; } const y = q.getContext("2d"); y.setTransform(1, 0, 0, 1, 0, 0); y.clearRect(0, 0, w_, h_); if (!from) { y.setTransform(1 / q._k, 0, 0, 1 / q._k, 0, 0); y.fillStyle = "#000"; y.fill(geo.K); y.fill(geo.F); } else y.drawImage(from, 0, 0, w_, h_); from = q; } }      // a soft shadow of the crown on whatever is behind it
+      const shadow = al => { const ox = -B.ax * R * .26 + R * .05, oy = -B.ay * R * .26 + R * .16; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.globalAlpha = al * .55; x.drawImage(sha[1], ox, oy, W, H); x.globalAlpha = al * .6; x.drawImage(sha[2], ox * 1.5, oy * 1.5, W, H); x.globalAlpha = 1; };
+      const bw = port ? 1.18 : 1.14, cp = .70, gap = bw * .06, ks = ["LUCAS", "NDRN"].map(s => bw / (wordOf(s).w / 1000)), hh = ks.map(k => k * cp), th = hh[0] + hh[1] + gap, L = [], rows = []; { let i = 0; ["LUCAS", "NDRN"].forEach((s, r) => { const k = ks[r], row = []; wordOf(s).forEach((g, j) => { const l = { ch: g.ch, i: i++, j, r, k: j + r * 1.6, w: g.a * k / 1000, h: hh[r], s: k / 1000, cx: -bw / 2 + (g.x + g.a / 2) * k / 1000, cy: -th / 2 + (r ? hh[0] + gap : 0) + hh[r] / 2 }; L.push(l); row.push(l); }); row.x0 = -bw / 2; row.W = bw; rows.push(row); }); }
+      const NM = FRM(B, 1, .34, 0), name = st => {
+        const S = { L, rows, e: reduceMotion ? 9 : st.age - .10, o: reduceMotion ? 0 : st.o, t, h: hot, px, py, v: B.vs - .28, gap }, Q = NAMES[name_](S); x.fillStyle = x.strokeStyle = "#fff6ec"; x.lineJoin = "round";
+        const draw = (l, q, dz, mode) => { const X = l.cx + (q.dx || 0), Y = l.cy + (q.dy || 0), Z = (q.dz || 0) + dz, cx_ = Math.cos(q.rx || 0), sx_ = Math.sin(q.rx || 0), cy_ = Math.cos(q.ry || 0), sy_ = Math.sin(q.ry || 0), cz = Math.cos(q.rz || 0), sz = Math.sin(q.rz || 0), e = .01, ux = q.sx === undefined ? 1 : q.sx, uy = q.sy === undefined ? 1 : q.sy;
+          const at = (a, b) => { a *= ux; b *= uy; const a1 = a * cz - b * sz, b1 = a * sz + b * cz, b2 = b1 * cx_, z1 = b1 * sx_; return pj(NM(X + a1 * cy_ + z1 * sy_, Y + b2, Z - a1 * sy_ + z1 * cy_)); }, p0 = at(0, 0), pa = at(e, 0), pb = at(0, e); x.save();
+          if (q.clip) { const c0 = pj(NM(l.cx, l.cy, dz)), ca = pj(NM(l.cx + e, l.cy, dz)), cb = pj(NM(l.cx, l.cy + e, dz)), f = (a, b) => [c0[0] + (ca[0] - c0[0]) / e * a + (cb[0] - c0[0]) / e * b, c0[1] + (ca[1] - c0[1]) / e * a + (cb[1] - c0[1]) / e * b], a = l.w * .75, h = l.h * .545; x.beginPath(); x.moveTo(...f(-a, -h)); x.lineTo(...f(a, -h)); x.lineTo(...f(a, h)); x.lineTo(...f(-a, h)); x.closePath(); x.clip(); }
+          x.transform((pa[0] - p0[0]) / e, (pa[1] - p0[1]) / e, (pb[0] - p0[0]) / e, (pb[1] - p0[1]) / e, p0[0], p0[1]); const put = () => { x.save(); x.translate(-l.w / 2, l.h / 2); x.scale(l.s, l.s); if (mode) { x.lineWidth = .0065 / l.s; x.stroke(letter(l.ch)); } else x.fill(letter(l.ch)); x.restore(); };
+          if (q.sl) for (let j = 0; j < 2; j++) { x.save(); x.beginPath(); x.rect(-l.w * 3, j ? 0 : -l.h * .6, l.w * 6, l.h * .6 + (j ? 0 : .0008)); x.clip(); x.translate(q.sl(j), 0); x.globalAlpha = q.sa(j); put(); x.restore(); } else put(); x.restore(); };
+        if (Q.some(q => q.echo)) for (let n = 6; n > 0; n--) for (const l of L) { const q = Q[l.i]; x.globalAlpha = q.a * q.echo * (.62 - .085 * n); draw(l, q, -n * .20 * q.echo, 1); }
+        for (const l of L) { const q = Q[l.i], a = q.a === undefined ? 1 : q.a; if (a <= .003) continue; x.globalAlpha = a; draw(l, q, 0, 0); } x.globalAlpha = 1; };
+      const put = (st, q, dk) => { const p = PH[st.i]; x.save(); x.clip(q); if (st.inv) { x.fillStyle = colr(st.i); x.fillRect(0, 0, W, H); } else x.drawImage(p.im, ...box(p, p.im)); if (dk) { x.fillStyle = `rgba(14,4,5,${dk})`; x.fillRect(0, 0, W, H); } x.restore(); };
+      const scene = st => { if (!st.under) back(st, cx, cy, R); if (!st.inv) for (let i = eg.length - 1; i >= 0; i--) { x.fillStyle = mixc(colr(st.i), .34 - .08 * i, "#0d0506"); x.fill(eg[i].K); x.fillStyle = mixc(colr(st.i), .17 - .05 * i, "#0d0506"); x.fill(eg[i].F); } shadow((st.inv ? .62 : .50) * A); put(st, geo.K, st.inv ? .20 : .26); name(st); put(st, geo.F, 0); x.save(); x.clip(geo.F); x.fillStyle = "rgba(12,3,6,.0215)"; for (let i = 1; i < 13; i++) x.fill(geo.S[i]); x.restore(); };
+      x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); scene(cur);
+      if (nxt) { const r = q5((w - .10) / .90) * Math.hypot(W, H) * .60; if (r > 1) { x.save(); x.beginPath(); const n = EDGE.length, rot = t * .35; for (let i = 0; i < n; i++) { const a0 = i / n * TAU + rot, a1 = (i + 1) / n * TAU + rot, q = r * EDGE[i]; x[i ? "lineTo" : "moveTo"](cx + Math.cos(a0) * q, cy + Math.sin(a0) * q); x.lineTo(cx + Math.cos(a1) * q, cy + Math.sin(a1) * q); } x.closePath(); x.clip(); scene(nxt); x.restore(); } }      // the change grows out of the middle of the crown
+    };
+    const root = document.documentElement, fit = () => { W = hero.clientWidth; H = hero.clientHeight; VH = Math.min(H, probe.offsetHeight || innerHeight); d = Math.min(cap, window.devicePixelRatio || 1); const a = Math.round(W * d), b = Math.round(H * d); if (c.width !== a || c.height !== b) { c.width = a; c.height = b; } };
+    const frame = now => {
+      if (dead) return; if (!c.isConnected) { stop(); return; } requestAnimationFrame(frame); const ms = now - last, dt = Math.min(.05, ms / 1000 || .016); last = now;
+      { const s = CONFIG.heroScrollParallax && !reduceMotion ? Math.min(scrollY, innerHeight * 1.2) : 0; sY += (s - sY) * Math.min(1, dt * 14); if (Math.abs(sY - s) < .05) sY = s; if (scrollY < innerHeight * 1.3) { hero.style.setProperty("--sy", (sY * .3).toFixed(1) + "px"); c.style.transform = `translateY(${(sY * .3).toFixed(1)}px)`; } if (CONFIG.heroParallax && !reduceMotion) { mq.hx += (mq.mx - mq.hx) * Math.min(1, dt * 3); mq.hy += (mq.my - mq.hy) * Math.min(1, dt * 3); hero.style.setProperty("--hx", mq.hx.toFixed(3)); hero.style.setProperty("--hy", mq.hy.toFixed(3)); } }
+      if (!onScreen || document.hidden || root.classList.contains("menu-open")) return;
+      if (!born) { if (root.classList.contains("intro") && !root.classList.contains("intro-open") || !ok(0)) return; if (root.classList.contains("intro-open")) { if (!hero._open) hero._open = now; if (now - hero._open < 1260) return; } born = .0001; t = 0; colr(0); }      // waits for the loading screen to land on the photo
+      t += dt; P.idle += dt; if (ms < 200 && t > 2) { seen++; slow += ms; if (seen >= 50) { if (slow / seen > 24 && cap > 1.1) cap *= .84; seen = slow = 0; } }      // if the device cannot keep up it draws a little smaller
+      fit(); step(dt); P.dx = 0; };
+    // cursor, finger, tap. Up and down still scrolls the page
+    let sx = 0, sy = 0, st0 = 0, far = 0; const at = e => { const r = c.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top; if (P.has && P.down) { P.dx += X - P.x; far = Math.max(far, Math.hypot(X - sx, Y - sy)); } P.x = X; P.y = Y; P.nx = X / W * 2 - 1; P.ny = Y / H * 2 - 1; P.has = true; P.idle = 0; P.touch = e.pointerType !== "mouse"; };
+    c.addEventListener("pointermove", at); c.addEventListener("pointerdown", e => { P.has = false; at(e); P.down = true; sx = P.x; sy = P.y; far = 0; st0 = performance.now(); if (e.pointerType === "mouse") try { c.setPointerCapture(e.pointerId); } catch (x_) {} });
+    c.addEventListener("pointerup", e => { if (P.down && far < 9 && performance.now() - st0 < 450 && born) go(); P.down = false; P.idle = 0; }); c.addEventListener("pointercancel", () => { P.down = false; P.idle = 9; }); c.addEventListener("pointerleave", () => { if (!P.down) P.has = false; });
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(e => { onScreen = e[e.length - 1].isIntersecting; }) : null; if (io) io.observe(hero);
+    const stop = () => { dead = true; if (io) io.disconnect(); PH.forEach((p, i) => { if (i) p.im = null; }); c.width = c.height = 1; stopOld = null; }; stopOld = stop; fit(); requestAnimationFrame(n => { last = n; frame(n); });
+  };
+})();
+
 function homeView() {
   const cols = sortedCollections();
   const rows = cols.map((c, i) => {
@@ -2005,16 +2132,19 @@ function homeView() {
     const src2 = (cutOnes.length && Math.random() < .5) ? cutOnes : opts; pick = heroPick = src2[Math.floor(Math.random() * src2.length)]; try { localStorage.setItem("heroLastSrc", pick.img); } catch (e) {}
   }
   const swapped = CONFIG.lastViewedHeader && heroOverride;
+  const crownOn = crownLook() && !CONFIG.heroImage && ((CONFIG.crownPhotos || []).length || swapped);        // the crown header (CONFIG.headerLook)
+  if (crownOn && !crownPick) { const l = crownList(); let last = ""; try { last = localStorage.getItem("crownLast") || ""; } catch (e) {} const o = l.length > 1 ? l.filter(p => p.src !== last) : l; crownPick = o[Math.floor(Math.random() * o.length)]; try { localStorage.setItem("crownLast", crownPick.src); } catch (e) {} }
+  const crownFirst = crownOn ? (swapped ? { src: src(swapped) } : crownPick) : null;
   const heroSrc = swapped || CONFIG.heroImage || (pick && pick.img) || (allPhotos[0] && allPhotos[0].path) || "";
   const cutSrc = swapped ? "" : (CONFIG.heroCutout || (pick && pick.cut) || "");
   app.innerHTML = `
     <section class="hero">
-      <img class="hero-img${swapped ? " swap" : ""}" src="${src(heroSrc)}" alt="">
-      <div class="marquee" id="marquee">
+      <img class="hero-img${swapped ? " swap" : ""}" src="${crownFirst ? crownFirst.src : src(heroSrc)}" alt="">
+      ${crownFirst ? "" : `<div class="marquee" id="marquee">
         <div class="mq-row mq-big"><div class="mq-track"></div></div>
         <div class="mq-row mq-small"><div class="mq-track"></div></div>
-      </div>
-      ${cutSrc ? `<img class="hero-img hero-cut" src="${src(cutSrc)}" alt="">` : ""}
+      </div>`}
+      ${cutSrc && !crownFirst ? `<img class="hero-img hero-cut" src="${src(cutSrc)}" alt="">` : ""}
       <div class="hero-scroll">Scroll <span class="hs-arr">↓</span></div>
     </section>
     ${aboutHTML()}
@@ -2024,6 +2154,7 @@ function homeView() {
         <a class="more" href="${CONFIG.introLinkHref}">${esc(CONFIG.introLink)}</a></div>` : ""}</div>
       ${rows}${allRow}
     </section>`;
+  if (crownFirst) crownHeader(app.querySelector(".hero"), crownFirst);
   setupMarquee();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setupMarquee);
   setupCarousel();
