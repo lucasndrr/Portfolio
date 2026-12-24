@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Liked logos</title>
+<meta name="claude:search" content="The six liked versions of the flash logo (Burst, Burst 2, Strokes, Fall, Liquid, Matrix 2): big letters LN cut out of a pointed arch turn into a camera flash and back. Point at one to play with it, click to see it full screen, in other colours, small, or next to the name.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Asul;src:url(fonts/Asul-Bold.woff2);font-weight:700}
+@font-face{font-family:DM;src:url(fonts/DMSans-Variable.woff2);font-weight:100 900}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#100e0c;color:#efe6d3;font:500 15px/1.4 DM,system-ui,sans-serif}
+#g{display:grid;grid-template-columns:repeat(3,1fr);min-height:100vh}
+#g button{all:unset;position:relative;aspect-ratio:1;cursor:pointer;overflow:hidden;display:block;touch-action:manipulation}
+#g button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#g canvas,#big canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#g span{position:absolute;left:18px;bottom:15px;font-size:15px;color:#fff;mix-blend-mode:difference}
+@media(max-width:900px){#g{grid-template-columns:1fr 1fr}}@media(max-width:640px){#g{grid-template-columns:1fr}}
+#big{position:fixed;inset:0;display:none;z-index:5;touch-action:none}
+#big.on{display:block}
+#info{position:absolute;left:0;right:0;bottom:0;padding:18px clamp(16px,3vw,40px) 20px;display:flex;gap:20px;align-items:flex-end;justify-content:space-between;pointer-events:none}
+#info p{margin:0;max-width:32ch}#info b{display:block;font-size:19px}
+#sz{display:flex;gap:14px;align-items:flex-end}#sz canvas{position:static;display:block}
+.ic{position:absolute;top:14px;width:46px;height:46px;border:0;border-radius:50%;background:rgba(0,0,0,.22);color:inherit;font:500 21px/1 DM,sans-serif;cursor:pointer}
+#cl{right:14px}#pv{left:14px}#nx{left:68px}#co,#wn{width:auto;border-radius:23px;padding:0 18px;font-size:15px}#co{left:122px}#wn{left:224px}#wn[aria-pressed=true]{background:#efe6d3;color:#100e0c}
+@media(max-width:480px){#co,#wn{padding:0 13px;font-size:14px}#nx{left:64px}#co{left:114px}#wn{left:203px}#cl{right:10px}#pv{left:10px}.ic{width:44px;height:44px}}
+</style></head><body>
+<main id="g"></main>
+<div id="big" role="dialog" aria-label="Logo, full screen"><canvas id="bc"></canvas><button class="ic" id="pv" aria-label="Previous logo">‹</button><button class="ic" id="nx" aria-label="Next logo">›</button><button class="ic" id="co">Colours</button><button class="ic" id="wn" aria-pressed="false">With name</button><button class="ic" id="cl" aria-label="Close">✕</button><div id="info"><p><b id="nm"></b><span id="ds"></span></p><div id="sz" aria-label="Small sizes"></div></div></div>
+<script src="glyphs.js"></script><script src="base.js"></script><script src="logos.js"></script>
+<script>
+{const g=document.getElementById('g'),$=i=>document.getElementById(i),CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dark=v=>{const n=parseInt(v.slice(1),16);return((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)<128};
+const SW=[[RED,BO,INK],[INK,BO,RED],[BO,INK,RED],[BO,RED,INK],[INK,RED,BO],[RED,INK,BO]];
+let named=false;const BL={n:window.FILM?window.FILM_N||10:5,sh:.62,dt:0};
+const view=(c,L,t,m,size,pal,zoom=1,nm=false)=>{const r=c.getBoundingClientRect(),d=window.FILM||Math.min(devicePixelRatio||1,r.width<460?3:2),w=Math.round((r.width||c.w)*d),h=Math.round((r.height||c.w)*d);if(!w)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);const bg=pal?pal[0]:L.bg,a=pal?pal[1]:L.fg,b=pal?pal[2]:(L.fg2||L.fg);x.fillStyle=bg;x.fillRect(0,0,w,h);let s=Math.min(w,h)*size,X=w/2;if(nm){const nw=2.55;s=Math.min(w*.84/(1.35+nw),h*.5);const x0=(w-s*(1.35+nw))/2;X=x0+s*.66;x.setTransform(s,0,0,s,x0+s*1.52,h*zoom/2);x.fillStyle=a;x.fill(P2(p=>{const B=glyphBox('asul','Lucasndrn'),wd=nw-.1,k=wd/(B.b-B.a);type(p,'asul','Lucasndrn',wd/2,.02,(B.v-B.u)*k)}))}x.setTransform(s,0,0,s,X,h*zoom/2);x.fillStyle=x.strokeStyle=a;const q={a,b:b===bg?(bg===BO?RED:BO):b,bg,own:!!pal};const Tm=L.T?t%L.T:0,nb=BL.n&&BL.dt>0&&L.mv&&L.mv(Tm)?BL.n:1;if(nb===1){x.save();L.draw(x,t,m,q);x.restore();return}
+const tf=x.getTransform(),o=c._o||(c._o=document.createElement('canvas'));if(o.width!==w||o.height!==h){o.width=w;o.height=h}const y=o.getContext('2d');x.setTransform(1,0,0,1,0,0);let under=null;if(nm){under=c._u||(c._u=document.createElement('canvas'));under.width=w;under.height=h;under.getContext('2d').drawImage(c,0,0)}for(let i=0;i<nb;i++){y.setTransform(1,0,0,1,0,0);if(under)y.drawImage(under,0,0);else{y.fillStyle=bg;y.fillRect(0,0,w,h)}y.setTransform(tf);y.fillStyle=y.strokeStyle=a;y.save();L.draw(y,Math.max(0,t-BL.dt*BL.sh*i/nb),m,q);y.restore();x.globalAlpha=1/(i+1);x.drawImage(o,0,0)}x.globalAlpha=1};
+const cells=LOGOS.map((L,i)=>{const b=document.createElement('button');b.style.color=dark(L.bg)?BO:INK;b.setAttribute('aria-label',`${L.n}: ${L.d}`);b.innerHTML=`<canvas></canvas><span>${L.n}</span>`;g.append(b);const o={L,c:b.firstChild,m:{x:0,y:0,on:0,to:0},t:L.still||0,vis:true};b.onpointermove=e=>{const r=b.getBoundingClientRect(),s=Math.min(r.width,r.height)*.56;o.m.x=(e.clientX-r.left-r.width/2)/s;o.m.y=(e.clientY-r.top-r.height/2)/s;if(e.pointerType==='mouse')o.m.to=1};b.onpointerleave=()=>o.m.to=0;b.onclick=()=>open(i);new IntersectionObserver(e=>o.vis=e[0].isIntersecting).observe(b);return o});
+let k=-1,bt=0,bm={x:0,y:0,on:0,to:0},pal=-1,small=[];
+const open=i=>{k=(i+LOGOS.length)%LOGOS.length;const L=LOGOS[k];bt=0;pal=-1;$('big').classList.add('on');$('nm').textContent=`${L.n}`;$('ds').textContent=L.d;$('sz').innerHTML='';small=[72,40,22].map(s=>{const c=document.createElement('canvas');c.style.cssText=`width:${s}px;height:${s}px`;c.w=s;$('sz').append(c);return c});tint();document.body.style.overflow='hidden'};
+const P=()=>pal<0?null:SW[pal%SW.length];const tint=()=>{const L=LOGOS[k],p=P(),bg=p?p[0]:L.bg;$('big').style.color=dark(bg)?BO:INK};
+const close=()=>{$('big').classList.remove('on');k=-1;document.body.style.overflow=''};
+$('cl').onclick=close;$('pv').onclick=()=>open(k-1);$('nx').onclick=()=>open(k+1);$('wn').onclick=()=>{named=!named;$('wn').setAttribute('aria-pressed',named)};$('co').onclick=()=>{pal=(pal+1)%SW.length;tint()};addEventListener('keydown',e=>{if(k<0)return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')open(k-1);if(e.key==='ArrowRight')open(k+1)});
+const bp=e=>{const c=$('bc').getBoundingClientRect(),s=Math.min(c.width,c.height)*.52;bm.x=(e.clientX-c.width/2)/s;bm.y=(e.clientY-c.height*.92/2)/s};$('bc').onpointermove=e=>{bp(e);if(e.pointerType==='mouse')bm.to=1};$('bc').onpointerdown=e=>{bp(e);bm.to=1};$('bc').onpointerup=e=>{if(e.pointerType!=='mouse')bm.to=0};$('bc').onpointerleave=$('bc').onpointercancel=()=>bm.to=0;
+let last=0,man=false;const step=dt=>{const q=CALM?0:dt;BL.dt=q;if(k<0){for(const o of cells){o.t+=q;o.m.on+=(o.m.to-o.m.on)*(1-Math.exp(-9*dt));if(o.vis)view(o.c,o.L,o.t,o.m,.56)}}else{bt+=q;bm.on+=(bm.to-bm.on)*(1-Math.exp(-9*dt));const L=LOGOS[k];view($('bc'),L,CALM?L.still:bt,bm,.52,P(),.92,named);const z={x:0,y:0,on:0};for(const c of small){const s=BL.dt;BL.dt=0;view(c,L,L.still+.0001,z,.72,P());BL.dt=s}}};
+const loop=n=>{const dt=Math.min(.05,(n-last)/1000);last=n;if(!man)step(dt);requestAnimationFrame(loop)};document.fonts.ready.then(()=>requestAnimationFrame(loop));window.LAB={step,open,close,cells,bm,BL,view,manual(v){man=v}}}
+</script></body></html>

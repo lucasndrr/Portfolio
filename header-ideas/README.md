@@ -7,3 +7,5 @@
 
 - **SAVED (kept by Lucas, 24 Dec 2026)** in `lab6/`: **Walk 1** (h1-walk.js, 3D nave of photo windows), **Banner 1** (h4-banner.js, real cloth photo banner), **Knight 1** (h5-knight.js, dotted knight that becomes a photo). `lab6/` runs on its own: serve the folder and open index.html#1, #4 or #5. Domino 1 and Carved 1 are in there too, not picked.
 - **SAVED (kept by Lucas, 24 Dec 2026)** in `lab7/`: **Ring 1** (g3-ring.js, ring of brush strokes turning around the name). `lab7/` runs on its own: serve the folder and open index.html#3. Gap 1, Spire 1, Tiles 1, Nested 1 and Parallax 1 are in there too, not picked yet.
+- `lab9/`: **Ring 1 in Lucas's own lettering**, now changing between photo ring on colour and colour ring on photo. **Ring 8** (the photo printed in dots behind) and **Ring 9** (echoes of the ring behind) are the two fuller versions he asked for. Ring 2, 5, 6 and 7 are in there too. Serve the folder and open index.html#1 to #7.
+- **SAVED (liked by Lucas, 24 Dec 2026)** in `liked-logos/`: Burst (15.1), Burst 2, Strokes (15.17), Fall (15.19), Liquid (15.18), Matrix 2, with the reworked motion. Serve the folder and open index.html.
