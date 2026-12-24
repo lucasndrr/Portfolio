@@ -178,7 +178,8 @@
   #logo .lg { width: 100%; height: 100%; background: var(--lg); transition: background .25s;   /* plain white logo, or the black version on light backgrounds (chosen by the script below) */
               -webkit-mask: url(logo-ln.png) center / contain no-repeat; mask: url(logo-ln.png) center / contain no-repeat; }
   #logo.comb .lg { opacity: 0; transition: opacity 0s, background .25s; } #logo.comb.ln .lg { opacity: 1; transition: opacity 0s, background .25s; } #logo.comb canvas { opacity: 1; transition: opacity 0s; } #logo.comb.ln canvas { opacity: 0; transition: opacity 0s; }   /* crisp LN at rest, dots only while it turns into the globe; the layer that appears is solid at once and only the one leaving fades, so the logo never dips (that dip was the flicker) */
-  #logo.morph canvas, #logo.comb canvas { position: absolute; left: 50%; top: 50%; width: 160px; height: 100px; margin: -50px 0 0 -80px; pointer-events: none; }   /* dot version of the logo: a bigger canvas so the dots can fly out around the logo */
+  #logo.wander { width: 34px; height: 36px; top: 17px; } @media (max-width: 520px) { #logo.wander { top: 13px; } }      /* "Wander 1": the arch */
+  #logo.morph canvas, #logo.wander canvas, #logo.comb canvas { position: absolute; left: 50%; top: 50%; width: 160px; height: 100px; margin: -50px 0 0 -80px; pointer-events: none; }   /* dot version of the logo: a bigger canvas so the dots can fly out around the logo */
   @media (max-width: 520px) { #logo { top: 17px; left: 14px; } }
   nav .links { display: flex; gap: 6px; }
   nav .links a, #menuBtn { background: rgba(10,10,12,.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff;
@@ -445,6 +446,9 @@
   #lightbox .stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: calc(48px + env(safe-area-inset-top)) 14px 16px; overflow: hidden; transition: right .55s cubic-bezier(.2,.7,.2,1); }   /* a zoomed photo stays inside its own area, never over the info bar */
   #lightbox.open.in .stage { right: var(--panel); }
   #lightbox .stage img { max-width: 100%; max-height: 100%; flex: none; object-fit: contain; transform-origin: 50% 50%; will-change: transform; user-select: none; -webkit-user-drag: none; }
+  #lightbox .stage .lbdepth { position: absolute; opacity: 0; pointer-events: none; transition: opacity .12s; } #lightbox .stage .lbdepth.on { opacity: 1; transition: opacity .16s; } #lightbox .stage.d3 img { visibility: hidden; transition: visibility 0s .18s; }   /* the 3D photo: lies exactly over the photo */
+  #lightbox .lb-tools #lb3D.on { background: var(--accent); color: var(--on-accent, #000); } #lightbox .lb-tools #lb3D:disabled { opacity: .35; pointer-events: none; }      /* the 3D button looks like Home and Full screen; while it is on it keeps the colour they have when you point at them */
+  @media (max-width: 760px) { #lightbox .lb-tools { gap: 5px; } #lightbox .lb-tools button[type] { padding-left: 9px; padding-right: 9px; letter-spacing: .07em; font-size: .68rem; white-space: nowrap; } #lightbox .lb-tools #lbPlus[type], #lightbox .lb-tools #lbMinus[type] { font-size: 1rem; } #lightbox .lb-tools:has(#lbReset:not([hidden])) #lb3D { display: none; } }      /* phones: everything fits in one line next to the close button; while zoomed in, Reset takes the place of 3D */
   @keyframes fade { from { opacity: 0; transform: scale(.98); } }
   #lightbox .panel { position: absolute; top: 0; right: 0; bottom: 0; width: var(--panel); padding: 90px 44px 40px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; border-left: 3px solid var(--accent-t); transform: translateX(100%); transition: transform .55s cubic-bezier(.2,.7,.2,1); }
   #lightbox.open.in .panel { transform: none; }
@@ -926,13 +930,14 @@ const CONFIG = {
   introDots: "corners",                                   // style 4: "" = corner marks | "corners" = three tiny 3x3 dot animations replace the corner marks
   introNameAnim: "marquee",                        // style 4: big name behind the window: "marquee" | "photo" | "shine" | "fill" | "outline"
   introNameFill: true,                             // style 4: the big outlined name fills up like a vessel while the % climbs (false = just the outline)
+  photo3D: true,                                   // photo viewer: true = a "3D" button at the top, next to Full screen; one click gives the photo real depth (near and far things move apart with the cursor, the tilt of the phone or a finger, and the photo leans with you), a second click makes it flat again. false = no button. Uses the small maps in depth/
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
   footerLook: "Dots 1",                            // footer: "Dots 1" = the glow made of many small dots | "Gradient 1" = the smooth nested-rectangle gradient | "Plain 1" = the plain coloured footer. (Typing only the start, like "Dots", picks the first of that name)
   rowHover: "Outline 1",                           // folder rows on the home page when the cursor is over them: "Outline 1" = a coloured outline draws itself around the row and the name turns that colour | "Fill 1" = the row fills with its colour
   sectionOpen: "Photo 1",   // what happens when you click a section: "Photo 1" = the list opens at the row you clicked, one of its photos, another one every time, fills the screen with the name on it, then lifts and pulls the page up | "Curtain 1" = two colour panels with the name (the one before)
   homeAnim: "Slide 1",                                // going back to the home page (Home links, the logo, Back buttons): "Slide 1" = the page fades and slides away in place and the home page rises into the same spot (the logo never moves, no overlay) | "Card 1" = the page shrinks to a card and flies up, the home page is waiting behind it | "Curtain 1" = a colour curtain closes with your name on it, then opens | "None 1" = no animation
   footerDots: { cell: 3, size: 1.15 },             // "Dots" footer: distance between dots and dot radius, in pixels (smaller cell = more dots; the gaps show the footer's own colour)
-  logoLook: "Combined 1",                          // header logo: "Combined 1" = temporary logo (combined): the crisp LN turns into the globe with dots, the globe is solid, and the old liquid-metal melt plays when the cursor comes near | "Morph 1" = LN and the globe turn into each other with dots every few seconds and the dots avoid the cursor | "LN 1" = the plain LN logo
+  logoLook: "Wander 1",                            // header logo: "Wander 1" = your arch logo: LN, then the flash that looks for its place in the arch (somewhere else every time), then the same dots as before carry it into the globe and back | "Combined 1" = temporary logo (combined): the crisp LN turns into the globe with dots, the globe is solid, and the old liquid-metal melt plays when the cursor comes near | "Morph 1" = LN and the globe turn into each other with dots every few seconds and the dots avoid the cursor | "LN 1" = the plain LN logo
   logoMorphEvery: 5,                               // "Morph" logo: seconds between the changes
   // ===== ABOUT SECTION (under the banner) =====  everything for it: this block, the "ABOUT SECTION" CSS, aboutHTML() + setupAbout() in the script
   about: "I'm Lucas, from Belgium, living in Liège. I do not pretend to be a photographer, I just love making photos.",   // the text: each word lights up as you scroll ("" = no About section at all)
@@ -961,6 +966,8 @@ const CONFIG = {
   // Header (the first screen of the home page)
   headerLook: "Crown 25",     // "Crown 25" = the crown: five points cut out of paper, turning around your name, on a photo or on one plain colour; every click or tap brings another photo, and it also changes by itself, at random | "Crown 16" = the same with a clean band without points | "Trail 3" = your logo with the flash, very large, and photos that follow the cursor | "Wall 3" = an endless wall of photos behind your logo, you see it through LN and the flash | "Photo 1" = the full photo with the big moving text (the header before the crown)
   crownText: "Rise 1",        // how your name moves inside the crown: "Rise 1" = the letters come up one after the other and leave through the top | "Cut 1" = the name is cut in two and closes | "Turn 1" = the letters turn round like the crown | "Depth 1" = out of the depth, with outlines behind it
+  crownBack: "Matrix 1",      // the plain background of the crown: "Matrix 1" = your photo again, very large, in moving dots | "Plain 1" = one colour with a soft light
+  crownShadow: false,         // the shadow behind the crown: true = on, false = off
   crownPhotos: [              // the photos the crown goes through: [file in crown/, its main colour, where the subject is: left-right and top-bottom, 0 to 1]
     ["01.jpg", "#c4261d", 0.42, 0.05], ["02.jpg", "#4a22c8", 0.64, 0.2], ["03.jpg", "#2a93c9", 0.5, 0.13], ["04.jpg", "#cf3fa9", 0.42, 0.42], ["05.jpg", "#3f74c4", 0.6, 0.2], ["06.jpg", "#0e8573", 0.42, 0.12], ["07.jpg", "#b31a06", 0.5, 0.42], ["08.jpg", "#c25a1c", 0.58, 0.3], ["09.jpg", "#1f4f9e", 0.5, 0.1], ["10.jpg", "#c01712", 0.5, 0.25], ["11.jpg", "#b3303f", 0.5, 0.1], ["12.jpg", "#8a201c", 0.5, 0.1]
   ],
@@ -1079,16 +1086,17 @@ const pxIcon = (() => {
 })();
 const pickName = (v, list) => { const w = String(v || "").toLowerCase(); return list.find(x => x.toLowerCase() === w) || list.find(x => x.toLowerCase().startsWith(w)) || list[0]; };   // "Dots" = first name starting with it
 const ROW_HOVER = pickName(CONFIG.rowHover, ["Outline 1", "Fill 1"]), RH = ROW_HOVER === "Outline 1" ? '<svg class="rh" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" pathLength="100"/></svg>' : ""; document.documentElement.classList.toggle("rh-outline1", ROW_HOVER === "Outline 1");
-const LOGO_LOOK = pickName(CONFIG.logoLook, ["Combined 1", "Morph 1", "LN 1"]), FOOT_LOOK = pickName(CONFIG.footerLook, ["Dots 1", "Gradient 1", "Plain 1"]);
+const LOGO_LOOK = pickName(CONFIG.logoLook, ["Wander 1", "Combined 1", "Morph 1", "LN 1"]), FOOT_LOOK = pickName(CONFIG.footerLook, ["Dots 1", "Gradient 1", "Plain 1"]);
 /* ---------- header logo: LN and the globe turn into each other (dots), the dots move away from the cursor ---------- */
 /* LN <-> globe particle logo: dots morph between the two shapes every 5 s and are pushed away by the pointer */
+const ASUL_CAPS = { L: [584, "M586 0L108 0L108 -22Q124 -91 124 -220L124 -220L124 -479Q124 -618 108 -678L108 -678L108 -700L282 -700L282 -678Q275 -655 270.5 -584Q266 -513 266 -476L266 -476L266 -209Q266 -136 272 -76L272 -76Q291 -74 351 -74L351 -74Q509 -74 585 -106L585 -106L604 -106L586 0"], U: [769, "M676 -491L676 -491L676 -312Q676 -130 609.5 -59.5Q543 11 386 11Q229 11 159 -57.5Q89 -126 89 -277L89 -277L89 -475Q89 -624 73 -678L73 -678L73 -700L245 -700L245 -678Q231 -588 231 -445L231 -445L231 -322Q231 -221 243.5 -178Q256 -135 274 -116L274 -116Q315 -71 399.5 -71Q484 -71 525 -97L525 -97Q551 -136 558 -204Q565 -272 565 -434.5Q565 -597 549 -678L549 -678L549 -700L692 -700L692 -679Q685 -656 680.5 -591.5Q676 -527 676 -491"], C: [728, "M200 -375L200 -375Q200 -237 269.5 -161Q339 -85 443 -85L443 -85Q521 -85 663 -157L663 -157L700 -103Q625 -54 597.5 -39Q570 -24 512.5 -6Q455 12 398 12L398 12Q253 12 151 -85Q49 -182 49 -345Q49 -508 166.5 -610Q284 -712 458 -712L458 -712Q575 -712 684 -660L684 -660Q671 -597 627 -537L627 -537Q558 -588 502 -607.5Q446 -627 399.5 -627Q353 -627 319 -622L319 -622Q267 -586 233.5 -524Q200 -462 200 -375"], A: [643, "M399 -236L399 -236Q361 -237 294 -237Q227 -237 186 -236L186 -236Q153 -122 147 -95.5Q141 -69 141 -22L141 -22L141 0L-27 0L-27 -22Q25 -58 102 -288Q179 -518 203 -592.5Q227 -667 231 -700L231 -700L385 -715Q385 -677 451 -497L451 -497Q574 -161 622 -84L622 -84Q645 -45 674 -22L674 -22L674 0L462 0L462 -22Q462 -64 399 -236M288 -574L288 -574Q255 -479 205 -309L205 -309L378 -309Q372 -326 360 -366L360 -366Q334 -455 288 -574"], S: [623, "M217 -497Q243 -474 274 -459.5Q305 -445 329.5 -434Q354 -423 361 -419.5Q368 -416 394.5 -404Q421 -392 428 -388.5Q435 -385 459 -371Q483 -357 492 -348Q501 -339 518 -321.5Q535 -304 542 -288L542 -288Q561 -243 561 -197L561 -197Q561 -94 487.5 -41Q414 12 286.5 12Q159 12 54 -58L54 -58Q57 -130 109 -193L109 -193Q157 -140 217 -106Q277 -72 326.5 -72Q376 -72 414 -94L414 -94Q433 -119 433 -172L433 -172Q433 -212 410 -236L410 -236Q396 -249 386.5 -257.5Q377 -266 353 -278L353 -278Q329 -291 255.5 -323.5Q182 -356 153 -375L153 -375Q70 -431 70 -525.5Q70 -620 141.5 -666Q213 -712 319 -712Q425 -712 542 -662L542 -662Q530 -593 491 -528L491 -528Q440 -575 383 -604.5Q326 -634 280 -634Q234 -634 207 -619L207 -619Q191 -600 191 -560Q191 -520 217 -497"], N: [784, "M209 -22L209 0L72 0L72 -22Q88 -82 88 -249L88 -249L88 -452Q88 -601 75 -677L75 -677L75 -699L233 -710L585 -216L585 -479Q585 -530 578 -591.5Q571 -653 562 -678L562 -678L562 -700L703 -700L703 -678Q697 -653 692 -580.5Q687 -508 687 -451L687 -451L687 -213Q687 -155 693 -86Q699 -17 703 -2L703 -2L572 11L190 -524L190 -220Q190 -94 209 -22L209 -22"], D: [824, "M186 -698L186 -698L385 -701Q583 -701 679 -620.5Q775 -540 775 -373L775 -373Q775 -270 738 -188Q701 -106 630 -59L630 -59Q542 0 389 0L389 0L370 0L186 -1L108 -1L108 -23Q125 -87 125 -221L125 -221L125 -479Q125 -614 108 -678L108 -678L108 -700Q152 -698 186 -698M267 -393L267 -393L267 -335Q267 -120 270 -87L270 -87Q335 -82 384 -82L384 -82Q509 -82 557 -110L557 -110Q624 -180 624 -357L624 -357Q624 -504 564.5 -565.5Q505 -627 366 -627L366 -627Q362 -627 269 -626L269 -626Q267 -578 267 -393"], R: [707, "M209 -698L209 -698L352 -700Q481 -700 551.5 -661Q622 -622 622 -529.5Q622 -437 565 -381Q508 -325 413 -316L413 -316L527 -183Q600 -98 639.5 -66Q679 -34 711 -24L711 -24L711 0L536 0Q522 -21 467 -91L467 -91L287 -310Q275 -310 270 -311L270 -311L270 -172Q270 -74 286 -22L286 -22L286 0L108 0L108 -22Q128 -74 128 -162L128 -162L128 -521Q128 -621 111 -678L111 -678L111 -700Q139 -698 209 -698M474 -512Q474 -582 443.5 -608.5Q413 -635 348.5 -635Q284 -635 272 -634L272 -634Q270 -604 270 -374L270 -374Q293 -371 327 -371L327 -371Q407 -371 440.5 -406.5Q474 -442 474 -512"] };   // outlines of L U C A S N D R in Asul Bold, 1000 units a letter: [width, outline]
 const LogoDots=(function(){
 const CFG={every:5,morph:1.5,gap:6,dot:.42,globeR:16.5,repelR:30,repelF:900,spring:70,damp:11,still:false,solid:false,dotLN:.5,dotGlobe:.62};
 function LogoDots(canvas,opt){
   Object.assign(CFG,opt||{});
   const dpr=Math.min(3,window.devicePixelRatio||1),CW=canvas.width/dpr,CH=canvas.height/dpr,ctx=canvas.getContext('2d');
   let N=0,LX,LY,GC,GU,GV,GRANK,hash,ox,oy,vx,vy,ready=false;
-  const img=new Image();img.src='logo-ln.png';
+  const img=new Image();if(!CFG.points)img.src='logo-ln.png';
   // globe geometry (unit circle): ring + 3 turning meridians + 2 parallels, same as the spinning video
   const pitch=-28*Math.PI/180,roll=-22*Math.PI/180,cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
   const RING=.14,LW=.12,Rs=1-RING/2,LAT=24*Math.PI/180;
@@ -1100,13 +1108,13 @@ function LogoDots(canvas,opt){
   }
   const W8=[.82,.70,.70,.70,.65,.65];
   img.onload=()=>{
-    const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const c=cv.getContext('2d');c.drawImage(img,0,0);
-    const d=c.getImageData(0,0,cv.width,cv.height).data,k=46/img.width,pts=[];
-    for(let y=CFG.gap/2;y<cv.height;y+=CFG.gap)for(let x=CFG.gap/2;x<cv.width;x+=CFG.gap)if(d[((y|0)*cv.width+(x|0))*4+3]>128)pts.push([(x-cv.width/2)*k,(y-cv.height/2)*k]);
+    const cv=document.createElement('canvas');cv.width=img.width||2;cv.height=img.height||2;const c=cv.getContext('2d');if(!CFG.points)c.drawImage(img,0,0);
+    const d=c.getImageData(0,0,cv.width,cv.height).data,k=46/img.width,pts=CFG.points?CFG.points():[];
+    if(!CFG.points)for(let y=CFG.gap/2;y<cv.height;y+=CFG.gap)for(let x=CFG.gap/2;x<cv.width;x+=CFG.gap)if(d[((y|0)*cv.width+(x|0))*4+3]>128)pts.push([(x-cv.width/2)*k,(y-cv.height/2)*k]);
     N=pts.length;
     // globe particles per curve (proportional to area), each with a position along the line (u) and across it (v)
     const tot=W8.reduce((a,b)=>a+b),gp=[];let used=0;
-    W8.forEach((w,c)=>{const n=c===5?N-used:Math.round(N*w/tot);used+=n;const Lc=c===0?5.84:5.2,wd=c===0?RING:LW,sp=Math.sqrt(Lc*wd/n),cols=Math.max(1,Math.round(wd/sp));for(let i=0;i<n;i++)gp.push({c,u:((i/cols|0)+.5)/Math.ceil(n/cols),v:((i%cols)+.5)/cols-.5});});
+    W8.forEach((w,c)=>{const n=c===5?N-used:Math.round(N*w/tot);used+=n;const Lc=c===0?5.84:5.2,wd=c===0?RING:LW,sp=Math.sqrt(Lc*wd/n),cols=Math.max(1,Math.round(wd/sp));for(let i=0;i<n;i++)gp.push({c,u:((i/cols|0)+.5)/Math.ceil((n-i%cols)/cols),v:((i%cols)+.5)/cols-.5});});
     // pair them: left-to-right order of both shapes, so the morph sweeps across
     const ref=gp.map((g,i)=>{const p=curvePt(g.c,g.u,0);return{i,x:p[0]};}).sort((a,b)=>a.x-b.x);
     const lp=pts.map((p,i)=>({i,x:p[0]+Math.random()*0})).sort((a,b)=>a.x-b.x);
@@ -1116,15 +1124,18 @@ function LogoDots(canvas,opt){
   };
   const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
   let time=0,mx=1e4,my=1e4;
-  let mv=false,onLN=true;
+  let mv=false,onLN=true,phase=0,round=0;
+  // while the dots leave the logo (or come back) they do so from left to right. This says where that front is, so that the sharp drawing can stay on the part that has not left yet and fade over the dots behind the front: { d: 1 = sharp to the right, -1 = sharp to the left, x, w: width of the fade }
+  let mp=1,mg=false;const EW=CFG.fade||5,edge=()=>{const ST=.45;if(!ready||!mv)return null;const r=mg?mp*(1+ST)/ST:(mp*(1+ST)-1)/ST;if(mg?r>=1:r<=0)return null;
+    const q=Math.min(1,Math.max(0,r)),a=LX[0],s=LX[N-1]-a,j=q*(N-1),j0=j|0,fx=(LX[j0]+(LX[Math.min(N-1,j0+1)]-LX[j0])*(j-j0)-a)*(s+EW)/s+a;return mg?{d:1,x:fx-EW,w:EW}:{d:-1,x:fx,w:EW};};
   function step(dt,light){
     if(!CFG.still)time+=dt;if(!ready)return;
     const th=time*.8;
-    const k=Math.floor(time/CFG.every),local=time-k*CFG.every;mv=k>0&&local<CFG.morph+.05;onLN=(k%2)===0&&!mv;
+    let k=Math.floor(time/CFG.every),local=time-k*CFG.every;if(CFG.hold){const P=CFG.hold[0]+CFG.hold[1],n=Math.floor(time/P),r=time-n*P;k=n*2+(r>=CFG.hold[0]?1:0);local=r-(k&1?CFG.hold[0]:0);}phase=(k%2)===0?local-(k?CFG.morph:0):-1;round=k>>1;mv=k>0&&local<CFG.morph+.05;onLN=(k%2)===0&&!mv;
     if(light&&onLN)return;                       // plain LN showing: nothing to move
     // state: even periods show LN (k even), odd show globe
     const showGlobe=(k%2)===1,p=k===0?1:Math.min(1,local/CFG.morph); // progress of the morph that started at the beginning of this period
-    const ST=.45;
+    const ST=.45;mp=p;mg=showGlobe;
     for(let i=0;i<N;i++){
       const g=curvePt(GC[i],GU[i],th),w=g[3]*CFG.globeR,g2=curvePt(GC[i],GU[i]+.002,th);
       const sx=g[0]*CFG.globeR,sy=-g[1]*CFG.globeR,tx=g2[0]*CFG.globeR-sx,ty=-g2[1]*CFG.globeR-sy,tl=Math.hypot(tx,ty)||1;
@@ -1146,6 +1157,7 @@ function LogoDots(canvas,opt){
   let TX,TY,AL,GF;
   img.addEventListener('load',()=>{});
   const _ol=img.onload;img.onload=()=>{_ol();TX=new Float32Array(N);TY=new Float32Array(N);AL=new Float32Array(N);GF=new Float32Array(N);};
+  if(CFG.points)setTimeout(()=>img.onload(),0);
   let L1,L2;
   function draw(color){
     ctx.setTransform(dpr,0,0,dpr,CW/2*dpr,CH/2*dpr);ctx.clearRect(-CW/2,-CH/2,CW,CH);
@@ -1157,36 +1169,75 @@ function LogoDots(canvas,opt){
     if(!L1){L1=document.createElement('canvas');L2=document.createElement('canvas');L1.width=L2.width=canvas.width;L1.height=L2.height=canvas.height;}
     const c1=L1.getContext('2d'),c2=L2.getContext('2d');
     for(const c of[c1,c2]){c.setTransform(dpr,0,0,dpr,CW/2*dpr,CH/2*dpr);c.clearRect(-CW/2,-CH/2,CW,CH);c.fillStyle=color||'#fff';}
-    ctx.fillStyle=color||'#fff';
-    for(let i=0;i<N;i++){
-      const al=AL[i],t=GF[i],r=CFG.dotLN+(CFG.dotGlobe-CFG.dotLN)*t,c=al<.5?c1:al<.85?c2:ctx;
-      c.beginPath();c.arc(TX[i]+ox[i],TY[i]+oy[i],r,0,6.2832);c.fill();
+    ctx.fillStyle=color||'#fff';for(const c of[c1,c2,ctx])c.beginPath();
+    for(let i=0;i<N;i++){                        // one path a layer instead of one a dot: much lighter for phones
+      const al=AL[i],t=GF[i],r=CFG.dotLN+(CFG.dotGlobe-CFG.dotLN)*t,c=al<.5?c1:al<.85?c2:ctx,X=TX[i]+ox[i],Y=TY[i]+oy[i];
+      c.moveTo(X+r,Y);c.arc(X,Y,r,0,6.2832);
     }
+    for(const c of[c1,c2,ctx])c.fill();
     ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.3;ctx.drawImage(L1,0,0);ctx.globalAlpha=.65;ctx.drawImage(L2,0,0);ctx.globalAlpha=1;
   }
-  return{step,draw,setPointer(x,y){mx=x;my=y;},get time(){return time;},get ln(){return onLN;},get ready(){return ready&&!!TX;}};
+  return{step,draw,setPointer(x,y){mx=x;my=y;},get time(){return time;},get ln(){return onLN;},get phase(){return phase;},get edge(){return edge();},get round(){return round;},get ready(){return ready&&!!TX;}};
 }
 return LogoDots;
 })();
 
+/* ---------- header logo "Wander 1": the arch with LN, or with the flash. Never both. LN drops out, the light shoots in and opens, moves on, leaves, and LN comes back. In 100 units, 1 = the height of the arch is 1.24 ---------- */
+const ArchLogo = (() => {
+  const T = Math.PI * 2, U = .80 / 1177, BY = .614, LX = -.4 - 108 * U, NX = -.4 + 474 * U, RT = .0135, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, mod = (a, n) => ((a % n) + n) % n, q5 = x => { x = cl(x); return x * x * x * (x * (x * 6 - 15) + 10); }, hump = x => { const s = Math.sin(cl(x) * Math.PI); return s * s; };
+  const sp = (t, f, z) => { if (t <= 0) return 0; const w = T * f, d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); };
+  const ARCH = (() => { const p = new Path2D(), a = .46, R = 1.3 * a, ys = -.64 + 1.2649 * a, c = .3 * a, rt = .20, yb = .60, r = .045, th = Math.asin(c / (R - rt)), yt = ys - Math.sqrt((R - rt) ** 2 - c * c); p.moveTo(-a + r, yb); p.arcTo(-a, yb, -a, yb - r, r); p.lineTo(-a, ys); p.arc(c, ys, R, Math.PI, Math.PI * 1.5 - th); p.arc(0, yt, rt, Math.PI * 1.5 - th, Math.PI * 1.5 + th); p.arc(-c, ys, R, Math.PI * 1.5 + th, T); p.lineTo(a, yb - r); p.arcTo(a, yb, a - r, yb, r); p.closePath(); return p; })();
+  const LET = [["L", LX, -.28], ["N", NX, .16]].map(([ch, x, c]) => { const p = new Path2D(); p.addPath(new Path2D(ASUL_CAPS[ch][1]), new DOMMatrix([U, 0, 0, U, x, BY])); return [p, c]; });
+  // where the flash can stand: centre, direction of the first ray, its heart, the length of each ray. The longest ray cuts through the frame
+  const PL = [[.09, -.07, -2.42, .112, [1.12, .46, .62, .42, .86, .50, .66, .44]], [-.13, .17, -.86, .106, [1.10, .44, .62, .36, .56, .30, .50, .46]], [.15, .20, -2.20, .106, [1.16, .42, .52, .34, .44, .32, .56, .44]], [-.16, -.09, .62, .104, [1.10, .44, .56, .34, .42, .32, .50, .42]], [0, -.20, -T / 4, .098, [.33, .30, .40, .36, 1.02, .36, .40, .30]], [.14, -.24, 2.36, .104, [1.14, .44, .52, .32, .34, .30, .46, .50]]].map(([x, y, a0, r0, R]) => ({ x, y, a0, r0, R })), place = i => PL[mod(i, PL.length)];
+  const at = [1.45, 3.45, 5.35], D = [.74, .95, .70], LEN = 7.1;
+  const draw = (g, k, col, t, n) => {         // k: pixels per unit. t: seconds into the round, n: which round
+    const p1 = place(n * 2), p2 = place(n * 2 + 1), P = [{ ...p1, x: p1.x * .3, y: -1.75 }, p1, p2, { ...p2, x: -p2.x * .3, y: -1.75 }]; let i = 0; while (i < 2 && t > at[i + 1]) i++;
+    g.save(); g.scale(k, k); g.fillStyle = col; g.fill(ARCH); g.globalCompositeOperation = "destination-out"; g.lineJoin = "round"; g.lineWidth = RT * 2;
+    const fall = (d, s) => { const q = Math.max(0, t - 1.28 - d), r = t - 5.72 - d * 1.2; return r < 0 ? [cl(q * q * 4.6, 0, 2.2), s * cl(q * q * 1.5)] : [.78 * (1 - sp(r, 1.15, .62)), s * .10 * (1 - sp(r, 1.15, .62))]; };
+    LET.forEach(([p, c], j) => { const [dy, a] = fall(j * .09, j ? 1 : -1); if (dy > 1.4) return; g.save(); g.translate(c, .6 + dy); g.rotate(a); g.translate(-c, -.6); g.fill(p); g.restore(); });
+    if (t > at[0] && t < at[2] + D[2] + .05) {
+      const u = t - at[i], a = P[i], b = P[i + 1], e = q5(u / D[i]), h = u / D[i] < 1 ? hump(u / D[i]) : 0, dx = b.x - a.x, dy = b.y - a.y, dl = Math.hypot(dx, dy) || 1, bow = i === 1 ? .13 * (n % 2 ? -1 : 1) : 0, s = Math.sin(e * Math.PI) * bow, X = mix(a.x, b.x, e) - dy / dl * s, Y = mix(a.y, b.y, e) + dx / dl * s, dir = Math.atan2(dy, dx) + (bow ? Math.atan2(bow * Math.PI * Math.cos(e * Math.PI), dl) : 0), da = mod(b.a0 - a.a0 + Math.PI, T) - Math.PI, a0 = a.a0 + da * q5(u / D[i] * 1.05), half = D[i] * .62, first = u < half;
+      const R = a.R.map((r, j) => { const an = a0 + j * T / 8, long = .10 + 1.15 * Math.pow(Math.abs(Math.cos(an - dir)), 4); return first ? mix(r, long, q5(u / (D[i] * .42))) : mix(long, b.R[j], sp(u - half - .05 * (1 - Math.cos(an - dir)), 1.55, .46)); }), r0 = mix(a.r0, b.r0, e) * (1 - .52 * (first ? q5(u / (D[i] * .42)) : 1 - sp(u - half, 1.5, .5)));
+      g.beginPath(); for (let j = 0; j < 16; j++) { const an = a0 + j * T / 16, r = j % 2 ? Math.max(.002, r0 * .92 - RT) : Math.max(R[j >> 1] - RT, .001); g[j ? "lineTo" : "moveTo"](X + Math.cos(an) * r, Y + Math.sin(an) * r); } g.closePath(); g.fill(); g.stroke();
+    }
+    g.restore(); };
+  // does anything move at this moment of the round
+  const moving = t => t > 1.26 && t < 3.1 || t > 3.43 && t < 5.1 || t > 5.33 && t < 7.9;
+  // the logo with LN as a cloud of points, for the dots that turn into the globe
+  const points = (k, gap) => { const S = 4, c = document.createElement("canvas"), w = Math.ceil(k * 1.0 * S), h = Math.ceil(k * 1.3 * S); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }); g.translate(w / 2, h / 2 + .02 * k * S); draw(g, k * S, "#fff", 0, 0); const d = g.getImageData(0, 0, w, h).data, o = [], in_ = (x, y) => d[((y * S | 0) * w + (x * S | 0)) * 4 + 3] > 128; for (let y = gap / 2, r = 0; y < h / S; y += gap * .87, r++) for (let x = gap / 2 + (r % 2 ? gap / 2 : 0); x < w / S; x += gap) if (in_(x, y) && in_(x - .55, y) && in_(x + .55, y) && in_(x, y - .55) && in_(x, y + .55)) o.push([x - w / S / 2, y - h / S / 2]); return o; };
+  return { draw, moving, points, LEN };
+})();
+
 { const lg = document.getElementById("logo"); lg.setAttribute("aria-label", CONFIG.name);
-  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, comb = LOGO_LOOK === "Combined 1";
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, comb = LOGO_LOOK === "Combined 1", wan = LOGO_LOOK === "Wander 1";
   lg.innerHTML = (LOGO_LOOK === "LN 1" || comb ? '<div class="lg"></div>' : "") + (LOGO_LOOK === "LN 1" ? "" : "<canvas></canvas>");   // LN icon as the logo (swap logo-ln.png for a final logo later)
   if (LOGO_LOOK !== "LN 1") {
-    lg.classList.add(comb ? "comb" : "morph"); if (comb) lg.classList.add("ln");
+    lg.classList.add(comb ? "comb" : wan ? "wander" : "morph"); if (comb) lg.classList.add("ln");
     const cv = lg.querySelector("canvas"), dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = 160 * dpr; cv.height = 100 * dpr;
-    const L = LogoDots(cv, { every: CONFIG.logoMorphEvery || 5, still, solid: comb }); let last = performance.now();
-    let lcol = "#fff", lct = 0, wasLN = false, acc = 0, fc = 0;
-    const loop = now => { const dt = Math.min(.033, (now - last) / 1000); last = now; acc += dt;
-      if (!document.hidden && !document.documentElement.classList.contains("intro")) {         // nothing is drawn while the loading screen is up, or while the plain LN is showing; the turning globe is drawn at 30 pictures a second
-        const idle = comb && L.ln; fc++;
-        if (!comb || idle || !(fc & 1)) {
-          L.step(acc, idle); acc = 0; if (comb) lg.classList.toggle("ln", L.ln);
-          if (now - lct > 600) { lct = now; lcol = getComputedStyle(lg).getPropertyValue("--lg").trim() || "#fff"; }
-          if (!(comb && L.ln && wasLN)) L.draw(lcol); wasLN = comb && L.ln; } }
-      requestAnimationFrame(loop); };
+    const K = 28, L = LogoDots(cv, wan ? { hold: [ArchLogo.LEN + 1.5, 5], still, solid: true, dotLN: .52, points: () => ArchLogo.points(K, .62) } : { every: CONFIG.logoMorphEvery || 5, still, solid: comb }), pen = cv.getContext("2d"), tmp = document.createElement("canvas"); let last = performance.now();
+    // the sharp arch, faded out along the front of the dots so that nothing jumps when the one takes over from the other
+    const sharp = e => { if (tmp.width !== cv.width) { tmp.width = cv.width; tmp.height = cv.height; } const q = tmp.getContext("2d"); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "source-over"; q.clearRect(0, 0, tmp.width, tmp.height); q.setTransform(dpr, 0, 0, dpr, tmp.width / 2, tmp.height / 2 + .02 * K * dpr); ArchLogo.draw(q, K, lcol, 0, 0);
+      const m = q.createLinearGradient(e.x, 0, e.x + e.w, 0); m.addColorStop(e.d > 0 ? 0 : 1, "rgba(0,0,0,0)"); m.addColorStop(e.d > 0 ? 1 : 0, "#000"); if (e.d < 0) { q.translate(-e.w, 0); } q.globalCompositeOperation = "destination-in"; q.fillStyle = m; q.fillRect(-200, -200, 400, 400);
+      pen.setTransform(1, 0, 0, 1, 0, 0); pen.drawImage(tmp, 0, 0); };
+    let tone = lg.classList.contains("dark") ? 0 : 255, lcol = "", wasLN = false, acc = 0, drawn = 0;
+    // black or white, whichever the page behind asks for: a short fade, never a jump
+    const colour = dt => { const to = lg.classList.contains("dark") ? 0 : 255, was = lcol; tone = Math.abs(to - tone) < 1.5 ? to : tone + (to - tone) * (1 - Math.exp(-dt * 13)); const c = Math.round(tone); lcol = `rgb(${c},${c},${c})`; return lcol !== was; };
+    const loop = now => { const dt = Math.min(.033, (now - last) / 1000); last = now; requestAnimationFrame(loop);
+      if (document.hidden || document.documentElement.classList.contains("intro")) return;      // nothing moves while the loading screen is up: the logo starts at its beginning when the page appears
+      acc += dt; if (now - drawn < 12) return; drawn = now;                                     // 60 pictures a second, also on 120 Hz screens
+      const new_ = colour(acc);
+      if (wan) { L.step(acc, L.ln); acc = 0; }
+      if (wan && L.ln) {                                    // the arch: drawn sharp, and only while something in it moves
+        if (new_) wasLN = false;
+        const t = Math.max(0, L.phase), mo = ArchLogo.moving(t); if (!wasLN || mo) { pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, cv.width, cv.height); pen.setTransform(dpr, 0, 0, dpr, cv.width / 2, cv.height / 2 + .02 * K * dpr); ArchLogo.draw(pen, K, lcol, still ? 0 : t, L.round); wasLN = !mo; }
+        return; }
+      const idle = comb && L.ln; if (wan) wasLN = false;
+      if (!wan) L.step(acc, idle); acc = 0; if (comb) lg.classList.toggle("ln", L.ln);
+      if (!(comb && L.ln && wasLN && !new_)) L.draw(lcol); wasLN = comb && L.ln;
+      const e = wan && L.edge; if (e) sharp(e); };
     requestAnimationFrame(loop);
-    if (!comb) {       // "Morph 1": the dots run away from the cursor ("Combined 1" uses the liquid melt below instead)
+    if (!comb && !wan) {       // "Morph 1": the dots run away from the cursor ("Combined 1" uses the liquid melt below instead)
       addEventListener("pointermove", e => { const r = lg.getBoundingClientRect(); L.setPointer(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); }, { passive: true });
       document.documentElement.addEventListener("mouseleave", () => L.setPointer(1e4, 1e4));
       addEventListener("pointerup", e => { if (e.pointerType !== "mouse") L.setPointer(1e4, 1e4); }, { passive: true });
@@ -2097,7 +2148,7 @@ function autoDesc(c) {
 const crownLook = () => /^(crown|trail|wall)/i.test(CONFIG.headerLook || "");      // the headers that use the photos in crown/
 const crownList = () => (CONFIG.crownPhotos || []).map(([f, c, x, y]) => ({ src: "crown/" + f, c, x, y }));
 const crownHeader = (() => {
-  const LT_ = { L: [584, "M586 0L108 0L108 -22Q124 -91 124 -220L124 -220L124 -479Q124 -618 108 -678L108 -678L108 -700L282 -700L282 -678Q275 -655 270.5 -584Q266 -513 266 -476L266 -476L266 -209Q266 -136 272 -76L272 -76Q291 -74 351 -74L351 -74Q509 -74 585 -106L585 -106L604 -106L586 0"], U: [769, "M676 -491L676 -491L676 -312Q676 -130 609.5 -59.5Q543 11 386 11Q229 11 159 -57.5Q89 -126 89 -277L89 -277L89 -475Q89 -624 73 -678L73 -678L73 -700L245 -700L245 -678Q231 -588 231 -445L231 -445L231 -322Q231 -221 243.5 -178Q256 -135 274 -116L274 -116Q315 -71 399.5 -71Q484 -71 525 -97L525 -97Q551 -136 558 -204Q565 -272 565 -434.5Q565 -597 549 -678L549 -678L549 -700L692 -700L692 -679Q685 -656 680.5 -591.5Q676 -527 676 -491"], C: [728, "M200 -375L200 -375Q200 -237 269.5 -161Q339 -85 443 -85L443 -85Q521 -85 663 -157L663 -157L700 -103Q625 -54 597.5 -39Q570 -24 512.5 -6Q455 12 398 12L398 12Q253 12 151 -85Q49 -182 49 -345Q49 -508 166.5 -610Q284 -712 458 -712L458 -712Q575 -712 684 -660L684 -660Q671 -597 627 -537L627 -537Q558 -588 502 -607.5Q446 -627 399.5 -627Q353 -627 319 -622L319 -622Q267 -586 233.5 -524Q200 -462 200 -375"], A: [643, "M399 -236L399 -236Q361 -237 294 -237Q227 -237 186 -236L186 -236Q153 -122 147 -95.5Q141 -69 141 -22L141 -22L141 0L-27 0L-27 -22Q25 -58 102 -288Q179 -518 203 -592.5Q227 -667 231 -700L231 -700L385 -715Q385 -677 451 -497L451 -497Q574 -161 622 -84L622 -84Q645 -45 674 -22L674 -22L674 0L462 0L462 -22Q462 -64 399 -236M288 -574L288 -574Q255 -479 205 -309L205 -309L378 -309Q372 -326 360 -366L360 -366Q334 -455 288 -574"], S: [623, "M217 -497Q243 -474 274 -459.5Q305 -445 329.5 -434Q354 -423 361 -419.5Q368 -416 394.5 -404Q421 -392 428 -388.5Q435 -385 459 -371Q483 -357 492 -348Q501 -339 518 -321.5Q535 -304 542 -288L542 -288Q561 -243 561 -197L561 -197Q561 -94 487.5 -41Q414 12 286.5 12Q159 12 54 -58L54 -58Q57 -130 109 -193L109 -193Q157 -140 217 -106Q277 -72 326.5 -72Q376 -72 414 -94L414 -94Q433 -119 433 -172L433 -172Q433 -212 410 -236L410 -236Q396 -249 386.5 -257.5Q377 -266 353 -278L353 -278Q329 -291 255.5 -323.5Q182 -356 153 -375L153 -375Q70 -431 70 -525.5Q70 -620 141.5 -666Q213 -712 319 -712Q425 -712 542 -662L542 -662Q530 -593 491 -528L491 -528Q440 -575 383 -604.5Q326 -634 280 -634Q234 -634 207 -619L207 -619Q191 -600 191 -560Q191 -520 217 -497"], N: [784, "M209 -22L209 0L72 0L72 -22Q88 -82 88 -249L88 -249L88 -452Q88 -601 75 -677L75 -677L75 -699L233 -710L585 -216L585 -479Q585 -530 578 -591.5Q571 -653 562 -678L562 -678L562 -700L703 -700L703 -678Q697 -653 692 -580.5Q687 -508 687 -451L687 -451L687 -213Q687 -155 693 -86Q699 -17 703 -2L703 -2L572 11L190 -524L190 -220Q190 -94 209 -22L209 -22"], D: [824, "M186 -698L186 -698L385 -701Q583 -701 679 -620.5Q775 -540 775 -373L775 -373Q775 -270 738 -188Q701 -106 630 -59L630 -59Q542 0 389 0L389 0L370 0L186 -1L108 -1L108 -23Q125 -87 125 -221L125 -221L125 -479Q125 -614 108 -678L108 -678L108 -700Q152 -698 186 -698M267 -393L267 -393L267 -335Q267 -120 270 -87L270 -87Q335 -82 384 -82L384 -82Q509 -82 557 -110L557 -110Q624 -180 624 -357L624 -357Q624 -504 564.5 -565.5Q505 -627 366 -627L366 -627Q362 -627 269 -626L269 -626Q267 -578 267 -393"], R: [707, "M209 -698L209 -698L352 -700Q481 -700 551.5 -661Q622 -622 622 -529.5Q622 -437 565 -381Q508 -325 413 -316L413 -316L527 -183Q600 -98 639.5 -66Q679 -34 711 -24L711 -24L711 0L536 0Q522 -21 467 -91L467 -91L287 -310Q275 -310 270 -311L270 -311L270 -172Q270 -74 286 -22L286 -22L286 0L108 0L108 -22Q128 -74 128 -162L128 -162L128 -521Q128 -621 111 -678L111 -678L111 -700Q139 -698 209 -698M474 -512Q474 -582 443.5 -608.5Q413 -635 348.5 -635Q284 -635 272 -634L272 -634Q270 -604 270 -374L270 -374Q293 -371 327 -371L327 -371Q407 -371 440.5 -406.5Q474 -442 474 -512"] };
+  const LT_ = ASUL_CAPS;
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt)), mod = (a, n) => ((a % n) + n) % n, TAU = Math.PI * 2, fr = x => x - Math.floor(x);
   const q5 = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); }, outX = x => { x = clamp(x); return x >= 1 ? 1 : 1 - Math.pow(2, -9 * x); }, sp = (t, f = 1.6, z = .5) => { if (t <= 0) return 0; const w = TAU * f; if (z >= 1) return 1 - Math.exp(-w * t) * (1 + w * t); const d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); };
   const spring = (o, to, k, c, dt) => { const n = Math.max(1, Math.ceil(dt / .008)), h = dt / n; for (let i = 0; i < n; i++) { o.v += ((to - o.p) * k - o.v * c) * h; o.p += o.v * h; } }, hx = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }, mixc = (h, k, to) => { const a = hx(h), b = hx(to); return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], k))).join()})`; };
@@ -2131,8 +2182,30 @@ const crownHeader = (() => {
     const edge = () => { EDGE = []; while (EDGE.length < 120) { const n = 2 + Math.floor(rnd() * 5), r = 1 + (rnd() - .5) * .16; for (let k = 0; k < n && EDGE.length < 120; k++) EDGE.push(r); } }; edge();
     const go = () => { if (PH.length < 2) return; if (nxt) { want = 1; return; } const i = up; load(i); if (!ok(i)) { want = 1; return; } want = 0; hist.push(i); pick(); nxt = { i, inv: cur.inv ? 0 : 1, age: -.42, o: 0 }; w = 0; edge(); idle = 0; B.ft += Math.PI; };
     const box = (p, im, z = 1.05) => { const iw0 = im.naturalWidth, ih0 = im.naturalHeight, s = Math.max(W / iw0, H / ih0) * z, iw = iw0 * s, ih = ih0 * s, fx = p.x === undefined ? .5 : p.x, fy = p.y === undefined ? .35 : p.y; return [(W / H < .9 ? clamp(W / 2 - fx * iw, W - iw, 0) : (W - iw) / 2) + gho[0], (W / H < .9 ? (H - ih) / 2 : (H - ih) * fy) + gho[1], iw, ih]; };
+    // the dot matrix on the plain colour (CONFIG.crownBack = "Matrix 1"): the photo of the crown once more, very large, made of dots in a lighter tone of the colour. The dots breathe in steps like the ones of the loading screen,
+    // swell under the cursor or the finger, and a ring runs through them when the photo changes. Inside the crown they stay small, so the name is easy to read
+    const MATRIX = pickName(CONFIG.crownBack, ["Matrix 1", "Plain 1"]) === "Matrix 1", SHADOW = CONFIG.crownShadow === true;
+    const DOTS = MATRIX ? (() => { const cv = document.createElement("canvas"), gl = cv.getContext("webgl", { alpha: true, antialias: false, depth: false, premultipliedAlpha: true }); if (!gl) return null;
+      const sh = (k, q) => { const o = gl.createShader(k); gl.shaderSource(o, q); gl.compileShader(o); return o; }, pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, `attribute vec4 a;uniform vec4 uS,uC,uM,uK;uniform float uT,uO;varying float vr,va;
+void main(){vec2 p=a.xy*uS.z;float l=a.z,dc=length(p-uC.xy),n=clamp((dc/uC.z-.58)/.55,0.,1.);n=n*n*(3.-2.*n);
+ float w=min(3.,floor((.5+.5*sin(uT*1.05+a.w*.42-(p.x+p.y)*.0085))*3.999))/3.;
+ float m=mix(.13,.25+.63*l,n)*(.78+.30*w),g=(dc-uK.x)/(uS.z*5.),rg=exp(-g*g)*uK.y;vec2 q=p-uM.xy;m+=rg*.34+uM.z*.30*exp(-dot(q,q)*uM.w);
+ float r=min(.50,m*.5*mix(.35,1.,uO))*uS.z;vr=r*uS.w;va=min(.34,.15+.055*(l*1.9+w*1.1+rg*2.));
+ gl_PointSize=vr*2.+2.;gl_Position=vec4(p.x/uS.x*2.-1.,1.-p.y/uS.y*2.,0.,1.);}`));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision highp float;varying float vr,va;uniform float uW;void main(){float d=length(gl_PointCoord-.5)*(vr*2.+2.),a=va*clamp(vr+.5-d,0.,1.)*step(.3,vr);gl_FragColor=vec4(vec3(uW)*a,a);}")); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr);
+      const U = {}; for (const k of ["uS", "uC", "uM", "uK", "uT", "uO", "uW"]) U[k] = gl.getUniformLocation(pr, k); const at = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(at); gl.clearColor(0, 0, 0, 0); return { cv, gl, U, at }; })() : null;
+    const matrix = (st, col) => {
+      const port = W / H < .9, g = port ? 11 : Math.max(12, W / 118), nx = Math.ceil(W / g) + 1, ny = Math.ceil(H / g) + 1, key = nx + "x" + ny, p = PH[st.i], im = p.im, { cv, gl, U, at } = DOTS; let G = p.gr;
+      if (!G || G.key !== key) { const q = document.createElement("canvas"); q.width = nx; q.height = ny; const y = q.getContext("2d", { willReadFrequently: true }), s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * 1.02, iw = im.naturalWidth * s, ih = im.naturalHeight * s, fx = p.x === undefined ? .5 : p.x, fy = p.y === undefined ? .35 : p.y; y.imageSmoothingQuality = "high"; const L = new Float32Array(nx * ny); try { y.drawImage(im, clamp(W / 2 - fx * iw, W - iw, 0) / g, (H - ih) * fy / g, iw / g, ih / g); const v = y.getImageData(0, 0, nx, ny).data; for (let i = 0; i < L.length; i++) L[i] = (v[i * 4] * .3 + v[i * 4 + 1] * .59 + v[i * 4 + 2] * .11) / 255; const o = [...L].sort((m, n) => m - n), lo = o[Math.floor(o.length * .06)], hi = Math.max(lo + .12, o[Math.floor(o.length * .96)]); for (let i = 0; i < L.length; i++) L[i] = Math.pow(clamp((L[i] - lo) / (hi - lo)), .85); } catch (e) { L.fill(.4); }
+        const A = new Float32Array(nx * ny * 4); for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) A.set([i, j, L[k], (i * 73 ^ j * 151) & 15], k * 4); G = p.gr = { key, n: nx * ny, b: (G && G.b) || gl.createBuffer() }; gl.bindBuffer(gl.ARRAY_BUFFER, G.b); gl.bufferData(gl.ARRAY_BUFFER, A, gl.STATIC_DRAW); }
+      const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(W * d), h = Math.round(H * d), diag = Math.hypot(W, H), ring = Math.max(0, st.age + .30) * diag * .62, rgb = hx(col); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindBuffer(gl.ARRAY_BUFFER, G.b); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 0, 0);
+      gl.uniform4f(U.uS, W, H, g, d); gl.uniform4f(U.uC, W / 2, VH * (port ? .49 : .51), port ? W * .380 : Math.min(VH * .350, W * .28), 0); gl.uniform4f(U.uM, P.x, P.y, hot * (P.has ? 1 : 0), 1 / (2 * (port ? 46 : 74) ** 2)); gl.uniform4f(U.uK, ring, reduceMotion ? 0 : clamp(1.5 - ring / diag * 1.6), 0, 0); gl.uniform1f(U.uT, reduceMotion ? 0 : t % 598.4); gl.uniform1f(U.uO, clamp((st.age + .42) / .9)); gl.uniform1f(U.uW, (rgb[0] * .3 + rgb[1] * .59 + rgb[2] * .11) / 255 > .62 ? 0 : 1);
+      gl.drawArrays(gl.POINTS, 0, G.n); x.drawImage(cv, 0, 0, W, H);
+    };
     const back = st => { const p = PH[st.i], im = p.im, col = colr(st.i); if (st.inv) { x.drawImage(im, ...box(p, im)); x.fillStyle = "rgba(0,0,0,.15)"; x.fillRect(0, 0, W, H); return; }
-      x.fillStyle = col; x.fillRect(0, 0, W, H); const lx = W / 2 + B.ax * W * .34, ly = VH / 2 + B.ay * H * .40, g = x.createRadialGradient(lx, ly, 0, lx, ly, Math.max(W, H) * .75), a = hx(col).map(v => Math.round(lerp(v, 255, .20))).join(), b = hx(col).map(v => Math.round(v * .45)).join(); g.addColorStop(0, `rgba(${a},.40)`); g.addColorStop(.45, `rgba(${a},0)`); g.addColorStop(1, `rgba(${b},.30)`); x.fillStyle = g; x.fillRect(0, 0, W, H); };      // one plain colour with a soft light that follows the lean of the crown
+      x.fillStyle = col; x.fillRect(0, 0, W, H); if (DOTS) { matrix(st, col); return; }
+      const lx = W / 2 + B.ax * W * .34, ly = VH / 2 + B.ay * H * .40, g = x.createRadialGradient(lx, ly, 0, lx, ly, Math.max(W, H) * .75), a = hx(col).map(v => Math.round(lerp(v, 255, .20))).join(), b = hx(col).map(v => Math.round(v * .45)).join(); g.addColorStop(0, `rgba(${a},.40)`); g.addColorStop(.45, `rgba(${a},0)`); g.addColorStop(1, `rgba(${b},.30)`); x.fillStyle = g; x.fillRect(0, 0, W, H); };      // one plain colour with a soft light that follows the lean of the crown
     const step = dt => {
       const port = W / H < .9, R = port ? W * .380 : Math.min(VH * .350, W * .28), cx = W / 2, cy = VH * (port ? .49 : .51), tilt = gyro && !P.down, live = tilt || P.has && (!P.touch || P.down || P.idle < 1.2), A = clamp((t - born) / 1.35);
       hot = damp(hot, live && !tilt ? 1 : 0, 5, dt); gho = [damp(gho[0], live ? -(tilt ? mq.mx : P.nx) * W * .008 : 0, 4, dt), damp(gho[1], live ? -(tilt ? mq.my : P.ny) * H * .006 : 0, 4, dt)];
@@ -2147,7 +2220,7 @@ const crownHeader = (() => {
           const [lo, hl, hr] = SHP[i], l0 = lo * gr, v = [pj(M(c0[0], c0[1], l0)), pj(M(c1[0], c1[1], l0)), pj(M(c1[0], c1[1], (hr + hv) * gr)), pj(M(c0[0], c0[1], (hl + hv) * gr))]; let z = 0; for (let m = 0; m < 4; m++) { const e = v[m], f = v[(m + 1) % 4]; z += e[0] * f[1] - f[0] * e[1]; } if (Math.abs(z) < .002) continue; const front = z > 0; if (!front) v.reverse(); const add = p => { p.moveTo(...v[0]); p.lineTo(...v[1]); p.lineTo(...v[2]); p.lineTo(...v[3]); p.closePath(); }; add(front ? F : K);
           const n = M(Math.cos(am), Math.sin(am), 0), g = (front ? 1 : -1) * (n[0] * -.45 + n[1] * -.62 + n[2] * .64), q = Math.round(clamp((front ? .52 : .86) - g * .62) * 12); for (let m = 1; m <= q; m++) add(S[m]); }
         return { K, F, S }; })();
-      { let from = null; for (const q of sha) { const w_ = Math.max(2, Math.ceil(W / q._k)), h_ = Math.max(2, Math.ceil(H / q._k)); if (q.width !== w_ || q.height !== h_) { q.width = w_; q.height = h_; } const y = q.getContext("2d"); y.setTransform(1, 0, 0, 1, 0, 0); y.clearRect(0, 0, w_, h_); if (!from) { y.setTransform(1 / q._k, 0, 0, 1 / q._k, 0, 0); y.fillStyle = "#000"; y.fill(geo.K); y.fill(geo.F); } else y.drawImage(from, 0, 0, w_, h_); from = q; } }      // a soft shadow of the crown on whatever is behind it
+      if (SHADOW) { let from = null; for (const q of sha) { const w_ = Math.max(2, Math.ceil(W / q._k)), h_ = Math.max(2, Math.ceil(H / q._k)); if (q.width !== w_ || q.height !== h_) { q.width = w_; q.height = h_; } const y = q.getContext("2d"); y.setTransform(1, 0, 0, 1, 0, 0); y.clearRect(0, 0, w_, h_); if (!from) { y.setTransform(1 / q._k, 0, 0, 1 / q._k, 0, 0); y.fillStyle = "#000"; y.fill(geo.K); y.fill(geo.F); } else y.drawImage(from, 0, 0, w_, h_); from = q; } }      // a soft shadow of the crown on whatever is behind it
       const shadow = al => { const ox = -B.ax * R * .26 + R * .05, oy = -B.ay * R * .26 + R * .16; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.globalAlpha = al * .55; x.drawImage(sha[1], ox, oy, W, H); x.globalAlpha = al * .6; x.drawImage(sha[2], ox * 1.5, oy * 1.5, W, H); x.globalAlpha = 1; };
       const bw = port ? 1.18 : 1.14, cp = .70, gap = bw * .06, ks = ["LUCAS", "NDRN"].map(s => bw / (wordOf(s).w / 1000)), hh = ks.map(k => k * cp), th = hh[0] + hh[1] + gap, L = [], rows = []; { let i = 0; ["LUCAS", "NDRN"].forEach((s, r) => { const k = ks[r], row = []; wordOf(s).forEach((g, j) => { const l = { ch: g.ch, i: i++, j, r, k: j + r * 1.6, w: g.a * k / 1000, h: hh[r], s: k / 1000, cx: -bw / 2 + (g.x + g.a / 2) * k / 1000, cy: -th / 2 + (r ? hh[0] + gap : 0) + hh[r] / 2 }; L.push(l); row.push(l); }); row.x0 = -bw / 2; row.W = bw; rows.push(row); }); }
       const NM = FRM(B, .34, 0), name = st => {
@@ -2160,7 +2233,7 @@ const crownHeader = (() => {
         if (Q.some(q => q.echo)) for (let n = 6; n > 0; n--) for (const l of L) { const q = Q[l.i]; x.globalAlpha = q.a * q.echo * (.62 - .085 * n); draw(l, q, -n * .20 * q.echo, 1); }
         for (const l of L) { const q = Q[l.i], a = q.a === undefined ? 1 : q.a; if (a <= .003) continue; x.globalAlpha = a; draw(l, q, 0, 0); } x.globalAlpha = 1; };
       const put = (st, q, dk) => { const p = PH[st.i]; x.save(); x.clip(q); if (st.inv) { x.fillStyle = colr(st.i); x.fillRect(0, 0, W, H); } else x.drawImage(p.im, ...box(p, p.im)); if (dk) { x.fillStyle = `rgba(14,4,5,${dk})`; x.fillRect(0, 0, W, H); } x.restore(); };
-      const scene = st => { if (!st.under) back(st); shadow((st.inv ? .62 : .50) * A); put(st, geo.K, st.inv ? .20 : .26); name(st); put(st, geo.F, 0); x.save(); x.clip(geo.F); x.fillStyle = "rgba(12,3,6,.0215)"; for (let i = 1; i < 13; i++) x.fill(geo.S[i]); x.restore(); };
+      const scene = st => { if (!st.under) back(st); if (SHADOW) shadow((st.inv ? .62 : .50) * A); put(st, geo.K, st.inv ? .20 : .26); name(st); put(st, geo.F, 0); x.save(); x.clip(geo.F); x.fillStyle = "rgba(12,3,6,.0215)"; for (let i = 1; i < 13; i++) x.fill(geo.S[i]); x.restore(); };
       x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); scene(cur);
       if (nxt) { const r = q5((w - .10) / .90) * Math.hypot(W, H) * .60; if (r > 1) { x.save(); x.beginPath(); const n = EDGE.length, rot = t * .35; for (let i = 0; i < n; i++) { const a0 = i / n * TAU + rot, a1 = (i + 1) / n * TAU + rot, q = r * EDGE[i]; x[i ? "lineTo" : "moveTo"](cx + Math.cos(a0) * q, cy + Math.sin(a0) * q); x.lineTo(cx + Math.cos(a1) * q, cy + Math.sin(a1) * q); } x.closePath(); x.clip(); scene(nxt); x.restore(); } }      // the change grows out of the middle of the crown
     };
@@ -2177,7 +2250,7 @@ const crownHeader = (() => {
     c.addEventListener("pointermove", at); c.addEventListener("pointerdown", e => { P.has = false; at(e); P.down = true; sx = P.x; sy = P.y; far = 0; st0 = performance.now(); if (e.pointerType === "mouse") try { c.setPointerCapture(e.pointerId); } catch (x_) {} });
     c.addEventListener("pointerup", e => { if (P.down && far < 9 && performance.now() - st0 < 450 && born) go(); P.down = false; P.idle = 0; }); c.addEventListener("pointercancel", () => { P.down = false; P.idle = 9; }); c.addEventListener("pointerleave", () => { if (!P.down) P.has = false; });
     const io = "IntersectionObserver" in window ? new IntersectionObserver(e => { onScreen = e[e.length - 1].isIntersecting; }) : null; if (io) io.observe(hero);
-    const stop = () => { dead = true; if (io) io.disconnect(); PH.forEach((p, i) => { if (i) p.im = null; }); c.width = c.height = 1; stopOld = null; }; stopOld = stop; fit(); requestAnimationFrame(n => { last = n; frame(n); });
+    const stop = () => { dead = true; if (io) io.disconnect(); PH.forEach((p, i) => { if (i) p.im = null; }); c.width = c.height = 1; if (DOTS) { const l = DOTS.gl.getExtension("WEBGL_lose_context"); if (l) l.loseContext(); } stopOld = null; }; stopOld = stop; fit(); requestAnimationFrame(n => { last = n; frame(n); });
   };
 })();
 
@@ -3441,13 +3514,14 @@ const lbStart = im => { const lc = window.loadCell; if (!lc) return; clearInterv
 let lbW = 0;
 const lbEnd = () => { clearTimeout(lbW); if (!lbT) return; clearInterval(lbT); lbT = 0; const lc = window.loadCell; if (lc) { lc.pct(100); setTimeout(() => lc.end(), 350); } };
 function show(i, dir) {
+  lbDepth.off();
   if (typeof zReset === "function") zReset();
   cur = (i + list.length) % list.length;
   if (CONFIG.lastViewedHeader && list[cur]) heroOverride = list[cur].path;     // whatever photo you open (or flip to) becomes the next header
   const p = list[cur], c = collections[p.cat];
   const im = lb.querySelector("img");
   const stg = lb.querySelector(".stage"), skOff = () => { if (stg.classList.contains("sk") && !im._inDir) { im.classList.remove("dev"); void im.offsetWidth; im.classList.add("dev"); setTimeout(() => im.classList.remove("dev"), 1700); } stg.classList.remove("sk"); };
-  im.onerror = () => { im._inDir = 0; im.style.opacity = ""; skOff(); lbEnd(); }; im.onload = () => { skOff(); lbEnd(); fitImg(); if (im._inDir) { const d = im._inDir; im._inDir = 0; im.style.opacity = ""; im.classList.remove("dev", "sl-n", "sl-p"); void im.offsetWidth; im.classList.add(d > 0 ? "sl-n" : "sl-p"); clearTimeout(im._sl); im._sl = setTimeout(() => im.classList.remove("sl-n", "sl-p"), 640); } else im.style.opacity = ""; const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); };
+  im.onerror = () => { im._inDir = 0; im.style.opacity = ""; skOff(); lbEnd(); }; im.onload = () => { skOff(); lbEnd(); fitImg(); if (im._inDir) { const d = im._inDir; im._inDir = 0; im.style.opacity = ""; im.classList.remove("dev", "sl-n", "sl-p"); void im.offsetWidth; im.classList.add(d > 0 ? "sl-n" : "sl-p"); clearTimeout(im._sl); im._sl = setTimeout(() => im.classList.remove("sl-n", "sl-p"), 640); } else im.style.opacity = ""; const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); lbDepth.on(p.path, im.classList.contains("dev") ? 1750 : 720); };
   if (im.getAttribute("src") !== src(p.path)) { im.style.width = ""; im.style.height = ""; im.style.animation = ""; }
   im.src = src(p.path);
   { const fg0 = app.querySelector(`.gallery figure[data-i="${cur}"]`), fg = fg0 && fg0.querySelector("img") && fg0.querySelector("img").alt === p.name ? fg0 : null, a = fg && parseFloat(fg.style.getPropertyValue("--ar")) || +(arCache[p.path] || arCache[src(p.path)] || 0); stg._ar = a > 0 ? a : 0; skFit(); }
@@ -3489,7 +3563,7 @@ function openFrom(fig, i) {                                    // the photo you 
 }
 const fsEl = document.documentElement;
 const inFs = () => document.fullscreenElement || document.webkitFullscreenElement;
-const hide = () => { lb.classList.remove("open", "in", "full", "lightbg"); barColor(); if (inFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); };
+const hide = () => { lbDepth.end(); lb.classList.remove("open", "in", "full", "lightbg"); barColor(); if (inFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); };
 document.getElementById("lbFull").onclick = () => {              // full screen: hides the info panel (and uses real full screen where the browser allows it, e.g. not on iPhone)
   const on = lb.classList.toggle("full");
   try {
@@ -3507,6 +3581,117 @@ document.getElementById("lbHome").onclick = () => {              // Home: close 
   document.getElementById("lbFull").textContent = "Full screen";
   if (location.hash && location.hash !== "#/") { if (!(window.homeWipe && window.homeWipe())) location.hash = "#/"; } else route();
 };
+/* ---------- photo viewer: the 3D button (CONFIG.photo3D) ----------
+   Every photo has a small depth map in depth/ (same name, .jpg: bright = close, dark = far). Nothing happens until the "3D" button at the top is clicked: a soft light runs over the photo and
+   behind it the picture gains real depth. Then near and far things move apart with the cursor (computers), the tilt of the phone, or a finger. What was hidden behind an object is filled in from its surroundings,
+   so edges never smear. It stays on for the next photos and goes off with a second click or when the viewer closes. A photo without a map has no button. */
+const lbDepth = (() => {
+  const none = { on() {}, off() {}, relax() {}, zoom() {}, end() {} }; if (!CONFIG.photo3D) return none;
+  const cv = document.createElement("canvas"); cv.className = "lbdepth"; const gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" }); if (!gl) return none;
+  const P3 = matchMedia("(color-gamut: p3)").matches && "drawingBufferColorSpace" in gl; if (P3) try { gl.drawingBufferColorSpace = "display-p3"; gl.unpackColorSpace = "display-p3"; } catch (e) {}   // the same colours as the photo itself on wide-colour screens
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}"));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform sampler2D uI,uD,uB,uS;uniform vec2 uO,uT,uP;uniform float uZ,uA,uW,uR,uL,uF;
+vec2 mir(vec2 p){p=abs(p);return min(p,2.-p);}                      // past the edge of the photo the picture carries on like in a mirror: no stretched lines
+float dep(vec2 p){return texture2D(uD,mir(p)).r;}
+float edge=0.;
+vec3 ray(vec2 p,float a){
+ vec2 r=(uO+(p-.5)*uZ)*a;float h=1.,ph=1.,d=0.,st=1./44.;
+ for(int i=0;i<45;i++){d=dep(p-r*(h-uF));if(d>=h)break;ph=h;h-=st;}
+ for(int i=0;i<6;i++){float m=.5*(h+ph);if(dep(p-r*(m-uF))>=m)h=m;else ph=m;}
+ vec2 s=p-r*(h-uF);float l=length(r)+1e-6;vec2 e=r/l*max(uT.x,uT.y)*1.1;float g=(dep(s+e)-dep(s-e))/(2.*length(e)),hole=smoothstep(1.8,3.4,1.+l*g);edge=max(edge,abs(l*g));
+ vec3 c=texture2D(uI,mir(s)).rgb;
+ if(hole>.001){float b=min(h,dep(s-e*3.));for(int i=0;i<4;i++)b=texture2D(uB,mir(p-r*(b-uF))).a;
+  vec3 k=texture2D(uB,mir(p-r*(b-uF))).rgb;vec2 t=mir(s-r/l*.045);k+=(texture2D(uI,t).rgb-texture2D(uB,t).rgb)*.8;c=mix(c,max(k,0.),hole);h=mix(h,b,hole);}
+ // what stands in front throws a soft shadow on what is behind it, on the side you are not looking from
+ float w=texture2D(uS,mir(s-uO*a*.34+vec2(0.,-.010))).r-h-.05;c*=1.-.62*a*smoothstep(0.,.62,w);
+ return c;}
+void main(){
+ vec2 q=(v-uP)*vec2(1.,uR);float f=uW-length(q)*.60-(1.-dep(v))*.34,a=uA*smoothstep(0.,.60,f),band=exp(-f*f*70.)*uL,tail=step(0.,f)*exp(-f*5.5)*uL;
+ vec2 p=.5+(v-.5)/mix(1.,1.085,a);p-=normalize(q+1e-4)*band*.010;
+ vec3 c=ray(p,a);
+ if(edge>.35){vec2 u=uT*.42;c=(c+ray(p+u,a)+ray(p-u,a)+ray(p+vec2(u.x,-u.y),a)+ray(p-vec2(u.x,-u.y),a))*.2;}      // clean outlines
+ float y=dot(c,vec3(.3,.59,.11));vec3 hue=.5+.5*cos(6.2832*(length(q)*.9+f*1.6+vec3(0.,.33,.67)));
+ c+=(band*(.10+.62*y)+tail*(.03+.26*y))*mix(vec3(1.),hue,.38);
+ gl_FragColor=vec4(c,1.);}`)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return none; gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); { const l = gl.getAttribLocation(pr, "a"); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(l); }
+  const U = {}; for (const k of ["uI", "uD", "uB", "uS", "uO", "uT", "uP", "uZ", "uA", "uW", "uR", "uL", "uF"]) U[k] = gl.getUniformLocation(pr, k);
+  [["uI", 0], ["uD", 1], ["uB", 2], ["uS", 3]].forEach(([k, u]) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); for (const [n, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, n, x); gl.uniform1i(U[k], u); });
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  const stage = lb.querySelector(".stage"), im = () => lb.querySelector(".stage img");
+  const btn = document.createElement("button"); btn.id = "lb3D"; btn.type = "button"; btn.setAttribute("aria-label", "3D photo"); btn.setAttribute("aria-pressed", "false");
+  btn.textContent = "3D";
+  btn.disabled = true; stage.append(cv); document.getElementById("lbFull").after(btn);
+  let tok = 0, path = "", map = null, mode = false, live = false, zoomed = false, raf = 0, last = 0, t0 = 0, tw = -1, box = [0, 0, 0, 0], ax = 0, ay = 0, x = 0, y = 0, px = 0, py = 0, still = 0, calm = false, amp = 0, want = 1, fing = 0, zt = 0, slow = 0, qual = 1, base = [0, 0], wait = 0, turn = false;
+  const miss = new Set();
+  const place = () => {                                          // exactly over the photo, whatever the window does
+    const i = im(), w = i.offsetWidth, h = i.offsetHeight; if (!w || !i.naturalWidth) return false; const k = Math.min(w / i.naturalWidth, h / i.naturalHeight), pw = i.naturalWidth * k, ph = i.naturalHeight * k, l = i.offsetLeft + (w - pw) / 2, t = i.offsetTop + (h - ph) / 2;
+    if (Math.abs(l - box[0]) + Math.abs(t - box[1]) + Math.abs(pw - box[2]) + Math.abs(ph - box[3]) > .2) { box = [l, t, pw, ph]; cv.style.left = l + "px"; cv.style.top = t + "px"; cv.style.width = pw + "px"; cv.style.height = ph + "px"; } return true; };
+  if ("ResizeObserver" in window) { const ro = new ResizeObserver(() => { if (lb.classList.contains("open")) place(); }); ro.observe(stage); ro.observe(im()); }
+  // a second, small picture is made of what lies behind the near things (the far surroundings grow into the holes)
+  const near = (a, w, h, r, max) => { let s = a, o = new Uint8Array(a.length); const f = max ? (p, q) => p > q ? p : q : (p, q) => p < q ? p : q; for (let n = 0; n < r; n++) { for (let j = 0; j < h; j++) for (let i = 0, k = j * w; i < w; i++, k++) o[k] = f(s[k], f(s[i ? k - 1 : k], s[i < w - 1 ? k + 1 : k])); const t = n || s !== a ? s : new Uint8Array(a.length); for (let k = 0, N = w * h; k < N; k++) t[k] = f(o[k], f(o[k >= w ? k - w : k], o[k < N - w ? k + w : k])); s = t; } return s; };
+  const prep = (m, pic) => {
+    const w = m.naturalWidth, h = m.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h; let g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(m, 0, 0); const q = g.getImageData(0, 0, w, h).data, D = new Uint8Array(w * h); for (let i = 0; i < D.length; i++) D[i] = q[i * 4];
+    const W = Math.round(w / 2), H = Math.round(h / 2), c2 = document.createElement("canvas"); c2.width = W; c2.height = H; g = c2.getContext("2d", P3 ? { colorSpace: "display-p3", willReadFrequently: true } : { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(pic, 0, 0, W, H); const C = g.getImageData(0, 0, W, H).data;
+    const E = new Uint8Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) E[j * W + i] = D[Math.min(h - 1, j * 2) * w + Math.min(w - 1, i * 2)];
+    const L = near(E, W, H, Math.round(Math.max(W, H) * .055), 0), M = new Uint8Array(W * H); for (let i = 0; i < M.length; i++) M[i] = E[i] - L[i] > 22 ? 1 : 0; const Q = near(M, W, H, 2, 1);
+    const lev = []; { const a = new Float32Array(W * H * 5); for (let i = 0; i < W * H; i++) if (!Q[i]) { a[i * 5] = C[i * 4]; a[i * 5 + 1] = C[i * 4 + 1]; a[i * 5 + 2] = C[i * 4 + 2]; a[i * 5 + 3] = E[i]; a[i * 5 + 4] = 1; } lev.push([W, H, a]); }
+    while (lev[lev.length - 1][0] > 2 && lev[lev.length - 1][1] > 2) { const [aw, ah, a] = lev[lev.length - 1], bw = Math.ceil(aw / 2), bh = Math.ceil(ah / 2), b = new Float32Array(bw * bh * 5); for (let j = 0; j < ah; j++) for (let i = 0; i < aw; i++) { const k = (j * aw + i) * 5, o = ((j >> 1) * bw + (i >> 1)) * 5, z = a[k + 4]; if (z) { b[o] += a[k] * z; b[o + 1] += a[k + 1] * z; b[o + 2] += a[k + 2] * z; b[o + 3] += a[k + 3] * z; b[o + 4] += z; } } for (let i = 0; i < bw * bh * 5; i += 5) { const z = b[i + 4]; if (z) { b[i] /= z; b[i + 1] /= z; b[i + 2] /= z; b[i + 3] /= z; b[i + 4] = Math.min(1, z); } } lev.push([bw, bh, b]); }
+    for (let n = lev.length - 2; n >= 0; n--) { const [aw, ah, a] = lev[n], [bw, bh, b] = lev[n + 1]; for (let j = 0; j < ah; j++) for (let i = 0; i < aw; i++) { const k = (j * aw + i) * 5, z = a[k + 4]; if (z >= 1) continue; const u = Math.max(0, Math.min(bw - 1, i / 2 - .25)), v = Math.max(0, Math.min(bh - 1, j / 2 - .25)), i0 = u | 0, j0 = v | 0, i1 = Math.min(bw - 1, i0 + 1), j1 = Math.min(bh - 1, j0 + 1), fu = u - i0, fv = v - j0, A = (j0 * bw + i0) * 5, B = (j0 * bw + i1) * 5, G = (j1 * bw + i0) * 5, I = (j1 * bw + i1) * 5; for (let t = 0; t < 4; t++) { const e = (b[A + t] * (1 - fu) + b[B + t] * fu) * (1 - fv) + (b[G + t] * (1 - fu) + b[I + t] * fu) * fv; a[k + t] = a[k + t] * z + e * (1 - z); } a[k + 4] = 1; } }
+    const R = new Uint8Array(W * H * 4), a0 = lev[0][2]; for (let i = 0; i < W * H; i++) for (let t = 0; t < 4; t++) R[i * 4 + t] = a0[i * 5 + t];
+    // a very soft copy of the depth (for the shadows), and the distance that stands still: the middle of what you look at
+    const sw = Math.max(8, Math.round(w / 9)), sH = Math.max(8, Math.round(h / 9)); let S = new Float32Array(sw * sH); for (let j = 0; j < sH; j++) for (let i = 0; i < sw; i++) S[j * sw + i] = D[Math.min(h - 1, j * 9 + 4) * w + Math.min(w - 1, i * 9 + 4)];
+    for (let n = 0; n < 6; n++) { const o = new Float32Array(S.length); for (let j = 0; j < sH; j++) for (let i = 0; i < sw; i++) o[j * sw + i] = n & 1 ? (S[Math.max(0, j - 1) * sw + i] + S[j * sw + i] + S[Math.min(sH - 1, j + 1) * sw + i]) / 3 : (S[j * sw + Math.max(0, i - 1)] + S[j * sw + i] + S[j * sw + Math.min(sw - 1, i + 1)]) / 3; S = o; }
+    // photos full of thin things (pylons, wires, spread fingers) get a little less depth: thin things fall apart first
+    const n3 = Math.round(Math.max(W, H) * .028), O3 = near(near(E, W, H, n3, 0), W, H, n3, 1); let thin = 0; for (let i = 0; i < E.length; i++) { const d = E[i] - O3[i]; if (d > 22) thin += d; } thin /= 255 * E.length;
+    let a1 = 0, b1 = 0; for (let j = 0; j < sH; j++) for (let i = 0; i < sw; i++) { const u = i / sw - .5, z = j / sH - .5, k = Math.exp(-(u * u + z * z) * 9), d = S[j * sw + i] / 255; a1 += d * k; b1 += k; }
+    return { D, w, h, R, W, H, S: Uint8Array.from(S), sw, sh: sH, f: Math.min(.62, Math.max(.36, a1 / b1)), k: Math.min(1, Math.max(.45, 1 - (thin - .012) * 16)) }; };
+  const frame = now => {
+    raf = 0; if (!live) return; const dt = Math.min(.05, (now - last) / 1000), raw = now - last; last = now; place(); const e = (now - t0) / 1000;
+    const hov = canHover || gyro, idle = reduceMotion ? 0 : Math.min(1, Math.max(0, (now - still - 2200) / 1800)), dr = reduceMotion ? 0 : hov ? idle : 1, dx = Math.sin(e * .72 + .2) * .72, dy = Math.sin(e * .53 + 1.2) * .46; let mx = px, my = py;
+    if (gyro && !fing) { mx = mq.mx * 1.1; my = mq.my * 1.1; if (Math.abs(mx - ax) + Math.abs(my - ay) > .25) still = now; }
+    const orb = turn && !reduceMotion ? Math.exp(-(((e - 1.6) / .85) ** 2)) : 0;      // right after the click the camera goes once around, so you see at once what is near and what is far
+    const tx = calm ? 0 : orb * Math.sin((e - 1.6) * 2.6) * 1.15 + (1 - orb) * (hov || fing ? mx * (1 - (fing ? 0 : idle)) : 0) + dx * (fing ? 0 : dr) * (1 - orb), ty = calm ? 0 : -orb * .40 * Math.cos((e - 1.6) * 2.6) + (1 - orb) * (hov || fing ? my * (1 - (fing ? 0 : idle)) : 0) + dy * (fing ? 0 : dr) * (1 - orb);
+    const k = 1 - Math.exp(-dt * (calm ? 14 : 8)); ax += (tx - ax) * k; ay += (ty - ay) * k; x += (ax - x) * k; y += (ay - y) * k;      // two soft steps: no jerk, whatever the hand does
+    let w = 9, lit = 0; if (tw >= 0) { tw += dt / 1.9; const u = Math.min(1, tw); w = -.12 + 2.35 * (u < .5 ? 2 * u * u * (1.2 - .4 * u) : 1 - Math.pow(-2 * u + 2, 2) / 2 * (1 - .0 * u)); lit = Math.min(1, u * 8) * Math.min(1, (1 - u) * 3); if (tw >= 1) tw = -1; }
+    amp += (want > amp ? 1 : -1) * Math.min(Math.abs(want - amp), dt / (want ? .9 : .5)); const am = amp * amp * (3 - 2 * amp); if (!want && amp <= 0) { stop(); return; }
+    const phone = innerWidth < 761, s0 = phone ? .074 : .068, push = .16 + .20 * Math.exp(-e * 1.3) + (reduceMotion ? 0 : .030 * Math.sin(e * .41)), lean = (phone ? 5.5 : 4.2) * am;
+    cv.style.transform = `perspective(${Math.round(Math.max(box[2], box[3]) * 1.5)}px) rotateY(${(-x * lean).toFixed(3)}deg) rotateX(${(y * lean * .8).toFixed(3)}deg)`;      // the whole photo leans with you, like a window you look through
+    const cw = Math.round(base[0] * qual), ch = Math.round(base[1] * qual); if (cv.width !== cw) { cv.width = cw; cv.height = ch; } gl.viewport(0, 0, cv.width, cv.height); const s = s0 * map._p.k; gl.uniform2f(U.uO, -x * s, -y * s * .8 * box[2] / Math.max(1, box[3])); gl.uniform1f(U.uZ, push); gl.uniform1f(U.uA, am); gl.uniform1f(U.uW, w); gl.uniform1f(U.uL, lit); gl.uniform1f(U.uR, box[3] / Math.max(1, box[2])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (raw > 24 && raw < 200 && e > 1) { if (++slow > 40 && qual > .5) { qual *= .75; slow = 0; } } else if (slow > 0) slow -= .5;     // a slow computer draws it a little smaller instead of stuttering
+    raf = requestAnimationFrame(frame);
+  };
+  const hide3 = () => stage.classList.toggle("d3", live && !zoomed);      // while the 3D photo is up, the flat one behind it is hidden
+  const go = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const stop = () => { live = false; cancelAnimationFrame(raf); raf = 0; cv.classList.remove("on"); hide3(); };
+  const start = wave => {
+    const i = im(); if (!map || !lb.classList.contains("open") || !i.complete || !i.naturalWidth) return; box = [0, 0, 0, 0]; if (!place()) return;
+    const d = Math.min(2, window.devicePixelRatio || 1), w = Math.min(2400, Math.round(box[2] * d)), h = Math.round(w * box[3] / box[2]), c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", P3 ? { colorSpace: "display-p3" } : undefined); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, w, h);
+    try {
+      if (!map._p) map._p = prep(map, c); const m = map._p; base = [w, h];
+      gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, m.w, m.h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, m.D); gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, m.W, m.H, 0, gl.RGBA, gl.UNSIGNED_BYTE, m.R); gl.activeTexture(gl.TEXTURE3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, m.sw, m.sh, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, m.S); gl.uniform1f(U.uF, m.f); gl.uniform2f(U.uT, 1 / m.w, 1 / m.h);
+    } catch (e) { return; }
+    { const b = btn.getBoundingClientRect(), r = stage.getBoundingClientRect(); gl.uniform2f(U.uP, Math.min(1, Math.max(0, (b.left + b.width / 2 - r.left - box[0]) / box[2])), Math.min(1, Math.max(0, (b.top + b.height / 2 - r.top - box[1]) / box[3]))); }
+    ax = ay = x = y = 0; calm = false; live = true; turn = wave; want = 1; amp = wave ? 1 : 0; tw = wave && !reduceMotion ? 0 : -1; still = t0 = performance.now(); if (!zoomed) cv.classList.add("on"); hide3(); go();
+  };
+  const set = on => { mode = on; btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on)); };
+  btn.addEventListener("click", e => {
+    e.stopPropagation(); if (!canHover && !gyro && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") DeviceOrientationEvent.requestPermission().then(r => { if (r === "granted") startGyro(); }).catch(() => {});
+    if (mode) { set(false); want = 0; tw = -1; } else { set(true); if (live) want = 1; else start(true); } });
+  const aim = e => { const r = cv.getBoundingClientRect(); if (!r.width) return; px = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) * 1.7)); py = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - .5) * 1.7)); still = performance.now(); };
+  addEventListener("pointermove", e => { if (live && e.pointerType === "mouse") aim(e); }); stage.addEventListener("pointermove", e => { if (!live || e.pointerType === "mouse") return; fing = 1; aim(e); });
+  ["pointerup", "pointercancel"].forEach(n => stage.addEventListener(n, () => { fing = 0; }));
+  return {
+    on(p, delay) {                                               // a photo is on screen: is there a map for it? then the button may show (and if 3D is already on, this photo gets it too)
+      const id = ++tok, rel = p.replace(CONFIG.folder + "/", "").replace(/\.[^.\/]+$/, "") + ".jpg"; path = rel; map = null; clearTimeout(wait); box = [0, 0, 0, 0]; if (miss.has(rel)) { btn.disabled = true; return; } const m = new Image();
+      m.onerror = () => { miss.add(rel); if (id === tok) btn.disabled = true; }; m.onload = () => { if (id === tok) wait = setTimeout(() => { if (id !== tok || !lb.classList.contains("open")) return; map = m; place(); btn.disabled = zoomed; if (mode) start(false); }, delay || 0); };
+      m.src = "depth/" + rel.split("/").map(encodeURIComponent).join("/"); },
+    off() { tok++; clearTimeout(wait); map = null; fing = 0; stop(); },
+    end() { this.off(); set(false); btn.disabled = true; },  // the viewer closes: the next photo you open is flat again
+    relax() { calm = true; want = live ? .0001 : want; },         // about to change photo: everything glides back to its place first
+    zoom(z) { if (z === zoomed) return; zoomed = z; clearTimeout(zt); btn.disabled = z || !map; if (z) { cv.classList.remove("on"); hide3(); } else zt = setTimeout(() => { if (live && !zoomed) { cv.classList.add("on"); hide3(); } }, 420); } };   // zoomed in you see the sharp original; back at normal size the depth returns
+})();
+function zst0() { return lb.querySelector(".stage"); }
 let closing = false;
 function hideAnim() {
   zReset();                                          // the photo shrinks back to its place in the grid (or fades away if that place is off screen) while the viewer fades out
@@ -3514,7 +3699,7 @@ function hideAnim() {
   const im = lb.querySelector(".stage img"), fig = app.querySelector(`.gallery figure[data-i="${cur}"]`), th = fig && fig.querySelector("img");
   const r = im && im.getBoundingClientRect();
   if (reduceMotion || !r || !r.width || lb.classList.contains("zooming")) { hide(); return; }
-  closing = true;
+  closing = true; lbDepth.end();
   const tr = th && th.getBoundingClientRect(), seen = tr && tr.width > 0 && tr.bottom > 40 && tr.top < innerHeight - 40;
   const c = document.createElement("img"); c.src = im.currentSrc || im.src; c.className = "lb-fly";
   Object.assign(c.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: "0px", opacity: "1" });
@@ -3530,7 +3715,7 @@ const lbPre = u => new Promise(res => { const i = new Image(); const done = () =
 function lbGo(step) {                                           // arrows / keys / swipe: the next photo is loaded first while the current one stays on screen, then the two cross-fade together (the old one drifts away, the new one drifts in); rapid clicks are added up
   const im = lb.querySelector(".stage img");
   if (reduceMotion || !im || !lb.classList.contains("open")) { show(cur + step); return; }
-  lbGoN += step; lbGoD = step; clearTimeout(lbGoT);
+  lbGoN += step; lbGoD = step; clearTimeout(lbGoT); lbDepth.relax();
   lbGoT = setTimeout(() => {
     const n = lbGoN, d = lbGoD; lbGoN = 0; lbGoT = 0; if (!n) return;
     const idx = ((cur + n) % list.length + list.length) % list.length, tok = ++lbBusy, p = list[idx];
@@ -3569,13 +3754,13 @@ let zTone = 0, zs = 1, zx = 0, zy = 0, zvs = 0, zvx = 0, zvy = 0, zax = 0, zay =
 const zp = {}, zst = lb.querySelector(".stage"), zim = () => lb.querySelector(".stage img"), zn = () => Object.keys(zp).length;
 function zShowReset() { const b = document.getElementById("lbReset"); if (b) b.hidden = !(zs > 1.02 || zs < .98 || Math.abs(zx) > 1 || Math.abs(zy) > 1); }   // the Reset button only shows while the photo is zoomed or moved
 function zApply(smooth) {
-  const im = zim(); if (!im) return; zShowReset();
-  im.style.transition = smooth ? "transform .35s cubic-bezier(.2,.7,.2,1)" : "none";
+  const im = zim(); if (!im) return; zShowReset(); lbDepth.zoom(zs !== 1 || !!zx || !!zy);
+  im.style.transition = smooth ? "transform .35s cubic-bezier(.22,1,.36,1)" : "none";
   im.style.transform = (zs === 1 && !zx && !zy) ? "" : `translate(${zx}px, ${zy}px) scale(${zs})`;
   if (smooth) setTimeout(() => { const i2 = zim(); if (i2 === im) im.style.transition = ""; }, 380);
   if (!zTone) zTone = requestAnimationFrame(() => { zTone = 0; arrowColors(); });
 }
-function zReset() { zs = 1; zx = zy = zvs = zvx = zvy = 0; zShowReset(); const im = zim(); if (im) { im.style.transform = ""; im.style.transition = ""; } }
+function zReset() { lbDepth.zoom(false); zs = 1; zx = zy = zvs = zvx = zvy = 0; zShowReset(); const im = zim(); if (im) { im.style.transform = ""; im.style.transition = ""; } }
 function zClamp() {
   const im = zim(), r = zst.getBoundingClientRect(), mx = Math.max(0, (im.offsetWidth * zs - r.width) / 2), my = Math.max(0, (im.offsetHeight * zs - r.height) / 2);
   if (zs <= 1) { zx = zy = 0; return; }
