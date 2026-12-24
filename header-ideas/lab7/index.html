@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Header lab 7</title>
+<meta name="claude:search" content="Six interactive, graphic photography website headers in a flat, branding-style look: a name that opens with a photo arch, stretching blackletter, a turning ring of brush strokes, medieval floor tiles, nested arches, and a layered parallax photo. Move, drag, scroll or tap, and switch with the bar at the bottom.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Asul;src:url(fonts/Asul-Bold.woff2);font-weight:700}
+@font-face{font-family:Asul;src:url(fonts/Asul-Regular.woff2);font-weight:400}
+@font-face{font-family:DM;src:url(fonts/DMSans-Variable.woff2);font-weight:100 900}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0a0908;color:#efe6d3;overflow:hidden;font:500 14px/1.35 DM,system-ui,sans-serif;overscroll-behavior:none}
+#stage{position:absolute;inset:0 0 64px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
+#stage canvas{-webkit-touch-callout:none}
+.top{color:var(--fg,#efe6d3);position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(18px,2.6vw,36px);z-index:50;pointer-events:none}
+.top b{font:700 26px/1 Asul,serif}.top span{font-size:14px}
+#bar{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#12100e;z-index:70}
+#bar button{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:#24201c;color:#efe6d3;font:500 20px/1 DM,sans-serif;cursor:pointer}
+#bar button:hover{background:#322c26}#bar button:focus-visible{outline:2px solid #efe6d3;outline-offset:2px}
+#bar p{flex:1;min-width:0;margin:0;text-align:center}#bar p b{display:block;font-weight:600}#bar p span{color:#b3a894;font-size:13px;display:block}
+#wait{position:absolute;inset:0;display:grid;place-items:center;z-index:80;background:#0a0908;color:#b3a894}
+@media(max-width:600px){#stage{bottom:76px}#bar{height:76px}}
+</style></head><body>
+<main id="stage"></main>
+<nav id="bar"><button id="prev" aria-label="Previous header">‹</button><p><b id="nm">Header lab 7</b><span id="ht">Graphic, interactive headers</span></p><button id="next" aria-label="Next header">›</button></nav>
+<div id="wait">Loading photos <span id="pc"></span></div>
+<script src="core.js"></script><script src="glyphs.js"></script><script src="flat.js"></script><script src="g1-gap.js"></script><script src="g2-spire.js"></script><script src="g3-ring.js"></script><script src="g4-tiles.js"></script><script src="g5-nested.js"></script><script src="g6-parallax.js"></script><script src="run.js"></script>
+</body></html>
