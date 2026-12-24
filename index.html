@@ -938,6 +938,7 @@ const CONFIG = {
   homeAnim: "Slide 1",                                // going back to the home page (Home links, the logo, Back buttons): "Slide 1" = the page fades and slides away in place and the home page rises into the same spot (the logo never moves, no overlay) | "Card 1" = the page shrinks to a card and flies up, the home page is waiting behind it | "Curtain 1" = a colour curtain closes with your name on it, then opens | "None 1" = no animation
   footerDots: { cell: 3, size: 1.15 },             // "Dots" footer: distance between dots and dot radius, in pixels (smaller cell = more dots; the gaps show the footer's own colour)
   logoLook: "Wander 1",                            // header logo: "Wander 1" = your arch logo: LN, then the flash that looks for its place in the arch (somewhere else every time), then the same dots as before carry it into the globe and back | "Combined 1" = temporary logo (combined): the crisp LN turns into the globe with dots, the globe is solid, and the old liquid-metal melt plays when the cursor comes near | "Morph 1" = LN and the globe turn into each other with dots every few seconds and the dots avoid the cursor | "LN 1" = the plain LN logo
+  logoFirst: "globe",                              // with "Wander 1": what the logo does on the first screen of the home page: "globe" = only the globe, turning; as soon as you leave that screen the animation starts | "all" = the whole animation, everywhere
   logoMorphEvery: 5,                               // "Morph" logo: seconds between the changes
   // ===== ABOUT SECTION (under the banner) =====  everything for it: this block, the "ABOUT SECTION" CSS, aboutHTML() + setupAbout() in the script
   about: "I'm Lucas, from Belgium, living in Liège. I do not pretend to be a photographer, I just love making photos.",   // the text: each word lights up as you scroll ("" = no About section at all)
@@ -1124,14 +1125,18 @@ function LogoDots(canvas,opt){
     ox=new Float32Array(N);oy=new Float32Array(N);vx=new Float32Array(N);vy=new Float32Array(N);ready=true;
   };
   const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-  let time=0,mx=1e4,my=1e4;
-  let mv=false,onLN=true,phase=0,round=0;
+  let time=0,spin=0,stay=false,mx=1e4,my=1e4;
+  let mv=false,onLN=true,phase=0,round=0,was=false;
   // while the dots leave the logo (or come back) they do so from left to right. This says where that front is, so that the sharp drawing can stay on the part that has not left yet and fade over the dots behind the front: { d: 1 = sharp to the right, -1 = sharp to the left, x, w: width of the fade }
   let mp=1,mg=false;const EW=CFG.fade||5,edge=()=>{const ST=.45;if(!ready||!mv)return null;const r=mg?mp*(1+ST)/ST:(mp*(1+ST)-1)/ST;if(mg?r>=1:r<=0)return null;
     const q=Math.min(1,Math.max(0,r)),a=LX[0],s=LX[N-1]-a,j=q*(N-1),j0=j|0,fx=(LX[j0]+(LX[Math.min(N-1,j0+1)]-LX[j0])*(j-j0)-a)*(s+EW)/s+a;return mg?{d:1,x:fx-EW,w:EW}:{d:-1,x:fx,w:EW};};
   function step(dt,light){
-    if(!CFG.still)time+=dt;if(!ready)return;
-    const th=time*.8;
+    if(!CFG.still){spin+=dt;let go=dt;
+      if(CFG.hold){const P=CFG.hold[0]+CFG.hold[1],n=Math.floor(time/P),r=time-n*P,rest=CFG.hold[0]+CFG.morph+.3;      // "stay": the globe turns and nothing else happens. From the arch it gets there quickly, and when it may leave it leaves at once
+        if(stay){if(r>=rest)go=0;else if(r<CFG.hold[0]){if(time===0&&spin===dt)time=rest;else if(r>(n?CFG.morph:0)&&(r-(n?CFG.morph:0)<1.2||r-(n?CFG.morph:0)>7.95))time=n*P+CFG.hold[0];else go=dt*(r<(n?CFG.morph:0)?1.6:4);}else go=Math.min(dt,rest-r+.001);}
+        else if(was&&r>=rest)time=n*P+P-.02;was=stay;}
+      time+=go;}if(!ready)return;
+    const th=spin*.8;
     let k=Math.floor(time/CFG.every),local=time-k*CFG.every;if(CFG.hold){const P=CFG.hold[0]+CFG.hold[1],n=Math.floor(time/P),r=time-n*P;k=n*2+(r>=CFG.hold[0]?1:0);local=r-(k&1?CFG.hold[0]:0);}phase=(k%2)===0?local-(k?CFG.morph:0):-1;round=k>>1;mv=k>0&&local<CFG.morph+.05;onLN=(k%2)===0&&!mv;
     if(light&&onLN)return;                       // plain LN showing: nothing to move
     // state: even periods show LN (k even), odd show globe
@@ -1178,7 +1183,7 @@ function LogoDots(canvas,opt){
     for(const c of[c1,c2,ctx])c.fill();
     ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.3;ctx.drawImage(L1,0,0);ctx.globalAlpha=.65;ctx.drawImage(L2,0,0);ctx.globalAlpha=1;
   }
-  return{step,draw,setPointer(x,y){mx=x;my=y;},get time(){return time;},get ln(){return onLN;},get phase(){return phase;},get edge(){return edge();},get round(){return round;},get ready(){return ready&&!!TX;}};
+  return{step,draw,setPointer(x,y){mx=x;my=y;},set stay(v){stay=v;},get time(){return time;},get ln(){return onLN;},get phase(){return phase;},get edge(){return edge();},get round(){return round;},get ready(){return ready&&!!TX;}};
 }
 return LogoDots;
 })();
@@ -1237,14 +1242,14 @@ const ArchLogo = (() => {
     const sharp = e => { if (tmp.width !== cv.width) { tmp.width = cv.width; tmp.height = cv.height; } const q = tmp.getContext("2d"); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "source-over"; q.clearRect(0, 0, tmp.width, tmp.height); q.setTransform(dpr, 0, 0, dpr, tmp.width / 2, tmp.height / 2 + .02 * K * dpr); ArchLogo.draw(q, K, lcol, 0, 0);
       const m = q.createLinearGradient(e.x, 0, e.x + e.w, 0); m.addColorStop(e.d > 0 ? 0 : 1, "rgba(0,0,0,0)"); m.addColorStop(e.d > 0 ? 1 : 0, "#000"); if (e.d < 0) { q.translate(-e.w, 0); } q.globalCompositeOperation = "destination-in"; q.fillStyle = m; q.fillRect(-200, -200, 400, 400);
       pen.setTransform(1, 0, 0, 1, 0, 0); pen.drawImage(tmp, 0, 0); };
-    let tone = lg.classList.contains("dark") ? 0 : 255, lcol = "", wasLN = false, acc = 0, drawn = 0;
+    const ALONE = CONFIG.logoFirst !== "all"; let seen = -1e9; let tone = lg.classList.contains("dark") ? 0 : 255, lcol = "", wasLN = false, acc = 0, drawn = 0;
     // black or white, whichever the page behind asks for: a short fade, never a jump
     const colour = dt => { const to = lg.classList.contains("dark") ? 0 : 255, was = lcol; tone = Math.abs(to - tone) < 1.5 ? to : tone + (to - tone) * (1 - Math.exp(-dt * 13)); const c = Math.round(tone); lcol = `rgb(${c},${c},${c})`; return lcol !== was; };
     const loop = now => { const dt = Math.min(.033, (now - last) / 1000); last = now; requestAnimationFrame(loop);
       if (document.hidden || document.documentElement.classList.contains("intro")) return;      // nothing moves while the loading screen is up: the logo starts at its beginning when the page appears
       acc += dt; if (now - drawn < 12) return; drawn = now;                                     // 60 pictures a second, also on 120 Hz screens
       const new_ = colour(acc);
-      if (wan) { L.step(acc, L.ln); acc = 0; }
+      if (wan) { if (ALONE && now - seen > 90) { seen = now; const h = document.querySelector(".hero"); L.stay = !!h && h.getBoundingClientRect().bottom > 60; } L.step(acc, L.ln); acc = 0; }      // on the first screen of the home page only the globe; further down and on every other page the whole animation
       if (wan && L.ln) {                                    // the arch: drawn sharp, and only while something in it moves
         if (new_) wasLN = false;
         const t = Math.max(0, L.phase), mo = ArchLogo.moving(t); if (!wasLN || mo) { pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, cv.width, cv.height); pen.setTransform(dpr, 0, 0, dpr, cv.width / 2, cv.height / 2 + .02 * K * dpr); ArchLogo.draw(pen, K, lcol, still ? 0 : t, L.round); wasLN = !mo; }
@@ -3355,15 +3360,16 @@ const glassCursor = CONFIG.customCursor && canHover && pickName(CONFIG.cursorLoo
 float sd(vec2 p){float s=length(V);if(s>.001){vec2 d=V/s,n=vec2(-d.y,d.x);p=d*dot(p,d)/(1.+s)+n*dot(p,n)*sqrt(1.+s);}return length(p)-r;}
 vec3 S(vec2 p){return texture2D(I,vec2(.5)+p/${HB * 2}.).rgb;}
 void over(inout vec4 a,vec3 c,float k){a=vec4(c*k,k)+a*(1.-k);}
-// Where you look when you look through a point of the drop. The drop is a real dome of glass (height H, it floats a little above the page): the surface gets steeper towards the rim, and the light is bent by Snell's law.
-// So the middle enlarges, and near the rim the page is bent strongly and turns back, upside down, like in a real drop. i: how strongly this colour is bent
-vec2 look(vec2 p,float i){float d=sd(p);vec2 e=vec2(.35,0.),n=vec2(sd(p+e.xy)-sd(p-e.xy),sd(p+e.yx)-sd(p-e.yx));n/=max(length(n),1e-4);float t=clamp(1.+d/r,0.,.9985),q=pow(1.-pow(t,2.4),1./2.4),th=atan(pow(t/q,1.4)),de=th-asin(sin(th)/i);return p-n*(q+.70)*r*tan(de);}
+// Where you look when you look through a point of the glass. Like Liquid Glass: flat and clear in the middle, and a round edge that gets steeper and steeper. There the light is bent by Snell's law,
+// so strongly that the edge shows what lies further in once more, the other way round. i: how strongly this colour is bent
+vec2 look(vec2 p,float i){float d=sd(p);vec2 e=vec2(.35,0.),n=vec2(sd(p+e.xy)-sd(p-e.xy),sd(p+e.yx)-sd(p-e.yx));n/=max(length(n),1e-4);float t=clamp(1.+d/r,0.,.9992),u=max(0.,(t-(1.-.72))/.72),u3=u*u*u,q=pow(1.-u3*u,.25),th=atan(.70/.72*u3/(q*q*q)),de=th-asin(sin(th)/i);return p-n*(.70*q+1.05)*r*tan(de);}
 void main(){Lu=0.;for(int i=0;i<12;i++){float f=float(i)+.5;Lu+=dot(S(vec2(cos(f*2.4),sin(f*2.4))*r*sqrt(f/12.)),vec3(.3,.59,.11));}Lu=smoothstep(.50,.78,Lu/12.);vec2 p=v*${S / 2}.;p.y=-p.y;float d=sd(p),in_=clamp(.5-d*D,0.,1.),small=smoothstep(13.,5.,r);
  // only a very soft shadow around it, no line
  float y=max(sd(p-vec2(0.,1.+r*.10)),0.);vec4 o=vec4(0.,0.,0.,exp(-y*y/(2.*(3.+r*.9)))*mix(.15,.09,Lu)*(1.-in_));
- if(in_>0.){vec4 g=vec4(0.);vec3 c=vec3(0.);for(int k=0;k<8;k++){float f=float(k)+.5;vec2 b=p+vec2(cos(f*2.4),sin(f*2.4))*sqrt(f/8.)*.62/D;float z=f/8.-.5;c+=vec3(S(look(b,1.395+z*.10)).r,S(look(b,1.500+z*.09)).g,S(look(b,1.645+z*.13)).b);}c*=.125;      /* every colour bends by its own amount, and spreads a little: a soft rainbow, not three ghosts */
+ if(in_>0.){vec4 g=vec4(0.);vec3 c=vec3(0.),ws=vec3(0.);for(int k=0;k<16;k++){float f=float(k)+.5,w=f/16.;vec2 b=p+vec2(cos(f*2.4),sin(f*2.4))*sqrt(fract(f*.618))*.55/D;      /* sixteen colours of light from red to blue, each bent by its own amount: together a real rainbow at the edge */
+  vec3 m=vec3(1.-smoothstep(.18,.62,w),smoothstep(.02,.34,w)*(1.-smoothstep(.62,.96,w)),smoothstep(.42,.80,w));c+=S(look(b,1.22+.95*w))*m;ws+=m;}c/=ws;
   float t=clamp(1.+d/r,0.,1.),h=p.y/r;
-  c*=1.-.20*pow(t,7.);                                                       // at the rim glass lets a little less light through
+  c*=1.-.10*pow(t,6.)-.24*pow(t,22.);                                                       // at the rim glass lets a little less light through
   c=mix(c,c*1.05+.012,1.-Lu);over(g,c,Ok);
   float ca=exp(-dot(p-vec2(.26,.36)*r,p-vec2(.26,.36)*r)/(2.*.20*r*r));over(g,vec3(1.),(mix(.030,.12,small)+mix(.075,.26,small)*ca)*(1.-Lu));over(g,vec3(0.),(mix(.045,.20,small)-mix(.035,.13,small)*ca)*Lu);      // the body of the glass: light from above gathers softly low in the drop; on white pages the rest gets a little darker instead
   o=g*in_+o;}
