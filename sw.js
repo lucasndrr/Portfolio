@@ -27,6 +27,6 @@ self.addEventListener("fetch", e => {
 });
 
 async function trim(c) {
-  const keys = (await c.keys()).filter(r => /\/photos\//.test(new URL(r.url).pathname));
+  const keys = (await c.keys()).filter(r => /\/(photos|crown\/all)\//.test(new URL(r.url).pathname));
   for (let i = 0; i < keys.length - MAX_PHOTOS; i++) await c.delete(keys[i]);
 }
