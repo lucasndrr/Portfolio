@@ -324,6 +324,8 @@
   .gallery-head a.back:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #000); }
   .gallery-head h2 { margin: 26px 0 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 7vw, 5rem); }
   .gallery-head p { color: var(--muted); margin: 6px 0 0; }
+  #sQ { display: block; width: 100%; margin: 26px 0 0; padding: 0 0 .16em; border: 0; border-bottom: 1px solid rgba(255,255,255,.22); border-radius: 0; background: none; color: var(--text); font-family: var(--display); font-weight: 700; font-size: clamp(2.2rem, 7vw, 5rem); line-height: 1.1; outline: 0; caret-color: var(--text); -webkit-appearance: none; appearance: none; } #sQ::placeholder { color: var(--text); opacity: .25; } #sQ::-webkit-search-cancel-button { display: none; } #sQ:focus { border-color: rgba(255,255,255,.6); }
+  #sP { min-height: 1.5em; margin-top: 14px; } #sR { min-height: 46vh; } #sPic { margin-left: 12px; padding: 7px 11px; border: 0; border-radius: 2px; background: rgba(255,255,255,.1); color: var(--text); font: 600 .78rem/1 var(--font); cursor: pointer; } #sPic:hover { background: var(--accent); color: var(--on-accent, #000); }
   /* EVENT FOLDERS inside a collection (logo tile -> that event's photos) */
   .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--gap); padding: 0 var(--gap) 36px; }
   .ev { display: block; transform: perspective(900px) translateY(var(--ty, 0)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; will-change: transform; }
@@ -429,6 +431,7 @@
     background-image: linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m)), linear-gradient(var(--m), var(--m));
     background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; background-size: 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px; }
   @keyframes skelMarksL { from { opacity: .25; } to { opacity: .6; } }
+  #lightbox .stage.sk.pv::before { background: var(--pv) center / cover no-repeat; animation: none; filter: none; } #lightbox .stage.sk.pv::after { display: none; }      /* the light copy of the photo, until the real one is there */
   #lightbox .stage.sk::before { opacity: 1; } #lightbox .stage.sk::after { opacity: 1; animation: skelMarksL 1.8s ease-in-out infinite alternate; }   /* the breathing corner marks only run while the photo is loading (an animation would otherwise keep them visible forever) */
   .lbghost { position: fixed; z-index: 6; margin: 0; max-width: none; max-height: none; pointer-events: none; transform-origin: 50% 50%; }
   .lbghost.gh-n { animation: ghN .55s cubic-bezier(.3, .6, .3, 1) both; } .lbghost.gh-p { animation: ghP .55s cubic-bezier(.3, .6, .3, 1) both; }
@@ -908,7 +911,7 @@
   </div>
   <button id="menuBtn">Menu</button>
 </nav>
-<div id="menu"><a href="#/" class="js-home">Home</a><a href="#/" class="js-folders">Folders</a><a href="#/all">All photos</a><a href="#/globe">Globe</a><a href="#/dates" class="js-dates">Dates</a><a id="instaLink" href="#" target="_blank" rel="noopener">Instagram</a><a id="contactLink2" href="#">Contact</a>
+<div id="menu"><a href="#/" class="js-home">Home</a><a href="#/" class="js-folders">Folders</a><a href="#/all">All photos</a><a href="#/globe">Globe</a><a href="#/dates" class="js-dates">Dates</a><a href="#/search" class="js-search">Search</a><a id="instaLink" href="#" target="_blank" rel="noopener">Instagram</a><a id="contactLink2" href="#">Contact</a>
   <canvas id="menuDots" aria-hidden="true"></canvas></div>
 
 <div id="app"><div id="msg">Loading…</div></div>
@@ -917,7 +920,7 @@
   <canvas id="fTunnel" aria-hidden="true"></canvas>
   <div class="f-word"><span id="fWord"></span></div>
   <div class="f-cols">
-    <div><a href="#/" class="js-home">Home</a><br><a href="#/" class="js-folders">Folders</a><br><a href="#/all">All photos</a><br><a href="#/globe">Globe</a><span class="js-dates"><br><a href="#/dates">Dates</a></span></div>
+    <div><a href="#/" class="js-home">Home</a><br><a href="#/" class="js-folders">Folders</a><br><a href="#/all">All photos</a><br><a href="#/globe">Globe</a><span class="js-dates"><br><a href="#/dates">Dates</a></span><span class="js-search"><br><a href="#/search">Search</a></span></div>
     <div class="m" id="fRight"></div>
     <div class="r"><a id="fContact" href="#">Contact</a><br><a id="fInsta" href="#" target="_blank" rel="noopener">Instagram</a></div>
   </div>
@@ -995,6 +998,8 @@ const CONFIG = {
   colourPick: true,            // photo viewer: the button "Colour": click a part of the photo and all the photos with the same colour come on one page, with that colour behind them (false = no button)
   foldersOpen: "Grow 1",       // a click on the open folder: "Grow 1" = it grows until it fills the screen with its logo in the middle, and then its photo lands at its place between the others | "" = the page just changes
   foldersLook: "Opens 1",      // the folders inside a section (the festivals): "Opens 1" = one row of photos, one of them stands wide open and its photos pass by; the cursor (on a phone: scrolling) opens the others | "Squares 1" = squares with the logo
+  lightPhotos: true,           // the pages with many photos show a lighter copy (folder web/), so they open much faster; the photo view always shows the real photo (false = always the real photos)
+  searchPage: true,            // the page Search: by name, place, date or tag, and by what is in the picture. Everything happens in the browser with files of this site, nothing is sent anywhere (false = no search)
   loupe: true,                 // photo viewer: the button "Loupe": a glass loupe like the one of the iPhone lies on the photo and shows it larger; it follows the finger or the cursor (false = no button)
   photo3D: true,                                   // photo viewer: true = a "Depth" button at the top, next to Full screen; one click gives the photo real depth (near and far things move apart with the cursor, the tilt of the phone or a finger, and the photo leans with you), a second click makes it flat again. false = no button. Uses the small maps in depth/
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
@@ -1117,6 +1122,7 @@ const CONFIG = {
 };
 /* ======================================================== */
 
+if (CONFIG.searchPage === false) document.querySelectorAll(".js-search").forEach(e => e.remove());
 if (CONFIG.datesPage === false) document.querySelectorAll(".js-dates").forEach(e => e.remove());
 const rs = document.documentElement.style;
 const inkOn = c => { let h = String(c || "").trim().replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&"); if (!/^[0-9a-f]{6}$/i.test(h)) return "#000"; const n = parseInt(h, 16); return ((n >> 16 & 255) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255 < .55 ? "#fff" : "#000"; };   // text on an accent colour: white on dark colours, black on light ones
@@ -2126,6 +2132,8 @@ const src = path => path.split("/").map(encodeURIComponent).join("/");
 
 let collections = {};
 let allPhotos = [];
+// the lighter copy of a photo (web/, same folder and name, .webp), when it is there
+let WEB = new Set(); const sm = path => { const k = "web/" + path.slice(CONFIG.folder.length + 1).replace(/\.[^.\/]+$/, "") + ".webp"; return src(CONFIG.lightPhotos !== false && WEB.has(k) ? k : path); }, smF = path => { const a = sm(path), b = src(path); return a === b ? "" : ` data-f="${b}"`; };
 let autoHero = "", autoCut = "", heroPool = [], heroPick = null, heroOverride = "", crownPick = null;
 
 /* ---------- load folder structure (1 API call, cached 60s) ---------- */
@@ -2145,7 +2153,7 @@ async function getTree() {
   try {                                                       // 2. if that is refused (too many requests), the same list from a free CDN
     const res = await fetch(`https://data.jsdelivr.com/v1/packages/gh/${CONFIG.githubUser}/${CONFIG.repo}@${CONFIG.branch}?structure=flat`);
     if (!res.ok) throw new Error(res.status);
-    const d = (await res.json()).files.map(f => ({ type: "blob", path: f.name.replace(/^\//, "") })).filter(f => f.path.startsWith(CONFIG.folder + "/"));
+    const d = (await res.json()).files.map(f => ({ type: "blob", path: f.name.replace(/^\//, "") })).filter(f => f.path.startsWith(CONFIG.folder + "/") || f.path.startsWith("web/"));
     if (d.length) return save(d);
   } catch (e) {}
   const last = JSON.parse(localStorage.getItem("tree-last") || "null");   // 3. last list that worked on this device
@@ -2188,7 +2196,7 @@ async function loadInfo() {
 
 async function init() {
   try {
-    const tree = await getTree();
+    const tree = await getTree(); WEB = new Set(tree.filter(f => /^web\//.test(f.path)).map(f => f.path));
     const info = await loadInfo();
     const prefix = CONFIG.folder + "/", alsoIn = [];
     const heroRe = new RegExp("^" + prefix + "hero(-cutout)?\\.(jpe?g|png|webp)$", "i");
@@ -3470,7 +3478,7 @@ function globeView() {
       const ph = c ? all.filter(x => x.cat === c) : all;
       document.getElementById("gpCount").textContent = ph.length + " photo" + (ph.length === 1 ? "" : "s");
       if (io) io.disconnect();
-      grid.innerHTML = ph.map((x, i) => `<figure data-i="${i}"><img data-src="${src(x.path)}" alt="${esc(x.name)}" decoding="async">${CONFIG.showCaptions && (x.name || x.location) ? `<figcaption><b>${esc(x.name)}</b>${x.location ? `<span>${ICO.pin} ${esc(x.location)}</span>` : ""}</figcaption>` : ""}</figure>`).join("");
+      grid.innerHTML = ph.map((x, i) => `<figure data-i="${i}"><img data-src="${sm(x.path)}" alt="${esc(x.name)}" decoding="async">${CONFIG.showCaptions && (x.name || x.location) ? `<figcaption><b>${esc(x.name)}</b>${x.location ? `<span>${ICO.pin} ${esc(x.location)}</span>` : ""}</figcaption>` : ""}</figure>`).join("");
       const bar = document.getElementById("gpLoad"), fill = bar.firstChild; let want = 0, got = 0;
       const gb = glideBar(f => { if (fill.isConnected) fill.style.width = (f ? Math.max(4, f * 100) : 0) + "%"; });
       let endT = 0, lcOn = 0; const lcT0 = performance.now();
@@ -3895,6 +3903,25 @@ const evOpens = (() => {
     const go = () => requestAnimationFrame(step); let on = 0; const once = () => { if (!on) { on = 1; go(); } }; im.decode ? im.decode().then(once, once) : once(); setTimeout(once, 250); put(r0.left, r0.top, r0.width, r0.height, 10, 0); G.style.transform = `translate(${lr.left}px,${lr.top}px)`; if (!li) G.style.opacity = 0; };
   return { html, start };
 })();
+const figures = L => `<main class="gallery">${L.map((p, i) => `
+      <figure data-i="${i}"><img ${i < 8 ? "src" : "data-src"}="${sm(p.path)}"${smF(p.path)} alt="${esc(p.name)}" decoding="async">
+      ${CONFIG.showCaptions && (p.name || p.location || p.date) ? `<figcaption><b>${esc(p.name)}</b>${p.location || p.date ? `<span>${[p.location ? ICO.pin + " " + esc(p.location) : "", p.date ? esc(p.date) : ""].filter(Boolean).join("  ·  ")}</span>` : ""}</figcaption>` : ""}</figure>${i % 2 ? '<i class="brk"></i>' : ""}`).join("")}</main>`;
+function wakeFigures() {
+  app.querySelectorAll(".gallery img").forEach(img => { const k = arCache[img.dataset.f || img.getAttribute("src") || img.dataset.src]; if (k) img.parentElement.style.setProperty("--ar", k); });   // shape remembered from an earlier visit: boxes have the right size before the photo arrives
+  app.querySelectorAll(".gallery img").forEach(img => {
+    const done = () => {                                   // each photo tells its row its real shape
+      if (img.naturalWidth) { const ar = (img.naturalWidth / img.naturalHeight).toFixed(4); img.parentElement.style.setProperty("--ar", ar); try { arCache[img.dataset.f || img.getAttribute("src")] = ar; localStorage.setItem("arCache", JSON.stringify(arCache)); } catch (e) {} }
+      img.classList.add("loaded");
+    };
+    img._done = done; if (img.getAttribute("src")) { if (img.complete) done(); else img.onload = done; }
+  });
+  {                                                         // photos load when they are near the screen. The ones in or near view start right now (so the loading bar counts them), the rest as you scroll
+    const wake = img => { if (!img.dataset.src) return; img.onload = img._done; img.src = img.dataset.src; delete img.dataset.src; if (img.complete && img.naturalWidth) img._done(); };
+    app.querySelectorAll(".gallery img").forEach(img => img.addEventListener("error", () => {      // a photo that fails to arrive is asked for again (twice) before the loader gives up on it
+      img._r = (img._r || 0) + 1; if (img._r > 2) { if (img.dataset.f && img.getAttribute("src") !== img.dataset.f) img.src = img.dataset.f; return; } const u = img.getAttribute("src").replace(/[?&]r=\d$/, ""); setTimeout(() => { img.src = u + (u.includes("?") ? "&" : "?") + "r=" + img._r; }, 600 * img._r); }));
+    app.querySelectorAll(".gallery img[data-src]").forEach(wake);      // every photo of the page starts now, so the loader counts all of them and only says "Done" when the last one is really in
+  }
+}
 function galleryView(key, evKey) {
   const isAll = key === "all";
   const col = isAll ? null : collections[key];
@@ -3938,26 +3965,40 @@ function galleryView(key, evKey) {
     <div class="gallery-head"><a class="back" href="${back.href}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"/></svg>${esc(back.text)}</a><h2>${esc(c.label)}</h2>
       <p>${esc(c.desc || sub || (c.photos.length + " photos"))}</p></div>
     ${tiles}
-    ${c.photos.length ? `<main class="gallery">${c.photos.map((p, i) => `
-      <figure data-i="${i}"><img ${i < 8 ? "src" : "data-src"}="${src(p.path)}" alt="${esc(p.name)}" decoding="async">
-      ${CONFIG.showCaptions && (p.name || p.location || p.date) ? `<figcaption><b>${esc(p.name)}</b>${p.location || p.date ? `<span>${[p.location ? ICO.pin + " " + esc(p.location) : "", p.date ? esc(p.date) : ""].filter(Boolean).join("  ·  ")}</span>` : ""}</figcaption>` : ""}</figure>${i % 2 ? '<i class="brk"></i>' : ""}`).join("")}</main>` : ""}`;
-  app.querySelectorAll(".gallery img").forEach(img => { const k = arCache[img.getAttribute("src") || img.dataset.src]; if (k) img.parentElement.style.setProperty("--ar", k); });   // shape remembered from an earlier visit: boxes have the right size before the photo arrives
-  app.querySelectorAll(".gallery img").forEach(img => {
-    const done = () => {                                   // each photo tells its row its real shape
-      if (img.naturalWidth) { const ar = (img.naturalWidth / img.naturalHeight).toFixed(4); img.parentElement.style.setProperty("--ar", ar); try { arCache[img.getAttribute("src")] = ar; localStorage.setItem("arCache", JSON.stringify(arCache)); } catch (e) {} }
-      img.classList.add("loaded");
-    };
-    img._done = done; if (img.getAttribute("src")) { if (img.complete) done(); else img.onload = done; }
-  });
-  {                                                         // photos load when they are near the screen. The ones in or near view start right now (so the loading bar counts them), the rest as you scroll
-    const wake = img => { if (!img.dataset.src) return; img.onload = img._done; img.src = img.dataset.src; delete img.dataset.src; if (img.complete && img.naturalWidth) img._done(); };
-    app.querySelectorAll(".gallery img").forEach(img => img.addEventListener("error", () => {      // a photo that fails to arrive is asked for again (twice) before the loader gives up on it
-      img._r = (img._r || 0) + 1; if (img._r > 2) return; const u = img.getAttribute("src").replace(/[?&]r=\d$/, ""); setTimeout(() => { img.src = u + (u.includes("?") ? "&" : "?") + "r=" + img._r; }, 600 * img._r); }));
-    app.querySelectorAll(".gallery img[data-src]").forEach(wake);      // every photo of the page starts now, so the loader counts all of them and only says "Done" when the last one is really in
-  }
+    ${c.photos.length ? figures(c.photos) : ""}`;
+  wakeFigures();
   setupLightbox(c.photos);
   if (c.night) { if (CONFIG.nightPage !== false) NIGHT.page(); else app.querySelector(".gallery-head p").textContent = DAYS.sub(NIGHT.i); } else if (c.keep) TONES.page(); else { setupTimeline(c.photos); TONES.reopen(c.photos); }
 }
+
+/* ---------- the page Search (CONFIG.searchPage) ----------
+   First by words: name, place, date, tag, folder, camera. Then by what is in the picture: a small model (engine/search-text.onnx) turns your words into numbers, right here in the browser, and they are compared with the
+   numbers of every photo (engine/search.json, made by the helper page). The words you type never leave the device: they are not in the address of the page either */
+const SEARCH = (() => {
+  const N = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(), keep = v => { try { if (v === undefined) return sessionStorage.getItem("sq") || ""; sessionStorage.setItem("sq", v); } catch (e) {} return ""; }, photos = () => allPhotos.filter(p => !/\/(placeholder|logos\/[^\/]*)\.[a-z]+$/i.test(p.path));
+  const words = q => { const T = N(q).split(/[^a-z0-9]+/).filter(Boolean); return T.length ? photos().filter(p => { const c = collections[p.cat] || {}, e = p.ev && c.events && c.events[p.ev], h = N([p.name, p.location, p.date, (p.tags || []).join(" "), p.desc, c.label, e && e.label, p.camera, p.lens].join(" ")).split(/[^a-z0-9]+/); return T.every(t => h.some(w => w.startsWith(t))); }) : []; };
+  let M = null, got = 0, want = 26e6, step = () => {};
+  // the words in the pieces the model knows (byte pairs, as in CLIP)
+  const tok = txt => { const L = txt.split("\n").filter(Boolean), by = [], ch = []; for (let b = 33; b < 127; b++) by.push(b); for (let b = 161; b < 173; b++) by.push(b); for (let b = 174; b < 256; b++) by.push(b); ch.push(...by); for (let b = 0, n = 0; b < 256; b++) if (!by.includes(b)) { by.push(b); ch.push(256 + n++); } const B = {}; by.forEach((b, i) => B[b] = String.fromCodePoint(ch[i])); const V = ch.map(c => String.fromCodePoint(c)), I = new Map(), R = new Map(L.map((l, i) => [l, i])); [...V, ...V.map(v => v + "</w>"), ...L.map(l => l.replace(" ", ""))].forEach((v, i) => I.set(v, i));
+    return q => { const out = [49406]; for (const w of q.toLowerCase().match(/'s|'t|'re|'ve|'m|'ll|'d|\p{L}+|\p{N}|[^\s\p{L}\p{N}]+/gu) || []) { let a = [...new TextEncoder().encode(w)].map(b => B[b]); a[a.length - 1] += "</w>"; for (;;) { let m = 1e9, k = -1; for (let i = 0; i + 1 < a.length; i++) { const x = R.get(a[i] + " " + a[i + 1]); if (x !== undefined && x < m) { m = x; k = i; } } if (k < 0) break; a.splice(k, 2, a[k] + a[k + 1]); } out.push(...a.map(v => I.get(v) ?? 0)); } const t = new BigInt64Array(77); [...out.slice(0, 76), 49407].forEach((v, i) => t[i] = BigInt(v)); return t; }; };
+  const load = () => M || (M = (async () => {
+    const get = async (u, big) => { const a = await fetch(u); if (!a.ok) throw new Error(u); if (!big || !a.body) return a; const rd = a.body.getReader(), P = []; for (;;) { const { done, value } = await rd.read(); if (done) break; P.push(value); got += value.length; step(); } return new Response(new Blob(P)); };
+    const lib = new Promise((ok, no) => { if (window.ort) return ok(); const t = document.createElement("script"); t.src = "engine/ort.wasm.min.js"; t.onload = ok; t.onerror = no; document.head.append(t); });
+    const [data, txt, mod, wasm] = await Promise.all([get("engine/search.json").then(a => a.json()), get("engine/search-words.txt").then(a => a.text()), get("engine/search-text.onnx", 1).then(a => a.arrayBuffer()), get("engine/ort-wasm-simd-threaded.wasm", 1).then(a => a.arrayBuffer()), lib]);
+    ort.env.wasm.wasmPaths = new URL("engine/", location.href).href; ort.env.wasm.wasmBinary = wasm; ort.env.wasm.numThreads = 1; const S = await ort.InferenceSession.create(mod, { executionProviders: ["wasm"] }), T = tok(txt), V = {};
+    for (const k in data) { const b = atob(data[k][1]), v = new Float32Array(b.length); let l = 0; for (let i = 0; i < v.length; i++) { v[i] = (b.charCodeAt(i) << 24 >> 24); l += v[i] * v[i]; } l = Math.sqrt(l); for (let i = 0; i < v.length; i++) v[i] /= l; V[k] = v; }
+    const say = async L => { const t = new BigInt64Array(77 * L.length); L.forEach((q, i) => t.set(T(q), i * 77)); const o = (await S.run({ ids: new ort.Tensor("int64", t, [L.length, 77]) })).out.data, v = new Float32Array(512); for (let i = 0; i < L.length; i++) { let l = 0; for (let j = 0; j < 512; j++) l += o[i * 512 + j] ** 2; l = Math.sqrt(l); for (let j = 0; j < 512; j++) v[j] += o[i * 512 + j] / l; } let l = 0; for (const x of v) l += x * x; l = Math.sqrt(l); return v.map(x => x / l); };
+    return { say, V }; })().catch(e => { M = null; got = 0; throw e; }));
+  const seen = async q => { const { say, V } = await load(), v = await say(["a photo of " + q + ".", q, "a concert photo of " + q + ".", "a picture showing " + q + "."]), L = photos().map(p => { const e = V[p.path.slice(CONFIG.folder.length + 1).replace(/\.[^.\/]+$/, "")]; if (!e) return null; let d = 0; for (let i = 0; i < 512; i++) d += e[i] * v[i]; return [d, p]; }).filter(Boolean).sort((a, b) => b[0] - a[0]); if (!L.length) return []; const m = L.reduce((a, b) => a + b[0], 0) / L.length, sd = Math.sqrt(L.reduce((a, b) => a + (b[0] - m) ** 2, 0) / L.length), top = L[0][0]; return L.filter((a, i) => i < 3 || i < 24 && a[0] > m + 1.15 * sd && a[0] > top - Math.max(.05, (top - m) * .5)).map(a => a[1]); };
+  return { view() {
+    let run = 0, tm = 0, shown = null; const back = { href: "#/", text: "Back" };
+    app.innerHTML = `<div class="gallery-head"><a class="back" href="#/"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"/></svg>Back</a><input id="sQ" type="search" placeholder="Search" aria-label="Search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="120"><p id="sP" aria-live="polite"></p></div><div id="sR"></div>`;
+    const inp = document.getElementById("sQ"), note = document.getElementById("sP"), box = document.getElementById("sR"), here = () => box.isConnected, num = n => n + " photo" + (n === 1 ? "" : "s");
+    const put = L => { const k = L.map(p => p.path).join("|"); if (k === shown) return; shown = k; box.innerHTML = L.length ? figures(L) : ""; wakeFigures(); setupLightbox(L); };
+    const pics = async (q, had) => { const me = ++run; step = () => { if (me === run && here()) note.textContent = `Getting the picture search ready, only the first time… ${Math.min(99, Math.round(got / want * 100))} %`; }; if (!M || got < want * .98) step(); try { const L = await seen(q); if (me !== run || !here()) return; step = () => {}; const A = [...had, ...L.filter(p => !had.includes(p))]; put(A); note.textContent = A.length ? (had.length ? `${num(had.length)} by name, then ${num(A.length - had.length)} that look like it` : `${num(A.length)} that look like “${q}”`) : "Nothing found"; } catch (e) { if (me === run && here()) note.textContent = "The picture search could not start. Searching by name still works."; } };
+    const go = now => { clearTimeout(tm); const q = inp.value.trim(); keep(inp.value); run++; step = () => {}; if (!q) { put([]); note.textContent = "A name, a place, a year, or what is in the picture: “a red hat”, “a crowd”, “sunset”"; return; } const W = words(q); if (W.length) { put(W); note.innerHTML = num(W.length) + '<button type="button" id="sPic">Also look in the pictures</button>'; document.getElementById("sPic").onclick = () => pics(q, W); return; } if (q.length < 3) { put([]); note.textContent = "Nothing by that name"; return; } note.textContent = "Looking in the pictures…"; tm = setTimeout(() => pics(q, []), now ? 0 : 650); };
+    inp.value = keep(); inp.addEventListener("input", () => go()); inp.addEventListener("keydown", e => { if (e.key === "Enter") { go(true); inp.blur(); } }); go(true); if (canHover) inp.focus({ preventScroll: true }); } };
+})();
 
 /* ---------- dates -> timeline ---------- */
 const MONTHS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
@@ -4072,7 +4113,7 @@ function route() {
   { const ac = sub ? (CONFIG.subColors[top.toLowerCase()] || CONFIG.hoverGrey) : CONFIG.accent; rs.setProperty("--accent", ac); rs.setProperty("--on-accent", inkOn(ac)); }
   rs.setProperty("--footer-text", sub ? CONFIG.subFooterText : CONFIG.textColor);
   if (key) crownPick = null;
-  key ? (top === "globe" ? globeView() : top === "dates" && CONFIG.datesPage !== false ? datesView() : galleryView(top, parts[1])) : homeView(); evOpens.start();
+  key ? (top === "globe" ? globeView() : top === "dates" && CONFIG.datesPage !== false ? datesView() : top === "search" && CONFIG.searchPage !== false ? SEARCH.view() : galleryView(top, parts[1])) : homeView(); evOpens.start();
   document.documentElement.classList.toggle("bar-full", !!key);          // arriving in a section: the bar is full until you start scrolling
   window.dispatchEvent(new Event("scroll"));
   navActive();
@@ -4477,6 +4518,7 @@ function show(i, dir) {
   const stg = lb.querySelector(".stage"), skOff = () => { if (stg.classList.contains("sk") && !im._inDir) { im.classList.remove("dev"); void im.offsetWidth; im.classList.add("dev"); setTimeout(() => im.classList.remove("dev"), 1700); } stg.classList.remove("sk"); };
   im.onerror = () => { lbDepth.end(); im._inDir = 0; im.style.opacity = ""; skOff(); lbEnd(); }; im.onload = () => { skOff(); lbEnd(); fitImg(); if (im._inDir) { const d = im._inDir; im._inDir = 0; im.style.opacity = ""; im.classList.remove("dev", "sl-n", "sl-p"); void im.offsetWidth; im.classList.add(d > 0 ? "sl-n" : "sl-p"); clearTimeout(im._sl); im._sl = setTimeout(() => im.classList.remove("sl-n", "sl-p"), 640); } else im.style.opacity = ""; const dark = isDark(im); if (dark !== null) lb.classList.toggle("lightbg", dark); barColor(); arrowColors(); setTimeout(arrowColors, 620); lbDepth.on(p.path, im.classList.contains("dev") ? 1750 : 720); };
   if (im.getAttribute("src") !== src(p.path)) { im.style.width = ""; im.style.height = ""; im.style.animation = ""; }
+  { const q = sm(p.path); stg.style.setProperty("--pv", q === src(p.path) ? "none" : `url("${new URL(q, location.href).href}")`); stg.classList.toggle("pv", q !== src(p.path)); }
   im.src = src(p.path);
   { const fg0 = app.querySelector(`.gallery figure[data-i="${cur}"]`), fg = fg0 && fg0.querySelector("img") && fg0.querySelector("img").alt === p.name ? fg0 : null, a = fg && parseFloat(fg.style.getPropertyValue("--ar")) || +(arCache[p.path] || arCache[src(p.path)] || 0); stg._ar = a > 0 ? a : 0; skFit(); }
   if (im.complete && im.naturalWidth) im.onload(); else { stg.classList.add("sk"); lbStart(im); }
