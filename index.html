@@ -1559,9 +1559,9 @@ document.getElementById("fWord").textContent = CONFIG.name;
   const outFade = u => 1 - sm(.9, 1.35, u);
   let lastAcc = 0;
   const frame = now => {
-    raf = 0; const t = (now - t0) / 1000; if (now - lastAcc > 250) { lastAcc = now; accent(); }      // follows the page's accent colour (it can change after the loader starts)
+    raf = 0; const t = Math.max(0, (now - t0) / 1000); if (now - lastAcc > 250) { lastAcc = now; accent(); }      // follows the page's accent colour (it can change after the loader starts)
     if (mode === "loading") draw(PAT[pick], t, Math.min(1, t / .4));         // one pattern for the whole load
-    else if (mode === "done") { const u = (now - tDone) / 1000; if (u < .2) draw(PAT[pick], tDone0 + u, 1 - u / .2); else draw(CHECK, u - .2, 1); }
+    else if (mode === "done") { const u = Math.max(0, (now - tDone) / 1000); if (u < .2) draw(PAT[pick], tDone0 + u, 1 - u / .2); else draw(CHECK, u - .2, 1); }
     else if (mode === "out") { const u = (now - tOut) / 1000; draw(OUT, u, outFade(u)); }
     else return;
     raf = requestAnimationFrame(frame);
