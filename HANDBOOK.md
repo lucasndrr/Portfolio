@@ -14,7 +14,7 @@ A key has an end date. When saving suddenly fails, make a new one:
 
 1. GitHub, Settings, Developer settings, Fine-grained tokens, Generate new token.
 2. Repository access: only `Portfolio`. Permissions: Contents, Read and write.
-3. Copy it, paste it at the bottom of the helper page, press Remember.
+3. Copy it, paste it at the bottom of the helper page, press **Remember key**.
 
 Never send the key to anyone and never put it in a file of the site. If it leaks, delete it on the same GitHub page; it stops working at once.
 
