@@ -10,6 +10,9 @@ Everything runs from a few plain files. No build step: change a file on GitHub a
 |---|---|
 | `index.html` | The whole website. All settings are in the `CONFIG` block at the top of its script (a map of the file is just above it). |
 | `add-….html` | Your **helper page** (long private-looking name, not linked anywhere). Upload, edit, move, delete photos, see traffic. |
+| `HANDBOOK.md` | How to run the site on your own: photos, settings, going back, backup, moving. |
+| `engine/`, `lands.json` | The tool that makes depth maps in the helper page, and the outlines of all countries. |
+| `depth/`, `crown/all/` | A depth map and a small copy for every photo. The helper page makes them. |
 | `404.html` | "Out of focus" page shown for wrong links. |
 | `sw.js` | Lets the site open without internet (shows the "You're offline" darkroom). Always loads fresh online. |
 | `photos/` | All photos (see below). |
