@@ -94,6 +94,8 @@
   .up details { color: var(--muted); }
   .lgup { position: relative; overflow: hidden; font-size: .72rem !important; letter-spacing: .08em; text-transform: uppercase; opacity: 1 !important; padding: 7px 10px; border-radius: 6px; border: 1px dashed rgba(255,255,255,.35); cursor: pointer; }
   .lgup input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }   /* tapping the label opens the picker (works on iPhone) */
+  #ffGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); grid-auto-rows: 88px; align-content: start; gap: 6px; max-height: 420px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; } #ffGrid button { position: relative; padding: 0; border: 0; background: #222; overflow: hidden; } #ffGrid img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .55; } #ffGrid button.on img { opacity: 1; } #ffGrid button.on { box-shadow: inset 0 0 0 3px var(--accent); } #ffGrid button.on img { padding: 3px; } #ffGrid button.on::after { content: "✓"; position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; line-height: 22px; background: var(--accent); color: #fff; font-size: 13px; } #ffGrid button.own { cursor: default; } #ffGrid button.own.on::after { background: #555; } #ffGrid button.own.on { box-shadow: inset 0 0 0 3px #555; }
+  #ffLogoBox { display: flex; gap: 12px; align-items: center; } #ffLogoBox .pv { width: 130px; height: 76px; flex: none; background: #2a2a2e center / 78% 66% no-repeat; border: 1px solid var(--line); } #ffLogoBox .lgup { text-transform: none; letter-spacing: 0; font-size: .95rem !important; }
   .mv label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 </style>
 </head>
@@ -128,14 +130,29 @@
   <a class="btn ghost" id="vsZip" rel="noopener">Download everything (backup)</a>
 </div>
 <div class="panel" id="fd">
-  <b>Add a folder (a new section)</b>
-  <label class="l">Is it a main section or a sub-folder?<select id="fdKind"><option value="main">A main section (its own colour, on the home page)</option><option value="sub">A sub-folder inside an existing folder</option></select></label>
+  <b>Add a section (on the home page)</b>
+  <label class="l" hidden>Is it a main section or a sub-folder?<select id="fdKind"><option value="main">A main section (its own colour, on the home page)</option><option value="sub">A sub-folder inside an existing folder</option></select></label>
   <label class="l" id="fdParentL" hidden>Inside which folder?<select id="fdParent"></select></label>
   <label class="l">Name<input type="text" id="fdName" placeholder="e.g. Travel" autocomplete="off"></label>
   <label class="l" id="fdColL">Colour (hover on the home page, footer, pins)<span class="colorrow"><input type="color" id="fdColor" value="#1b35ff"><input type="text" id="fdHex" value="#1b35ff" maxlength="7" autocomplete="off"></span></label>
   <label class="l" id="fdDescL">Description (home page)<textarea id="fdDesc" placeholder="One short sentence about this section"></textarea></label>
   <small id="fdHelp"> The folder is empty at first (a small placeholder keeps it on GitHub): then add photos to it below.</small>
-  <button type="button" id="fdGo">Create folder</button>
+  <button type="button" id="fdGo">Create section</button>
+</div>
+
+<div class="panel" id="ff">
+  <b>Folders inside a section</b>
+  <small>Like Les Ardentes and Pukkelpop in Concert: a card with its logo, that opens into its own page.</small>
+  <label class="l">Section<select id="ffSec"></select></label>
+  <label class="l">Folder<select id="ffWhich"></select></label>
+  <label class="l" id="ffNameL">Name<input type="text" id="ffName" placeholder="e.g. Pukkelpop 2027" autocomplete="off"></label>
+  <div class="l"><small>Logo. A white one without a background looks best (PNG or SVG). Without a logo the name is on the card.</small></div>
+  <div id="ffLogoBox"><span class="pv" id="ffPv"></span><label class="lgup"><span id="ffLogoT">Choose a logo</span><input type="file" id="ffLogo" accept="image/png,image/svg+xml,image/webp,image/jpeg"></label></div>
+  <small id="ffCount"></small>
+  <button type="button" class="ghost" id="ffFit" hidden></button>
+  <input type="search" id="ffQ" placeholder="Find photos: name, place, date" autocomplete="off">
+  <div id="ffGrid"></div>
+  <button type="button" id="ffGo">Create folder</button>
 </div>
 
 <div class="panel" id="st">
@@ -397,7 +414,7 @@ function fdKind() {                                                             
   $("#fdHelp").textContent = sub ? "A sub-folder takes the colour of the main section it is in. It is empty at first (a small placeholder keeps it on GitHub): then add photos to it below." : "A main section gets its own colour and description on the home page. It is empty at first (a small placeholder keeps it on GitHub): then add photos to it below.";
 }
 function upDirs() {
-  if ($("#fdKind")) fdKind();
+  if ($("#fdKind")) fdKind(); if (window.ffOK) ffFill();
   const al = $("#upAlso"), keepA = al.value;
   al.innerHTML = `<option value="">Only its own folder</option>` + dirs.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
   if ([...al.options].some(o => o.value === keepA)) al.value = keepA;
@@ -751,6 +768,61 @@ $("#fdGo").addEventListener("click", async () => {
   } catch (e) { status("Couldn't create the folder (" + e.message + "). Nothing was changed. Check your key (Contents: Read and write).", true); }
   btn.disabled = false;
 });
+/* ----- folders inside a section (photos/<Section>/<Folder>/) -----
+   The logo is saved as logo.png (or .svg) in the folder. A ticked photo stays where it is and also shows in the folder: "also: Section/Folder" in photos/info.txt. A photo that really lies in the folder is always in it */
+const FF = { on: new Set(), logo: null, url: "", key: "" }, ffN = t => (t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ""), ffAlso = rel => ((data[rel] || {}).also || "").split(/[,;]+/).map(v => v.trim().replace(/^\/+|\/+$/g, "")).filter(Boolean);
+const ffDir = () => { const w = $("#ffWhich").value; if (w) return $("#ffSec").value + "/" + w; const n = $("#ffName").value.replace(/[\\\/#?%"<>:*|,;]+/g, " ").replace(/\s+/g, " ").trim(); return n ? $("#ffSec").value + "/" + n : ""; }, ffHas = (rel, d) => ffAlso(rel).some(a => a.toLowerCase() === d.toLowerCase()), ffOwn = (rel, d) => !!d && rel.toLowerCase().startsWith(d.toLowerCase() + "/");
+const ffLogoOf = d => Object.keys(shaOf).find(p => shaOf[p] && p.toLowerCase().startsWith((FOLDER + "/" + d + "/logo.").toLowerCase()) && /\/logo\.(png|jpe?g|webp|svg)$/i.test(p));
+function ffFill() {                                                                     // the two lists: the sections, and the folders of that section
+  const a = $("#ffSec"), b = $("#ffWhich"), ka = a.value, kb = b.value, top = dirs.filter(d => !d.includes("/"));
+  a.innerHTML = top.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(""); a.value = top.includes(ka) ? ka : top.includes("Concert") ? "Concert" : top[0] || "";
+  const sub = dirs.filter(d => d.split("/").length === 2 && d.split("/")[0] === a.value).map(d => d.split("/")[1]);
+  b.innerHTML = `<option value="">A new folder</option>` + sub.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(""); b.value = sub.includes(kb) ? kb : "";
+  if (FF.key !== a.value + "/" + b.value) ffLoad(); else ffDraw();
+}
+function ffLoad() {                                                                     // start again from what is on the site now
+  const w = $("#ffWhich").value, d = w ? ffDir() : ""; FF.key = $("#ffSec").value + "/" + w; FF.on = new Set(d ? order.map(p => p.slice(FOLDER.length + 1)).filter(rel => ffOwn(rel, d) || ffHas(rel, d)) : []); FF.logo = null; $("#ffLogo").value = "";
+  $("#ffNameL").hidden = !!w; $("#ffGo").textContent = w ? "Save this folder" : "Create folder"; const l = d && ffLogoOf(d); ffPv(l ? l.split("/").map(encodeURIComponent).join("/") : ""); $("#ffLogoT").textContent = l ? "Choose another logo" : "Choose a logo"; $("#ffGrid").scrollTop = 0; ffDraw();
+}
+function ffPv(u) { if (FF.url) URL.revokeObjectURL(FF.url); FF.url = /^blob:/.test(u) ? u : ""; $("#ffPv").style.backgroundImage = u ? `url("${u}")` : "none"; }
+function ffFits() {                                                                     // the photos that belong to the name: "Pukkelpop 2026" = Pukkelpop in the place or the title, and 2026 in the date
+  const d = ffDir(), nm = d.split("/").slice(1).join(" "), y = (nm.match(/\b(?:19|20)\d\d\b/) || [])[0], q = ffN(nm.replace(/\b(?:19|20)\d\d\b/, "")); if (q.length < 3) return [];
+  return order.map(p => p.slice(FOLDER.length + 1)).filter(rel => { const m = data[rel] || {}; return ffN([m.location, m.title, m.tags].join(" ")).includes(q) && (!y || String(m.date || "").includes(y)); });
+}
+function ffDraw() {
+  const d = ffDir(), sec = $("#ffSec").value, q = ffN($("#ffQ").value), fits = ffFits(), F = new Set(fits), rank = r => (FF.first.has(r) ? 0 : F.has(r) ? 1 : r.startsWith(sec + "/") ? 2 : 3); if (FF.fk !== FF.key) { FF.fk = FF.key; FF.first = new Set(FF.on); }
+  const L = order.map(p => p.slice(FOLDER.length + 1)).filter(rel => { if (!q) return true; const m = data[rel] || {}; return ffN([m.title, m.location, m.date, m.tags, rel].join(" ")).includes(q); }).map((r, i) => [rank(r), i, r]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[2]);
+  const g = $("#ffGrid"), k = L.join("|"); if (g._k !== k) { g._k = k; g.innerHTML = L.map(rel => { const s = "crown/all/" + rel.replace(/\.[^.\/]+$/, "") + ".jpg", m = data[rel] || {}; return `<button type="button" data-r="${esc(rel)}" title="${esc([m.title, m.location, m.date].filter(Boolean).join(", ") || rel)}"><img loading="lazy" decoding="async" alt="" src="${esc((shaOf[s] ? s : FOLDER + "/" + rel).split("/").map(encodeURIComponent).join("/"))}"></button>`; }).join(""); }
+  g.querySelectorAll("button").forEach(b => { const own = ffOwn(b.dataset.r, d), on = own || FF.on.has(b.dataset.r); b.classList.toggle("on", on); b.classList.toggle("own", own); b.setAttribute("aria-pressed", on); });
+  const n = order.filter(p => { const rel = p.slice(FOLDER.length + 1); return FF.on.has(rel) || ffOwn(rel, d); }).length, more = fits.filter(r => !FF.on.has(r)).length, f = $("#ffFit"); f.hidden = !more; f.textContent = `Tick the ${fits.length === 1 ? "photo" : fits.length + " photos"} of ${d.split("/")[1] || ""}`;
+  $("#ffCount").textContent = (n ? n + " photo" + (n > 1 ? "s" : "") + " in this folder. " : "Tap the photos that belong in it. ") + "They also stay in their own section. New photos: use Add photos below.";
+}
+FF.first = new Set();
+$("#ffSec").addEventListener("change", () => { $("#ffWhich").value = ""; FF.on = new Set(); ffFill(); }); $("#ffWhich").addEventListener("change", ffLoad); $("#ffName").addEventListener("input", ffDraw); { let t = 0; $("#ffQ").addEventListener("input", () => { clearTimeout(t); t = setTimeout(ffDraw, 200); }); }
+$("#ffGrid").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const rel = b.dataset.r; if (ffOwn(rel, ffDir())) { status("This photo is really in the folder. Use Move to under the photo to take it out."); return; } FF.on.has(rel) ? FF.on.delete(rel) : FF.on.add(rel); ffDraw(); });
+$("#ffFit").addEventListener("click", () => { ffFits().forEach(r => FF.on.add(r)); ffDraw(); });
+$("#ffLogo").addEventListener("change", async () => { const f = $("#ffLogo").files[0]; if (!f) return; FF.logo = await shrinkLogo(f); ffPv(URL.createObjectURL(FF.logo)); $("#ffLogoT").textContent = "Choose another logo"; });
+$("#ffGo").addEventListener("click", async () => {
+  const tok = $("#token").value.trim(), btn = $("#ffGo"), neu = !$("#ffWhich").value, d = ffDir(); if (!tok) { status("Making a folder needs the key at the bottom of the page.", true); return; }
+  if (!infoOK) { status("Your photo info didn't load, so saving is disabled to protect it. Reload the page in a few minutes.", true); return; }
+  if (!d || !$("#ffSec").value) { status("Type a name for the folder.", true); $("#ffName").focus(); return; } if (neu && dirs.some(x => x.toLowerCase() === d.toLowerCase())) { status("That folder already exists: choose it in the list Folder.", true); return; }
+  btn.disabled = true; status(neu ? "Creating the folder…" : "Saving the folder…"); let bak = null;
+  try {
+    const { api, j } = gitApi(tok), put = async c => (await j(`${api}/blobs`, { method: "POST", body: JSON.stringify({ content: c, encoding: "base64" }) })).sha, tree = [], base = `${FOLDER}/${d}/`, was = ffLogoOf(d);
+    if (FF.logo) { const p = base + (/svg/i.test(FF.logo.type) ? "logo.svg" : "logo.png"); tree.push({ path: p, mode: "100644", type: "blob", sha: await put(await b64(FF.logo)) }); if (was && was !== p) tree.push({ path: was, mode: "100644", type: "blob", sha: null }); }
+    else if (neu) tree.push({ path: base + "placeholder.jpg", mode: "100644", type: "blob", sha: await put(PH_JPG) });
+    bak = JSON.parse(JSON.stringify(data)); let ch = 0;
+    order.forEach(p => { const rel = p.slice(FOLDER.length + 1); if (ffOwn(rel, d)) return; const has = ffHas(rel, d), on = FF.on.has(rel); if (has === on) return; ch++; const m = data[rel] = data[rel] || { title: "", location: "", date: "", tags: "", camera: "", lens: "", desc: "", also: "" }; m.also = (on ? [...ffAlso(rel), d] : ffAlso(rel).filter(a => a.toLowerCase() !== d.toLowerCase())).join(", "); });
+    if (ch) tree.push({ path: infoPath, mode: "100644", type: "blob", content: build() });
+    if (!tree.length) { status("Nothing changed in this folder yet."); btn.disabled = false; return; }
+    await commitTree(tok, tree, (neu ? "Add folder " : "Change folder ") + d);
+    tree.forEach(t => { if (t.sha === null) delete shaOf[t.path]; else if (t.sha) shaOf[t.path] = t.sha; }); if (!dirs.includes(d)) { dirs.push(d); dirs.sort((a, b) => a.localeCompare(b)); } saveDraft();
+    $("#ffName").value = ""; $("#ffWhich").innerHTML += `<option value="${esc(d.split("/")[1])}">x</option>`; $("#ffWhich").value = d.split("/")[1]; const lg = FF.logo; FF.key = ""; upDirs(); if (lg) { ffPv(URL.createObjectURL(lg)); $("#ffLogoT").textContent = "Choose another logo"; } $("#upDir").value = d; const y = scrollY; render(); scrollTo(0, y);
+    status(`Folder "${d.split("/")[1]}" ${neu ? "created" : "saved"} ✓ Your site updates in about a minute. For new photos it is already chosen in Add photos.`);
+  } catch (e) { if (bak) data = bak; status("Couldn't save the folder (" + e.message + "). Nothing was changed. Check your key (Contents: Read and write).", true); }
+  btn.disabled = false;
+});
+window.ffOK = true; if (dirs.length) ffFill();
 loadSettings();
 /* ================= end SITE SETTINGS + ADD FOLDER ================= */
 </script>

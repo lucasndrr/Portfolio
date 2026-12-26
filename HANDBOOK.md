@@ -25,7 +25,8 @@ Never send the key to anyone and never put it in a file of the site. If it leaks
 | add photos | **Add photos**: choose the folder, the photos, fill in title, place and date, Upload |
 | change a title, place, date or tag | under the photo, then **Save to GitHub** |
 | move or delete a photo | **Move to** and **Delete photo** under the photo |
-| add a section or a festival | **Add a folder** |
+| add a section on the home page | **Add a section** |
+| add a festival or another folder inside a section, change its logo or its photos | **Folders inside a section** |
 | change the look (header, footer, cursor, Dates, buttons…) | **Site settings**, then **Save settings** |
 
 The site is updated about a minute after you save. If you still see the old one, reload the page with Shift held down, or close the tab on the phone and open it again.
