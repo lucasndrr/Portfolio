@@ -35,12 +35,12 @@ Write places like this: `Hall - Town, Country`, for example `AFAS Dome - Antwerp
 
 ## New photos
 
-Every photo needs a depth map (for the Depth button), a small copy (so headers open fast), its main colours (for the Colour button) and the place of the face. The helper page makes all of that by itself after an upload, on your own phone or computer. Nothing is sent to anyone.
+Every photo needs a depth map (for the Depth button), a small copy (so headers open fast), its main colours (for the Colour button) and the place of the face. The helper page makes all of that by itself, on your own phone or computer: after an upload, after you move a photo, and every time you open the page. So photos you put on GitHub yourself, and photos you replaced under the same name, are found too: just open the helper page once and leave it open until it says **All your photos are ready**. Your key has to be remembered on that device. Nothing is sent to anyone.
 
 - The first time it loads a tool of about 50 MB from the folder `engine/`. Use Wi-Fi. A computer is faster than a phone.
-- If it was interrupted, open the helper page again: **Get new photos ready** shows what is still missing.
+- If it was interrupted, open the helper page again, it goes on by itself. **Get new photos ready** shows what is still missing.
 - New towns get their place on the globe in the same step. It asks OpenStreetMap where they are.
-- Without this step a photo still works everywhere. Only the Depth button is hidden for it.
+- Without this step a photo still works everywhere. Only the Depth button is hidden for it, and its colours are measured on the spot.
 
 ## When something is broken
 
@@ -64,7 +64,7 @@ If you rename the repository or your GitHub name, change the same three lines, a
 
 Give them this text:
 
-> This is a photography portfolio on GitHub Pages without a build step. The whole site is one file, `index.html` (HTML, CSS and plain JavaScript). All options are in the `CONFIG` object at the top of the script, each with an explanation next to it. `add-….html` is the owner's helper page; it saves through the GitHub API with a key that lives only in the owner's browser. Photos are in `photos/`, their titles in `photos/info.txt`. For every photo there is a depth map in `depth/` and a small copy in `crown/all/` with the same name, and a line in `HEAD_ALL` in `index.html` (main colour, focus point x and y, colour list). Read `HANDBOOK.md` and `README.md` first. Never ask for the key, never commit it, and never rewrite the history.
+> This is a photography portfolio on GitHub Pages without a build step. The whole site is one file, `index.html` (HTML, CSS and plain JavaScript). All options are in the `CONFIG` object at the top of the script, each with an explanation next to it. `add-….html` is the owner's helper page; it saves through the GitHub API with a key that lives only in the owner's browser. Photos are in `photos/`, their titles in `photos/info.txt`. For every photo there is a depth map in `depth/` and a small copy in `crown/all/` with the same name, and a line in `HEAD_ALL` in `index.html` (main colour, focus point x and y, colour list, the first seven signs of the photo's git number). Read `HANDBOOK.md` and `README.md` first. Never ask for the key, never commit it, and never rewrite the history.
 
 Ask for one change at a time, and look at the site after each one. You can always go back.
 
