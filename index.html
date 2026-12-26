@@ -924,7 +924,7 @@
     <div class="m" id="fRight"></div>
     <div class="r"><a id="fContact" href="#">Contact</a><br><a id="fInsta" href="#" target="_blank" rel="noopener">Instagram</a></div>
   </div>
-  <div class="f-bottom"><span id="fCopy"></span><span class="m"><b class="a1">All rights reserved</b><b class="a2">Website made with code, posted on GitHub</b></span><span class="r" id="fCredit"></span></div>
+  <div class="f-bottom"><span id="fCopy"></span><span class="m"><b class="a1">All rights reserved</b><b class="a2">Website made with code, posted on GitHub<br class="fn"><span id="fNote"></span></b></span><span class="r" id="fCredit"></span></div>
 </footer>
 
 <div id="lightbox">
@@ -1006,6 +1006,7 @@ const CONFIG = {
   loupe: true,                 // photo viewer: the button "Loupe": a glass loupe like the one of the iPhone lies on the photo and shows it larger; it follows the finger or the cursor (false = no button)
   photo3D: true,                                   // photo viewer: true = a "Depth" button at the top, next to Full screen; one click gives the photo real depth (near and far things move apart with the cursor, the tilt of the phone or a finger, and the photo leans with you), a second click makes it flat again. false = no button. Uses the small maps in depth/
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
+  footerNote: "Best seen on a computer",             // a small line at the bottom of the footer ("" = none)
   footerLook: "Dots 1",                            // footer: "Dots 1" = the glow made of many small dots | "Gradient 1" = the smooth nested-rectangle gradient | "Plain 1" = the plain coloured footer. (Typing only the start, like "Dots", picks the first of that name)
   rowHover: "Outline 1",                           // folder rows on the home page when the cursor is over them: "Outline 1" = a coloured outline draws itself around the row and the name turns that colour | "Fill 1" = the row fills with its colour
   sectionOpen: "Photo 1",   // what happens when you click a section: "Photo 1" = the list opens at the row you clicked, one of its photos, another one every time, fills the screen with the name on it, then lifts and pulls the page up | "Curtain 1" = two colour panels with the name (the one before)
@@ -1125,6 +1126,7 @@ const CONFIG = {
 };
 /* ======================================================== */
 
+{ const n = document.getElementById("fNote"); if (n) { if (CONFIG.footerNote) n.textContent = CONFIG.footerNote; else { document.querySelector(".f-bottom br.fn").remove(); n.remove(); } } }
 if (CONFIG.searchPage === false) document.querySelectorAll(".js-search").forEach(e => e.remove());
 if (CONFIG.datesPage === false) document.querySelectorAll(".js-dates").forEach(e => e.remove());
 const rs = document.documentElement.style;
