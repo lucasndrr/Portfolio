@@ -10,6 +10,7 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;          // GitHub, stats etc.: untouched
+  if (/\/engine\//.test(url.pathname)) return;                                  // the depth tool of the helper page: large, the browser keeps it itself
   if (/\/add-[^/]*\.html$/.test(url.pathname)) return;                         // the helper page: never cached
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
