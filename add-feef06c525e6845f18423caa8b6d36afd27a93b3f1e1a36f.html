@@ -53,6 +53,7 @@
   .mv select, .mv input { font: inherit; font-size: .8rem; padding: 7px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: inherit; min-width: 0; max-width: 100%; }
   .mv select option { color: #000; }
   .mv.moving select { border-color: #1b35ff; background: rgba(27,53,255,.25); }
+  .dpg { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.12); } .dpg > p { grid-column: 1 / -1; margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; } .dpg > p button { flex: none; } .dpg figure { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; } .dpg img { width: 100%; height: 190px; object-fit: contain; background: #000; border-radius: 6px; } .dpg figcaption { font-size: .8rem; line-height: 1.4; overflow-wrap: anywhere; flex: 1; } .dpg figcaption span { display: block; opacity: .6; }
   .del { font: inherit; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding: 7px 10px; border-radius: 6px; border: 1px solid rgba(255,90,90,.45); background: transparent; color: #ff7a7a; cursor: pointer; align-self: flex-start; }
   .del:hover { background: rgba(255,90,90,.15); }
   .bar input[type=search] { flex: 1 1 260px; font-size: 16px; padding: 11px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); }
@@ -121,6 +122,12 @@
   <label class="l"><span><input type="checkbox" id="rdAuto" checked style="width:auto;margin-right:8px"> Do this by itself: after every upload or move, and when this page opens</span></label>
   <button type="button" id="rdGo" hidden>Get them ready</button>
   <small>Photos you put on GitHub yourself, and photos you replaced, are found too: opening this page is enough. For every new photo this makes the depth map and the fast copies, and finds its colours, where the face is, and what is in the picture (for Search). New cities get their place on the globe. It happens on your own phone or computer. The first time it loads a tool of 60 MB, so use Wi-Fi.</small>
+</div>
+<div class="panel" id="dp">
+  <b>Duplicate photos</b>
+  <small id="dpNote">Comparing your photos…</small>
+  <div id="dpList"></div>
+  <small>Photos that are on your site more than once: the same file, the same picture saved again, or two that look almost the same. Delete the one you don't want. If the other one has no title, place, date or tags, it takes them over.</small>
 </div>
 <div class="panel" id="vs">
   <b>Go back to an earlier version</b>
@@ -386,7 +393,7 @@ function logoPicker(box, get, set) {                          // Logo: none / on
     } catch (e) { file.value = ""; status("Couldn't upload the logo (" + e.message + "). Check your key.", true); }
   };
 }
-async function delPhoto(rel) {
+async function delPhoto(rel, keep) {
   const tok = $("#token").value.trim();
   if (!tok) { status("Deleting needs the key at the bottom of the page.", true); return; }
   if (!infoOK) { status("Your photo info didn't load, so saving is disabled to protect it. Reload the page in a few minutes.", true); return; }
@@ -397,6 +404,7 @@ async function delPhoto(rel) {
     const H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "Content-Type": "application/json" }, api = `https://api.github.com/repos/${USER}/${REPO}/git`;
     const j = async (u, o) => { const r = await fetch(u, Object.assign({ headers: H, cache: "no-store" }, o)); if (!r.ok) throw new Error(r.status); return r.json(); };
     const path = FOLDER + "/" + rel;
+    if (keep && data[rel]) { const k = data[keep] = data[keep] || {}; for (const f in data[rel]) if (!k[f] && data[rel][f]) k[f] = data[rel][f]; }      // the copy that stays takes over what only the other one had
     delete data[rel]; order = order.filter(p => p !== path);
     delete upAt[rel];
     const tree = [{ path, mode: "100644", type: "blob", sha: null }, { path: infoPath, mode: "100644", type: "blob", content: build() }, { path: FOLDER + "/added.json", mode: "100644", type: "blob", content: JSON.stringify(upAt, null, 0).replace(/,"/g, ",\n\"") }];   // the photo and its info line go together
@@ -404,7 +412,7 @@ async function delPhoto(rel) {
     const nt = await j(`${api}/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
     const nc = await j(`${api}/commits`, { method: "POST", body: JSON.stringify({ message: "Delete " + rel, tree: nt.sha, parents: [head] }) });
     await j(`${api}/refs/heads/${BRANCH}`, { method: "PATCH", body: JSON.stringify({ sha: nc.sha }) });
-    delete shaOf[path]; delete moves[rel]; movesUI(); saveDraft(); render();
+    delete shaOf[path]; delete moves[rel]; movesUI(); saveDraft(); render(); dupScan();
     status(`Deleted ${rel.split("/").pop()} ✓ Your site updates in about a minute.`);
   } catch (e) { data = bakData; order = bakOrder; status("Couldn't delete (" + e.message + "). Check your key (Contents: Read and write) and try again.", true); }
 }
@@ -703,13 +711,26 @@ $("#stGo").addEventListener("click", async () => {
 const RD = { photos: [], cities: [], S: null, busy: false }, rdKey = p => p.slice(FOLDER.length + 1).replace(/\.[^.\/]+$/, ""), rdHead = src => { const m = src.match(/const HEAD_ALL = (\{.*?\});/); if (!m) throw new Error("HEAD_ALL not found"); return JSON.parse(m[1]); }, rdNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // what the page Search knows about every photo: engine/search.json, { photo: [its git number, 512 numbers] }
 async function rdFind() { const tok = $("#token").value.trim(); if (tok) try { const a = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/engine/search.json?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw", Authorization: "Bearer " + tok }, cache: "no-store" }); if (a.ok) return await a.json(); if (a.status === 404) return {}; } catch (e) {} const a = await fetch("engine/search.json", { cache: "no-store" }); if (!a.ok) throw new Error("search list " + a.status); return a.json(); }
+/* ---------- "Duplicate photos": first the photos with the same git number (the same file), then the ones that look alike: their numbers for Search are close, and very small copies of both are nearly equal */
+const DP = { th: {}, run: 0 };
+const dupThumb = p => DP.th[p] = DP.th[p] || new Promise(ok => { const k = rdKey(p), i = new Image(), w = `web/${k}.webp`; i.onload = () => { try { const d = rdCanvas(i, 24, 24).getContext("2d").getImageData(0, 0, 24, 24).data, v = []; for (let q = 0; q < d.length; q += 4) v.push(d[q] * .3 + d[q + 1] * .59 + d[q + 2] * .11); const m = v.reduce((a, b) => a + b, 0) / v.length, u = v.map(x => x - m), l = Math.sqrt(u.reduce((a, b) => a + b * b, 0)) || 1; ok(u.map(x => x / l)); } catch (e) { ok(null); } }; i.onerror = () => ok(null); i.src = (shaOf[w] ? w : p).split("/").map(encodeURIComponent).join("/"); });
+const dupKept = () => { try { return JSON.parse(localStorage.getItem("dupKeep") || "[]"); } catch (e) { return []; } };
+async function dupScan() {
+  const me = ++DP.run; try {
+    const P = order.filter(p => !/\/(placeholder|logos\/[^\/]*|[^\/]*cutout)\.[a-z]+$/i.test(p) && !/\/hero\//i.test(p)), V = P.map(p => { const f = RD.F && RD.F[rdKey(p)]; if (!f) return null; const b = atob(f[1]), v = new Float32Array(b.length); let l = 0; for (let i = 0; i < v.length; i++) { v[i] = b.charCodeAt(i) << 24 >> 24; l += v[i] * v[i]; } l = Math.sqrt(l) || 1; return v.map(x => x / l); }), kept = new Set(dupKept()), G = [], put = (a, b, kind) => { if (kept.has([a, b].sort().join("|"))) return; const x = G.find(g => g.p.includes(a)), y = G.find(g => g.p.includes(b)); if (x && x === y) return; if (x && y) { x.p.push(...y.p); x.kind = Math.max(x.kind, y.kind, kind); G.splice(G.indexOf(y), 1); } else if (x) { x.p.push(b); x.kind = Math.max(x.kind, kind); } else if (y) { y.p.push(a); y.kind = Math.max(y.kind, kind); } else G.push({ p: [a, b], kind }); };
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { if (shaOf[P[i]] && shaOf[P[i]] === shaOf[P[j]]) { put(P[i], P[j], 0); continue; } if (!V[i] || !V[j]) continue; let c = 0; for (let k = 0; k < 512; k++) c += V[i][k] * V[j][k]; if (c < .9) continue; const [a, b] = await Promise.all([dupThumb(P[i]), dupThumb(P[j])]); if (me !== DP.run) return; if (!a || !b) continue; let q = 0; for (let k = 0; k < a.length; k++) q += a[k] * b[k]; if (q > .97 && c > .93) put(P[i], P[j], 1); else if (q > .86) put(P[i], P[j], 2); }
+    if (me !== DP.run) return; const box = $("#dpList"), W = ["The same file, twice", "The same picture, saved again", "These look almost the same"]; box.textContent = ""; $("#dpNote").textContent = G.length ? `${G.length} photo${G.length > 1 ? "s are" : " is"} there more than once.` : "No photo is there twice ✓";
+    G.sort((a, b) => a.kind - b.kind).forEach(g => { const d = document.createElement("div"); d.className = "dpg"; const t = document.createElement("p"), n = document.createElement("small"), k = document.createElement("button"); n.textContent = W[g.kind]; k.type = "button"; k.className = "same"; k.textContent = "Keep both"; k.onclick = () => { const L = dupKept(); g.p.forEach((a, i) => g.p.slice(i + 1).forEach(b => L.push([a, b].sort().join("|")))); try { localStorage.setItem("dupKeep", JSON.stringify(L)); } catch (e) {} dupScan(); }; t.append(n, k); d.append(t);
+      g.p.forEach(p => { const rel = p.slice(FOLDER.length + 1), m = data[rel] || {}, f = document.createElement("figure"), i = document.createElement("img"), c = document.createElement("figcaption"), b = document.createElement("button"), w = `web/${rdKey(p)}.webp`; i.loading = "lazy"; i.alt = ""; i.src = (shaOf[w] ? w : p).split("/").map(encodeURIComponent).join("/"); c.textContent = m.title || "No title"; [rel, [m.location, m.date].filter(Boolean).join(" · ") || "No place or date", m.tags].filter(Boolean).forEach(q => { const e = document.createElement("span"); e.textContent = q; c.append(e); }); b.type = "button"; b.className = "del"; b.textContent = "Delete this one"; b.onclick = () => delPhoto(rel, g.p.find(o => o !== p).slice(FOLDER.length + 1)); f.append(i, c, b); d.append(f); }); box.append(d); });
+  } catch (e) { $("#dpNote").textContent = "Couldn't compare your photos right now (" + e.message + ")."; }
+}
 async function rdScan(quiet) {
   try {
     const src = await readSite($("#token").value.trim() || undefined), H = rdHead(src), has = p => shaOf[p] !== undefined || RD.done && RD.done.has(p);
     RD.H = H; const sha7 = p => (shaOf[p] || "").slice(0, 7), new_ = o => { const q = H[o.k]; return !!(q && q[4] && sha7(o.p) && q[4] !== sha7(o.p)); }; RD.F = await rdFind(); const old_ = o => !RD.F[o.k] || !!sha7(o.p) && RD.F[o.k][0] !== sha7(o.p); RD.photos = order.filter(p => !/\/(placeholder|logos\/[^\/]*|[^\/]*cutout)\.[a-z]+$/i.test(p) && !/\/hero\//i.test(p)).map(p => ({ p, k: rdKey(p) })).map(o => ({ ...o, d: !has(`depth/${o.k}.jpg`) || new_(o), s: !has(`crown/all/${o.k}.jpg`) || !H[o.k] || !/^!/.test(H[o.k][3] || "") || new_(o), w: !has(`web/${o.k}.webp`) || new_(o), q: old_(o) })).filter(o => o.d || o.s || o.w || o.q);
     // towns the globe does not know yet: the last word before the country, as in "Hall - Town, Country"
     const towns = (src.match(/GEO_CITIES = "([^"]*)"/) || [, ""])[1].split(";").flatMap(q => q.split("|")[0].split("/")).map(rdNorm), miss = {}; Object.values(data).forEach(m => { const loc = String(m.location || ""), a = loc.split(",").map(q => q.trim()).filter(Boolean); if (a.length < 2) return; const n = rdNorm(loc); if (towns.some(t => new RegExp("(^|[^a-z])" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)").test(n))) return; const town = a[a.length - 2].split(/\s+[-–]\s+/).pop().trim(); if (town && !/\d/.test(town)) miss[town + ", " + a[a.length - 1]] = 1; }); RD.cities = Object.keys(miss);
-    const n = RD.photos.length, c = RD.cities.length; $("#rdNote").textContent = n || c ? [n ? `${n} photo${n > 1 ? "s are" : " is"} not ready yet` : "", c ? `${c} town${c > 1 ? "s are" : " is"} not on the globe yet` : ""].filter(Boolean).join(", ") + "." : "All your photos are ready ✓"; $("#rdList").textContent = [...RD.photos.slice(0, 12).map(o => (data[o.p.slice(FOLDER.length + 1)] || {}).title || o.k), ...RD.cities].join("  ·  ") + (n > 12 ? "  …" : ""); $("#rdGo").hidden = !(n || c);
+    const n = RD.photos.length, c = RD.cities.length; $("#rdNote").textContent = n || c ? [n ? `${n} photo${n > 1 ? "s are" : " is"} not ready yet` : "", c ? `${c} town${c > 1 ? "s are" : " is"} not on the globe yet` : ""].filter(Boolean).join(", ") + "." : "All your photos are ready ✓"; $("#rdList").textContent = [...RD.photos.slice(0, 12).map(o => (data[o.p.slice(FOLDER.length + 1)] || {}).title || o.k), ...RD.cities].join("  ·  ") + (n > 12 ? "  …" : ""); $("#rdGo").hidden = !(n || c); dupScan();
   } catch (e) { if (!quiet) $("#rdNote").textContent = "Couldn't check your photos right now (" + e.message + "). Reload the page in a few minutes."; }
 }
 const rdTool = async () => { if (RD.S) return RD.S; if (!window.ort) await new Promise((ok, no) => { const t = document.createElement("script"); t.src = "engine/ort.wasm.min.js"; t.onload = ok; t.onerror = () => no(new Error("the depth tool did not load")); document.head.append(t); }); ort.env.wasm.wasmPaths = new URL("engine/", location.href).href; ort.env.wasm.numThreads = 1; return RD.S = await ort.InferenceSession.create(new URL("engine/depth.onnx", location.href).href, { executionProviders: ["wasm"] }); };

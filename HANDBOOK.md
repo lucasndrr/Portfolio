@@ -46,6 +46,10 @@ Every photo needs a depth map (for the Depth button), small copies (so headers a
 
 The page **Search** looks at names, places, dates and tags first, then at what is in the picture. The model runs in the visitor's browser, from the folder `engine/`: the words and the photos are never sent anywhere. It understands English best. The first picture search loads about 30 MB. Switch it off in **Site settings**.
 
+## Duplicate photos
+
+In the helper page, **Duplicate photos** shows every photo that is on the site more than once, side by side. **Delete this one** removes it, **Keep both** hides the pair (on that device only).
+
 ## When something is broken
 
 1. Reload the page with Shift held down first.
