@@ -219,7 +219,7 @@
   .hero.capt .hero-scroll { left: auto; right: 20px; text-align: right; } .hero.dk-r .hero-scroll { color: #0f0d0c; }      /* crown header with the name of the photo (CONFIG.crownCaption): Scroll makes room at the right */
   .hero-cap { position: absolute; left: 20px; right: 130px; bottom: max(24px, calc(100% - 100svh + 30px)); z-index: 4; pointer-events: none; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; color: #fff; opacity: 0; animation: fadeUp 1s 1s forwards; } .hero.dk-l .hero-cap { color: #0f0d0c; }
   .hero-cap > span { grid-area: 1 / 1; align-self: end; display: block; transition: transform .75s cubic-bezier(.6,0,.1,1); } .hero-cap > .next { transform: translateY(112%); } .hero-cap > .gone { transform: translateY(-112%); }
-  .hero-cap b { display: block; font: 700 1rem/1.2 Asul, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hero-cap i { display: block; font: 500 .74rem/1.35 "DM Sans", sans-serif; opacity: .82; }
+  .hero-cap b { display: block; font: 700 1rem/1.2 Asul, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hero-cap i { display: block; font: 500 .74rem/1.35 "DM Sans", sans-serif; opacity: .82; } .hero-cap i span { white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .hero-cap > span { transition: none; } }
   .crowncv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } .crownpr { position: absolute; left: 0; top: 0; width: 0; height: 100vh; height: 100svh; visibility: hidden; }   /* the crown header (CONFIG.headerLook); the second one measures the visible height on iPhone */
 
@@ -1081,6 +1081,8 @@ const CONFIG = {
   showCaptions: true,
   protectPhotos: true,        // no right-click / drag / long-press save, hides photos on screenshot attempts and when you leave the tab
   customCursor: true,         // your own round cursor (mouse devices only); false = the normal arrow
+  cursorSize: 1,              // how large it is: 1 = normal | .75 = small, as it was before | 1.3 = large
+  cursorWater: true,          // the drop of glass moves like water: it stretches when you move, leans back a little and wobbles softly when you stop (false = it stays almost round)
   cursorLook: "Glass 5"       // how it looks: "Glass 5" = a small drop of real glass: the page bends strongly in it and its colours split into a rainbow | "Glass 4" = the same drop, calmer | "Dot 1" = the dot that turns what is under it to black and white
 };
 /* ======================================================== */
@@ -2294,7 +2296,7 @@ const crownHeader = (() => {
     // the name and the date of the photo: the old one leaves upwards, the new one comes up. On a light corner the words are black
     const CAP = CONFIG.crownCaption !== false ? document.createElement("div") : null; let said = -1; if (CAP) { hero.querySelectorAll(".hero-cap").forEach(e => e.remove()); CAP.className = "hero-cap"; hero.append(CAP); hero.classList.add("capt"); }
     const corner = (st, right) => { const p = PH[st.i], im = p.im; if (!st.inv) { const v = hx(colr(st.i)); return (v[0] * .3 + v[1] * .59 + v[2] * .11) / 255; } try { const q = document.createElement("canvas"), y = q.getContext("2d", { willReadFrequently: true }), b = box(p, im), k = im.naturalWidth / b[2], w_ = Math.min(W * .45, 260), h_ = 54, t_ = VH - 78; q.width = q.height = 8; y.drawImage(im, ((right ? W - 110 : 10) - b[0]) * k, (t_ - b[1]) * k, (right ? 100 : w_) * k, h_ * k, 0, 0, 8, 8); const v = y.getImageData(0, 0, 8, 8).data; let a = 0; for (let i = 0; i < 256; i += 4) a += v[i] * .3 + v[i + 1] * .59 + v[i + 2] * .11; return a / 64 / 255 * (1 - .15); } catch (e) { return 0; } };
-    const say = st => { if (!CAP || said === st.k) return; said = st.k; const p = PH[st.i].ph || {}, e = document.createElement("span"), b = document.createElement("b"), i = document.createElement("i"); b.textContent = p.name || ""; i.textContent = p.date || ""; e.append(b, i); const old = CAP.lastElementChild; if (old) { e.className = "next"; CAP.append(e); e.offsetWidth; e.className = ""; old.className = "gone"; setTimeout(() => old.remove(), 800); } else CAP.append(e); hero.classList.toggle("dk-l", corner(st, 0) > .60); hero.classList.toggle("dk-r", corner(st, 1) > .60); };
+    const say = st => { if (!CAP || said === st.k) return; said = st.k; const p = PH[st.i].ph || {}, e = document.createElement("span"), b = document.createElement("b"), i = document.createElement("i"); b.textContent = p.name || ""; if (p.location) i.append(p.location + (p.date ? ", " : "")); if (p.date) { const q = document.createElement("span"); q.textContent = p.date; i.append(q); } e.append(b, i); const old = CAP.lastElementChild; if (old) { e.className = "next"; CAP.append(e); e.offsetWidth; e.className = ""; old.className = "gone"; setTimeout(() => old.remove(), 800); } else CAP.append(e); hero.classList.toggle("dk-l", corner(st, 0) > .60); hero.classList.toggle("dk-r", corner(st, 1) > .60); };
     const SHP = shapeOf(CONFIG.headerLook), INSIDE = pickName(CONFIG.crownText, ["Logo 1", "Blason 1", "Blason 2", "Blason 3", "Blason 4", ...Object.keys(MOVES)]), BLZ = /^Blason/.test(INSIDE) ? +INSIDE.slice(7) : 0, LOGO = INSIDE === "Logo 1" || BLZ > 0, MOVE = MOVES[INSIDE], D = 3.4, x = c.getContext("2d"); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     // the photos: the one on the page first, then a random one every time (never one of the last few). The next one is chosen and downloaded in advance, so a click answers at once
     const PH = [{ ...first, im: img0 }, ...crownList().filter(p => p.src !== first.src)], hist = [0]; let up = 0; const pick = () => { const skip = hist.slice(-Math.min(60, PH.length - 1)), l = PH.map((p, i) => i).filter(i => !skip.includes(i) && !PH[i].bad); up = l.length ? l[Math.floor(Math.random() * l.length)] : hist[hist.length - 1]; }; pick(); const load = i => { const p = PH[i]; if (p.im) return; p.im = new Image(); p.im.decoding = "async"; p.im.onerror = () => { p.bad = 1; p.im = null; if (up === i) pick(); }; p.im.src = p.src; }, ok = i => { const p = PH[i]; return p.im && p.im.complete && p.im.naturalWidth; }, colr = i => PH[i].c || (PH[i].c = ok(i) ? photoColor(PH[i].im) : "#4a4a50");
@@ -4014,8 +4016,11 @@ const glassCursor = CONFIG.customCursor && canHover && pickName(CONFIG.cursorLoo
   const gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return null;
   const sh = (t, c) => { const o = gl.createShader(t); gl.shaderSource(o, c); gl.compileShader(o); return o; }, pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}"));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform sampler2D I;uniform float r,D,Ok;uniform vec2 V;float Lu;
-float sd(vec2 p){float s=length(V);if(s>.001){vec2 d=V/s,n=vec2(-d.y,d.x);p=d*dot(p,d)/(1.+s)+n*dot(p,n)*sqrt(1.+s);}return length(p)-r;}
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 v;float cosh_(float x){float e=exp(x);return .5*(e+1./e);}float sinh_(float x){float e=exp(x);return .5*(e-1./e);}uniform sampler2D I;uniform float r,D,Ok;uniform vec2 V,T,N;float Lu;
+// the outline of the drop. V: how much it is stretched, and in which direction (twice the angle, so it can swing over to the other side), T: how far the water hangs behind, N: a soft ripple that runs round it
+float sd(vec2 p){float s=length(V);if(s>.001)p=p*cosh_(s)-vec2(V.x*p.x+V.y*p.y,V.y*p.x-V.x*p.y)*(sinh_(s)/s);
+ float h=length(T);if(h>.001){vec2 d=T/h,n=vec2(-d.y,d.x);float a=dot(p,d),b=dot(p,n),k=clamp(a/r,-1.2,1.2);p=d*(a<0.?a/(1.+h*.55):a)+n*b*(1.-k*h*.62);}
+ float l=length(p),w=0.;if(l>.01){vec2 c=p/l;w=N.x*(4.*c.x*c.x*c.x-3.*c.x)+N.y*(3.*c.y-4.*c.y*c.y*c.y);}return l-r*(1.+w);}
 vec3 S(vec2 p){return texture2D(I,vec2(.5)+p/${HB * 2}.).rgb;}
 void over(inout vec4 a,vec3 c,float k){a=vec4(c*k,k)+a*(1.-k);}
 // Where you look when you look through a point of the glass. Like Liquid Glass: flat and clear in the middle, and a round edge that gets steeper and steeper. There the light is bent by Snell's law,
@@ -4033,7 +4038,7 @@ void main(){Lu=0.;for(int i=0;i<12;i++){float f=float(i)+.5;Lu+=dot(S(vec2(cos(f
   o=g*in_+o;}
  gl_FragColor=o;}`));
   gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); { const l = gl.getAttribLocation(pr, "a"); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(l); }
-  const U = {}; for (const k of ["r", "D", "Ok", "V"]) U[k] = gl.getUniformLocation(pr, k); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+  const U = {}; for (const k of ["r", "D", "Ok", "V", "T", "N"]) U[k] = gl.getUniformLocation(pr, k); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
   document.body.appendChild(cv);
   // ---- what is under it
   const words = new WeakMap(), bgs = new Map(); let stack = { l: null }, dpr = 0, ok = 1, cvs = [], cvT = -1e9;
@@ -4067,18 +4072,21 @@ void main(){Lu=0.;for(int i=0;i<12;i++){float f=float(i)+.5;Lu+=dot(S(vec2(cos(f
       const o = wordsOf(el, r, c), fs = parseFloat(c.fontSize) * o.k, sw = parseFloat(c.webkitTextStrokeWidth) || 0; x.font = `${c.fontStyle} ${c.fontWeight} ${fs}px ${c.fontFamily}`; try { x.letterSpacing = c.letterSpacing === "normal" ? "0px" : c.letterSpacing; } catch (e) {} x.fillStyle = c.webkitTextFillColor || c.color; x.textBaseline = "alphabetic"; const m = x.measureText("Hg"), as = m.fontBoundingBoxAscent || fs * .8, ds = m.fontBoundingBoxDescent || fs * .2;
       for (const [s, wx, wy, ww, wh] of o.l) { const L = r.left + wx, T = r.top + wy; if (L > X + HB || L + ww < X - HB || T > Y + HB || T + wh < Y - HB) continue; const by = T + (wh - as - ds) / 2 + as; x.fillText(s, L, by); if (sw) { x.strokeStyle = c.webkitTextStrokeColor; x.lineWidth = sw * o.k; x.strokeText(s, L, by); } } }
     x.globalAlpha = 1; };
-  let r = 5, rv = 0, vx = 0, vy = 0, tick = 0;
+  let r = 5, rv = 0, vx = 0, vy = 0, tick = 0, ph = 0, rip = 0, lsx = 0, lsy = 0; const WATER = CONFIG.cursorWater !== false && !reduceMotion, sx = { p: 0, v: 0 }, sy = { p: 0, v: 0 }, tx = { p: 0, v: 0 }, ty = { p: 0, v: 0 }, swing = (o, to, w, z, dt) => { for (let i = 0, n = Math.max(1, Math.ceil(dt / .005)), h = dt / n; i < n; i++) { o.v += ((to - o.p) * w * w - 2 * z * w * o.v) * h; o.p += o.v * h; } };
   return { el: cv, draw(X, Y, R, dt, moved) {                  // X, Y: the middle. R: the radius it should have
     const D = Math.min(2.5, window.devicePixelRatio || 1); if (D !== dpr) { dpr = D; cv.width = cv.height = Math.round(S * D); src.width = src.height = Math.round(HB * 2 * D * TS); gl.viewport(0, 0, cv.width, cv.height); tick = 0; }
-    for (let i = 0, n = Math.max(1, Math.ceil(dt / .006)), h = dt / n; i < n; i++) { rv += ((R - r) * 420 - rv * 30) * h; r += rv * h; } r = Math.max(3, Math.min(30, r));
-    const k = 1 - Math.exp(-dt * 16), mx = moved[0] / Math.max(dt, .004), my = moved[1] / Math.max(dt, .004); vx += (mx - vx) * k; vy += (my - vy) * k; const sp = Math.hypot(vx, vy), q = Math.min(.26, sp / 5200);
+    for (let i = 0, n = Math.max(1, Math.ceil(dt / .006)), h = dt / n; i < n; i++) { rv += ((R - r) * 420 - rv * 30) * h; r += rv * h; } r = Math.max(3, Math.min(32, r));
+    const k = 1 - Math.exp(-dt * 16), mx = moved[0] / Math.max(dt, .004), my = moved[1] / Math.max(dt, .004); vx += (mx - vx) * k; vy += (my - vy) * k; const sp = Math.hypot(vx, vy), q = Math.min(.26, sp / 5200), ux = sp > 1 ? vx / sp : 0, uy = sp > 1 ? vy / sp : 0;
+    // water: the stretch follows the hand like a soft spring, so it swings over a little and comes to rest. A large drop on a link moves less than the small one
+    if (WATER) { const big = r > 12 ? .62 : 1, a = Math.min(.24, sp / 5200) * big, h = Math.min(.36, sp / 3600) * big; swing(sx, a * (ux * ux - uy * uy), 25, .27, dt); swing(sy, a * 2 * ux * uy, 25, .27, dt); swing(tx, h * ux, 21, .42, dt); swing(ty, h * uy, 21, .42, dt); const jerk = Math.hypot(vx - lsx, vy - lsy); lsx = vx; lsy = vy; rip += (Math.min(.055, jerk / 9000) * big - rip) * (1 - Math.exp(-dt * (jerk / 9000 > rip ? 20 : 3.4))); ph += dt * 13; }
+    const cp = (a, b, m) => { const l = Math.hypot(a, b); return l > m ? [a / l * m, b / l * m] : [a, b]; };
     tick++; if (sp > 4 ? r > 8 || tick & 1 : !(tick & 3)) try { grab(X, Y, r); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); ok = 1; } catch (e) { ok = 0; }
-    gl.uniform1f(U.r, r); gl.uniform1f(U.D, dpr); gl.uniform1f(U.Ok, ok); gl.uniform2f(U.V, sp > 1 ? vx / sp * q : 0, sp > 1 ? vy / sp * q : 0);
+    gl.uniform1f(U.r, r); gl.uniform1f(U.D, dpr); gl.uniform1f(U.Ok, ok); if (WATER) { gl.uniform2f(U.V, ...cp(sx.p, sy.p, .30)); gl.uniform2f(U.T, ...cp(tx.p, ty.p, .40)); gl.uniform2f(U.N, rip * Math.cos(ph), rip * Math.sin(ph)); } else { gl.uniform2f(U.V, q * .8 * (ux * ux - uy * uy), q * 1.6 * ux * uy); gl.uniform2f(U.T, 0, 0); gl.uniform2f(U.N, 0, 0); }
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); cv.style.transform = `translate3d(${X}px,${Y}px,0)`; } };
 })() : null;
 if (CONFIG.customCursor && canHover) {
   document.documentElement.classList.add("custom-cursor");
-  let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, s = 1, ts = 1;
+  const SIZE = Math.min(1.3, Math.max(.6, +CONFIG.cursorSize || 1)); let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, s = 1, ts = 1;
   window.addEventListener("pointermove", e => {
     tx = e.clientX; ty = e.clientY; if (glassCursor) { if (!glassCursor.el.classList.contains("on")) { x = tx; y = ty; glassCursor.el.classList.add("on"); } } else { dot.classList.add("on"); dot2.classList.add("on"); }
     const hov = !!(e.target.closest && e.target.closest("a, button, figure, .row"));
@@ -4086,8 +4094,8 @@ if (CONFIG.customCursor && canHover) {
   });
   window.addEventListener("pointerdown", () => { ts = Math.max(.6, ts * .75); });
   document.documentElement.addEventListener("mouseleave", () => { dot.classList.remove("on"); dot2.classList.remove("on"); if (glassCursor) glassCursor.el.classList.remove("on"); });
-  if (glassCursor) { let last = performance.now(), off = 0; const go = now => { requestAnimationFrame(go); const dt = Math.min(.05, (now - last) / 1000); if (dt < .006) return; last = now; const on = glassCursor.el.classList.contains("on"); off = on ? 0 : off + dt; if (off > .35 || document.hidden) return;       // same sizes as the dot: 10 pixels wide, 32 on links and photos, 46 on the About text
-      const k = 1 - Math.exp(-dt * 55), x0 = x, y0 = y; x += (tx - x) * k; y += (ty - y) * k; glassCursor.draw(x, y, 5 * ts, dt, [x - x0, y - y0]); }; requestAnimationFrame(go); }
+  if (glassCursor) { let last = performance.now(), off = 0; const go = now => { requestAnimationFrame(go); const dt = Math.min(.05, (now - last) / 1000); if (dt < .006) return; last = now; const on = glassCursor.el.classList.contains("on"); off = on ? 0 : off + dt; if (off > .35 || document.hidden) return;       // 14 pixels wide, 35 on links and photos, 51 on the About text
+      const k = 1 - Math.exp(-dt * 55), x0 = x, y0 = y; x += (tx - x) * k; y += (ty - y) * k; glassCursor.draw(x, y, SIZE * (ts > 1 ? 1.1 * 5 : 6.8) * ts, dt, [x - x0, y - y0]); }; requestAnimationFrame(go); }
   else (function loop() {
     x += (tx - x) * .6; y += (ty - y) * .6; s += (ts - s) * .25;
     dot.style.transform = dot2.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${s})`;
@@ -5033,6 +5041,7 @@ for (const t of ["pointerover", "touchstart"]) document.addEventListener(t, e =>
   const SEL = "#menuBtn, footer .f-cols a, nav .links a, #lightbox .lb-tools button, .gallery-head a.back";
   const esc = c => c === " " ? "&nbsp;" : c.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   function roll(el) {
+    const w = el.querySelector(":scope > .dw, :scope > .cw"); if (w) { if (!w.offsetWidth) return; el = w; }      // Depth and Colour: the word next to the sign
     if (el._rolling) return;
     const nodes = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());        // only the text itself rolls; an icon next to it (the arrow of Back) stays put
     if (nodes.length !== 1 || el.querySelector(".rl, .rolled")) return;
