@@ -511,6 +511,7 @@
   html.nightpage .gallery-head { position: absolute; top: 0; left: 0; z-index: 3; padding-bottom: 0; } html.nightpage .gallery-head h2, html.nightpage .gallery-head p { display: none; } html.nightpage .gallery-head a.back { background: rgba(10,10,10,.45); color: #f3ecdd; } html.nightpage .gallery { padding-top: var(--gap); --rowh: 330px; } html.nightpage .gallery .brk { display: none; } @media (max-width: 900px) { html.nightpage .gallery { --rowh: 220px; } } @media (max-width: 520px) { html.nightpage .gallery { --rowh: 170px; padding-top: 16px; } }
   #lightbox .lb-tools button[data-tone="l"] { background: rgba(255,255,255,.55); } #lightbox .lb-tools button[data-tone="d"] { background: rgba(0,0,0,.45); }
   #lightbox .lb-tools button[data-tone]:hover { background: var(--accent); color: var(--on-accent, #000); }
+  @media (hover: none) { #lightbox .lb-tools #lb3D.rest[data-tone="l"], #lightbox .lb-tools #lbCol.rest[data-tone="l"] { background: rgba(255,255,255,.55); } #lightbox .lb-tools #lb3D.rest[data-tone="d"], #lightbox .lb-tools #lbCol.rest[data-tone="d"] { background: rgba(0,0,0,.45); } }      /* on a phone there is no cursor that leaves the button: switched off, it looks like the others at once */
   #lightbox .panel[data-tone="l"] { color: #0b0b0c; --text: #0b0b0c; --muted: rgba(11,11,12,.7); --accent-t: color-mix(in srgb, var(--accent) 62%, #000); }
   #lightbox .panel[data-tone="d"] { color: #f4f1ec; --text: #f4f1ec; --muted: rgba(244,241,236,.7); --accent-t: var(--accent); }
   #lightbox .panel[data-tone="l"] .tags span { border-color: rgba(0,0,0,.3); } #lightbox .panel[data-tone="d"] .tags span { border-color: rgba(255,255,255,.28); }
@@ -4434,8 +4435,8 @@ void main(){
   ["pointerup", "pointercancel"].forEach(n => stage.addEventListener(n, () => { fing = 0; }));
   return {
     on(p, delay) {                                               // a photo is on screen: is there a map for it? then the button may show (and if 3D is already on, this photo gets it too)
-      const id = ++tok, rel = p.replace(CONFIG.folder + "/", "").replace(/\.[^.\/]+$/, "") + ".jpg"; path = rel; map = null; clearTimeout(wait); box = [0, 0, 0, 0]; btn.disabled = true; if (miss.has(rel)) { busy(1); return; } const m = new Image(), t1 = performance.now(); busy(.06);
-      m.onerror = () => { miss.add(rel); if (id === tok) { busy(1); btn.disabled = true; } }; m.onload = () => { if (id === tok) wait = setTimeout(work, delay || 0); };
+      const id = ++tok, rel = p.replace(CONFIG.folder + "/", "").replace(/\.[^.\/]+$/, "") + ".jpg"; path = rel; map = null; clearTimeout(wait); box = [0, 0, 0, 0]; btn.disabled = true; btn.hidden = miss.has(rel); if (miss.has(rel)) { busy(1); return; } const m = new Image(), t1 = performance.now(); busy(.06);
+      m.onerror = () => { miss.add(rel); if (id === tok) { busy(1); btn.disabled = true; btn.hidden = true; } }; m.onload = () => { if (id === tok) wait = setTimeout(work, delay || 0); };
       // the photo itself must be there too, and have come to rest. The button only says it is ready when everything is: the map, what lies behind the near things, and the pictures on the graphics card
       const here = () => id === tok && lb.classList.contains("open"), work = () => { if (!here()) return; const i = im(); if (!i.complete || !i.naturalWidth || !mode && performance.now() - t1 < 650) { wait = setTimeout(work, 90); return; } box = [0, 0, 0, 0]; if (!place()) { wait = setTimeout(work, 120); return; }
         const done = () => { if (!here()) return; map = m; try { place(); feed(); if (!live) { gl.viewport(0, 0, 2, 2); gl.uniform1f(U.uA, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } } catch (e) {} busy(1); btn.disabled = zoomed; if (mode) start(false); };
