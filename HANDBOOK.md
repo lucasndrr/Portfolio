@@ -48,7 +48,9 @@ The page **Search** looks at names, places, dates and tags first, then at what i
 
 ## Languages
 
-The buttons at the bottom of the menu change the language: English, French, Dutch, Spanish, Japanese, Chinese. All translations are in the file `lang.json`, one line per text: the English text first, then French, Dutch, Spanish, Japanese, Chinese. Change a word there and it changes on the site. If you change an English text of the site (the text about you, for example), change it in `lang.json` too, or it stays in English everywhere. Names, photo titles and towns are never translated.
+The button next to Menu, and the row at the bottom of the menu, change the language: English, French, Dutch, Spanish, Japanese, Chinese. All translations are in the file `lang.json`, one line per text: the English text first, then the five others.
+
+New texts are translated by the helper page by itself: a new section, its description, the text about you, the line in the footer, a photo's description, a new town, and the titles of photos outside Concert and Events. Write them in English. It happens in your own browser, with the translator of Firefox from the folder `engine/translate`; the texts are not sent to a translation service. The first time it loads about 155 MB, so use Wi-Fi. Japanese and Chinese are the least precise. Correct any translation in the panel **Translations** of the helper page. Artists and new titles in Concert and Events stay as you typed them, because they are mostly names; add one under `"titles"` in `lang.json` if you want it translated.
 
 ## Duplicate photos
 
@@ -88,6 +90,7 @@ Ask for one change at a time, and look at the site after each one. You can alway
 | ONNX Runtime Web (`engine/ort…`) | Microsoft | MIT |
 | Search model (`engine/search-…`) | TinyCLIP, Microsoft | MIT |
 | WebP codec (`engine/webp_enc…`) | jSquash / Squoosh, Google | Apache 2.0 |
+| Translator (`engine/translate/`) | Bergamot, and the models of Mozilla (Firefox Translations) | MPL 2.0 |
 | Outlines of the countries (`lands.json`) | Natural Earth | public domain |
 | Places of towns | OpenStreetMap (Nominatim) | © OpenStreetMap contributors |
 | Fonts | Asul, DM Sans | SIL Open Font License |

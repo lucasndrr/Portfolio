@@ -97,6 +97,7 @@
   .lgup input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }   /* tapping the label opens the picker (works on iPhone) */
   #ffGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); grid-auto-rows: 88px; align-content: start; gap: 6px; max-height: 420px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; } #ffGrid button { position: relative; padding: 0; border: 0; background: #222; overflow: hidden; } #ffGrid img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .55; } #ffGrid button.on img { opacity: 1; } #ffGrid button.on { box-shadow: inset 0 0 0 3px var(--accent); } #ffGrid button.on img { padding: 3px; } #ffGrid button.on::after { content: "✓"; position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; line-height: 22px; background: var(--accent); color: #fff; font-size: 13px; } #ffGrid button.own { cursor: default; } #ffGrid button.own.on::after { background: #555; } #ffGrid button.own.on { box-shadow: inset 0 0 0 3px #555; }
   #ffLogoBox { display: flex; gap: 12px; align-items: center; } #ffLogoBox .pv { width: 130px; height: 76px; flex: none; background: #2a2a2e center / 78% 66% no-repeat; border: 1px solid var(--line); } #ffLogoBox .lgup { text-transform: none; letter-spacing: 0; font-size: .95rem !important; }
+  #trList { max-height: 420px; overflow: auto; } #trList details { border-top: 1px solid rgba(128,128,128,.3); padding: 9px 0; } #trList summary { cursor: pointer; font-size: .9rem; line-height: 1.4; } #trList textarea { min-height: 0; }
   .mv label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 </style>
 </head>
@@ -128,6 +129,13 @@
   <small id="dpNote">Comparing your photos…</small>
   <div id="dpList"></div>
   <small>Photos that are on your site more than once: the same file, the same picture saved again, or two that look almost the same. Delete the one you don't want. If the other one has no title, place, date or tags, it takes them over.</small>
+</div>
+<div class="panel" id="tr">
+  <b>Translations</b>
+  <small id="trNote">Looking at your texts…</small>
+  <div id="trList"></div>
+  <button type="button" id="trGo" hidden>Save my corrections</button>
+  <small>New texts (a section, its description, the text about you, the line in the footer, a photo's description, a town, the titles outside Concert and Events) are translated by themselves after you save them. It happens on your own phone or computer with a tool from your own site: your texts are not sent to a translation service. Write them in English. Tap a text to read or correct its translations; empty a box to have it translated again. Artists and the titles in Concert and Events stay as you typed them, because they are mostly names.</small>
 </div>
 <div class="panel" id="vs">
   <b>Go back to an earlier version</b>
@@ -201,7 +209,7 @@
   <label class="l">Logo at the top left<select id="stLogo"><option value="Wander 1">Wander 1: your arch logo, LN then the flash in a new place every time, and dots that carry it into the globe</option><option value="Combined 1">Combined 1: the crisp LN turns into a solid globe through dots, and the old liquid-metal melt plays near the cursor</option><option value="Morph 1">Morph 1: LN and the globe are always dots, and the dots avoid the cursor</option><option value="LN 1">LN 1: the plain LN</option></select></label>
   <label class="l">Logo on the first screen<select id="stLogoFirst"><option value="globe">Only the globe, the animation starts when you scroll down</option><option value="all">The whole animation there too</option></select></label>
   <label class="l">Morph logo: seconds between the changes<input type="number" id="stLogoEvery" min="2" max="30" step="1" style="width:70px"></label>
-  <label class="l"><span><input type="checkbox" id="stLangs" style="width:auto;margin-right:8px"> Language buttons at the bottom of the menu (EN, FR, NL, ES, Japanese, Chinese)</span></label>
+  <label class="l"><span><input type="checkbox" id="stLangs" style="width:auto;margin-right:8px"> Language button next to Menu, and in the menu (EN, FR, NL, ES, Japanese, Chinese)</span></label>
   <label class="l">Small line at the bottom of the footer (empty = none)<input id="stFNote" maxlength="80" placeholder="Best seen on a computer"></label>
   <label class="l">About text (under the banner)<textarea id="stAbout" placeholder="Leave empty to hide the About section"></textarea></label>
   <div class="two"><label class="l">Floating photos in About<select id="stFloat"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
@@ -599,7 +607,7 @@ async function load() {
       ["title", "location", "date", "tags", "camera", "lens", "desc", "also", "logo"].forEach(k => { if (!m[k] && d[k]) m[k] = d[k]; }); });   // fill only what GitHub doesn't have yet
     if (!header.length) header = ["# One line per photo: path | title | location | date: … | tags: … | description"];
     render();
-    rdScan().then(rdSelf);
+    rdScan().then(rdSelf).then(() => trSelf());
   } catch (e) { $("#list").textContent = "Couldn't load your photos. Check your connection and reload."; status("Load failed", true); }
 }
 
@@ -635,7 +643,7 @@ $("#save").addEventListener("click", async () => {
     const bytes = new TextEncoder().encode(build()); let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
     const r = await fetch(api, { method: "PUT", headers: H, body: JSON.stringify({ message: "Update photo info", content: btoa(bin), sha, branch: BRANCH }) });
     if (!r.ok) throw new Error(r.status);
-    status("Saved ✓ Your site updates in about a minute."); rdSelf();
+    status("Saved ✓ Your site updates in about a minute."); rdSelf().then(() => trSelf());
   } catch (e) { const why = { 401: "the key is wrong or expired", 403: "the key doesn't have permission: it needs Repository access to Portfolio and Contents set to Read and write", 404: "the key can't see the Portfolio repository: when creating it, pick Only select repositories, then Portfolio", 409: "the file changed meanwhile: reload the page and try again", 422: "the file changed meanwhile: reload the page and try again" }[e.message];
     status("Couldn't save (" + e.message + "): " + (why || "check the key") + ". Or use Copy + Open editor.", true); }
 });
@@ -703,7 +711,7 @@ $("#stGo").addEventListener("click", async () => {
     src = src.replace(/(--accent:\s*)#[0-9a-fA-F]{3,8}(;)/, (m, a, b) => a + acc.toLowerCase() + b);                       // the colour used before the script starts
     cfgCheck(src); if (Math.abs(src.length - before) > 4000) throw new Error("unexpected size change");
     await commitTree(tok, [{ path: "index.html", mode: "100644", type: "blob", content: src }], "Site settings (helper page)");
-    status("Settings saved ✓ Your site updates in about a minute (hard refresh to see it).");
+    setTimeout(trSelf, 50); status("Settings saved ✓ Your site updates in about a minute (hard refresh to see it).");
   } catch (e) { status("Couldn't save the settings (" + e.message + "). Nothing was changed. Check your key (Contents: Read and write).", true); }
   free(); btn.disabled = false;
 });
@@ -712,6 +720,41 @@ $("#stGo").addEventListener("click", async () => {
 const RD = { photos: [], cities: [], S: null, busy: false }, rdKey = p => p.slice(FOLDER.length + 1).replace(/\.[^.\/]+$/, ""), rdHead = src => { const m = src.match(/const HEAD_ALL = (\{.*?\});/); if (!m) throw new Error("HEAD_ALL not found"); return JSON.parse(m[1]); }, rdNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // what the page Search knows about every photo: engine/search.json, { photo: [its git number, 512 numbers] }
 async function rdFind() { const tok = $("#token").value.trim(); if (tok) try { const a = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/engine/search.json?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw", Authorization: "Bearer " + tok }, cache: "no-store" }); if (a.ok) return await a.json(); if (a.status === 404) return {}; } catch (e) {} const a = await fetch("engine/search.json", { cache: "no-store" }); if (!a.ok) throw new Error("search list " + a.status); return a.json(); }
+/* ---------- "Translations": lang.json, { texts / titles / places: { English: [French, Dutch, Spanish, Japanese, Chinese] } } ----------
+   A text of the site that is not in lang.json yet is translated here in the browser, with the translator of Firefox (engine/translate: Bergamot and Mozilla's models). A model is only loaded when there is something to translate */
+const TR = { L: null, busy: false, again: false, w: null, n: 0, p: {} }, trOne = t => String(t || "").replace(/\s+/g, " ").trim(), trKey = q => { const g = q[0], t = q.slice(1), X = TR.L[TRG[g]] = TR.L[TRG[g]] || {}; if (X[t]) return q; const l = t.toLowerCase(), k = Object.keys(X).find(k => k.toLowerCase() === l); return k ? g + k : q; }, trOf = q => (TR.L[TRG[q[0]]] || {})[q.slice(1)], TRG = { "=": "texts", "t": "titles", "p": "places" };      // the first sign says which list
+const trRead = async () => { const tok = $("#token").value.trim(); if (tok) { const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/lang.json?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw", Authorization: "Bearer " + tok }, cache: "no-store" }); if (r.ok) return r.json(); } const r = await fetch("lang.json", { cache: "no-store" }); if (!r.ok) throw new Error("lang.json " + r.status); return r.json(); };
+const trText = L => { const one = o => Object.keys(o).map(k => JSON.stringify(k) + ": " + JSON.stringify(o[k])).join(",\n"); return `{\n"order": ${JSON.stringify(L.order)}${["texts", "titles", "places", "words"].map(g => `,\n"${g}": {\n${one(L[g] || {})}\n}`).join("")}\n}\n`; };
+const trAll = C => { const o = [C.allLabel, C.allDesc, ...dirs.filter(d => !d.includes("/")), ...Object.values(C.descriptions || {}), C.about, ...(C.aboutEndings || []), C.footerNote, ...Object.values(data).map(m => m && m.desc)].map(trOne); const ok = t => /[a-z]{2}/i.test(t) && !/[{}]/.test(t) && t.length < 2000, R = Object.keys(data).filter(r => data[r]);
+  const T = R.filter(r => !/^(concert|event|festival)/i.test(r)).flatMap(r => trOne(data[r].title).split(/ [-–] /)), P = R.map(r => { const a = trOne(data[r].location).split(/ [-–] /).pop().split(/, ?/); return a.length > 1 ? a[a.length - 2] : ""; });      // titles, but not in Concert and Events: those are names. The town is the word before the country
+  return [...new Set([...o.filter(ok).map(t => "=" + t), ...T.filter(t => ok(t) && !(TR.L.places || {})[t]).map(t => "t" + t), ...P.filter(ok).map(t => "p" + t)])]; };
+const trCall = (name, ...args) => new Promise((ok, no) => { if (!TR.w) { TR.w = new Worker("engine/translate/translator-worker.js"); TR.w.onmessage = ({ data: d }) => { const q = TR.p[d.id]; delete TR.p[d.id]; if (q) d.error ? q[1](new Error(d.error.message)) : q[0](d.result); }; TR.w.onerror = () => { Object.values(TR.p).forEach(q => q[1](new Error("the translator did not start"))); TR.p = {}; }; } TR.p[++TR.n] = [ok, no]; TR.w.postMessage({ id: TR.n, name, args }); });
+const trFile = async f => { const r = await fetch("engine/translate/" + f); if (!r.ok) throw new Error(f + " " + r.status); const b = await r.arrayBuffer(), u = new Uint8Array(b, 0, 2); return u[0] === 31 && u[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : b; };
+async function trMake(l, T) {
+  if (!TR.ok) await (TR.ok = trCall("initialize", {})); const two = l === "ja" || l === "zh", [model, shortlist, ...vocabs] = await Promise.all([l + "-model.bin.gz", l + "-list.bin.gz", ...(two ? [l + "-srcvocab.gz", l + "-trgvocab.gz"] : [l + "-vocab.gz"])].map(trFile)), M = { from: "en", to: l };
+  await trCall("loadTranslationModel", M, { model, shortlist, vocabs }); try { const r = await trCall("translate", { models: [M], texts: T.map(text => ({ text, html: false })) }); return r.map((x, i) => { let v = trOne(x.target.text); if (two) v = v.replace(/([。！？]) /g, "$1").replace(/([^\x00-\x7f]),\s*/g, l === "zh" ? "$1，" : "$1、"); if (/^[A-Z]/.test(T[i])) v = v.charAt(0).toUpperCase() + v.slice(1); return v || T[i]; }); } finally { await trCall("freeTranslationModel", M); }
+}
+// give: { text: [five translations, "" = translate it] }, what you typed in the boxes yourself
+async function trSelf(give) {
+  if (TR.busy) { TR.again = true; return; } TR.busy = true; const note = t => { $("#trNote").textContent = t; };
+  try {
+    const tok = $("#token").value.trim(), C = cfgCheck(await readSite(tok || undefined)); TR.L = await trRead(); const O = TR.L.order, add = {};
+    for (const t of trAll(C)) { const k = trKey(t), v = (give && give[t]) || trOf(k); if (give && give[t] || !v || v.length < O.length || v.some(x => !x)) add[k] = O.map((_, i) => v && v[i] || ""); }
+    const all = Object.keys(add), miss = all.filter(k => add[k].some(x => !x));
+    if (all.length && (!tok || !give && !$("#rdAuto").checked)) note(`${all.length} text${all.length > 1 ? "s are" : " is"} not translated yet. ` + (tok ? "Switch on “Do this by itself” above." : "It happens when the key at the bottom of the page is filled in."));
+    else if (all.length) {
+      for (let i = 0; i < O.length && miss.length; i++) { const T = miss.filter(k => !add[k][i]); if (!T.length) continue; note(`Translating ${T.length} text${T.length > 1 ? "s" : ""}… (${i + 1} of ${O.length})`); const V = await trMake(O[i], T.map(k => k.slice(1))); T.forEach((k, j) => { add[k][i] = V[j]; }); }
+      note("Saving…"); const free = await turn(); try { const L = await trRead(); for (const k in add) (L[TRG[k[0]]] = L[TRG[k[0]]] || {})[k.slice(1)] = add[k]; const out = trText(L); JSON.parse(out); await commitTree(tok, [{ path: "lang.json", mode: "100644", type: "blob", content: out }], "Translations (helper page)"); TR.L = L; } finally { free(); }
+      note(`${all.length} text${all.length > 1 ? "s" : ""} saved ✓ Your site updates in about a minute.`);
+    } else note("All your texts are translated ✓");
+    trShow(trAll(C));
+  } catch (e) { note("Couldn't translate right now (" + e.message + "). Your site works, new texts stay in English for the moment."); }
+  if (TR.w) { TR.w.terminate(); TR.w = null; TR.ok = null; TR.p = {}; }                                    // the translator needs a lot of memory: it goes as soon as it is done
+  TR.busy = false; if (TR.again) { TR.again = false; trSelf(); }
+}
+const trShow = T => { const N = ["French", "Dutch", "Spanish", "Japanese", "Chinese"], box = $("#trList"); box.textContent = ""; T.forEach(t => { const v = trOf(trKey(t)) || [], d = document.createElement("details"), h = document.createElement("summary"); h.textContent = t.slice(1); d.append(h); d.addEventListener("toggle", () => { if (!d.open || d.dataset.on) return; d.dataset.on = 1; N.forEach((n, i) => { const l = document.createElement("label"), a = document.createElement("textarea"); l.className = "l"; l.textContent = n; a.value = v[i] || ""; a.rows = Math.min(6, Math.ceil(t.length / 44)); a.dataset.was = a.value; l.append(a); d.append(l); }); }); d._t = t; box.append(d); }); $("#trGo").hidden = true; };
+$("#trList").addEventListener("input", () => { $("#trGo").hidden = false; });
+$("#trGo").addEventListener("click", () => { if (!$("#token").value.trim()) { status("Saving needs the key at the bottom of the page.", true); return; } const g = {}; document.querySelectorAll("#trList details").forEach(d => { const a = [...d.querySelectorAll("textarea")]; if (a.some(x => x.value !== x.dataset.was)) g[d._t] = a.map(x => trOne(x.value)); }); if (Object.keys(g).length) trSelf(g); });
 /* ---------- "Duplicate photos": first the photos with the same git number (the same file), then the ones that look alike: their numbers for Search are close, and very small copies of both are nearly equal */
 const DP = { th: {}, run: 0 };
 const dupThumb = p => DP.th[p] = DP.th[p] || new Promise(ok => { const k = rdKey(p), i = new Image(), w = `web/${k}.webp`; i.onload = () => { try { const d = rdCanvas(i, 24, 24).getContext("2d").getImageData(0, 0, 24, 24).data, v = []; for (let q = 0; q < d.length; q += 4) v.push(d[q] * .3 + d[q + 1] * .59 + d[q + 2] * .11); const m = v.reduce((a, b) => a + b, 0) / v.length, u = v.map(x => x - m), l = Math.sqrt(u.reduce((a, b) => a + b * b, 0)) || 1; ok(u.map(x => x / l)); } catch (e) { ok(null); } }; i.onerror = () => ok(null); i.src = (shaOf[w] ? w : p).split("/").map(encodeURIComponent).join("/"); });
@@ -802,7 +845,7 @@ $("#fdGo").addEventListener("click", async () => {
     await commitTree(tok, tree, `Add folder ${dir}`);
     shaOf[tree[0].path] = blob.sha; dir.split("/").forEach((_, i, a) => { const d = a.slice(0, i + 1).join("/"); if (!dirs.includes(d)) dirs.push(d); }); dirs.sort((a, b) => a.localeCompare(b));
     upDirs(); $("#upDir").value = dir; $("#fdName").value = ""; $("#fdDesc").value = ""; $("#up").scrollIntoView({ block: "start" });
-    status(`Folder "${dir}" created ✓ It is already selected below: add its photos. Your site updates in about a minute.`);
+    setTimeout(trSelf, 50); status(`Folder "${dir}" created ✓ It is already selected below: add its photos. Your site updates in about a minute.`);
   } catch (e) { status("Couldn't create the folder (" + e.message + "). Nothing was changed. Check your key (Contents: Read and write).", true); }
   free(); btn.disabled = false;
 });
