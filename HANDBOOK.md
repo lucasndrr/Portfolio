@@ -42,6 +42,10 @@ Every photo needs a depth map (for the Depth button), small copies (so headers a
 - New towns get their place on the globe in the same step. It asks OpenStreetMap where they are.
 - Without this step a photo still works everywhere. Only the Depth button is hidden for it, and its colours are measured on the spot.
 
+## Lighter photos
+
+Heavy photos (mostly PNG) are saved as a JPEG of quality 95, with all their pixels, full colour detail and their colour profile, when that saves a quarter or more. The photo view says "Compressed" in small. The panel **Space, and moving to another host** has the switch: **Put the full quality back** brings every full file back without a new upload, because the history of GitHub keeps them. `originals.json` remembers which file belongs to which. Never delete the repository or rewrite its history: the full files are only there and in your own archive.
+
 ## Search
 
 The page **Search** looks at names, places, dates and tags first, then at what is in the picture. The model runs in the visitor's browser, from the folder `engine/`: the words and the photos are never sent anywhere. It understands English best. The first picture search loads about 30 MB. Switch it off in **Site settings**.
@@ -91,6 +95,7 @@ Ask for one change at a time, and look at the site after each one. You can alway
 | Depth model (`engine/depth.onnx`) | Depth Anything V2, small | Apache 2.0 |
 | ONNX Runtime Web (`engine/ort…`) | Microsoft | MIT |
 | Search model (`engine/search-…`) | TinyCLIP, Microsoft | MIT |
+| JPEG and PNG codecs (`engine/mozjpeg_…`, `engine/squoosh_png…`) | jSquash / Squoosh, Google; MozJPEG, Mozilla | Apache 2.0, BSD |
 | WebP codec (`engine/webp_enc…`) | jSquash / Squoosh, Google | Apache 2.0 |
 | Translator (`engine/translate/`) | Bergamot, and the models of Mozilla (Firefox Translations) | MPL 2.0 |
 | Outlines of the countries (`lands.json`) | Natural Earth | public domain |

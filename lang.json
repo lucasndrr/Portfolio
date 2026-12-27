@@ -1,6 +1,8 @@
 {
 "order": ["fr", "nl", "es", "ja", "zh"],
 "texts": {
+"Compressed": ["Compressée", "Gecomprimeerd", "Comprimida", "圧縮済み", "已压缩"],
+"Saved lighter, in very high quality": ["Allégée, en très haute qualité", "Lichter bewaard, in zeer hoge kwaliteit", "Más ligera, en muy alta calidad", "高画質のまま軽くした写真です", "已减小体积，保持极高画质"],
 "Home": ["Accueil", "Home", "Inicio", "ホーム", "首页"],
 "Folders": ["Dossiers", "Mappen", "Carpetas", "フォルダー", "相册"],
 "All photos": ["Toutes les photos", "Alle foto's", "Todas las fotos", "すべての写真", "所有照片"],
