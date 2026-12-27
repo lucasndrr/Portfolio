@@ -25,6 +25,7 @@
 "Depth": ["Relief", "Diepte", "Relieve", "奥行き", "景深"],
 "Colour": ["Couleur", "Kleur", "Color", "色", "颜色"],
 "Loupe": ["Loupe", "Loep", "Lupa", "ルーペ", "放大镜"],
+"Zoom of the loupe": ["Zoom de la loupe", "Zoom van de loep", "Zoom de la lupa", "ルーペの倍率", "放大镜倍率"],
 "Size of the loupe": ["Taille de la loupe", "Grootte van de loep", "Tamaño de la lupa", "ルーペの大きさ", "放大镜大小"],
 "Next photo": ["Photo suivante", "Volgende foto", "Foto siguiente", "次の写真", "下一张照片"],
 "Previous photo": ["Photo précédente", "Vorige foto", "Foto anterior", "前の写真", "上一张照片"],
