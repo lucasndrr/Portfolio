@@ -98,6 +98,7 @@
   #ffGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); grid-auto-rows: 88px; align-content: start; gap: 6px; max-height: 420px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; } #ffGrid button { position: relative; padding: 0; border: 0; background: #222; overflow: hidden; } #ffGrid img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .55; } #ffGrid button.on img { opacity: 1; } #ffGrid button.on { box-shadow: inset 0 0 0 3px var(--accent); } #ffGrid button.on img { padding: 3px; } #ffGrid button.on::after { content: "✓"; position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; line-height: 22px; background: var(--accent); color: #fff; font-size: 13px; } #ffGrid button.own { cursor: default; } #ffGrid button.own.on::after { background: #555; } #ffGrid button.own.on { box-shadow: inset 0 0 0 3px #555; }
   #ffLogoBox { display: flex; gap: 12px; align-items: center; } #ffLogoBox .pv { width: 130px; height: 76px; flex: none; background: #2a2a2e center / 78% 66% no-repeat; border: 1px solid var(--line); } #ffLogoBox .lgup { text-transform: none; letter-spacing: 0; font-size: .95rem !important; }
   #trList { max-height: 420px; overflow: auto; } #trList details { border-top: 1px solid rgba(128,128,128,.3); padding: 9px 0; } #trList summary { cursor: pointer; font-size: .9rem; line-height: 1.4; } #trList textarea { min-height: 0; }
+  #moBar { height: 6px; background: rgba(128,128,128,.25); border-radius: 3px; overflow: hidden; } #moBar i { display: block; height: 100%; width: 0; background: #1b35ff; border-radius: 3px; } #moBar.full i { background: #e0452b; } #moSteps ol { margin: 8px 0; padding-left: 20px; display: grid; gap: 10px; font-size: .9rem; line-height: 1.5; } #moSteps a { color: inherit; } #moSteps code { user-select: all; overflow-wrap: anywhere; }
   .mv label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 </style>
 </head>
@@ -146,6 +147,26 @@
   <label class="l">Version<select id="vsSel"><option value="">Loading…</option></select></label>
   <button type="button" id="vsGo">Put this version back</button>
   <a class="btn ghost" id="vsZip" rel="noopener">Download everything (backup)</a>
+</div>
+<div class="panel" id="mo">
+  <b>Space, and moving to another host</b>
+  <small id="moNote">Counting…</small>
+  <div id="moBar"><i></i></div>
+  <button type="button" id="moClean" hidden>Clean up</button>
+  <button type="button" class="ghost" id="moGo">Prepare the move to another host</button>
+  <div id="moSteps" hidden>
+    <p id="moState"></p>
+    <ol>
+      <li>Make a free account on <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">Cloudflare</a>. It has no limit for the whole site, only 25 MB per file and 20,000 files.</li>
+      <li>There: <b>Workers &amp; Pages</b>, <b>Create</b>, <b>Pages</b>, <b>Connect to Git</b>. Sign in to GitHub and choose <b>Portfolio</b> (only that one).</li>
+      <li>Fill in: production branch <code>main</code>, build output directory <code>/</code>, and this build command, which leaves out the few files that are too large (they keep coming from GitHub):<br><code id="moCmd">find . -type f -size +25M -delete</code> <button type="button" class="ghost" id="moCopy">Copy</button></li>
+      <li>Press <b>Save and Deploy</b>. After some minutes you get a new address that ends in <code>.pages.dev</code>. Look at your site there. The old one keeps working meanwhile.</li>
+      <li>This helper is there too: the new address, then <code id="moMe"></code>. Paste your key there once. Everything you save goes to GitHub, and Cloudflare takes it over by itself.</li>
+      <li>Only when all is well: on GitHub, <b>Settings</b>, <b>Pages</b>, <b>Unpublish site</b>. Keep the repository, it holds your photos.</li>
+    </ol>
+    <small>Another host than Cloudflare: use <b>Download everything</b> above and upload all the files. The site works there as it is, but new photos then have to be uploaded there by hand. The names of the buttons can change over time.</small>
+  </div>
+  <small>GitHub allows 1 GB for the whole site. Preparing changes nothing for your visitors and can be done again at any time: it saves a list of your files next to the site, so it also works without asking GitHub. Leftovers of deleted photos are cleaned up by themselves.</small>
 </div>
 <div class="panel" id="fd">
   <b>Add a section (on the home page)</b>
@@ -278,7 +299,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const openFolds = new Set();
 let infoOK = false;                                             // true once photos/info.txt was read; saving needs it, so an empty copy can never overwrite your titles
 let upAt = {};                                                 // photos/added.json: when each photo was uploaded (newest shown first in each folder)
-let header = [], data = {}, order = [], extraLines = [], dirs = [], shaOf = {}, moves = {}, logos = [];   // data[path] = {title,location,date,tags,desc,camera,lens}
+let header = [], data = {}, order = [], extraLines = [], dirs = [], shaOf = {}, sizeOf = {}, moves = {}, logos = [];   // data[path] = {title,location,date,tags,desc,camera,lens}
 const infoPath = FOLDER + "/info.txt";
 $("#edit").href = `https://github.com/${USER}/${REPO}/edit/${BRANCH}/${infoPath}`;
 
@@ -486,7 +507,7 @@ $("#upGo").addEventListener("click", async () => {
     $("#upFiles").value = ""; document.querySelectorAll("#upMeta [data-k]").forEach(i => i.value = ""); $("#upAlso").value = ""; $("#upAlso").parentElement.classList.remove("moving"); upLogoVal = ""; upDirs(); $("#upDir").value = dir; render();
     const first = [...document.querySelectorAll(".card small")].find(x => FOLDER + "/" + x.textContent === added[0][0]); if (first) first.closest(".card").scrollIntoView({ block: "center" });
     status(`Uploaded ${files.length} photo${files.length > 1 ? "s" : ""} with their info ✓ Your site updates in about a minute.`);
-    if ($("#rdAuto").checked) { const own = {}; added.forEach(([p], i) => own[p] = files[i]); await rdScan(true); await rdRun(own); }
+    if ($("#rdAuto").checked) { const own = {}; added.forEach(([p], i) => own[p] = files[i]); await rdScan(true); await rdRun(own); rdSelf(); }
   } catch (e) { if (bakData) { data = bakData; order = bakOrder; } status("Couldn't upload (" + e.message + "). Check your key (Contents: Read and write) and try again.", true); }
   btn.disabled = false;
 });
@@ -592,7 +613,7 @@ function status(txt, err) {
 async function load() {
   try {
     const t = await (await fetch(`https://api.github.com/repos/${USER}/${REPO}/git/trees/${BRANCH}?recursive=1`, { cache: "no-store" })).json();
-    shaOf = {}; t.tree.forEach(f => { if (f.type === "blob") shaOf[f.path] = f.sha; });
+    shaOf = {}; sizeOf = {}; t.tree.forEach(f => { if (f.type === "blob") { shaOf[f.path] = f.sha; sizeOf[f.path] = f.size || 0; } });
     logos = t.tree.filter(f => f.type === "blob" && /^photos\/logos\/[^/]+\.(png|svg|webp|jpe?g)$/i.test(f.path)).map(f => f.path.slice(FOLDER.length + 1)).sort();
     dirs = t.tree.filter(f => f.type === "tree" && f.path.startsWith(FOLDER + "/") && !/^photos\/(hero|logos)(\/|$)/i.test(f.path)).map(f => f.path.slice(FOLDER.length + 1)).sort((a, b) => a.localeCompare(b));
     order = t.tree.filter(f => f.type === "blob" && f.path.startsWith(FOLDER + "/") && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.path) && !skip(f.path))
@@ -611,7 +632,7 @@ async function load() {
       ["title", "location", "date", "tags", "camera", "lens", "desc", "also", "logo"].forEach(k => { if (!m[k] && d[k]) m[k] = d[k]; }); });   // fill only what GitHub doesn't have yet
     if (!header.length) header = ["# One line per photo: path | title | location | date: … | tags: … | description"];
     render();
-    rdScan().then(rdSelf).then(() => trSelf());
+    moShow(); rdScan().then(rdSelf);
   } catch (e) { $("#list").textContent = "Couldn't load your photos. Check your connection and reload."; status("Load failed", true); }
 }
 
@@ -647,7 +668,7 @@ $("#save").addEventListener("click", async () => {
     const bytes = new TextEncoder().encode(build()); let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
     const r = await fetch(api, { method: "PUT", headers: H, body: JSON.stringify({ message: "Update photo info", content: btoa(bin), sha, branch: BRANCH }) });
     if (!r.ok) throw new Error(r.status);
-    status("Saved ✓ Your site updates in about a minute."); rdSelf().then(() => trSelf());
+    status("Saved ✓ Your site updates in about a minute."); rdSelf();
   } catch (e) { const why = { 401: "the key is wrong or expired", 403: "the key doesn't have permission: it needs Repository access to Portfolio and Contents set to Read and write", 404: "the key can't see the Portfolio repository: when creating it, pick Only select repositories, then Portfolio", 409: "the file changed meanwhile: reload the page and try again", 422: "the file changed meanwhile: reload the page and try again" }[e.message];
     status("Couldn't save (" + e.message + "): " + (why || "check the key") + ". Or use Copy + Open editor.", true); }
 });
@@ -733,7 +754,7 @@ const trAll = C => { const o = [C.allLabel, C.allDesc, ...dirs.filter(d => !d.in
   const T = R.filter(r => !/^(concert|event|festival)/i.test(r)).flatMap(r => trOne(data[r].title).split(/ [-–] /)), P = R.map(r => { const a = trOne(data[r].location).split(/ [-–] /).pop().split(/, ?/); return a.length > 1 ? a[a.length - 2] : ""; });      // titles, but not in Concert and Events: those are names. The town is the word before the country
   return [...new Set([...o.filter(ok).map(t => "=" + t), ...T.filter(t => ok(t) && !(TR.L.places || {})[t]).map(t => "t" + t), ...P.filter(ok).map(t => "p" + t)])]; };
 const trCall = (name, ...args) => new Promise((ok, no) => { if (!TR.w) { TR.w = new Worker("engine/translate/translator-worker.js"); TR.w.onmessage = ({ data: d }) => { const q = TR.p[d.id]; delete TR.p[d.id]; if (q) d.error ? q[1](new Error(d.error.message)) : q[0](d.result); }; TR.w.onerror = () => { Object.values(TR.p).forEach(q => q[1](new Error("the translator did not start"))); TR.p = {}; }; } TR.p[++TR.n] = [ok, no]; TR.w.postMessage({ id: TR.n, name, args }); });
-const trFile = async f => { const r = await fetch("engine/translate/" + f); if (!r.ok) throw new Error(f + " " + r.status); const b = await r.arrayBuffer(), u = new Uint8Array(b, 0, 2); return u[0] === 31 && u[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : b; };
+const trFile = async f => { const r = await fetch(await engU("engine/translate/" + f)); if (!r.ok) throw new Error(f + " " + r.status); const b = await r.arrayBuffer(), u = new Uint8Array(b, 0, 2); return u[0] === 31 && u[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : b; };
 async function trMake(l, T) {
   if (!TR.ok) await (TR.ok = trCall("initialize", {})); const two = l === "ja" || l === "zh", [model, shortlist, ...vocabs] = await Promise.all([l + "-model.bin.gz", l + "-list.bin.gz", ...(two ? [l + "-srcvocab.gz", l + "-trgvocab.gz"] : [l + "-vocab.gz"])].map(trFile)), M = { from: "en", to: l };
   await trCall("loadTranslationModel", M, { model, shortlist, vocabs }); try { const r = await trCall("translate", { models: [M], texts: T.map(text => ({ text, html: false })) }); return r.map((x, i) => { let v = trOne(x.target.text); if (two) v = v.replace(/([。！？]) /g, "$1").replace(/([^\x00-\x7f]),\s*/g, l === "zh" ? "$1，" : "$1、"); if (/^[A-Z]/.test(T[i])) v = v.charAt(0).toUpperCase() + v.slice(1); return v || T[i]; }); } finally { await trCall("freeTranslationModel", M); }
@@ -765,6 +786,15 @@ async function trSelf(give) {
 const trShow = T => { const N = ["French", "Dutch", "Spanish", "Japanese", "Chinese"], box = $("#trList"); box.textContent = ""; T.forEach(t => { const v = trOf(trKey(t)) || [], d = document.createElement("details"), h = document.createElement("summary"); h.textContent = t.slice(1); d.append(h); d.addEventListener("toggle", () => { if (!d.open || d.dataset.on) return; d.dataset.on = 1; N.forEach((n, i) => { const l = document.createElement("label"), a = document.createElement("textarea"); l.className = "l"; l.textContent = n; a.value = v[i] || ""; a.rows = Math.min(6, Math.ceil(t.length / 44)); a.dataset.was = a.value; l.append(a); d.append(l); }); }); d._t = t; box.append(d); }); $("#trGo").hidden = true; };
 $("#trList").addEventListener("input", () => { $("#trGo").hidden = false; });
 $("#trGo").addEventListener("click", () => { if (!$("#token").value.trim()) { status("Saving needs the key at the bottom of the page.", true); return; } const g = {}; document.querySelectorAll("#trList details").forEach(d => { const a = [...d.querySelectorAll("textarea")]; if (a.some(x => x.value !== x.dataset.was)) g[d._t] = a.map(x => trOne(x.value)); }); if (Object.keys(g).length) trSelf(g); });
+/* ---------- "Space, and moving": how full it is, leftovers of deleted photos, and files.json (the list the site uses when GitHub can't be asked) ---------- */
+const moMB = b => b >= 995e6 ? (b / 1e9).toFixed(2) + " GB" : Math.round(b / 1e6) + " MB", moLeft = () => { const ph = new Set(Object.keys(shaOf).filter(p => p.startsWith(FOLDER + "/")).map(rdKey)); if (ph.size < 5) return []; return Object.keys(shaOf).filter(p => { const m = /^(?:depth|web|crown\/all)\/(.*)\.\w+$/.exec(p); return m && !ph.has(m[1]); }); };
+function moShow() { const all = Object.keys(sizeOf).filter(p => shaOf[p]).reduce((a, p) => a + sizeOf[p], 0), part = r => Object.keys(sizeOf).filter(p => shaOf[p] && r.test(p)).reduce((a, p) => a + sizeOf[p], 0), L = moLeft(); $("#moNote").textContent = `${moMB(all)} of 1 GB used: photos ${moMB(part(/^photos\//))}, their fast copies ${moMB(part(/^(web|depth|crown)\//))}, translator ${moMB(part(/^engine\/translate\//))}, other tools ${moMB(part(/^engine\/(?!translate)/))}.`; $("#moBar i").style.width = Math.min(100, all / 1e7) + "%"; $("#moBar").classList.toggle("full", all > 85e7); $("#moClean").hidden = !L.length; $("#moClean").textContent = `Clean up ${L.length} leftover file${L.length > 1 ? "s" : ""} of deleted photos (${moMB(L.reduce((a, p) => a + (sizeOf[p] || 0), 0))})`; }
+const moFiles = T => "[\n" + T.filter(f => f[0] !== "files.json").map(f => JSON.stringify(f)).join(",\n") + "\n]\n";
+// by itself, after everything else: leftovers of deleted photos go (never a photo), and files.json, if you have it, gets the new photos
+async function moSelf() { const tok = $("#token").value.trim(); if (!tok || !$("#rdAuto").checked || RD.busy) { moShow(); return; } try { const L = moLeft(); let list = null; if (shaOf["files.json"]) { const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/files.json?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw", Authorization: "Bearer " + tok }, cache: "no-store" }), old = r.ok ? await r.json() : null, now = Object.keys(shaOf).filter(p => shaOf[p] && !L.includes(p) && p !== "files.json").map(p => [p, shaOf[p], sizeOf[p] || 0]), key = A => A.filter(f => /^(photos|web)\//.test(f[0])).map(f => f[0]).sort().join("|"); if (old && key(old) !== key(now)) list = now; } if (L.length || list) { const free = await turn(); try { await commitTree(tok, [...L.map(path => ({ path, mode: "100644", type: "blob", sha: null })), ...(list ? [{ path: "files.json", mode: "100644", type: "blob", content: moFiles(list) }] : [])], "Tidy up (helper page)"); L.forEach(p => delete shaOf[p]); } finally { free(); } } } catch (e) {} moShow(); }
+$("#moClean").addEventListener("click", async () => { const tok = $("#token").value.trim(), L = moLeft(), b = $("#moClean"); if (!tok) { status("This needs the key at the bottom of the page.", true); return; } if (!L.length) return; b.disabled = true; const free = await turn(); try { await commitTree(tok, L.map(path => ({ path, mode: "100644", type: "blob", sha: null })), "Clean up leftovers of deleted photos (helper page)"); L.forEach(p => delete shaOf[p]); moShow(); status("Cleaned up ✓"); } catch (e) { status("Couldn't clean up (" + e.message + "). Nothing was changed.", true); } free(); b.disabled = false; });
+$("#moGo").addEventListener("click", async () => { const tok = $("#token").value.trim(), b = $("#moGo"); if (!tok) { status("Preparing needs the key at the bottom of the page.", true); return; } b.disabled = true; status("Preparing…"); const free = await turn(); try { const { api, j } = gitApi(tok), T = (await j(`${api}/trees/${BRANCH}?recursive=1`)).tree.filter(f => f.type === "blob"); if (!T.length) throw new Error("no list"); await commitTree(tok, [{ path: "files.json", mode: "100644", type: "blob", content: moFiles(T.map(f => [f.path, f.sha, f.size])) }], "Prepare the move (helper page)"); const big = T.filter(f => f.size > 25 * 1048576); $("#moState").textContent = `Ready ✓ ${T.length} files, ${moMB(T.reduce((a, f) => a + f.size, 0))}. ` + (big.length ? `Larger than 25 MB, these keep coming from GitHub: ${big.map(f => f.path.split("/").pop()).join(", ")}.` : "No file is too large."); $("#moMe").textContent = "/" + location.pathname.split("/").pop(); $("#moSteps").hidden = false; status("Ready to move ✓ The steps are in the panel."); } catch (e) { status("Couldn't prepare it (" + e.message + "). Nothing was changed.", true); } free(); b.disabled = false; });
+$("#moCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#moCmd").textContent); $("#moCopy").textContent = "Copied ✓"; } catch (e) { $("#moCopy").textContent = "Select it by hand"; } setTimeout(() => { $("#moCopy").textContent = "Copy"; }, 2000); });
 /* ---------- "Duplicate photos": first the photos with the same git number (the same file), then the ones that look alike: their numbers for Search are close, and very small copies of both are nearly equal */
 const DP = { th: {}, run: 0 };
 const dupThumb = p => DP.th[p] = DP.th[p] || new Promise(ok => { const k = rdKey(p), i = new Image(), w = `web/${k}.webp`; i.onload = () => { try { const d = rdCanvas(i, 24, 24).getContext("2d").getImageData(0, 0, 24, 24).data, v = []; for (let q = 0; q < d.length; q += 4) v.push(d[q] * .3 + d[q + 1] * .59 + d[q + 2] * .11); const m = v.reduce((a, b) => a + b, 0) / v.length, u = v.map(x => x - m), l = Math.sqrt(u.reduce((a, b) => a + b * b, 0)) || 1; ok(u.map(x => x / l)); } catch (e) { ok(null); } }; i.onerror = () => ok(null); i.src = (shaOf[w] ? w : p).split("/").map(encodeURIComponent).join("/"); });
@@ -787,7 +817,9 @@ async function rdScan(quiet) {
     const n = RD.photos.length, c = RD.cities.length; $("#rdNote").textContent = n || c ? [n ? `${n} photo${n > 1 ? "s are" : " is"} not ready yet` : "", c ? `${c} town${c > 1 ? "s are" : " is"} not on the globe yet` : ""].filter(Boolean).join(", ") + "." : "All your photos are ready ✓"; $("#rdList").textContent = [...RD.photos.slice(0, 12).map(o => (data[o.p.slice(FOLDER.length + 1)] || {}).title || o.k), ...RD.cities].join("  ·  ") + (n > 12 ? "  …" : ""); $("#rdGo").hidden = !(n || c); dupScan();
   } catch (e) { if (!quiet) $("#rdNote").textContent = "Couldn't check your photos right now (" + e.message + "). Reload the page in a few minutes."; }
 }
-const rdTool = async () => { if (RD.S) return RD.S; if (!window.ort) await new Promise((ok, no) => { const t = document.createElement("script"); t.src = "engine/ort.wasm.min.js"; t.onload = ok; t.onerror = () => no(new Error("the depth tool did not load")); document.head.append(t); }); ort.env.wasm.wasmPaths = new URL("engine/", location.href).href; ort.env.wasm.numThreads = 1; return RD.S = await ort.InferenceSession.create(new URL("engine/depth.onnx", location.href).href, { executionProviders: ["wasm"] }); };
+// a tool of the folder engine/: from this site, or from GitHub when the host didn't take the large file
+const engU = async f => { const u = new URL(f, location.href).href; try { if ((await fetch(u, { method: "HEAD" })).ok) return u; } catch (e) {} return `https://raw.githubusercontent.com/${USER}/${REPO}/${BRANCH}/${f}`; };
+const rdTool = async () => { if (RD.S) return RD.S; if (!window.ort) await new Promise((ok, no) => { const t = document.createElement("script"); t.src = "engine/ort.wasm.min.js"; t.onload = ok; t.onerror = () => no(new Error("the depth tool did not load")); document.head.append(t); }); ort.env.wasm.wasmPaths = new URL("engine/", location.href).href; ort.env.wasm.numThreads = 1; return RD.S = await ort.InferenceSession.create(await engU("engine/depth.onnx"), { executionProviders: ["wasm"] }); };
 // the light copy: WebP, made by the codec of Google's Squoosh (engine/webp_enc.js), because Safari can't make WebP by itself
 let rdW = null; const rdWebp = async c => { rdW = rdW || import(new URL("engine/webp_enc.js", location.href).href).then(m => m.default({ noInitialRun: true, locateFile: f => new URL("engine/" + f, location.href).href })); const d = c.getContext("2d").getImageData(0, 0, c.width, c.height), o = (await rdW).encode(d.data, d.width, d.height, { quality: 80, target_size: 0, target_PSNR: 0, method: 4, sns_strength: 50, filter_strength: 60, filter_sharpness: 0, filter_type: 1, partitions: 0, segments: 4, pass: 1, show_compressed: 0, preprocessing: 0, autofilter: 0, partition_limit: 0, alpha_compression: 1, alpha_filtering: 1, alpha_quality: 100, lossless: 0, exact: 0, image_hint: 0, emulate_jpeg_size: 0, thread_level: 0, low_memory: 0, near_lossless: 100, use_delta_palette: 0, use_sharp_yuv: 0 }); if (!o) throw new Error("the light copy could not be made"); return new Blob([o], { type: "image/webp" }); };
 // what is in the picture, as 512 numbers for the page Search (engine/search-photo.onnx)
@@ -813,7 +845,9 @@ const rdOpen = async (p, file) => { let b = file; if (!b) for (const u of [p.spl
 // a photo that only moved or got another name: everything it needs is already there under its old name
 const rdTwin = o => { const n = (shaOf[o.p] || "").slice(0, 7); if (!n || !RD.H) return null; const k = Object.keys(RD.H).find(q => q !== o.k && RD.H[q][4] === n && /^!/.test(RD.H[q][3] || "") && shaOf[`depth/${q}.jpg`] && shaOf[`crown/all/${q}.jpg`] && shaOf[`web/${q}.webp`] && RD.F && RD.F[q]); return k ? { k, h: RD.H[k] } : null; };
 // by itself: when this page opens, after an upload, a move, or a new place
-const rdSelf = async () => { if (!$("#rdAuto").checked || RD.busy || !$("#token").value.trim() || !infoOK) return; await rdScan(true); if (RD.photos.length || RD.cities.length) await rdRun({}, true); };
+// the whole chain, after everything you do here: photos ready, new texts and towns translated, leftovers and lists tidied. What comes in meanwhile gets its own round
+const rdSelf = async () => { if (RD.chain) { RD.more = true; return; } RD.chain = true; try { do { RD.more = false; for (let i = 0; RD.busy && i < 1200; i++) await new Promise(r => setTimeout(r, 500)); await rdOnly(); await trSelf(); for (let i = 0; TR.busy && i < 600; i++) await new Promise(r => setTimeout(r, 500)); await moSelf(); } while (RD.more); } finally { RD.chain = false; } };
+const rdOnly = async () => { if (!$("#rdAuto").checked || RD.busy || !$("#token").value.trim() || !infoOK) return; await rdScan(true); if (RD.photos.length || RD.cities.length) await rdRun({}, true); };
 $("#rdAuto").checked = (() => { try { return localStorage.getItem("rdAuto") !== "0"; } catch (e) { return true; } })(); $("#rdAuto").addEventListener("change", e => { try { localStorage.setItem("rdAuto", e.target.checked ? "1" : "0"); } catch (x) {} rdSelf(); });
 async function rdRun(own = {}, quiet) {
   const tok = $("#token").value.trim(); if (!tok) { status("Getting photos ready needs the key at the bottom of the page.", true); return; } if (RD.busy || !(RD.photos.length || RD.cities.length)) return; RD.busy = true; const btn = $("#rdGo"); btn.disabled = true; RD.done = RD.done || new Set(); const todo = RD.photos.slice(), bad = []; let made = 0;

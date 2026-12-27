@@ -2,20 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>document.write('<base href="' + (/^\/Portfolio(\/|$)/.test(location.pathname) ? "/Portfolio/" : "/") + '">');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Out of focus — Lucasndrn</title>
-<link rel="icon" href="/Portfolio/favicon.ico">
+<link rel="icon" href="favicon.ico">
 <style>
   /* Page not found: the "404" is out of focus. Move your finger (or tilt your phone) to find the focus point. */
-  @font-face { font-family: Asul; src: url(/Portfolio/fonts/Asul-Regular.woff2); font-display: swap; }
-  @font-face { font-family: "DM Sans"; src: url(/Portfolio/fonts/DMSans-Variable.woff2); font-weight: 100 1000; font-display: swap; }
+  @font-face { font-family: Asul; src: url(fonts/Asul-Regular.woff2); font-display: swap; }
+  @font-face { font-family: "DM Sans"; src: url(fonts/DMSans-Variable.woff2); font-weight: 100 1000; font-display: swap; }
   :root { --accent: #1b35ff; --text: #f4f1ec; --muted: rgba(244,241,236,.6); }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body { background: #0b0b0c; color: var(--text); font-family: "DM Sans", "Helvetica Neue", Arial, sans-serif; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
-  body::after { content: ""; position: fixed; inset: 0; background: url(/Portfolio/grain.png); background-size: 200px 200px; opacity: .8; pointer-events: none; }
-  .logo { position: fixed; top: 18px; left: 18px; width: 46px; height: 28px; background: #fff; -webkit-mask: url(/Portfolio/logo-ln.png) left center / contain no-repeat; mask: url(/Portfolio/logo-ln.png) left center / contain no-repeat; z-index: 3; }
+  body::after { content: ""; position: fixed; inset: 0; background: url(grain.png); background-size: 200px 200px; opacity: .8; pointer-events: none; }
+  .logo { position: fixed; top: 18px; left: 18px; width: 46px; height: 28px; background: #fff; -webkit-mask: url(logo-ln.png) left center / contain no-repeat; mask: url(logo-ln.png) left center / contain no-repeat; z-index: 3; }
   /* viewfinder frame */
   .vf { position: fixed; inset: 64px 7vmin 7vmin; pointer-events: none; z-index: 1; }
   .vf i { position: absolute; width: 34px; height: 34px; border: 2px solid rgba(244,241,236,.55); }
@@ -40,7 +41,7 @@
 </style>
 </head>
 <body>
-<a class="logo" href="/Portfolio/" aria-label="Lucasndrn"></a>
+<a class="logo" href="./" aria-label="Lucasndrn"></a>
 <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="rec">REC</span><div class="meta"><span>ISO 404</span><span id="ap">f/1.4</span><span>1/404</span></div></div>
 <div class="af" id="af" aria-hidden="true"></div>
 <div class="shot" id="shot"></div>
@@ -49,7 +50,7 @@
   <h1>Out of focus</h1>
   <p>This page doesn't exist, or it moved. Find the focus while you're here: move your finger around, or tilt your phone.</p>
   <b class="hint" id="hint">Focusing…</b>
-  <a class="btn" href="/Portfolio/">Back to the portfolio</a>
+  <a class="btn" href="./">Back to the portfolio</a>
 </main>
 <script>
 (() => {

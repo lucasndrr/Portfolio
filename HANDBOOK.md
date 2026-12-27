@@ -70,7 +70,9 @@ Helper page, **Download everything (backup)**. It gives you one zip with the who
 
 ## Moving the site somewhere else
 
-The files can be put on any web host as they are. One thing to know: the site asks GitHub for the list of photos (`githubUser`, `repo` and `branch` at the top of `CONFIG` in `index.html`). Keep this repository, or change those three lines.
+Open the panel **Space, and moving to another host** on the helper page and press **Prepare the move**. It saves the list of your files (`files.json`) next to the site and then shows every step, for Cloudflare or any other host. The old address keeps working until you switch it off.
+
+The site first asks GitHub for the list of photos (`githubUser`, `repo` and `branch` at the top of `CONFIG` in `index.html`). Keep this repository: the helper saves there. If GitHub does not answer, the site uses `files.json`. GitHub allows 1 GB for the published site; the same panel shows how much is used.
 
 If you rename the repository or your GitHub name, change the same three lines, and the address of the site changes too.
 
