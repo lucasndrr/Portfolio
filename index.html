@@ -201,6 +201,8 @@
   html:lang(ja) { --font: "DM Sans", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif !important; } html:lang(zh) { --font: "DM Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif !important; }
   html:is(:lang(ja), :lang(zh)) { --display: var(--font) !important; } html:is(:lang(ja), :lang(zh)) :is(.f-word, #intro) { --display: "Asul", Georgia, serif; } html:is(:lang(ja), :lang(zh)) .hero-cap b { font-family: var(--font); } html:is(:lang(ja), :lang(zh)) .nhero h2 { font-family: "Asul", "Hiragino Sans", "PingFang SC", sans-serif; }
   html:is(:lang(ja), :lang(zh)) :is(#menu > a, h2, h3, .ab-text) { font-weight: 500; letter-spacing: -.01em; }
+  /* the words that roll when the language changes (LANG.turn) */
+  #langRoll { position: fixed; inset: 0; z-index: 9990; pointer-events: none; overflow: hidden; } #langRoll div { position: absolute; overflow: hidden; } #langRoll span { position: absolute; top: 0; white-space: pre; will-change: transform; }
   /* the language button next to Menu, and its list */
   #langB { position: relative; margin-left: auto; font-family: "DM Sans", "Hiragino Sans", "PingFang SC", sans-serif; } #langB + #menuBtn { margin-left: 6px; }
   #langB button { background: rgba(10,10,12,.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; border: 0; border-radius: 2px; font: inherit; font-size: .74rem; font-weight: 500; line-height: inherit; letter-spacing: .06em; padding: 5px 10px; cursor: pointer; white-space: nowrap; transition: background .25s, color .25s; }
@@ -1021,6 +1023,7 @@ const CONFIG = {
   foldersLook: "Opens 1",      // the folders inside a section (the festivals): "Opens 1" = one row of photos, one of them stands wide open and its photos pass by; the cursor (on a phone: scrolling) opens the others | "Squares 1" = squares with the logo
   lightPhotos: true,           // the pages with many photos show a lighter copy (folder web/), so they open much faster; the photo view always shows the real photo (false = always the real photos)
   searchIdle: "Dots 2",        // the page Search while nothing is typed: the word types examples by itself and the photo that goes with it comes in dots, they move with the cursor. "Dots 2" = the same dots fly on to the next photo | "Dots 1" = the dots go and new ones come | "" = just the word Search
+  languageAnim: "Roll 1",      // when you choose another language: "Roll 1" = the old words roll up and the new ones come in from below, letter by letter | "None 1" = the texts change at once
   languages: true,             // the language button next to Menu, and the row at the bottom of the menu: EN, FR, NL, ES, Japanese, Chinese. The translations are in lang.json, nothing is sent anywhere (false = no buttons, always English)
   searchPage: true,            // the page Search: by name, place, date or tag, and by what is in the picture. Everything happens in the browser with files of this site, nothing is sent anywhere (false = no search)
   loupeBubble: 0.4,            // how much the loupe wobbles like a bubble when it moves: 0.4 = subtle | 1 = more | 1.7 = a lot | 0 = not at all
@@ -1181,12 +1184,28 @@ const LANG = (() => {
   const walk = r => { if (r.nodeType === 3) return node(r); if (r.nodeType !== 1) return; const w = document.createTreeWalker(r, 5); let n = r; do { n.nodeType === 3 ? node(n) : attrs(n); } while (n = w.nextNode()); };
   const mark = () => { document.documentElement.lang = HT[lang] || lang; document.getElementById("langBtn").textContent = { ja: "日本語", zh: "中文" }[lang] || lang.toUpperCase(); document.querySelectorAll("#langs button, #langB > div button").forEach(b => { b.classList.toggle("on", b.dataset.l === lang); b.setAttribute("aria-pressed", b.dataset.l === lang); }); };
   const about = () => { const sec = document.getElementById("about"); if (!sec) return; sec.outerHTML = aboutHTML(); setupAbout(); };
+  // the change of language on screen: each line of text is copied to a layer on top, the old letters roll up and the new ones come from below; the real text is invisible meanwhile
+  let stop = null; const ink = e => { const c = getComputedStyle(e); return `color:${c.color};font:${c.font};letter-spacing:${c.letterSpacing};text-transform:${c.textTransform}`; };
+  const RO = () => { if (CONFIG.languageAnim !== "Roll 1" || matchMedia("(prefers-reduced-motion: reduce)").matches) return null; if (stop) stop(); const top = document.querySelector("#menu.open, #lightbox.open"), W = innerWidth, H = innerHeight, L = []; const w = document.createTreeWalker(document.body, 4); let n; const vis = new Map();
+    const seen = e => { if (vis.has(e)) return vis.get(e); let o = 1; for (let q = e; q && q !== document.documentElement; q = q.parentElement) { const c = getComputedStyle(q); if (c.display === "none" || c.visibility === "hidden") { o = 0; break; } o *= +c.opacity; if (o < .04) { o = 0; break; } } vis.set(e, o); return o; };
+    while ((n = w.nextNode())) { const e = n.parentElement; if (!n.data.trim() || !e || /^(SCRIPT|STYLE)$/.test(e.tagName) || e.closest(".rt, .rolled, .rl, #intro, #langs, #langB, .ab-text, .nhero")) continue; if (top && !top.contains(e) && !e.closest("nav")) continue; const b = e.getBoundingClientRect(); if (b.bottom < 0 || b.top > H || b.right < 0 || b.left > W || !b.width) continue; const o = seen(e); if (!o) continue; const x = Math.min(W - 2, Math.max(1, b.left + b.width / 2)), y = Math.min(H - 2, Math.max(1, b.top + b.height / 2)), h = document.elementFromPoint(x, y); if (getComputedStyle(e).pointerEvents !== "none" && h && h !== e && !e.contains(h) && !h.contains(e)) continue; L.push({ n, e, o, was: n.data, a: lines(n), css: ink(e) }); }
+    return L; };
+  const lines = n => { const r = document.createRange(), t = n.data, o = []; let at = 0; for (const c of t.length > 600 ? [] : t) { r.setStart(n, at); at += c.length; r.setEnd(n, at); const b = r.getBoundingClientRect(); if (!b.width || !c.trim()) continue; let l = o[o.length - 1]; if (!l || Math.abs(l.t - b.top) > b.height * .5) o.push(l = { t: b.top, h: b.height, c: [] }); l.c.push([c, b.left, b.right]); } return o; };
+  const roll = L => { const box = document.createElement("div"); box.id = "langRoll"; box.setAttribute("aria-hidden", "true"); const E = "cubic-bezier(.6,0,.15,1)", D = 460, hid = new Set(); let end = 0; const go = [];
+    for (const o of L) { if (!o.n.isConnected || o.n.data === o.was) continue; const nw = lines(o.n), css = ink(o.e), N = Math.max(o.a.length, nw.length);
+      for (let i = 0; i < N; i++) { const A = o.a[i], B = nw[i], one = [A, B].filter(Boolean), l = Math.min(...one.map(q => q.c[0][1])) - 4, r = Math.max(...one.map(q => q.c[q.c.length - 1][2])) + 6, t = Math.min(...one.map(q => q.t)), h = Math.max(...one.map(q => q.t + q.h)) - t, m = document.createElement("div"); m.style.cssText = `left:${l}px;top:${t}px;width:${r - l}px;height:${h}px;opacity:${o.o}`; const base = Math.max(0, t / innerHeight) * 150 + i * 30;
+        [[A, 0], [B, 1]].forEach(([q, k]) => { if (!q) return; const many = q.c.length > 30, st = many ? 4 : Math.min(18, 260 / q.c.length); q.c.forEach(([c, x], j) => { const p = document.createElement("span"); p.textContent = c; p.style.cssText = `${k ? css : o.css};left:${x - l}px;top:${q.t - t}px;height:${q.h}px;line-height:${q.h}px`; m.append(p); const d = base + j * st, K = k ? [{ transform: "translateY(112%)" }, { transform: "none" }] : [{ transform: "none" }, { transform: "translateY(-112%)" }]; go.push([p, K, d]); end = Math.max(end, d + D); }); }); box.append(m); }
+      hid.add(o.e); }
+    if (!go.length) return; document.body.append(box); go.forEach(([p, K, d]) => p.animate(K, { duration: D, delay: d, easing: E, fill: "both" }));
+    const back_ = []; hid.forEach(e => { [...e.children].forEach(c => { if (!hid.has(c) && c.textContent.trim()) { back_.push([c, c.style.webkitTextFillColor]); c.style.webkitTextFillColor = getComputedStyle(c).color; } }); }); hid.forEach(e => { back_.push([e, e.style.webkitTextFillColor]); e.style.webkitTextFillColor = "transparent"; });
+    let done = false; const off = () => { if (done) return; done = true; back_.forEach(([e, v]) => { e.style.webkitTextFillColor = v; }); box.remove(); removeEventListener("scroll", off, true); }; stop = off; setTimeout(off, end); addEventListener("scroll", off, true); };
   async function set(l, first) {
     if (l !== "en" && !D) { try { D = await (await fetch("lang.json")).json(); } catch (e) { return; } } if (l !== "en" && D.order.indexOf(l) < 0) return;
+    const before = first ? null : RO();
     lang = l; if (l === "en") T = null; else build(l);
     mark(); walk(document.body); if (!(first && !document.querySelector("#about .w"))) about();
     if (!ob && T) { ob = new MutationObserver(L => { if (!T) return; for (const m of L) { if (m.type === "characterData") node(m.target); else if (m.type === "attributes") attrs(m.target); else m.addedNodes.forEach(walk); } }); ob.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR }); }
-    if (!first) { try { localStorage.setItem("lang", l); } catch (e) {} dispatchEvent(new Event("resize")); }
+    if (!first) { try { localStorage.setItem("lang", l); } catch (e) {} dispatchEvent(new Event("resize")); if (before) { try { roll(before); const q = document.querySelector(".ab-text"); if (q) q.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: "ease-out" }); } catch (e) {} } }
   }
   // words typed in the search, in English: the picture search only understands English
   const en = q => { if (!T) return q; const k = q.trim(), same = back.get(k) || Object.keys(T).find(x => plain(T[x]) === plain(k)); if (same) return same; const cjk = lang === "ja" || lang === "zh"; let s = plain(k);
@@ -5493,7 +5512,7 @@ for (const t of ["pointerover", "touchstart"]) document.addEventListener(t, e =>
 /* ---------- hover roll on the text of the Menu button and the footer links (mouse only; the plain text is put back afterwards) ---------- */
 (function () {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const SEL = "#menuBtn, #langBtn, footer .f-cols a, nav .links a, #lightbox .lb-tools button, .gallery-head a.back, #datesPage .dr a, .gallery-head .gcty, #gpAll, .globe-chips button";
+  const SEL = "#menuBtn, #langBtn, #langB > div button, #langs button, footer .f-cols a, nav .links a, #lightbox .lb-tools button, .gallery-head a.back, #datesPage .dr a, .gallery-head .gcty, #gpAll, .globe-chips button";
   const esc = c => c === " " ? "&nbsp;" : c.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   function roll(el) {
     const w = el.querySelector(":scope > .dw, :scope > .cw"); if (w) { if (!w.offsetWidth) return; el = w; }      // Depth and Colour: the word next to the sign
