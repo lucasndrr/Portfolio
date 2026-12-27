@@ -46,6 +46,10 @@ Every photo needs a depth map (for the Depth button), small copies (so headers a
 
 The page **Search** looks at names, places, dates and tags first, then at what is in the picture. The model runs in the visitor's browser, from the folder `engine/`: the words and the photos are never sent anywhere. It understands English best. The first picture search loads about 30 MB. Switch it off in **Site settings**.
 
+## Languages
+
+The buttons at the bottom of the menu change the language: English, French, Dutch, Spanish, Japanese, Chinese. All translations are in the file `lang.json`, one line per text: the English text first, then French, Dutch, Spanish, Japanese, Chinese. Change a word there and it changes on the site. If you change an English text of the site (the text about you, for example), change it in `lang.json` too, or it stays in English everywhere. Names, photo titles and towns are never translated.
+
 ## Duplicate photos
 
 In the helper page, **Duplicate photos** shows every photo that is on the site more than once, side by side. **Delete this one** removes it, **Keep both** hides the pair (on that device only).
