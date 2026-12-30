@@ -96,6 +96,8 @@ Ask for one change at a time, and look at the site after each one. You can alway
 | Depth model (`engine/depth.onnx`) | Depth Anything V2, small | Apache 2.0 |
 | The files in `world/` of the photos up to December 2026 | made with Depth Anything V2, large, and LaMa | CC BY-NC 4.0 (not for commercial use), Apache 2.0 |
 | What paints in what lies behind people (`engine/fill.onnx`) | MI-GAN, Picsart | MIT |
+| Where there is land, for the globe (`globe/land.webp`) | made from GLOBE by NOAA, through the package global-land-mask | public data, MIT |
+| The borders on the globe (`globe/borders.json`) | made from Natural Earth, through the package world-atlas | public domain, ISC |
 | ONNX Runtime Web (`engine/ort…`) | Microsoft | MIT |
 | Search model (`engine/search-…`) | TinyCLIP, Microsoft | MIT |
 | JPEG and PNG codecs (`engine/mozjpeg_…`, `engine/squoosh_png…`) | jSquash / Squoosh, Google; MozJPEG, Mozilla | Apache 2.0, BSD |
