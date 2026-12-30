@@ -35,12 +35,13 @@ Write places like this: `Hall - Town, Country`, for example `AFAS Dome - Antwerp
 
 ## New photos
 
-Every photo needs a depth map (for the Depth button), small copies (so headers and pages open fast), its main colours (for the Colour button) the place of the face, and a list of numbers that says what is in the picture (for Search). The helper page makes all of that by itself, on your own phone or computer: after an upload, after you move a photo, and every time you open the page. So photos you put on GitHub yourself, and photos you replaced under the same name, are found too: just open the helper page once and leave it open until it says **All your photos are ready**. Your key has to be remembered on that device. Nothing is sent to anyone.
+Every photo needs a depth map and two small files in `world/` (for the Depth button: how far away everything is, and what lies behind people and things), small copies (so headers and pages open fast), its main colours (for the Colour button) the place of the face, and a list of numbers that says what is in the picture (for Search). The helper page makes all of that by itself, on your own phone or computer: after an upload, after you move a photo, and every time you open the page. So photos you put on GitHub yourself, and photos you replaced under the same name, are found too: just open the helper page once and leave it open until it says **All your photos are ready**. Your key has to be remembered on that device. Nothing is sent to anyone.
 
-- The first time it loads a tool of about 60 MB from the folder `engine/`. Use Wi-Fi. A computer is faster than a phone.
+- The first time it loads tools of about 90 MB from the folder `engine/`. Use Wi-Fi. A computer is faster than a phone.
 - If it was interrupted, open the helper page again, it goes on by itself. **Get new photos ready** shows what is still missing.
 - New towns get their place on the globe in the same step. It asks OpenStreetMap where they are.
 - Without this step a photo still works everywhere. Only the Depth button is hidden for it, and its colours are measured on the spot.
+- The files in `world/` carry the first seven signs of the photo's git number as their name. So a photo that moves or gets another name keeps them, and a replaced photo gets new ones. Without them the Depth button still works, a bit less precise. **Depth button, the look** in Site settings goes back to the small, quiet movement.
 
 ## Lighter photos
 
@@ -93,6 +94,8 @@ Ask for one change at a time, and look at the site after each one. You can alway
 | What | From | Licence |
 |---|---|---|
 | Depth model (`engine/depth.onnx`) | Depth Anything V2, small | Apache 2.0 |
+| The files in `world/` of the photos up to December 2026 | made with Depth Anything V2, large, and LaMa | CC BY-NC 4.0 (not for commercial use), Apache 2.0 |
+| What paints in what lies behind people (`engine/fill.onnx`) | MI-GAN, Picsart | MIT |
 | ONNX Runtime Web (`engine/ort…`) | Microsoft | MIT |
 | Search model (`engine/search-…`) | TinyCLIP, Microsoft | MIT |
 | JPEG and PNG codecs (`engine/mozjpeg_…`, `engine/squoosh_png…`) | jSquash / Squoosh, Google; MozJPEG, Mozilla | Apache 2.0, BSD |

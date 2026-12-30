@@ -1033,6 +1033,7 @@ const CONFIG = {
   loupeZoom: 1.55,             // how strongly the loupe enlarges at first: 1.1 = barely | 1.55 = normal | 2.5 = strong (the second slider next to the photo goes from 1.1 to 6, and that is remembered on the device)
   loupeSize: 1.22,             // how large the glass of the loupe is at first (the slider next to the photo makes it tiny or very big, and that is remembered on the device): 1 = as at first | 1.22 = a bit bigger | 1.45 = large
   loupe: true,                 // photo viewer: the button "Loupe": a glass loupe like the one of the iPhone lies on the photo and shows it larger; it follows the finger or the cursor (false = no button)
+  depthLook: "World 1",                          // how the Depth button looks: "World 1" (the photo becomes a window that leans with you, with a deep world behind it), "Quiet 1" (a small movement, as it was before)
   photo3D: true,                                   // photo viewer: true = a "Depth" button at the top, next to Full screen; one click gives the photo real depth (near and far things move apart with the cursor, the tilt of the phone or a finger, and the photo leans with you), a second click makes it flat again. false = no button. Uses the small maps in depth/
   introGrain: 1,                                   // style 4: fine film grain over the loading screen: 0 = none, 1 = normal, 2 = strong
   footerNote: "Best seen on a computer",             // a small line at the bottom of the footer ("" = none)
@@ -4725,10 +4726,68 @@ document.getElementById("lbHome").onclick = () => {              // Home: close 
    so edges never smear. It stays on for the next photos and goes off with a second click or when the viewer closes. A photo without a map has no button. */
 const lbDepth = (() => {
   const none = { on() {}, off() {}, relax() {}, zoom() {}, end() {} }; if (!CONFIG.photo3D) return none;
-  const cv = document.createElement("canvas"); cv.className = "lbdepth"; const gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" }); if (!gl) return none;
+  // "World": the photo becomes a window with a world behind it. Two small files per photo in world/ (how far away everything is, very precise, and what lies behind the near things). Without them it is made from the map in depth/
+  const cv = document.createElement("canvas"); cv.className = "lbdepth"; const glo = { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" }, g2 = /^world/i.test(CONFIG.depthLook || "") ? cv.getContext("webgl2", glo) : null, WORLD = !!g2; const gl = g2 || cv.getContext("webgl", glo); if (!gl) return none;
   const P3 = matchMedia("(color-gamut: p3)").matches && "drawingBufferColorSpace" in gl; if (P3) try { gl.drawingBufferColorSpace = "display-p3"; gl.unpackColorSpace = "display-p3"; } catch (e) {}   // the same colours as the photo itself on wide-colour screens
+  const worldSetup = (sh, pr) => {
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, "#version 300 es\nin vec2 a;out vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}"));
+    const fs = sh(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float;precision highp sampler2D;in vec2 v;out vec4 o;uniform sampler2D uI,uD,uC,uE,uX,uS;uniform vec2 uO,uP,uN,uG;uniform float uZ,uA,uW,uR,uL,uM;const float F=.90;
+vec2 mir(vec2 p){p=abs(p);return min(p,2.-p);}
+bool outs(vec2 p){return p.x<0.||p.y<0.||p.x>1.||p.y>1.;}
+vec2 cu(vec2 p){return mir((p+uM)/(1.+2.*uM));}
+vec2 behind(vec2 p){return texture(uE,cu(p)).rg;}        // x: how far away what lies behind is, y: was it filled in
+// how far away the front is. Between a near and a far point there is nothing in between: it is one or the other, so outlines stay sharp
+float near(vec2 p){vec2 t=p*uN-.5,i=floor(t),f=t-i;ivec2 a=ivec2(i),m=ivec2(uN)-1;vec4 q=vec4(texelFetch(uD,clamp(a,ivec2(0),m),0).r,texelFetch(uD,clamp(a+ivec2(1,0),ivec2(0),m),0).r,texelFetch(uD,clamp(a+ivec2(0,1),ivec2(0),m),0).r,texelFetch(uD,clamp(a+ivec2(1,1),ivec2(0),m),0).r);
+ float l=mix(mix(q.x,q.y,f.x),mix(q.z,q.w,f.x),f.y),hi=max(max(q.x,q.y),max(q.z,q.w)),lo=min(min(q.x,q.y),min(q.z,q.w));return hi-lo<.04?l:l>(hi+lo)*.5?hi:lo;}
+float front(vec2 p){if(!outs(p))return near(p);float b=behind(p).x,n=near(mir(p));return n-b>.08?n:b;}
+float cut=0.,lv=0.;vec2 p0;
+vec3 pic(vec2 p){return textureLod(uI,p,lv).rgb;}        // always the same sharpness, also right on an outline
+vec3 ray(vec2 p,float a){
+ vec2 r=(uO+(p-.5)*uZ)*a,s=p;float len=length(r*uN);vec2 st=r*1.6/max(len,1.);float dz=clamp(1.4/max(len,1.),1./300.,1./24.),jump=16./max(len,16.),h=1.,d=0.;bool b=false,hb=false;
+ for(int i=0;i<210;i++){
+  s=p-r*(h-F);
+  if(!b&&!outs(s)){float m=texture(uX,s).r;if(h>m+dz*1.01){h-=max(dz,min(h-m-dz,jump));continue;}}      // nothing near here: straight on to where something begins
+  d=front(s);
+  if(!b){if(h<=d){float u=h+dz,w=h;for(int k=0;k<6;k++){float m=.5*(u+w);if(front(p-r*(m-F))>=m)w=m;else u=m;}h=w;s=p-r*(h-F);d=front(s);if(!outs(s)&&max(behind(s).y,behind(s+st).y)<.2)break;      // a slope inside one thing: it is a wall
+   if(d-h<.035&&front(s+st)-d<.02)break;b=true;cut=1.;}}      // the top of something; or else its side, and the way goes on behind it
+  else if(h>d)b=false;
+  if(b&&h<=behind(s).x){float u=h+dz,w=h;for(int k=0;k<5;k++){float m=.5*(u+w);if(behind(p-r*(m-F)).x>=m)w=m;else u=m;}h=w;s=p-r*(h-F);hb=true;break;}
+  h-=dz;if(h<=0.){h=0.;s=p+r*F;hb=b||front(s)>.035;break;}
+ }
+ vec2 e=behind(s);vec3 c;
+ if(outs(s)){float n=near(mir(s));bool m=n-e.x>.08&&n-h<.05;c=m?pic(mir(s)):texture(uC,cu(s)).rgb;}
+ else{vec2 q=1.5/uN;vec4 n4=vec4(near(s-vec2(q.x,0.)),near(s+vec2(q.x,0.)),near(s-vec2(0.,q.y)),near(s+vec2(0.,q.y)));vec2 gd=vec2(n4.y-n4.x,n4.w-n4.z);float n0=near(s);if(length(gd)>.05)cut=1.;ivec2 it=clamp(ivec2(s*uN),ivec2(0),ivec2(uN)-1);c=pic(hb?s:s+texelFetch(uD,it,0).gb/uN);float k=hb?min(1.,e.y*2.):n0-e.x<.075?smoothstep(.42,.49,e.y)*smoothstep(0.,.12,a):0.;
+  if(k>.004){vec3 g=texture(uC,cu(s)).rgb;vec2 t=mir(s-r/(length(r)+1e-6)*.06);g+=clamp(pic(t)-textureLod(uI,t,2.5).rgb,-.07,.07)*.55;c=mix(c,max(g,0.),k);}
+}
+ float w=texture(uS,mir(s-uO*a*.24+vec2(0.,-.010))).r-h-.05;c*=1.-.55*a*smoothstep(0.,.62,w);      // what stands in front throws a soft shadow on what is behind it
+ // behind the frame stands a deep box: the picture goes on along its walls and gets darker there, and the frame throws a soft shadow on what is far away
+ vec2 ov=max(vec2(0.),abs(s-.5)-.5);c*=1.-.82*smoothstep(0.,.19,max(ov.x,ov.y));vec2 ed=.5-abs(p0-.5)-uO*sign(p0-.5)*.55;c*=mix(1.,.30+.70*smoothstep(0.,.13,min(ed.x,ed.y/uR)),a*smoothstep(.10,.95,1.-h));
+ return c;}
+void main(){
+ vec2 q=(v-uP)*vec2(1.,uR);float f=uW-length(q)*.60-(1.-near(v))*.34,a=uA*smoothstep(0.,.60,f),band=exp(-f*f*70.)*uL,tail=step(0.,f)*exp(-f*5.5)*uL;
+ lv=max(0.,log2(float(textureSize(uI,0).x)*uG.x)-.35);p0=v;vec2 p=.5+(v-.5)/mix(1.,1.28,a);p-=normalize(q+1e-4)*band*.010;
+ vec3 c=ray(p,a);if(cut>.5&&a>0.){vec2 u=uG*.33;c=(c+ray(p+vec2(u.x,u.y*.4),a)+ray(p+vec2(-u.x*.4,u.y),a)+ray(p-vec2(u.x,u.y*.4),a)+ray(p+vec2(u.x*.4,-u.y),a))*.2;}      // soft outlines
+ float y=dot(c,vec3(.3,.59,.11));vec3 hue=.5+.5*cos(6.2832*(length(q)*.9+f*1.6+vec3(0.,.33,.67)));c+=(band*(.10+.62*y)+tail*(.03+.26*y))*mix(vec3(1.),hue,.38);o=vec4(c,1.);}`);
+    if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(fs)); gl.attachShader(pr, fs); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false; gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); const l = gl.getAttribLocation(pr, "a"); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(l);
+    for (const k of ["uO", "uP", "uN", "uG", "uZ", "uA", "uW", "uR", "uL", "uM"]) U[k] = gl.getUniformLocation(pr, k);
+    ["uI", "uD", "uC", "uE", "uX", "uS"].forEach((k, u) => { const t = gl.createTexture(), nr = k === "uX" || k === "uD"; gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); for (const [n, x] of [[gl.TEXTURE_MIN_FILTER, nr ? gl.NEAREST : u ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, nr ? gl.NEAREST : gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, n, x); gl.uniform1i(gl.getUniformLocation(pr, k), u); });
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); return true; };
+  // reads the file: on top the front, below it on the left what lies behind, on the right where it was filled in. Then the tiny steps of the file are smoothed away and outlines are made clean
+  const core2 = (q, w, H, own) => {
+    const h = own ? H : Math.round(H / 1.5), N = w * h; let D = new Float32Array(N); for (let i = 0; i < N; i++) D[i] = q[i * 4] / 255;
+    for (const r of [1, 3, 2]) { const A = new Float32Array(N); for (let j = 0; j < h; j++) { const u = Math.max(0, j - r) * w, v = Math.min(h - 1, j + r) * w, y = j * w; for (let i = 0; i < w; i++) { const l = i < r ? 0 : i - r, m = i + r < w ? i + r : w - 1, c = D[y + i]; let t = c, n = 1, z = D[y + l]; if (z - c < .013 && c - z < .013) { t += z; n++; } z = D[y + m]; if (z - c < .013 && c - z < .013) { t += z; n++; } z = D[u + i]; if (z - c < .013 && c - z < .013) { t += z; n++; } z = D[v + i]; if (z - c < .013 && c - z < .013) { t += z; n++; } A[y + i] = t / n; } } D = A; }
+    if (own) { const A = new Float32Array(N); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i, c = D[k]; let a = c, b = c; for (let y = j ? j - 1 : 0; y <= j + 1 && y < h; y++) for (let x = i ? i - 1 : 0; x <= i + 1 && x < w; x++) { const z = D[y * w + x]; if (z < a) a = z; if (z > b) b = z; } A[k] = b - a > .06 ? c > (a + b) / 2 ? b : a : c; } D = A; }
+    // next to every outline: the way to the inside of the near thing. Its last points are still mixed with what was behind it, so they take the colour from there
+    const D4 = new Float32Array(N * 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i, c = D[k]; D4[k * 4] = c; const y0 = j > 3 ? j - 4 : 0, y1 = j + 4 < h ? j + 4 : h - 1, x0 = i > 3 ? i - 4 : 0, x1 = i + 4 < w ? i + 4 : w - 1; if (c - D[y0 * w + i] < .05 && c - D[y1 * w + i] < .05 && c - D[j * w + x0] < .05 && c - D[j * w + x1] < .05) continue; let b = 1e9, bx = 0, by = 0; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (c - D[y * w + x] > .05) { const q = (x - i) * (x - i) + (y - j) * (y - j); if (q < b) { b = q; bx = x - i; by = y - j; } } if (b > 16) continue; const e = Math.sqrt(b), s = Math.max(0, 3.6 - .9 * e) / e, X = Math.min(w - 1, Math.max(0, Math.round(i - bx * s))), Y = Math.min(h - 1, Math.max(0, Math.round(j - by * s))); if (Math.abs(D[Y * w + X] - c) < .12) { D4[k * 4 + 1] = -bx * s; D4[k * 4 + 2] = -by * s; } else if (e < 2) { const t = 1 / e; D4[k * 4 + 1] = -bx * t; D4[k * 4 + 2] = -by * t; } }
+    const tw = Math.ceil(w / 16), th = Math.ceil(h / 16), X0 = new Float32Array(tw * th), X = new Float32Array(tw * th); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = (j >> 4) * tw + (i >> 4), z = D[j * w + i]; if (z > X0[k]) X0[k] = z; } for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) { let m = 0; for (let y = Math.max(0, j - 1); y <= j + 1 && y < th; y++) for (let x = Math.max(0, i - 1); x <= i + 1 && x < tw; x++) m = Math.max(m, X0[y * tw + x]); X[j * tw + i] = m; }
+    const sw = Math.max(8, Math.round(w / 14)), sh = Math.max(8, Math.round(h / 14)); let S = new Float32Array(sw * sh); for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) S[j * sw + i] = D[Math.min(h - 1, j * 14 + 7) * w + Math.min(w - 1, i * 14 + 7)]; for (let n = 0; n < 6; n++) { const o = new Float32Array(S.length); for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) o[j * sw + i] = n & 1 ? (S[Math.max(0, j - 1) * sw + i] + S[j * sw + i] + S[Math.min(sh - 1, j + 1) * sw + i]) / 3 : (S[j * sw + Math.max(0, i - 1)] + S[j * sw + i] + S[j * sw + Math.min(sw - 1, i + 1)]) / 3; S = o; }
+    let bw = 0, bh = 0, E2 = null; if (!own) { bw = w >> 1; bh = H - h; E2 = new Float32Array(bw * bh * 2); for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { const k = (j * bw + i) * 2, y = (h + j) * w; E2[k] = q[(y + i) * 4] / 255; E2[k + 1] = q[(y + bw + i) * 4] / 255; } }
+    return { D, D4, w, h, X, tw, th, S, sw, sh, E2, bw, bh }; };
   const U = {}, setup = () => { if (P3) try { gl.drawingBufferColorSpace = "display-p3"; gl.unpackColorSpace = "display-p3"; } catch (e) {}      // also after a phone has shut down the graphics of the page: see the listeners below
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pr = gl.createProgram();
+  if (WORLD) return worldSetup(sh, pr);
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}"));
   gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform sampler2D uI,uD,uB,uS;uniform vec2 uO,uT,uP;uniform float uZ,uA,uW,uR,uL,uF;
 vec2 mir(vec2 p){p=abs(p);return min(p,2.-p);}                      // past the edge of the photo the picture carries on like in a mirror: no stretched lines
@@ -4773,7 +4832,7 @@ void main(){
   // a second, small picture is made of what lies behind the near things (the far surroundings grow into the holes)
   const near = (a, w, h, r, max) => { let s = a, o = new Uint8Array(a.length); const f = max ? (p, q) => p > q ? p : q : (p, q) => p < q ? p : q; for (let n = 0; n < r; n++) { for (let j = 0; j < h; j++) for (let i = 0, k = j * w; i < w; i++, k++) o[k] = f(s[k], f(s[i ? k - 1 : k], s[i < w - 1 ? k + 1 : k])); const t = n || s !== a ? s : new Uint8Array(a.length); for (let k = 0, N = w * h; k < N; k++) t[k] = f(o[k], f(o[k >= w ? k - w : k], o[k < N - w ? k + w : k])); s = t; } return s; };
   const grab = (m, pic) => {
-    const w = m.naturalWidth, h = m.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h; let g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(m, 0, 0); const q = g.getImageData(0, 0, w, h).data;
+    const w = m.naturalWidth, h = m.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h; let g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(m, 0, 0); const q = g.getImageData(0, 0, w, h).data; if (m._back) return [q, w, h];
     const W = Math.round(w / 2), H = Math.round(h / 2), c2 = document.createElement("canvas"); c2.width = W; c2.height = H; g = c2.getContext("2d", P3 ? { colorSpace: "display-p3", willReadFrequently: true } : { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(pic, 0, 0, W, H); return [q, w, h, g.getImageData(0, 0, W, H).data, W, H]; };
   const core = (near, q, w, h, C, W, H) => {
     const D = new Uint8Array(w * h); for (let i = 0; i < D.length; i++) D[i] = q[i * 4];
@@ -4790,10 +4849,11 @@ void main(){
     const n3 = Math.round(Math.max(W, H) * .028), O3 = near(near(E, W, H, n3, 0), W, H, n3, 1); let thin = 0; for (let i = 0; i < E.length; i++) { const d = E[i] - O3[i]; if (d > 22) thin += d; } thin /= 255 * E.length;
     let a1 = 0, b1 = 0; for (let j = 0; j < sH; j++) for (let i = 0; i < sw; i++) { const u = i / sw - .5, z = j / sH - .5, k = Math.exp(-(u * u + z * z) * 9), d = S[j * sw + i] / 255; a1 += d * k; b1 += k; }
     return { D, w, h, R, W, H, S: Uint8Array.from(S), sw, sh: sH, f: Math.min(.62, Math.max(.36, a1 / b1)), k: Math.min(1, Math.max(.45, 1 - (thin - .012) * 16)) }; };
-  const prep = (m, pic) => core(near, ...grab(m, pic));
+  const whole = (near, core, core2, a, own) => { const o = core2(a[0], a[1], a[2], own); if (own) { const c = core(near, ...a), n = c.W * c.H; o.bw = c.W; o.bh = c.H; o.E2 = new Float32Array(n * 2); o.C = c.R; for (let j = 0; j < c.H; j++) for (let i = 0; i < c.W; i++) { const k = j * c.W + i, z = c.R[k * 4 + 3] / 255, f = c.D[Math.min(c.h - 1, j * 2) * c.w + Math.min(c.w - 1, i * 2)] / 255; o.E2[k * 2] = Math.min(z, f); o.E2[k * 2 + 1] = f - z > .11 ? .5 : 0; } } return o; };
+  const prep = (m, pic) => WORLD ? whole(near, core, core2, grab(m, pic), !m._back) : core(near, ...grab(m, pic));
   let hand = null, jobs = new Map(), jn = 0; const make = (m, pic) => new Promise((ok, no) => { const here = () => { try { ok(prep(m, pic)); } catch (e) { no(e); } };
-    if (hand === null) try { hand = new Worker(URL.createObjectURL(new Blob([`const near = ${near}, core = ${core}; onmessage = e => { const { n, a } = e.data, o = core(near, ...a); postMessage({ n, o }, [o.D.buffer, o.R.buffer, o.S.buffer]); };`], { type: "text/javascript" }))); hand.onmessage = e => { const j = jobs.get(e.data.n); jobs.delete(e.data.n); if (j) j[0](e.data.o); }; hand.onerror = () => { hand = false; jobs.forEach(j => j[1]()); jobs.clear(); }; } catch (e) { hand = false; }
-    if (!hand) { setTimeout(here, 30); return; } try { const a = grab(m, pic), n = ++jn; jobs.set(n, [ok, here]); hand.postMessage({ n, a }, [a[0].buffer, a[3].buffer]); } catch (e) { here(); } });
+    if (hand === null) try { hand = new Worker(URL.createObjectURL(new Blob([`const near = ${near}, core = ${core}, core2 = ${WORLD ? core2 : 0}, whole = ${WORLD ? whole : 0}; onmessage = e => { const { n, a, own } = e.data, o = whole ? whole(near, core, core2, a, own) : core(near, ...a); postMessage({ n, o }, [...new Set(Object.values(o).filter(v => v && v.buffer).map(v => v.buffer))]); };`], { type: "text/javascript" }))); hand.onmessage = e => { const j = jobs.get(e.data.n); jobs.delete(e.data.n); if (j) j[0](e.data.o); }; hand.onerror = () => { hand = false; jobs.forEach(j => j[1]()); jobs.clear(); }; } catch (e) { hand = false; }
+    if (!hand) { setTimeout(here, 30); return; } try { const a = grab(m, pic), n = ++jn; jobs.set(n, [ok, here]); hand.postMessage({ n, a, own: !m._back }, a[3] ? [a[0].buffer, a[3].buffer] : [a[0].buffer]); } catch (e) { here(); } });
   const frame = now => {
     raf = 0; if (!live) return; const dt = Math.max(0, Math.min(.05, (now - last) / 1000)), raw = now - last; last = Math.max(last, now); place(); const e = Math.max(0, (now - t0) / 1000);
     const hov = canHover || gyro, idle = reduceMotion ? 0 : Math.min(1, Math.max(0, (now - still - 2200) / 1800)), dr = reduceMotion ? 0 : hov ? idle : 1, dx = Math.sin(e * .72 + .2) * .72, dy = Math.sin(e * .53 + 1.2) * .46; let mx = px, my = py;
@@ -4803,9 +4863,9 @@ void main(){
     const k = 1 - Math.exp(-dt * (calm ? 14 : 8)); ax += (tx - ax) * k; ay += (ty - ay) * k; x += (ax - x) * k; y += (ay - y) * k;      // two soft steps: no jerk, whatever the hand does
     let w = 9, lit = 0; if (tw >= 0) { tw += dt / 1.9; const u = Math.min(1, tw); w = -.12 + 2.35 * (u < .5 ? 2 * u * u * (1.2 - .4 * u) : 1 - Math.pow(-2 * u + 2, 2) / 2 * (1 - .0 * u)); lit = Math.min(1, u * 8) * Math.min(1, (1 - u) * 3); if (tw >= 1) tw = -1; }
     amp += (want > amp ? 1 : -1) * Math.min(Math.abs(want - amp), dt / (want ? .9 : .38)); const am = amp * amp * (3 - 2 * amp); if (!want && amp <= 0) { stop(); return; }
-    const phone = innerWidth < 761, s0 = phone ? .074 : .068, push = .16 + .20 * Math.exp(-e * 1.3) + (reduceMotion ? 0 : .030 * Math.sin(e * .41)), lean = (phone ? 5.5 : 4.2) * am;
-    cv.style.transform = `perspective(${Math.round(Math.max(box[2], box[3]) * 1.5)}px) rotateY(${(-x * lean).toFixed(3)}deg) rotateX(${(y * lean * .8).toFixed(3)}deg)`;      // the whole photo leans with you, like a window you look through
-    const cw = Math.round(base[0] * qual), ch = Math.round(base[1] * qual); if (cv.width !== cw) { cv.width = cw; cv.height = ch; } gl.viewport(0, 0, cv.width, cv.height); const s = s0 * map._p.k; gl.uniform2f(U.uO, -x * s, -y * s * .8 * box[2] / Math.max(1, box[3])); gl.uniform1f(U.uZ, push); gl.uniform1f(U.uA, am); gl.uniform1f(U.uW, w); gl.uniform1f(U.uL, lit); gl.uniform1f(U.uR, box[3] / Math.max(1, box[2])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const phone = innerWidth < 761, s0 = WORLD ? .27 : phone ? .074 : .068, push = (WORLD ? .29 + .08 * Math.exp(-e * 1.3) : .16 + .20 * Math.exp(-e * 1.3)) + (reduceMotion || WORLD ? 0 : .030 * Math.sin(e * .41)), lean = (WORLD ? phone ? 25 : 29 : phone ? 5.5 : 4.2) * am;
+    if (WORLD) cv.style.borderRadius = (Math.min(box[2], box[3]) * .035 * am).toFixed(1) + "px"; cv.style.transform = `perspective(${Math.round(Math.max(box[2], box[3]) * (WORLD ? 1.45 : 1.5))}px) ${WORLD ? `scale(${(1 - .15 * am).toFixed(4)}) ` : ""} rotateY(${(-x * lean).toFixed(3)}deg) rotateX(${(y * lean * .8).toFixed(3)}deg)`;      // the whole photo leans with you, like a window you look through
+    const cw = Math.round(base[0] * qual), ch = Math.round(base[1] * qual); if (cv.width !== cw) { cv.width = cw; cv.height = ch; } gl.viewport(0, 0, cv.width, cv.height); const s = s0 * (WORLD ? 1 : map._p.k); if (WORLD) gl.uniform2f(U.uG, 1 / cw, 1 / ch); gl.uniform2f(U.uO, -x * s, -y * s * .8 * box[2] / Math.max(1, box[3])); gl.uniform1f(U.uZ, push); gl.uniform1f(U.uA, am); gl.uniform1f(U.uW, w); gl.uniform1f(U.uL, lit); gl.uniform1f(U.uR, box[3] / Math.max(1, box[2])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (raw > 24 && raw < 200 && e > 1) { if (++slow > 40 && qual > .5) { qual *= .75; slow = 0; } } else if (slow > 0) slow -= .5;     // a slow computer draws it a little smaller instead of stuttering
     raf = requestAnimationFrame(frame);
   };
@@ -4813,13 +4873,16 @@ void main(){
   const go = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   const stop = () => { live = false; cancelAnimationFrame(raf); raf = 0; cv.classList.remove("on"); hide3(); };
   let fed = ""; cv.addEventListener("webglcontextlost", e => { e.preventDefault(); fed = ""; }); cv.addEventListener("webglcontextrestored", () => { fed = ""; setup(); });
-  const feed = () => { if (gl.isContextLost()) return; const i = im(), [w, h] = size(), k = [path, i.currentSrc || i.src, i.naturalWidth, w, h].join("|"); base = [w, h]; if (fed === k) return; fed = ""; const c = snap(); if (!map._p) map._p = prep(map, c); const m = map._p;
+  const feed = () => { if (gl.isContextLost()) return; const i = im(), [w, h] = size(), k = [path, i.currentSrc || i.src, i.naturalWidth, w, h].join("|"); base = [w, h]; if (fed === k) return; fed = ""; const c = snap(); if (!map._p) map._p = prep(map, c); const m = map._p; if (WORLD) { const T = (u, f, w, h, a, t) => { gl.activeTexture(gl.TEXTURE0 + u); gl.texImage2D(gl.TEXTURE_2D, 0, f, w, h, 0, t, gl.FLOAT, a); };
+        gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); T(1, gl.RGBA16F, m.w, m.h, m.D4, gl.RGBA); T(3, gl.RG16F, m.bw, m.bh, m.E2, gl.RG); T(4, gl.R16F, m.tw, m.th, m.X, gl.RED); T(5, gl.R16F, m.sw, m.sh, m.S, gl.RED);
+        gl.activeTexture(gl.TEXTURE2); if (m.C) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, m.bw, m.bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, m.C); else { const b = map._back, z = document.createElement("canvas"); z.width = b.naturalWidth; z.height = b.naturalHeight; z.getContext("2d", P3 ? { colorSpace: "display-p3" } : undefined).drawImage(b, 0, 0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, z); }
+        gl.uniform1f(U.uM, m.C ? 0 : .12); gl.uniform2f(U.uN, m.w, m.h); fed = k; return; }
       gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, m.w, m.h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, m.D); gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, m.W, m.H, 0, gl.RGBA, gl.UNSIGNED_BYTE, m.R); gl.activeTexture(gl.TEXTURE3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, m.sw, m.sh, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, m.S); gl.uniform1f(U.uF, m.f); gl.uniform2f(U.uT, 1 / m.w, 1 / m.h); fed = k; };
   const start = wave => {
     const i = im(); if (!map || !lb.classList.contains("open") || !i.complete || !i.naturalWidth) return; box = [0, 0, 0, 0]; if (!place()) return;
     try { feed(); } catch (e) { return; }
     { const b = btn.getBoundingClientRect(), r = stage.getBoundingClientRect(); gl.uniform2f(U.uP, Math.min(1, Math.max(0, (b.left + b.width / 2 - r.left - box[0]) / box[2])), Math.min(1, Math.max(0, (b.top + b.height / 2 - r.top - box[1]) / box[3]))); }
-    ax = ay = x = y = 0; calm = false; live = true; turn = wave; want = 1; amp = wave ? 1 : 0; tw = wave && !reduceMotion ? 0 : -1; still = t0 = performance.now(); if (!zoomed) cv.classList.add("on"); hide3(); go();
+    ax = ay = x = y = 0; calm = false; live = true; turn = wave; want = 1; amp = wave || WORLD ? 0 : 1; tw = wave && !reduceMotion ? 0 : -1; still = t0 = performance.now(); if (!zoomed) cv.classList.add("on"); hide3(); go();
   };
   const set = on => { mode = on; btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on)); };
   btn.addEventListener("pointerleave", () => btn.classList.remove("rest"));
@@ -4837,7 +4900,8 @@ void main(){
       const here = () => id === tok && lb.classList.contains("open"), work = () => { if (!here()) return; const i = im(); if (!i.complete || !i.naturalWidth || !mode && performance.now() - t1 < 650) { wait = setTimeout(work, 90); return; } box = [0, 0, 0, 0]; if (!place()) { wait = setTimeout(work, 120); return; }
         const done = () => { if (!here()) return; map = m; try { place(); feed(); if (!live) { gl.viewport(0, 0, 2, 2); gl.uniform1f(U.uA, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } } catch (e) {} busy(1); btn.disabled = zoomed; if (mode) start(false); };
         if (m._p) done(); else { let c; try { c = snap(); } catch (e) { done(); return; } make(m, c).then(o => { m._p = o; done(); }, done); } };
-      m.src = "depth/" + rel.split("/").map(encodeURIComponent).join("/"); },
+      const enc = "depth/" + rel.split("/").map(encodeURIComponent).join("/"), num = WORLD && (HEAD_ALL[rel.slice(0, -4)] || [])[4]; if (!num) { m.src = enc; return; }
+      const b = new Image(), old = () => { b.onload = b.onerror = null; m._back = null; m.src = enc; }, er = m.onerror; b.onload = () => { m._back = b; m.src = "world/" + num + ".webp"; }; b.onerror = old; m.onerror = () => { if (m._back) old(); else er(); }; b.src = "world/" + num + ".jpg"; },
     off() { tok++; clearTimeout(wait); map = null; fing = 0; stop(); busy(.06); btn.disabled = true; },      // a new photo is on its way: the button works on it from the first moment
     end() { this.off(); set(false); busy(1); btn.disabled = true; },  // the viewer closes: the next photo you open is flat again
     relax() { calm = true; want = live ? .0001 : want; },         // about to change photo: everything glides back to its place first
